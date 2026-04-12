@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Floating Ad - Pixel Perfect Static (Pass 3)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 300px;
+        height: 600px;
+        overflow: hidden;
+        background: transparent;
+      }
+      .ad-container {
+        position: relative;
+        width: 300px;
+        height: 600px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      /* Background Layer */
+      .bg-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("./bg.png") no-repeat center center;
+        background-size: cover;
+        z-index: 1;
+        visibility: hidden; /* Prevent flicker */
+      }
+
+      /* Logo */
+      .logo {
+        position: absolute;
+        top: 13px;
+        left: 8px;
+        width: 50px;
+        z-index: 10;
+        visibility: hidden;
+      }
+
+      /* Heading Group */
+      .head-piece-1 {
+        position: absolute;
+        top: 65px;
+        left: 75px;
+        width: 140px;
+        z-index: 10;
+        visibility: hidden;
+      }
+
+      .head-piece-2 {
+        position: absolute;
+        top: 92px;
+        right: 60px;
+        width: 100px;
+        z-index: 10;
+        visibility: hidden;
+      }
+
+      .head-piece-4 {
+        position: absolute;
+        top: 100px;
+        left: 17px;
+        width: 260px;
+        z-index: 11; /* Above subtitle */
+        visibility: hidden;
+      }
+
+      .head-piece-3 {
+        position: absolute;
+        top: 175px;
+        right: 9px;
+        width: 140px;
+        opacity: 0.8;
+        z-index: 9; /* Under main title */
+        visibility: hidden;
+      }
+
+      /* Mobile Main */
+      .mobile-main {
+        position: absolute;
+        top: 210px;
+        right: -10px;
+        width: 300px;
+        z-index: 5;
+        visibility: hidden;
+      }
+
+      /* Footer Grid  */
+      .footer-grid {
+        position: absolute;
+        bottom: 17px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 250px;
+        z-index: 20;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .footer-row-top, .footer-row-bottom {
+        display: flex;
+        width: 100%;
+        height: 36px;
+        overflow: hidden;
+      }
+
+      .footer-row-top {
+        background: url("./Group 2.png") no-repeat center center;
+        background-size: cover;
+        clip-path: inset(0 100% 0 0); /* Initially hidden from right */
+      }
+
+      .footer-row-bottom {
+        background: url("./Group 3.png") no-repeat center center;
+        background-size: cover;
+        clip-path: inset(0 0 0 100%); /* Initially hidden from left */
+      }
+
+      .footer-item {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        position: relative;
+      }
+
+      .footer-item img {
+        max-width: 85%;
+        max-height: 80%;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body class="type-gsap">
+    <div class="ad-container">
+      <!-- Background Layer -->
+      <div class="bg-layer"></div>
+
+      <!-- Main Elements -->
+      <img src="./logo.png" class="logo" alt="logo" />
+
+      <img src="./1.png" class="head-piece-1" alt="title 1" />
+      <img src="./2.png" class="head-piece-2" alt="title 2" />
+      <img src="./4.png" class="head-piece-4" alt="main title" />
+      <img src="./3.png" class="head-piece-3" alt="subtitle" />
+
+      <img src="./mobile.png" class="mobile-main" alt="Mobile Hand" />
+
+      <!-- Footer Grid -->
+      <div class="footer-grid">
+        <div class="footer-row-top">
+          <div class="footer-item"><img src="./youtube.png" alt="YouTube" /></div>
+          <div class="footer-item"><img src="./tiktok.png" alt="TikTok" /></div>
+        </div>
+        <div class="footer-row-bottom">
+          <div class="footer-item"><img src="./snapchat.png" alt="Snapchat" /></div>
+          <div class="footer-item"><img src="./likee.png" alt="Likee" /></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.onload = () => {
+        const tl = gsap.timeline({ defaults: { ease: "power2.out", duration: 0.8 } });
+
+        // Initial setup
+        gsap.set(".bg-layer, .logo, .head-piece-1, .head-piece-2, .head-piece-4, .head-piece-3, .mobile-main", { 
+          visibility: "visible" 
+        });
+
+        // 1. Background slides from the right
+        tl.from(".bg-layer", { x: 300, duration: 1 });
+
+        // 2. Logo slides from the left
+        tl.from(".logo", { x: -100, opacity: 0 }, "-=0.4");
+
+        // 3. Mobile slides from the right
+        tl.from(".mobile-main", { x: 300, opacity: 0 }, "-=0.5")
+          .add(() => {
+            // Start the loop effectively when the entrance finishes
+            gsap.to(".mobile-main", {
+              y: 15,
+              rotation: -3,
+              x: -3,
+              filter: "drop-shadow(0 0 10px rgba(128, 0, 128, 1))",
+              transformOrigin: "80% 100%",
+              duration: 2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          });
+
+        // 4. Main title slides from the right
+        tl.from(".head-piece-4", { x: 300, opacity: 0 }, "-=0.4");
+
+        // 5. Subtitle slides from the top (under main title)
+        // Main title is z-index 11, subtitle is 9.
+        tl.from(".head-piece-3", { 
+          y: -80, 
+          opacity: 0, 
+          duration: 1,
+          ease: "back.out(1.7)" 
+        }, "-=0.2");
+
+        // 6. Title 1 slides from left and Title 2 slides from right together
+        tl.from(".head-piece-1", { x: -150, opacity: 0 }, "titlesIn");
+        tl.from(".head-piece-2", { x: 150, opacity: 0 }, "titlesIn")
+          .add(() => {
+            // Start the Title Interaction Loop once they have appeared
+            const titleTl = gsap.timeline({ repeat: -1, yoyo: true });
+            
+            titleTl.to(".head-piece-4", { scale: 1.1, duration: 2, ease: "power1.inOut" }, 0);
+            titleTl.to(".head-piece-1", { x: -10, y: -10, duration: 2, ease: "power1.inOut" }, 0);
+            titleTl.to(".head-piece-2", { x: 10, y: -10, duration: 2, ease: "power1.inOut" }, 0);
+            titleTl.to(".head-piece-3", { y: 10, duration: 2, ease: "power1.inOut" }, 0);
+          });
+
+        // 7. Footer Part 1: Top reveal from left to half, Bottom reveal from right to half
+        tl.to(".footer-row-top", { 
+          clipPath: "inset(0 50% 0 0)", 
+          duration: 0.6 
+        }, "footerHalf");
+        tl.to(".footer-row-bottom", { 
+          clipPath: "inset(0 0 0 50%)", 
+          duration: 0.6 
+        }, "footerHalf");
+
+        // 8. Footer Part 2: Reveal the rest
+        tl.to(".footer-row-top", { 
+          clipPath: "inset(0 0% 0 0)", 
+          duration: 0.6 
+        }, "+=0.2");
+        tl.to(".footer-row-bottom", { 
+          clipPath: "inset(0 0 0 0%)", 
+          duration: 0.6 
+        }, "-=0.6");
+      };
+    </script>
+  </body>
+</html>
