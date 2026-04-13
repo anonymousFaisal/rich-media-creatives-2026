@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent;
+        perspective: 1200px; 
+      }
+      .container {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 50px;
+      }
+
+      /* Top Group: Packet + Close Button */
+      .top-group {
+        position: relative;
+        width: 280px;
+        z-index: 10;
+        visibility: hidden;
+      }
+      .panda {
+        width: 140px;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+      }
+      .close-btn {
+        position: absolute;
+        top: -15px;
+        right: 25px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        z-index: 30;
+      }
+      .close-btn img {
+        width: 100%;
+        height: auto;
+      }
+
+      /* Video Box Wrapper */
+      .video-box-wrapper {
+        width: 240px;
+        height: 200px;
+        position: relative;
+        margin-top: 5px;
+        z-index: 15;
+        perspective: 1200px;
+      }
+      .video-box {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        border: 2px solid #000; 
+        border-radius: 12px;
+        overflow: hidden;
+        position: absolute;
+        top: 0;
+        left: 0;
+        visibility: hidden;
+        transform-origin: top center;
+        transform-style: preserve-3d;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+      .main-video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="top-group" id="topGroup">
+        <div class="close-btn" id="closeBtn">
+          <img src="./close.png" alt="Close" />
+        </div>
+        <img src="./panda.png" alt="Rin Packet" class="panda" />
+      </div>
+
+      <div class="video-box-wrapper">
+        <div class="video-box" id="videoBox">
+          <video class="main-video" id="mainVideo" muted loop playsinline>
+            <source src="./vdo.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Robust Close Logic via postMessage
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        window.parent.postMessage("close_ad", "*");
+      });
+
+      window.onload = () => {
+        const video = document.getElementById('mainVideo');
+        gsap.set(".top-group", { visibility: "visible" });
+
+        const tl = gsap.timeline({ defaults: { ease: "power2.out", duration: 1 } });
+
+        tl.from(".top-group", {
+          x: 400,
+          opacity: 0,
+          duration: 1.2
+        })
+        .set(".video-box", { visibility: "visible" })
+        .from(".video-box", {
+          rotationX: 180, 
+          duration: 1.8,
+          ease: "back.out(1.4)",
+          onComplete: () => {
+            video.play();
+          }
+        }, "-=0.1");
+      };
+    </script>
+  </body>
+</html>
