@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Floating Ad - Full GSAP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { 
+        height: 600px; 
+        width: 300px; 
+        overflow: hidden; 
+        background: transparent; 
+        font-family: 'Poppins', sans-serif;
+      }
+      .container { 
+        height: 600px; 
+        width: 300px; 
+        overflow: hidden; 
+        position: relative; 
+      }
+      .layer {
+        position: absolute;
+        visibility: hidden; 
+        pointer-events: none;
+      }
+      .bg, .texts {
+        width: 300px;
+        height: 600px;
+        top: 0px;
+        left: 0px;
+      }
+      .bg { z-index: 1; }
+      .texts { z-index: 5; }
+      .csk, .mi {
+        cursor: pointer;
+        z-index: 10;
+        pointer-events: auto;
+        transform-origin: center;
+        width: 190px;
+        top: 260px;
+      }
+      .csk { left: -25px; }
+      .mi { right: -40px; }
+      .form-container {
+        position: absolute;
+        width: 274px;
+        top: 260px;
+        left: 13px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        visibility: hidden;
+        opacity: 0;
+        background: rgba(0, 0, 0, 0.45);
+        padding: 22px 18px;
+        border-radius: 18px;
+        backdrop-filter: blur(10px); 
+        border: 1px solid rgba(255, 255, 255, 0.2); 
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+      .input-group { display: flex; flex-direction: column; gap: 5px; }
+      input {
+        width: 100%;
+        padding: 13px 15px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.3s ease;
+      }
+      input::placeholder { color: rgba(255, 255, 255, 0.6); }
+      input:focus { border-color: #ffffff; background: rgba(255, 255, 255, 0.15); }
+      .submit-btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 10px;
+        border: none;
+        background: #ffffff;
+        color: #000000;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+      }
+      .submit-btn:hover { background: #f0f0f0; transform: scale(1.01); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="./bg.png" class="layer bg" alt="Background">
+      <img src="./texts.png" class="layer texts" alt="Texts">
+      <img src="./csk.png" class="layer csk" alt="CSK">
+      <img src="./mi.png" class="layer mi" alt="MI">
+      <div class="form-container">
+        <div class="input-group">
+          <input type="text" placeholder="Your Name" id="userName">
+        </div>
+        <div class="input-group">
+          <input type="tel" placeholder="Phone Number" id="userPhone">
+        </div>
+        <button class="submit-btn" id="submitBtn">SUBMIT</button>
+      </div>
+    </div>
+    <script>
+      let selectedTeam = "";
+
+      window.onload = () => {
+        gsap.set(".layer", { visibility: "visible" });
+
+        /** --- ENTRANCE ANIMATION --- **/
+        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+        tl.from(".bg", { x: 300, duration: 1 })
+          .from(".texts", { y: 30, opacity: 0, duration: 0.8 }, "-=0.3")
+          .from(".csk", { x: -200, opacity: 0, duration: 0.8 }, "<")
+          .from(".mi", { x: 200, opacity: 0, duration: 0.8 }, "<");
+
+        /** --- HOVER INTERACTION --- **/
+        const teams = [".csk", ".mi"];
+        teams.forEach(selector => {
+          const element = document.querySelector(selector);
+          element.addEventListener("mouseenter", () => {
+            gsap.to(element, { scale: 1.1, duration: 0.5, ease: "back.out(1.7)", overwrite: "auto" });
+          });
+          element.addEventListener("mouseleave", () => {
+            gsap.to(element, { scale: 1, duration: 0.4, ease: "power2.out", overwrite: "auto" });
+          });
+
+          /** --- TEAM SELECTION & TRANSITION --- **/
+          element.addEventListener("click", () => {
+            selectedTeam = selector === ".csk" ? "CSK" : "MI";
+            const otherLogo = selector === ".csk" ? ".mi" : ".csk";
+            gsap.set(".csk, .mi", { pointerEvents: "none" });
+
+            const transitionTl = gsap.timeline();
+            transitionTl.to([otherLogo, ".texts"], { opacity: 0, duration: 0.4, ease: "power2.in" });
+            transitionTl.to(selector, {
+              top: 70,
+              left: 55,
+              right: "auto",
+              duration: 0.7,
+              ease: "power3.inOut"
+            }, "-=0.2");
+            transitionTl.add(() => {
+              gsap.set(".form-container", { visibility: "visible" });
+              gsap.fromTo(".form-container", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" });
+            }, "-=0.3");
+          });
+        });
+
+        /** --- FORM SUBMISSION HANDLER --- **/
+        // Use this function to connect to your API
+        function handleFormSubmission(name, phone, team) {
+          console.log("Lead Captured:", { name, phone, team });
+
+          /* 
+          fetch('API_URL', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone, team })
+          });
+          */
+
+          gsap.to(".form-container, .csk, .mi", {
+            opacity: 0,
+            y: -30,
+            duration: 0.4,
+            onComplete: () => {
+              const form = document.querySelector(".form-container");
+              form.innerHTML = `
+                <div style="text-align: center; padding: 15px 0;">
+                  <h2 style="font-size: 22px; color: #fff; margin-bottom: 5px; font-weight: 700;">SUCCESS!</h2>
+                  <p style="color: rgba(255,255,255,0.85); font-size: 14px;">Registration Complete.</p>
+                </div>
+              `;
+              gsap.to(".form-container", { opacity: 1, y: 0, duration: 0.6 });
+            }
+          });
+        }
+
+        /** --- VALIDATION & SUBMIT TRIGGER --- **/
+        document.getElementById("submitBtn").addEventListener("click", () => {
+          const name = document.getElementById("userName").value.trim();
+          const phone = document.getElementById("userPhone").value.trim();
+          if(name && phone) {
+            handleFormSubmission(name, phone, selectedTeam);
+          } else {
+            gsap.to(".form-container", { x: 8, duration: 0.1, repeat: 4, yoyo: true, ease: "none" });
+          }
+        });
+      };
+    </script>
+  </body>
+</html>
