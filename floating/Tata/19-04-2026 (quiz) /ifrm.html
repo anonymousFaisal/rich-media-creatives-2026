@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      :root {
+        --primary-color: #1651b1;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      .container {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 600px;
+        background: url('./Tata-Quiz-Background.png') no-repeat center center;
+        background-size: cover;
+        z-index: 1;
+        opacity: 0;
+      }
+
+      .quiz-container {
+        position: absolute;
+        top: 150px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 245px;
+        height: 310px;
+        z-index: 10;
+        padding: 30px 10px 10px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+      }
+
+      .count-indicator {
+        position: absolute;
+        top: 130px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        font-size: 30px;
+        font-weight: 600;
+        z-index: 11;
+        width: 60px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        opacity: 0;
+      }
+
+      .question-text {
+        color: var(--primary-color);
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 8px;
+        mix-blend-mode: multiply;
+      }
+
+      .options-list {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .option-item {
+        position: relative;
+        width: 100%;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        padding: 8px 10px;
+        cursor: pointer;
+        z-index: 1;
+      }
+
+      .option-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--primary-color);
+        border-radius: 12px;
+        mix-blend-mode: multiply;
+        opacity: 0.9;
+        z-index: -1;
+      }
+
+      .option-btn-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 28px;
+        height: 28px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+        font-weight: 700;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+
+      .option-btn-label {
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        width: 100%;
+        text-align: center;
+        padding: 0 40px;
+      }
+
+      .final-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 600px;
+        object-fit: cover;
+        z-index: 20;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="bg"></div>
+      <div class="count-indicator" id="q-count">1</div>
+      <div class="quiz-container">
+        <div class="question-text" id="q-text"></div>
+        <div class="options-list" id="q-options"></div>
+      </div>
+      <video id="final-vdo" class="final-video" muted playsinline>
+        <source src="./Tata Dynamic.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Who has won the most IPL titles as a captain?",
+          options: ["MS Dhoni", "Amit Mishra", "Hardik Pandya"],
+          answer: 0
+        },
+        {
+          question: "Who has the most wickets in IPL history?",
+          options: ["Lasith Malinga", "Amit Mishra", "Yuzvendra Chahal"],
+          answer: 2
+        },
+        {
+          question: "What was the first team to win the IPL in 2008?",
+          options: ["Chennai Super Kings", "Mumbai Indians", "Rajasthan Royals"],
+          answer: 2
+        },
+        {
+          question: "Which player has the most centuries in the IPL?",
+          options: ["Chris Gayle", "Virat Kohli", "Jos Buttler"],
+          answer: 1
+        }
+      ];
+
+      let currentQuestion = 0;
+      let idleTimer;
+      const IDLE_TIME = 10000;
+      const qCount = document.getElementById('q-count');
+      const qText = document.getElementById('q-text');
+      const qOptionsList = document.getElementById('q-options');
+      const finalVdo = document.getElementById('final-vdo');
+
+      function startIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(showFinalScreen, IDLE_TIME);
+      }
+
+      function renderQuestion() {
+        const data = quizData[currentQuestion];
+        qCount.textContent = currentQuestion + 1;
+        qText.textContent = data.question;
+
+        qOptionsList.innerHTML = '';
+        const labels = ['A', 'B', 'C'];
+        data.options.forEach((opt, index) => {
+          const item = document.createElement('div');
+          item.className = 'option-item';
+          item.onclick = () => handleAnswerClick(index);
+          item.innerHTML = `
+            <div class="option-btn-icon">${labels[index]}</div>
+            <div class="option-btn-label">${opt}</div>
+          `;
+          qOptionsList.appendChild(item);
+        });
+
+        gsap.to(".quiz-container", { opacity: 1, duration: 0.2 });
+        gsap.fromTo([qCount, qText, ".option-item"],
+          { opacity: 0, y: 15 },
+          { opacity: 1, y: 0, duration: 0.4, stagger: 0.1, ease: "power2.out", onComplete: startIdleTimer }
+        );
+      }
+
+      function handleAnswerClick(selectedIndex) {
+        clearTimeout(idleTimer);
+        gsap.to([qCount, qText, ".option-item"], {
+          opacity: 0,
+          y: -15,
+          duration: 0.3,
+          stagger: 0.05,
+          ease: "power2.in",
+          onComplete: () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+              renderQuestion();
+            } else {
+              showFinalScreen();
+            }
+          }
+        });
+      }
+
+      function showFinalScreen() {
+        clearTimeout(idleTimer);
+        gsap.to([".quiz-container", qCount], {
+          opacity: 0,
+          duration: 0.3,
+          ease: "power2.in"
+        });
+        gsap.to(finalVdo, {
+          opacity: 1,
+          duration: 0.5,
+          delay: 0.1,
+          ease: "power2.out",
+          onStart: () => finalVdo.play()
+        });
+      }
+
+      window.onload = () => {
+        const mainTl = gsap.timeline();
+        mainTl.fromTo(".bg",
+          { x: 300, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.8, ease: "power2.out" }
+        ).add(() => renderQuestion());
+      };
+    </script>
+  </body>
+</html>
