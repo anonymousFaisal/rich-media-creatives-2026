@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent;
+      }
+      .container {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        position: relative;
+      }
+      .bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 600px;
+        object-fit: cover;
+        z-index: 0;
+      }
+      .layer {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .out-txt {
+        top: 15px;
+        width: 230px;
+        z-index: 2;
+        display: none;
+      }
+      .stump-broken {
+        top: 280px;
+        width: 70px;
+        z-index: 1;
+        display: none;
+      }
+      .stump {
+        top: 290px;
+        width: 50px;
+        z-index: 3;
+      }
+      .bat {
+        top: 250px;
+        width: 100px;
+        z-index: 4;
+        margin-left: 20px;
+      }
+      .arrow {
+        bottom: 70px;
+        width: 50px;
+        z-index: 5;
+      }
+      .ball {
+        bottom: 25px;
+        width: 70px;
+        z-index: 6;
+      }
+      .hand {
+        bottom: 10px;
+        width: 60px;
+        z-index: 7;
+        margin-left: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="./bg.png" class="bg" alt="background" />
+      <img src="./out_txt.png" class="layer out-txt" alt="OUT text" />
+      <img src="./stump_out.png" class="layer stump-broken" alt="broken wickets" />
+      <img src="./stump.png" class="layer stump" alt="stumps" />
+      <img src="./bat.png" class="layer bat" alt="bat" />
+      <img src="./arrow.png" class="layer arrow" alt="arrow" />
+      <img src="./ball.png" class="layer ball" alt="ball" />
+      <img src="./hand_click.png" class="layer hand" alt="click to play" />
+      <video class="main-video" muted playsinline style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 10; display: none;">
+        <source src="./banner.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <script>
+      window.onload = () => {
+        // --- Initial Setup ---
+        gsap.set(".arrow", { transformOrigin: "bottom center", rotation: -15, xPercent: -50, opacity: 0 });
+        gsap.set(".bat", { transformOrigin: "top right", rotation: -3, xPercent: -50 });
+        gsap.set(".hand", { transformOrigin: "top left", xPercent: -50, opacity: 0 });
+
+        // --- Entrance Reveal ---
+        const tl = gsap.timeline();
+
+        tl.from(".bg, .bat", { opacity: 0, duration: 0.8, ease: "power2.out" })
+          .from(".bat", { x: 200, duration: 0.8, ease: "power2.out" }, "<")
+          .from(".ball", { y: 200, duration: 1, ease: "back.out(1.2)" }, "<")
+          .to(".arrow, .hand", { opacity: 1, duration: 0.5 }, "-=0.2");
+
+        // --- Ambient Loops ---
+        const arrowLoop = gsap.to(".arrow", {
+          rotation: 15,
+          duration: 1,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+        });
+
+        const batLoop = gsap.to(".bat", {
+          rotation: 4,
+          duration: 1.5,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+        });
+
+        const handLoop = gsap.to(".hand", {
+          scale: 0.9,
+          duration: 0.5,
+          ease: "power1.inOut",
+          repeat: -1,
+          yoyo: true,
+        });
+
+        let strikePlayed = false;
+        
+        // --- Interactive Strike Sequence ---
+        const playStrikeAnimation = () => {
+          if (strikePlayed) return;
+          strikePlayed = true;
+          
+          arrowLoop.kill();
+          batLoop.kill();
+          handLoop.kill();
+          
+          const strikeTl = gsap.timeline();
+          
+          // Hide arrow and hand
+          strikeTl.to(".arrow, .hand", { opacity: 0, duration: 0.2 }, 0)
+                  .set(".arrow, .hand", { display: "none" }, 0.2);
+
+          // Bat swing
+          strikeTl.to(".bat", {
+              keyframes: [
+                { rotation: 15, duration: 0.2, ease: "power1.out" },
+                { rotation: -70, duration: 0.15, ease: "power2.inOut" },
+                { rotation: -50, duration: 0.2, ease: "back.out(1.5)" }
+              ]
+            }, 0.1);
+
+          // Bowl the ball
+          strikeTl.to(".ball", { rotation: 720, duration: 0.6, ease: "none" }, 0);
+          strikeTl.to(".ball", {
+              keyframes: [
+                { y: -90, scale: 0.6, duration: 0.2, ease: "power1.out" },
+                { y: -150, scale: 0.45, duration: 0.2, ease: "power1.in" },
+                { y: -200, scale: 0.3, duration: 0.2, ease: "power1.out" },
+              ],
+            }, 0);
+
+          // Wicket impact
+          strikeTl.set(".stump", { display: "none" }, 0.6)
+                  .set(".stump-broken", { display: "block" }, 0.6)
+                  .from(".stump-broken", { y: 10, scale: 0.8, duration: 0.4, ease: "back.out(2)" }, 0.6);
+
+          // OUT text reveal
+          strikeTl.set(".out-txt", { display: "block" }, 0.6)
+                  .from(".out-txt", { scale: 0, opacity: 0, rotation: -10, duration: 0.8, ease: "elastic.out(1, 0.5)" }, 0.6);
+
+          // Play Video
+          strikeTl.set(".main-video", { display: "block" }, "+=1")
+                  .from(".main-video", { opacity: 0, duration: 0.5 }, "<")
+                  .add(() => document.querySelector(".main-video").play(), "<");
+        };
+
+        tl.add(() => setTimeout(playStrikeAnimation, 3000));
+        document.querySelector(".container").addEventListener("click", playStrikeAnimation);
+      };
+    </script>
+  </body>
+</html>
