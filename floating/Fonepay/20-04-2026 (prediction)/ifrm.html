@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Fonepay Prediction Ad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Poppins", sans-serif;
+      }
+      .container {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        position: relative;
+      }
+      .layer {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .bg,
+      .main-text {
+        width: 300px;
+        height: 600px;
+        top: 0px;
+        left: 0px;
+      }
+      .bg {
+        z-index: 1;
+      }
+      .main-text {
+        z-index: 5;
+      }
+      .stroke {
+        width: 300px;
+        height: 600px;
+        top: 5px;
+        left: 0px;
+        z-index: 4;
+        mix-blend-mode: screen;
+      }
+
+      .team-logo {
+        cursor: pointer;
+        z-index: 10;
+        pointer-events: auto;
+        transform-origin: center;
+        width: 180px; /* Adjust based on asset size */
+        top: 280px;
+        filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.3));
+      }
+      .ck {
+        left: -20px;
+      }
+      .kg {
+        right: -20px;
+      }
+
+      .glow {
+        z-index: 9;
+        pointer-events: none;
+        width: 190px;
+        top: 270px;
+        mix-blend-mode: lighten;
+        opacity: 0.75;
+      }
+      .ck-glow {
+        left: -20px;
+      }
+      .kg-glow {
+        right: -20px;
+      }
+
+      .hand {
+        position: absolute;
+        z-index: 100;
+        pointer-events: none;
+        width: 40px;
+        height: auto;
+        fill: #ffffff;
+        filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.6));
+        top: 380px;
+        left: 150px;
+        opacity: 0;
+        visibility: hidden;
+        transform: rotate(-15deg);
+      }
+
+      .form-container {
+        position: absolute;
+        width: 280px;
+        top: 260px;
+        left: 10px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        visibility: hidden;
+        opacity: 0;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 25px 20px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow:
+          0 20px 40px rgba(0, 0, 0, 0.4),
+          inset 0 0 20px rgba(255, 255, 255, 0.1);
+      }
+
+      .form-title {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .input-group {
+        position: relative;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        font-family: "Poppins", sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      input:focus {
+        border-color: #ffffff;
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        border: none;
+        background: #ffffff;
+        color: #ce2027;
+        font-family: "Poppins", sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        background: #f8f8f8;
+      }
+
+      .submit-btn:active {
+        transform: translateY(0);
+      }
+
+      .success-message {
+        text-align: center;
+        padding: 20px 0;
+      }
+      .success-title {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .success-text {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="./bg.png" class="layer bg" alt="Background" />
+      <img src="./text.png" class="layer main-text" alt="Text" />
+      <img src="./stroke.png" class="layer stroke" alt="Stroke" />
+      <img src="./ck.png" class="layer team-logo ck" alt="Team CK" />
+      <img src="./ck-glow.png" class="layer glow ck-glow" alt="CK Glow" />
+      <img src="./kg.png" class="layer team-logo kg" alt="Team KG" />
+      <img src="./kg-glow.png" class="layer glow kg-glow" alt="KG Glow" />
+
+      <div class="hand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <path d="M48.294,26.119c-3.184-0.565-3.855,2.001-3.855,2.001s0.126-3.404-3.276-4.154c-2.987-0.659-3.98,2.318-3.98,2.318	s0.205-3.681-3.206-3.861c-3.131-0.165-3.501,2.845-3.501,2.845c-0.066-0.481-1.906-16.398-1.995-16.999	c-0.242-1.62-1.767-2.334-2.716-2.349c-1.225-0.019-2.573,1.235-2.554,2.616c0.004,0.339-0.039,20.824-0.057,29.256	C22.123,35.478,20.121,32.04,17,31c-3-1-5,1-5,1c6,11,9.017,21.024,18,25l-0.13-0.368c0.089,0.059,0.17,0.12,0.261,0.178	l17.704-3.404c0,0,1.626-3.228,2.482-7.616c0.871-4.467,1.087-9.023,1.036-11.186C51.273,31.264,50.976,26.595,48.294,26.119z" />
+        </svg>
+      </div>
+
+      <div class="form-container">
+        <div class="input-group">
+          <input type="text" placeholder="Your Name" id="userName" />
+        </div>
+        <div class="input-group">
+          <input type="tel" placeholder="Phone Number" id="userPhone" />
+        </div>
+        <button class="submit-btn" id="submitBtn">SUBMIT</button>
+      </div>
+    </div>
+
+    <script>
+      let selectedTeam = "";
+      let isInteractionStarted = false;
+      let mainTl;
+      let handTl;
+      let isUserHovering = false;
+
+      window.onload = () => {
+        gsap.set(".layer", { visibility: "visible" });
+
+        /** --- ENTRANCE ANIMATION --- **/
+        mainTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        mainTl
+          .from(".bg", { opacity: 0, scale: 1.1, duration: 1.2 })
+          .from(".main-text", { y: 50, opacity: 0, duration: 1 }, "-=0.8")
+          .from(".stroke", { y: 50, opacity: 0, duration: 1 }, "<")
+          .from(".ck, .ck-glow", { x: -250, rotation: -10, opacity: 0, duration: 1 }, "-=0.7")
+          .from(".kg, .kg-glow", { x: 250, rotation: 10, opacity: 0, duration: 1 }, "<")
+          .fromTo(".hand", { autoAlpha: 0, x: 0 }, { autoAlpha: 1, x: -90, duration: 1.2, ease: "sine.out" }, "-=0.3")
+          .add(() => !isInteractionStarted && startHandTutorial());
+
+        /** --- HAND TUTORIAL --- **/
+
+
+        function startHandTutorial() {
+          handTl = gsap.timeline({ repeat: -1 });
+          handTl
+            .add(() => !isUserHovering && setTeamHover(".ck", true))
+            .to(".hand", { scale: 0.85, duration: 0.3, yoyo: true, repeat: 1 })
+            .add(() => !isUserHovering && setTeamHover(".ck", false))
+            .to(".hand", { x: 70, duration: 1.8, ease: "sine.inOut" })
+            .add(() => !isUserHovering && setTeamHover(".kg", true))
+            .to(".hand", { scale: 0.85, duration: 0.3, yoyo: true, repeat: 1 })
+            .add(() => !isUserHovering && setTeamHover(".kg", false))
+            .to(".hand", { x: -90, duration: 1.8, ease: "sine.inOut" });
+        }
+
+        function setTeamHover(selector, state) {
+          const element = document.querySelector(selector);
+          const glow = document.querySelector(selector + "-glow");
+          if (state) {
+            gsap.to([element, glow], { scale: 1.08, duration: 0.4, overwrite: "auto" });
+            gsap.to(element, { filter: "drop-shadow(0 15px 25px rgba(0,0,0,0.5))", duration: 0.4, overwrite: "auto" });
+          } else {
+            gsap.to([element, glow], { scale: 1, duration: 0.4, overwrite: "auto" });
+            gsap.to(element, { filter: "drop-shadow(0 10px 15px rgba(0,0,0,0.3))", duration: 0.4, overwrite: "auto" });
+          }
+        }
+
+        /** --- AMBIENT FLOATING --- **/
+        gsap.to(".team-logo, .glow", {
+          y: "-=10",
+          duration: 2,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          stagger: 0.2,
+        });
+
+        /** --- HOVER & CLICK INTERACTION --- **/
+        const teams = [".ck", ".kg"];
+        teams.forEach((selector) => {
+          const element = document.querySelector(selector);
+
+          element.addEventListener("mouseenter", () => {
+            isUserHovering = true;
+            setTeamHover(selector, true);
+          });
+
+          element.addEventListener("mouseleave", () => {
+            isUserHovering = false;
+            setTeamHover(selector, false);
+          });
+
+          element.addEventListener("click", () => {
+            if (isInteractionStarted) return;
+            isInteractionStarted = true;
+
+            selectedTeam = selector === ".ck" ? "CK" : "KG";
+            const otherLogo = selector === ".ck" ? ".kg" : ".ck";
+            const currentGlow = selector + "-glow";
+            const otherGlow = (selector === ".ck" ? ".kg" : ".ck") + "-glow";
+
+            // Disable further clicks and cleanup animations
+            gsap.set(".team-logo", { pointerEvents: "none" });
+            if (mainTl) mainTl.kill();
+            if (handTl) handTl.kill();
+            gsap.to(".hand", { opacity: 0, scale: 0.5, duration: 0.3 });
+
+            const transitionTl = gsap.timeline();
+
+            // Phase 1: Hide others
+            transitionTl.to([otherLogo, otherGlow, ".main-text", ".stroke"], {
+              opacity: 0,
+              y: -20,
+              duration: 0.5,
+              ease: "power2.in",
+            });
+
+            // Phase 2: Move selected to top
+            transitionTl.to(
+              [selector, currentGlow],
+              {
+                top: 40,
+                left: 60,
+                width: 180,
+                duration: 0.8,
+                ease: "expo.inOut",
+              },
+              "-=0.2",
+            );
+
+            // Phase 3: Show form
+            transitionTl.add(() => {
+              gsap.set(".form-container", { visibility: "visible" });
+              gsap.fromTo(".form-container", { y: 50, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.2)" });
+            }, "-=0.3");
+          });
+        });
+
+        /** --- FORM SUBMISSION --- **/
+        const submitBtn = document.getElementById("submitBtn");
+        submitBtn.addEventListener("click", () => {
+          const name = document.getElementById("userName").value.trim();
+          const phone = document.getElementById("userPhone").value.trim();
+
+          if (name && phone) {
+            handleSuccess(name, phone, selectedTeam);
+          } else {
+            // Shake animation for error
+            gsap.to(".form-container", { x: 10, duration: 0.1, repeat: 5, yoyo: true, ease: "none" });
+          }
+        });
+
+        /** --- FORM SUBMISSION HANDLER --- **/
+        // Use this function to connect to your API
+        function handleSuccess(name, phone, team) {
+          console.log("Lead Captured:", { name, phone, team });
+
+          /*
+          fetch('API_URL', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone, team })
+          });
+          */
+
+          gsap.to(".form-container > *", {
+            opacity: 0,
+            y: -10,
+            stagger: 0.1,
+            duration: 0.4,
+            onComplete: () => {
+              const form = document.querySelector(".form-container");
+              form.innerHTML = `
+                <div class="success-message">
+                  <h2 class="success-title">THANK YOU!</h2>
+                  <p class="success-text">Your prediction for <strong>${team}</strong> has been recorded.</p>
+                </div>
+              `;
+              gsap.fromTo(".success-message", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.6 });
+            },
+          });
+        }
+      };
+    </script>
+  </body>
+</html>
