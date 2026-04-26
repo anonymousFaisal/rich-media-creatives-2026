@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Takeover Ad</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { height: 100vh; width: 100vw; overflow: hidden; background: transparent; }
+      .container { height: 100vh; width: 100vw; overflow: hidden; position: relative; }
+
+      .asset { position: absolute; pointer-events: none; transform-origin: center; visibility: hidden; opacity: 0; }
+      .bg-asset { top: 0; left: 0; width: 100%; height: 100%; object-fit: fill; z-index: 1; }
+
+      /* Desktop Layout Defaults */
+      #bg-desktop { display: block; }
+      #bg-mobile { display: none; }
+      
+      #logo { top: 5%; left: 3%; width: 18%; z-index: 2; }
+      #badge { top: 5%; right: 3%; width: 12%; z-index: 2; }
+      #title { top: 35%; left: 10%; width: 30%; z-index: 3; }
+      #product { top: 56%; left: 56%; width: 19%; transform: translate(-50%, -50%); z-index: 4; }
+      
+      #icon-1 { top: 20%; right: 20%; width: 10%; z-index: 5; }
+      #icon-2 { top: 20%; right: 10%; width: 10%; z-index: 5; }
+      #icon-3 { top: 35%; right: 20%; width: 10%; z-index: 5; }
+      #icon-4 { top: 35%; right: 10%; width: 10%; z-index: 5; }
+      #icon-5 { top: 50%; right: 20%; width: 10%; z-index: 5; }
+      #icon-6 { top: 50%; right: 10%; width: 10%; z-index: 5; }
+      #icon-7 { top: 65%; right: 20%; width: 10%; z-index: 5; }
+      #icon-8 { top: 65%; right: 10%; width: 10%; z-index: 5; }
+      
+      #footer-desktop { bottom: 0; left: 0; width: 100%; z-index: 6; display: block; }
+      #footer-mobile { display: none; }
+
+      /* Mobile Layout */
+      @media (max-width: 768px) {
+        #bg-desktop { display: none; }
+        #bg-mobile { display: block; }
+
+        #logo { top: 5%; left: 5%; width: 30%; }
+        #badge { top: 2%; right: 10%; width: 25%; }
+        #title { top: 12%; left: 50%; width: 60%; transform: translateX(-50%); }
+        #product { top: 30%; left: 53%; width: 40%; transform: translate(-50%, -50%); }
+        
+        #icon-1 { top: 63%; left: 3%; width: 23%; }
+        #icon-2 { top: 63%; left: 27%; width: 23%; }
+        #icon-3 { top: 63%; left: 51%; width: 23%; }
+        #icon-4 { top: 63%; left: 75%; width: 23%; }
+        #icon-5 { top: 73%; left: 3%; width: 23%; }
+        #icon-6 { top: 73%; left: 27%; width: 23%; }
+        #icon-7 { top: 73%; left: 51%; width: 23%; }
+        #icon-8 { top: 73%; left: 75%; width: 23%; }
+        
+        #footer-desktop { display: none; }
+        #footer-mobile { bottom: 100px; top: auto; left: 0; width: 100%; z-index: 6; display: block; }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Unique backgrounds -->
+      <img src="dektop-bg.png" alt="Background Desktop" class="asset bg-asset" id="bg-desktop" />
+      <img src="mobile-bg.png" alt="Background Mobile" class="asset bg-asset" id="bg-mobile" />
+
+      <!-- Shared Assets -->
+      <img src="heron-logo.png" alt="Logo" class="asset" id="logo" />
+      <img src="top-title.png" alt="Badge" class="asset" id="badge" />
+      <img src="Heron-smart-title.png" alt="Title" class="asset" id="title" />
+      <img src="Product.png" alt="Product" class="asset" id="product" />
+      
+      <img src="Icon 1.png" alt="Icon 1" class="asset" id="icon-1" />
+      <img src="Icon 2.png" alt="Icon 2" class="asset" id="icon-2" />
+      <img src="Icon 3.png" alt="Icon 3" class="asset" id="icon-3" />
+      <img src="Icon 4.png" alt="Icon 4" class="asset" id="icon-4" />
+      <img src="Icon 5.png" alt="Icon 5" class="asset" id="icon-5" />
+      <img src="Icon 6.png" alt="Icon 6" class="asset" id="icon-6" />
+      <img src="Icon 7.png" alt="Icon 7" class="asset" id="icon-7" />
+      <img src="Icon 8.png" alt="Icon 8" class="asset" id="icon-8" />
+
+      <!-- Unique Footers -->
+      <img src="Footer.png" alt="Footer Desktop" class="asset" id="footer-desktop" />
+      <img src="Phone Footer.png" alt="Footer Mobile" class="asset" id="footer-mobile" />
+    </div>
+
+    <script>
+      function init() {
+        // Targets
+        const product = "#product";
+        const title = "#title";
+        const logo = "#logo";
+        const badge = "#badge";
+        const icons = "[id^='icon-']";
+        const footers = "#footer-desktop, #footer-mobile";
+        const bgs = "#bg-desktop, #bg-mobile";
+
+        const tl = gsap.timeline({
+          onComplete: () => startIdleAnimations(product, badge, icons)
+        });
+
+        // Set initial states
+        gsap.set([product, title, logo, badge, icons, footers, bgs], { visibility: "visible", opacity: 0 });
+        gsap.set(icons, { transformOrigin: "center" });
+
+        // 1. Product Elastic Reveal
+        tl.fromTo(product, 
+          { scale: 0.2, y: 150, rotation: -15, opacity: 0 },
+          { opacity: 1, scale: 1, y: 0, rotation: 0, duration: 1.8, ease: "elastic.out(1, 0.5)" }
+        );
+
+        // 2. Background Fade (active one only)
+        tl.to(bgs, { opacity: 1, duration: 1, ease: "power2.inOut" }, "-=1.2");
+
+        // 3. Title Zoom & Blur Reveal
+        tl.fromTo(title, 
+          { scale: 1.3, filter: "blur(15px)", opacity: 0 },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1, ease: "power3.out" },
+          "-=0.8"
+        );
+
+        // 4. Logo & Badge Back Reveal
+        tl.fromTo(logo, 
+          { x: -100, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.8, ease: "back.out(1.7)" },
+          "-=0.6"
+        );
+        tl.fromTo(badge, 
+          { x: 100, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.8, ease: "back.out(1.7)" },
+          "<"
+        );
+
+        // 5. Icons Randomized Pop Reveal
+        tl.fromTo(icons, 
+          { scale: 0, rotation: 45, opacity: 0 },
+          { 
+            scale: 1, 
+            rotation: 0, 
+            opacity: 1, 
+            duration: 0.6, 
+            stagger: { each: 0.08, from: "random" }, 
+            ease: "back.out(2)" 
+          },
+          "-=0.4"
+        );
+
+        // 6. Footer Slide Reveal
+        tl.fromTo(footers, 
+          { y: 50, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" },
+          "-=0.4"
+        );
+      }
+
+      function startIdleAnimations(product, badge, icons) {
+        // Floating product
+        gsap.to(product, {
+          y: "-=10",
+          rotation: 2,
+          duration: 2.5,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        });
+
+        // Floating icons with random offsets
+        gsap.utils.toArray(icons).forEach((icon, i) => {
+          gsap.to(icon, {
+            y: `+=${5 + Math.random() * 5}`,
+            duration: 2 + Math.random() * 2,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+            delay: Math.random() * 2
+          });
+        });
+
+        // Periodic random icon pop
+        setInterval(() => {
+          const iconList = gsap.utils.toArray(icons);
+          const randomIcon = iconList[Math.floor(Math.random() * iconList.length)];
+          gsap.to(randomIcon, {
+            scale: 1.15,
+            duration: 0.4,
+            yoyo: true,
+            repeat: 1,
+            ease: "back.out(2.5)"
+          });
+        }, 3000);
+      }
+
+      window.onload = init;
+    </script>
+  </body>
+</html>
+
