@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Takeover Ad</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: transparent;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+      }
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        opacity: 0;
+      }
+      .hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      
+      .desktop-only { display: block; }
+      .mobile-only { display: none; }
+
+      @media (max-width: 768px) {
+        .desktop-only { display: none; }
+        .mobile-only { display: block; }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://www.google.com"; // Change this to your landing page URL
+    </script>
+  </head>
+  <body>
+    <!-- Clickable Container -->
+    <div class="container" onclick="window.open(clickTag, '_blank')">
+      <!-- Desktop Content -->
+      <div class="desktop-only">
+        <video id="vid-desktop" class="asset" muted autoplay playsinline>
+          <source src="desktop_high_quality.mp4" type="video/mp4" />
+        </video>
+        <img id="img-desktop" src="desktop.png" class="asset" />
+      </div>
+
+      <!-- Mobile Content -->
+      <div class="mobile-only">
+        <video id="vid-mobile" class="asset" muted autoplay playsinline>
+          <source src="phone.mp4" type="video/mp4" />
+        </video>
+        <img id="img-mobile" src="phone.png" class="asset" />
+      </div>
+    </div>
+
+    <script>
+      function setupVideoSwap(vidId, imgId) {
+        const vid = document.getElementById(vidId);
+        const img = document.getElementById(imgId);
+        
+        if (!vid || !img) return;
+
+        vid.addEventListener('ended', () => {
+          gsap.to(vid, { opacity: 0, duration: 0.8, ease: "power2.inOut" });
+          gsap.to(img, { opacity: 1, duration: 1, ease: "power2.out" });
+        });
+      }
+
+      window.onload = () => {
+        // Fade in initial video
+        gsap.to("video.asset", { opacity: 1, duration: 1, ease: "power1.in" });
+        
+        setupVideoSwap('vid-desktop', 'img-desktop');
+        setupVideoSwap('vid-mobile', 'img-mobile');
+      };
+    </script>
+  </body>
+</html>
