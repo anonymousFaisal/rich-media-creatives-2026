@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Takeover Ad</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: transparent;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-family: "Outfit", sans-serif;
+      }
+
+      /* Asset Layering */
+      .asset {
+        position: absolute;
+      }
+
+      #hot-bg {
+        width: 100%;
+        top: 50%;
+        left: 0;
+        z-index: 2;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #cold-bg {
+        width: 100%;
+        top: 50%;
+        left: 0;
+        z-index: 1;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #ac-off {
+        width: 100%;
+        top: 5%;
+        z-index: 11;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #ac-on {
+        width: 100%;
+        top: 5%;
+        z-index: 10;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #ac-wind {
+        width: 100%;
+        top: 5%;
+        z-index: 3;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* Characters at the BOTTOM */
+      #hot-char {
+        width: 100%;
+        top: 50%;
+        left: 0;
+        z-index: 6;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #cold-char {
+        width: 100%;
+        top: 50%;
+        left: 0;
+        z-index: 5;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* Text Elements */
+      #main-text {
+        width: 100%;
+        top: 50%;
+        left: 0;
+        z-index: 30;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #final-text {
+        width: 100%;
+        top: 50%;
+        left: 0;
+        z-index: 29;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      #cta-btn {
+        width: 50%;
+        top: 70%;
+        right: 5%;
+        visibility: hidden;
+        z-index: 40;
+        opacity: 0;
+      }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Backgrounds -->
+      <img id="hot-bg" src="hot-bg.png" class="asset" />
+      <img id="cold-bg" src="cold-bg.png" class="asset" />
+
+      <!-- Characters -->
+      <img id="hot-char" src="hot-character.png" class="asset" />
+      <img id="cold-char" src="cold-character.png" class="asset" />
+
+      <!-- AC Parts -->
+      <img id="ac-off" src="ac-off.png" class="asset" />
+      <img id="ac-on" src="ac-on.png" class="asset" />
+      <img id="ac-wind" src="ac-wind.png" class="asset" />
+
+      <!-- UI Elements -->
+      <img id="main-text" src="text.png" class="asset" />
+      <img id="final-text" src="final-text.png" class="asset" />
+      <img id="cta-btn" src="button.png" class="asset" />
+    </div>
+
+    <script>
+      let idleTween = null;
+      let voiceDetected = false;
+
+      // ENTRANCE
+      function init() {
+        const entrance = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+        entrance
+          .fromTo("#ac-off", { autoAlpha: 1, yPercent: -100 }, { yPercent: 0, duration: 0.8 }) // AC slides down
+          .fromTo("#hot-bg", { autoAlpha: 1, xPercent: 100 }, { xPercent: 0, duration: 1 }, "-=0.3") // BG slides right
+          .fromTo("#hot-char", { autoAlpha: 1, xPercent: 100 }, { xPercent: 0, duration: 0.8 }, "-=0.5") // Char slides right
+          .fromTo("#cta-btn", { autoAlpha: 1, scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.7)" }) // CTA pops in
+          .call(() => startIdle());
+      }
+
+      // IDLE - CTA pulse
+      function startIdle() {
+        idleTween = gsap.to("#cta-btn", { scale: 1.08, duration: 0.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        document.getElementById("cta-btn").addEventListener("click", onCtaClick);
+      }
+
+      // CTA CLICK → Voice prompt
+      function onCtaClick() {
+        if (idleTween) idleTween.kill();
+
+        // Request explicit microphone permission for iOS compatibility
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          navigator.mediaDevices
+            .getUserMedia({ audio: true })
+            .then(function (stream) {
+              // Permission granted, stop the temporary stream
+              stream.getTracks().forEach((track) => track.stop());
+              startVoicePrompt(true);
+            })
+            .catch(function (err) {
+              console.warn("Microphone permission denied or error:", err);
+              // Proceed with animation but DO NOT trigger SpeechRecognition to avoid double-prompting
+              startVoicePrompt(false);
+            });
+        } else {
+          startVoicePrompt(true);
+        }
+      }
+
+      function startVoicePrompt(shouldListen) {
+        const promptTl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+        promptTl
+          .to("#cta-btn", { autoAlpha: 0, scale: 0.5, duration: 0.3 }) // CTA out
+          .set("#main-text", { autoAlpha: 1, scale: 0 })
+          .to("#main-text", { scale: 1, duration: 0.5, ease: "back.out(1.7)" }) // Main text in
+          .call(() => {
+            gsap.to("#main-text", { rotation: 3, duration: 0.8, repeat: -1, yoyo: true, ease: "sine.inOut" }); // Idle rotate
+          })
+          .call(() => {
+            if (shouldListen) {
+              toggleListening(); // Start voice if permitted
+            } else {
+              // Fallback: If microphone was denied, allow them to just tap the text to turn it on!
+              document.getElementById("main-text").style.cursor = "pointer";
+              document.getElementById("main-text").addEventListener("click", () => handleVoiceCommand("ON"));
+            }
+          }); // Start voice
+      }
+
+      // VOICE RECOGNITION
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+      let isListening = false;
+
+      if (recognition) {
+        recognition.lang = "bn-BD";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const text = transcript.toLowerCase();
+
+          // Log the heard speech for debugging (this is totally safe and local to the browser)
+          console.log("🗣️ Heard:", text);
+
+          const hasOn = text.includes("on") || text.includes("চালু") || text.includes("ac") || text.includes("এসি") || text.includes("অন");
+
+          if (hasOn) handleVoiceCommand("ON");
+        };
+
+        recognition.onend = () => {
+          if (isListening) recognition.start();
+        };
+      }
+
+      function toggleListening() {
+        if (!recognition) return;
+        if (isListening) {
+          isListening = false;
+          recognition.stop();
+        } else {
+          isListening = true;
+          recognition.start();
+        }
+      }
+
+      // COLD TRANSITION (triggered by voice "ON")
+      function handleVoiceCommand(command) {
+        if (voiceDetected) return;
+
+        if (command === "ON") {
+          voiceDetected = true;
+          isListening = false;
+          if (recognition) recognition.stop();
+          gsap.killTweensOf("#main-text");
+
+          const coldTl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+          coldTl
+            .set("#cold-bg", { autoAlpha: 1 }) // Pre-reveal cold bg
+            .to("#main-text", { autoAlpha: 0, scale: 0.5, duration: 0.3 }) // Main text out
+            .set("#ac-on", { autoAlpha: 1 })
+            .to("#ac-off", { autoAlpha: 0, duration: 0.4 }) // AC swap
+            .set("#ac-wind", { autoAlpha: 1, opacity: 0.5, clipPath: "inset(0 0 100% 0)" })
+            .to("#ac-wind", { clipPath: "inset(0 0 0% 0)", duration: 1, ease: "power1.inOut" }) // Wind reveals
+            .to("#hot-bg", { autoAlpha: 0, duration: 0.8 }, "-=0.5") // Hot bg fades
+            .to("#hot-char", { autoAlpha: 0, duration: 0.6 }, "-=0.8") // Hot char fades
+            .fromTo("#cold-char", { autoAlpha: 1, xPercent: -100 }, { xPercent: 0, duration: 0.8 }, "-=0.4") // Cold char slides left
+            .fromTo("#final-text", { autoAlpha: 1, scale: 0 }, { scale: 1, duration: 0.6, ease: "back.out(2)" }) // Final text bounces
+            .call(() => {
+              gsap.to("#final-text", { scale: 1.05, duration: 1, repeat: -1, yoyo: true, ease: "sine.inOut" }); // Final idle
+            });
+        }
+      }
+
+      window.onload = init;
+    </script>
+  </body>
+</html>
