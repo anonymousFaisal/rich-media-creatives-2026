@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Ridwanul Azim" />
+    <title>Takeover Ad</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+      }
+      .video,
+      .video_mobile {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: fill;
+        animation: opacityAnim 1s ease-in-out;
+      }
+
+      @keyframes opacityAnim {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .video_mobile {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .video {
+          display: none;
+        }
+        .video_mobile {
+          width: 100vw;
+          height: auto;
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <video class="video" id="desktop-video" autoplay muted playsinline preload="auto">
+        <source src="./desktop.mp4" type="video/mp4" />
+      </video>
+
+      <video class="video_mobile" id="mobile-video" autoplay muted playsinline preload="auto">
+        <source src="./phone takeover.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </body>
+</html>
