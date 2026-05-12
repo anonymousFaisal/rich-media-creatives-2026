@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Nahid Hasan" />
+    <title>Banner Ad - 300x250</title>
+    <!-- GSAP for animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #fff;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+
+      /* General absolute asset behavior */
+      .asset {
+        position: absolute;
+        pointer-events: none;
+      }
+
+      /* Full Bleed assets (600x500 source assets) */
+      .full-bleed {
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+      }
+
+
+      #bg-dark {
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        visibility: visible;
+        z-index: 2;
+        opacity: 0;
+      }
+
+      #bg-bright {
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        visibility: visible;
+        z-index: 1;
+      }
+
+      #logo {
+        width: 100px;
+        height: auto;
+        top: 10px;
+        left: 10px;
+        z-index: 3;
+        visibility: hidden;
+      }
+
+
+      #choose-best {
+        top: 0;
+        left: 0;
+        width: 300px;
+        z-index: 13;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      #best-team {
+        left: 30px;
+        bottom: -10px;
+        width: 250px;
+        z-index: 40;
+        visibility: hidden;
+      }
+
+      /* Transform origin for all interactive scale targets */
+      #field-1, #field-2, #field-3, #bad-choice, #good-choice {
+        transform-origin: center center;
+      }
+
+      #field-1 {
+        width: 120px;
+        bottom: 40px;
+        left: -5px;
+        z-index: 30;
+        visibility: hidden;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      #field-2 {
+        width: 120px;
+        bottom: 40px;
+        left: 90px;
+        z-index: 30;
+        visibility: hidden;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      #field-3 {
+        width: 120px;
+        bottom: 40px;
+        left: 180px;
+        z-index: 30;
+        visibility: hidden;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      #hand {
+        width: 45px;
+        height: auto;
+        rotate: -20deg;
+        bottom: 40px;
+        left: 120px;
+        z-index: 40;
+        visibility: hidden;
+      }
+
+      #worst-head {
+        top: 50px;
+        right: -20px;
+        width: 250px;
+        z-index: 20;
+        visibility: hidden;
+      }
+
+      #best-head {
+        top: 50px;
+        right: -20px;
+        width: 250px;
+        z-index: 21;  
+        visibility: hidden;
+      }
+
+      #bad-choice {
+        width: 90px;
+        bottom: 10px;
+        left: 30px;
+        z-index: 35;
+        visibility: hidden;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      #good-choice {
+        width: 90px;
+        bottom: 10px;
+        right: 40px;
+        z-index: 35;
+        visibility: hidden;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <!-- # BANNER TYPE: gsap -->
+    <div id="banner">
+
+      <!-- ==========================================
+           TIMELINE 1 ELEMENTS
+           ========================================== -->
+      <img src="dark bg.png" id="bg-dark" class="asset" alt="Dark BG" />
+      <img src="bright bg.png" id="bg-bright" class="asset" alt="Bright BG" />
+      <img src="logo.png" id="logo" class="asset" alt="Logo" />
+
+      <!-- ==========================================
+           TIMELINE 2 ELEMENTS
+           ========================================== -->
+      <img src="choose what’s best.png" id="choose-best" class="asset" alt="Choose What's Best" />
+      <img src="field-1.png" id="field-1" class="asset" alt="Field 1" />
+      <img src="field-2.png" id="field-2" class="asset" alt="Field 2" />
+      <img src="field-3.png" id="field-3" class="asset" alt="Field 3" />
+      <img src="hand.svg" id="hand" class="asset" alt="Hand Pointer" />
+      <img src="best plan team.png" id="best-team" class="asset" alt="Best Team" />
+
+      <!-- ==========================================
+           TIMELINE 3 ELEMENTS
+           ========================================== -->
+      <img src="worst plan head.png" id="worst-head" class="asset" alt="Worst Plan" />
+      <img src="best plan head.png" id="best-head" class="asset" alt="Best Plan" />
+      <img src="bad choice.png" id="bad-choice" class="asset" alt="Bad Choice" />
+      <img src="good choice.png" id="good-choice" class="asset" alt="Good Choice" />
+
+    </div>
+
+    <script>
+      /**
+       * # BANNER SIZE: 300x250
+       * # BANNER TYPE: gsap
+       */
+      window.onload = () => {
+
+        // ─── Element refs ───────────────────────────────────────────────
+        const bgDark     = document.getElementById('bg-dark');
+        const bgBright   = document.getElementById('bg-bright');
+        const logo       = document.getElementById('logo');
+        const chooseBest = document.getElementById('choose-best');
+        const field1     = document.getElementById('field-1');
+        const field2     = document.getElementById('field-2');
+        const field3     = document.getElementById('field-3');
+        const hand       = document.getElementById('hand');
+        const bestTeam   = document.getElementById('best-team');
+        const worstHead  = document.getElementById('worst-head');
+        const bestHead   = document.getElementById('best-head');
+        const badChoice  = document.getElementById('bad-choice');
+        const goodChoice = document.getElementById('good-choice');
+
+        // ─── Positions ──────────────────────────────────────────────────
+        const FIELD_W  = 120;
+        const f1Left   = -5;
+        const f2Left   = 90;
+        const f3Left   = 180;
+        const f2Bottom = 40;
+
+        // Hand hover positions centered above each field
+        const fieldEls       = [field1, field2, field3];
+        const fieldLefts     = [f1Left, f2Left, f3Left];
+        const handPositions  = fieldLefts.map(l => ({ left: l + FIELD_W / 2 - 22, bottom: 52 }));
+        const choiceEls      = [badChoice, goodChoice];
+        // Choice hand positions (bad-choice left≈30 w≈90, good-choice right≈40 → left≈170)
+        const choiceHandPos  = [
+          { left: 30  + 90 / 2 - 22, bottom: 52 },
+          { left: 300 - 40 - 90 / 2 - 22, bottom: 52 },
+        ];
+
+        let handLoopTimer    = null;
+        let handLoopIdx      = 0;
+        let handLoopTargets  = null; // array of positions for current loop
+        let handLoopActive   = false;
+        let currentHoverIdx  = -1;   // which element user is hovering (-1 = none)
+        let interactable     = false; // fields clickable?
+        let choicesActive    = false;
+
+        // ─── Set logo off-screen to the left before any animation ───────
+        gsap.set(logo, { x: -140, autoAlpha: 0 });
+
+        // ─── MAIN TIMELINE ───────────────────────────────────────────────
+        const tl = gsap.timeline();
+
+        // STEP 1 — Bright bg is visible from the start. Hold for 0.5s.
+        tl.to({}, { duration: 0.5 })
+
+        // STEP 2 — Logo slides in from the left
+          .to(logo, { duration: 0.6, x: 0, autoAlpha: 1, ease: 'power2.out' })
+
+        // STEP 3 — Fields slide in AND dark bg fades in over the bright bg at the same moment
+          .set(fieldEls, { visibility: 'visible', opacity: 0 }, '+=0.2')
+          .to(bgDark,  { duration: 0.55, opacity: 1, ease: 'power1.inOut' }, '<')
+          .fromTo(field1, { x: -120, opacity: 0 }, { duration: 0.55, x: 0, autoAlpha: 1, ease: 'power2.out' }, '<')
+          .fromTo(field3, { x:  120, opacity: 0 }, { duration: 0.55, x: 0, autoAlpha: 1, ease: 'power2.out' }, '<')
+          .fromTo(field2, { y:   70, opacity: 0 }, { duration: 0.55, y: 0, autoAlpha: 1, ease: 'power2.out' }, '<0.1')
+
+        // STEP 4 — Reveal "Choose What's Best" with scale reveal
+          .fromTo(chooseBest, { scale: 0.4, autoAlpha: 0 }, { duration: 0.5, scale: 1, autoAlpha: 1, ease: 'back.out(1.5)' }, '+=0.2')
+
+        // STEP 5 — Reveal hand, then start loop
+          .to(hand, { duration: 0.4, autoAlpha: 1 }, '+=0.15')
+          .call(() => {
+            interactable = true;
+            startHandLoop(handPositions, fieldEls);
+            addFieldHover();
+            addFieldClick();
+          });
+
+        // ─── Hand loop (generic, works for fields and choices) ───────────
+        function startHandLoop(positions, elements) {
+          handLoopActive  = true;
+          handLoopIdx     = 0;
+          handLoopTargets = { positions, elements };
+          loopStep();
+        }
+
+        function loopStep() {
+          if (!handLoopActive) return;
+          const { positions, elements } = handLoopTargets;
+          const pos = positions[handLoopIdx % positions.length];
+          const el  = elements[handLoopIdx % elements.length];
+
+          // Scale up the element the hand is visiting (loop-driven)
+          scaleLoopTarget(el, elements);
+
+          gsap.to(hand, {
+            duration: 0.5,
+            left: pos.left,
+            bottom: pos.bottom,
+            ease: 'power1.inOut',
+            onComplete: () => {
+              // Subtle hand idle bounce when landing on elements
+              gsap.to(hand, { duration: 0.15, y: -5, ease: 'power1.out', yoyo: true, repeat: 1 });
+              handLoopTimer = setTimeout(() => {
+                handLoopIdx++;
+                loopStep();
+              }, 420);
+            }
+          });
+        }
+
+        function scaleLoopTarget(activeEl, allEls) {
+          allEls.forEach(el => {
+            // Don't override user's active hover
+            if (el === allEls[currentHoverIdx]) return;
+            gsap.to(el, { duration: 0.18, scale: el === activeEl ? 1.08 : 1, ease: 'power1.out' });
+          });
+        }
+
+        function stopHandLoop() {
+          handLoopActive = false;
+          clearTimeout(handLoopTimer);
+          gsap.killTweensOf(hand);
+        }
+
+        // ─── Field hover (priority over loop scale) ──────────────────────
+        function addFieldHover() {
+          fieldEls.forEach((f, i) => {
+            f.addEventListener('mouseenter', () => {
+              if (!interactable || choicesActive) return;
+              currentHoverIdx = i;
+              // Scale up hovered, reset others immediately
+              fieldEls.forEach((el, j) => gsap.to(el, { duration: 0.18, scale: j === i ? 1.08 : 1 }));
+            });
+            f.addEventListener('mouseleave', () => {
+              if (!interactable || choicesActive) return;
+              currentHoverIdx = -1;
+              gsap.to(f, { duration: 0.18, scale: 1 });
+            });
+          });
+        }
+
+        // ─── Field click ─────────────────────────────────────────────────
+        function addFieldClick() {
+          fieldEls.forEach(f => {
+            f.addEventListener('click', () => onFieldClick(f));
+          });
+        }
+
+        function onFieldClick(clicked) {
+          if (!interactable) return;
+          interactable    = false;
+          currentHoverIdx = -1;
+          stopHandLoop();
+
+          const others = fieldEls.filter(f => f !== clicked);
+
+          // Stagger-dismiss other fields and scale-out chooseBest header
+          gsap.to(others, { duration: 0.4, autoAlpha: 0, stagger: 0.07 });
+          gsap.to([chooseBest, hand], { duration: 0.35, autoAlpha: 0, scale: 0.7 });
+          
+          // Reset pointer events for dismissed fields
+          gsap.set(others, { pointerEvents: 'none', cursor: 'default' });
+
+          // Smooth elastic slide-to-center for clicked field
+          gsap.to(clicked, {
+            duration: 1.0,
+            left: f2Left,
+            bottom: f2Bottom,
+            scale: 1.5,
+            ease: 'back.out(1.2)',
+            delay: 0.15,
+            onComplete: () => {
+              // Slide bestTeam layout in from right
+              gsap.fromTo(bestTeam, { x: 30, autoAlpha: 0 }, { duration: 0.6, x: 0, autoAlpha: 1, ease: 'power2.out' });
+
+              // 1s hold, then fade everything out and show choices
+              gsap.timeline({ delay: 1.0 })
+                .to([clicked, bestTeam], { duration: 0.4, autoAlpha: 0 })
+                .call(() => showChoices());
+            }
+          });
+        }
+
+        // ─── TIMELINE 3: Show choices ────────────────────────────────────
+         function showChoices() {
+           choicesActive = true;
+
+           // Reveal choose-best again with scale reveal
+           gsap.fromTo(chooseBest, { scale: 0.4, autoAlpha: 0 }, { duration: 0.5, scale: 1, autoAlpha: 1, ease: 'back.out(1.5)' });
+
+           // Slide in and scale reveal choices
+           gsap.set([badChoice, goodChoice], { visibility: 'visible', opacity: 0 });
+           gsap.fromTo(badChoice,  { x: -90, scale: 0.5, opacity: 0 }, { duration: 0.5, x: 0, scale: 1, autoAlpha: 1, ease: 'back.out(1.5)' });
+           gsap.fromTo(goodChoice, { x:  90, scale: 0.5, opacity: 0 }, { duration: 0.5, x: 0, scale: 1, autoAlpha: 1, ease: 'back.out(1.5)' });
+
+          // Slide hand in and start loop over choices
+          gsap.to(hand, { duration: 1, autoAlpha: 1, delay: 0.5 });
+          gsap.delayedCall(0.5, () => {
+            startHandLoop(choiceHandPos, choiceEls);
+            addChoiceInteraction();
+          });
+        }
+
+        // ─── Choice hover & click ────────────────────────────────────────
+        function addChoiceInteraction() {
+          choiceEls.forEach((c, i) => {
+            c.addEventListener('mouseenter', () => {
+              if (!choicesActive) return;
+              currentHoverIdx = i;
+              choiceEls.forEach((el, j) => gsap.to(el, { duration: 0.18, scale: j === i ? 1.08 : 1 }));
+            });
+            c.addEventListener('mouseleave', () => {
+              if (!choicesActive) return;
+              currentHoverIdx = -1;
+              gsap.to(c, { duration: 0.18, scale: 1 });
+            });
+          });
+
+          // Bad choice → worst plan (good choice, chooseBest, and hand disappear)
+          badChoice.addEventListener('click', () => {
+            choicesActive = false;
+            stopHandLoop();
+            gsap.to([goodChoice, chooseBest, hand], { duration: 0.35, autoAlpha: 0 });
+            
+            // Slide worstHead in from right
+            gsap.fromTo(worstHead, { x: 30, autoAlpha: 0 }, { duration: 0.6, x: 0, autoAlpha: 1, ease: 'power2.out', delay: 0.3 });
+
+            // Extra progression: transition to the best plan automatically
+            gsap.timeline({ delay: 2.2 })
+              // 1. Bad choice and worst head disappear
+              .to([badChoice, worstHead], { duration: 0.4, autoAlpha: 0, ease: 'power2.inOut' })
+              // 2. Prepare goodChoice to slide from right to left
+              .set(goodChoice, { left: 'auto', right: 40, x: 90, scale: 1 })
+              // 3. Slide good choice from right to bad choice's position (left: 20) and show best head
+              .to(goodChoice, { duration: 0.55, x: 0, left: 20, scale: 1.3, right: 'auto', autoAlpha: 1, ease: 'power2.inOut', delay: 0.1 })
+              // Slide bestHead in from right
+              .fromTo(bestHead, { x: 30, autoAlpha: 0 }, { duration: 0.5, x: 0, autoAlpha: 1, ease: 'power2.out' }, '<0.1');
+          }, { once: true });
+
+          // Good choice → slides to bad-choice position, best plan
+          goodChoice.addEventListener('click', () => {
+            choicesActive = false;
+            stopHandLoop();
+            gsap.to([badChoice, chooseBest, hand], { duration: 0.3, autoAlpha: 0 });
+            gsap.to(goodChoice, {
+              duration: 0.55,
+              left: 20,
+              scale: 1.3,
+              right: 'auto',
+              ease: 'power2.inOut',
+              delay: 0.1,
+              // Slide bestHead in from right
+              onComplete: () => gsap.fromTo(bestHead, { x: 30, autoAlpha: 0 }, { duration: 0.5, x: 0, autoAlpha: 1, ease: 'power2.out' })
+            });
+          }, { once: true });
+        }
+
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Nahid Hasan" />
+    <title>ClearMen Banner Ad - 300x250</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px;
+        height: 250px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: white;
+      }
+
+      #banner.playing {
+        cursor: default;
+      }
+
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+      }
+
+      #loop-video {
+        z-index: 1;
+      }
+
+      #hand-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-10deg);
+        width: 36px;
+        height: 36px;
+        z-index: 3;
+        pointer-events: none;
+        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+        animation: handPulse 1.2s infinite ease-in-out;
+      }
+
+      @keyframes handPulse {
+        0%   { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+        50%  { transform: translate(-50%, -50%) rotate(-20deg) scale(1.2); }
+        100% { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+      }
+
+      #main-video {
+        z-index: 4;
+        cursor: default;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <video id="loop-video" muted loop autoplay playsinline class="asset">
+        <source src="./loop portal_final.mp4" type="video/mp4" />
+      </video>
+
+      <img src="hand.svg" id="hand-icon" alt="Click Hand" />
+
+      <video id="main-video" playsinline loop class="asset" style="display: none;">
+        <source src="./video.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const loopVideo = document.getElementById("loop-video");
+        const handIcon = document.getElementById("hand-icon");
+        const mainVideo = document.getElementById("main-video");
+        let videoStarted = false;
+
+        function startMainVideo(isUserClick = false) {
+          if (!videoStarted) {
+            videoStarted = true;
+
+            clearTimeout(autoStartTimer);
+
+            loopVideo.pause();
+            loopVideo.style.display = "none";
+            handIcon.style.display = "none";
+
+            mainVideo.style.display = "block";
+            mainVideo.muted = !isUserClick;
+
+            mainVideo.play().catch((error) => {
+              console.error("Error playing main video:", error);
+            });
+          }
+        }
+
+        const autoStartTimer = setTimeout(() => {
+          startMainVideo(false);
+        }, 5000);
+
+        banner.addEventListener("click", () => {
+          if (!videoStarted) {
+            startMainVideo(true);
+          } else {
+            mainVideo.muted = false;
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
