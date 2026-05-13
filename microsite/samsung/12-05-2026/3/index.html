@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Samsung TV AR • View in Place</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body, html {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #050505;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      width: 100dvw;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+    }
+    
+    /* Background Camera Feed */
+    .video-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      width: 100dvw;
+      height: 100dvh;
+      z-index: 1;
+      background: #000;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.01); /* prevent edge bleed */
+    }
+
+    /* Top Premium Banner */
+    .top-header {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      width: 90%;
+      max-width: 500px;
+    }
+    .brand-badge {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-badge span {
+      background: linear-gradient(90deg, #3a53e8, #7b5ef0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+    .instruction-text {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.95);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 5px 14px;
+      border-radius: 10px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: opacity 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    /* AR Overlay Container */
+    .ar-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+    
+    .tv-overlay-element {
+      position: absolute;
+      pointer-events: auto;
+      cursor: grab;
+      display: none;
+      transform-origin: center center;
+      will-change: transform, left, top, width, height;
+      width: 320px;
+      height: 180px;
+      left: calc(50% - 160px);
+      top: calc(40% - 90px);
+    }
+    .tv-overlay-element:active {
+      cursor: grabbing;
+    }
+
+    .tv-image-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible; /* Let scaled image overflow transparent border */
+    }
+    .tv-overlay-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      /* Scale up slightly to offset empty transparent padding inside the source asset */
+      transform: scale(1.22); 
+      will-change: transform;
+      filter: drop-shadow(0 15px 35px rgba(0,0,0,0.65));
+    }
+
+    /* Interactive Resize & Move Decorators */
+    .editing-border {
+      position: absolute;
+      inset: 0;
+      border: 2px dashed rgba(123, 94, 240, 0.95);
+      border-radius: 4px;
+      box-shadow: 0 0 15px rgba(123, 94, 240, 0.4);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      opacity: 1;
+    }
+    .tv-overlay-element.locked .editing-border {
+      opacity: 0;
+    }
+    
+    .resize-handle {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #fff;
+      border: 3px solid #7b5ef0;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      pointer-events: auto;
+      transition: transform 0.15s ease, opacity 0.25s ease;
+    }
+    .resize-handle:hover {
+      transform: scale(1.2);
+    }
+    .tv-overlay-element.locked .resize-handle {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .handle-tl { top: -12px; left: -12px; cursor: nwse-resize; }
+    .handle-tr { top: -12px; right: -12px; cursor: nesw-resize; }
+    .handle-bl { bottom: -12px; left: -12px; cursor: nesw-resize; }
+    .handle-br { bottom: -12px; right: -12px; cursor: nwse-resize; }
+
+    /* Side Fixed Scale Controls */
+    .side-scale-panel {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 15, 15, 0.75);
+      padding: 12px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: auto;
+    }
+    .side-scale-panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) translateX(30px);
+    }
+    .btn-side-scale {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-side-scale:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+    .btn-side-scale:active {
+      transform: scale(0.92);
+    }
+    .scale-divider {
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Bottom Floating Dashboard Controls (Floated up slightly to prevent phone notch/bar overlap) */
+    .bottom-dashboard {
+      position: absolute;
+      bottom: clamp(15px, 5vh, 40px); /* Safely lifted off bottom edge for all phones */
+      left: 0;
+      right: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Catalog Panel */
+    .catalog-panel {
+      width: 100%;
+      pointer-events: auto;
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+    }
+    .catalog-panel.collapsed {
+      transform: translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .catalog-title {
+      padding: 0 20px;
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.75);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Horizontally Scrollable Catalog Tray */
+    .tv-scroll-tray {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 20px 16px 20px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tv-scroll-tray::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tv-card {
+      flex: 0 0 auto;
+      width: 150px;
+      background: rgba(25, 25, 25, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+    .tv-card:hover {
+      background: rgba(40, 40, 40, 0.75);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-3px);
+    }
+    .tv-card.active {
+      background: rgba(58, 83, 232, 0.25);
+      border-color: #3a53e8;
+      box-shadow: 0 8px 25px rgba(58, 83, 232, 0.3);
+      transform: translateY(-5px);
+    }
+    .tv-card.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #3a53e8;
+    }
+
+    .tv-card-img-box {
+      width: 100%;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .tv-card-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .tv-card-info {
+      width: 100%;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .tv-card-size {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+    .tv-card-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Actions Panel beside Capture Button */
+    .capture-actions-panel {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 10px 20px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .capture-actions-panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+      position: absolute;
+    }
+
+    /* Secondary Side Action Buttons beside Capture */
+    .btn-action-side {
+      width: 125px;
+      background: rgba(20, 20, 20, 0.75);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 0;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      letter-spacing: 0.5px;
+    }
+    .btn-action-side:hover {
+      background: rgba(45, 45, 45, 0.85);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .btn-action-side.primary-glow {
+      background: linear-gradient(135deg, rgba(58, 83, 232, 0.85), rgba(123, 94, 240, 0.85));
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 20px rgba(58, 83, 232, 0.3);
+    }
+    .btn-action-side.primary-glow:hover {
+      background: linear-gradient(135deg, rgba(78, 103, 252, 0.95), rgba(143, 114, 255, 0.95));
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+    .btn-action-side:active {
+      transform: scale(0.95);
+    }
+
+    /* Premium Shutter Button */
+    .shutter-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-capture-shutter {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+      padding: 0;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+    }
+    .btn-capture-shutter-inner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease, background 0.2s ease;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .btn-capture-shutter:hover .btn-capture-shutter-inner {
+      transform: scale(0.94);
+      background: #f0f0f0;
+    }
+    .btn-capture-shutter:active {
+      transform: scale(0.94);
+    }
+
+    /* Modal Snapshot Previewer */
+    .snapshot-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .snapshot-modal-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    .snapshot-card {
+      background: #111;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.95);
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .snapshot-modal-overlay.show .snapshot-card {
+      transform: scale(1);
+    }
+    .snapshot-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .snapshot-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .btn-close-modal {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .btn-close-modal:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .snapshot-img-container {
+      width: 100%;
+      background: #000;
+      position: relative;
+      max-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .snapshot-img-container img {
+      width: 100%;
+      height: auto;
+      max-height: 60vh;
+      object-fit: contain;
+      display: block;
+    }
+    .snapshot-footer {
+      padding: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn-download {
+      flex: 1;
+      background: #3a53e8;
+      color: #fff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(58, 83, 232, 0.4);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-download:hover {
+      background: #4a63f8;
+    }
+    .btn-download:active {
+      transform: scale(0.97);
+    }
+    .btn-retake {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-retake:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Live Video Feed -->
+  <div class="video-container">
+    <video id="liveVideo" autoplay playsinline muted></video>
+  </div>
+
+  <!-- Top Informational Badge -->
+  <header class="top-header">
+    <div class="brand-badge">
+      <span>AR</span> Placement
+    </div>
+    <div id="instructionText" class="instruction-text">
+      Select a TV below to start viewing in your space
+    </div>
+  </header>
+
+  <!-- Side Fixed Sizing Sidebar Controls -->
+  <div id="sideScalePanel" class="side-scale-panel hidden">
+    <button class="btn-side-scale" id="btnSideScaleUp" aria-label="Increase Size">+</button>
+    <div class="scale-divider"></div>
+    <button class="btn-side-scale" id="btnSideScaleDown" aria-label="Decrease Size">−</button>
+    <div class="scale-divider"></div>
+    <button class="btn-side-scale" id="btnSideRotate" aria-label="Rotate TV" style="font-size: 19px; font-weight: bold;">↻</button>
+  </div>
+
+  <!-- Interactive AR Overlay Stage -->
+  <div id="arStage" class="ar-stage">
+    <div id="tvOverlay" class="tv-overlay-element">
+      <div class="tv-image-wrapper">
+        <img id="tvOverlayImage" class="tv-overlay-image" src="" alt="TV Overlay">
+        
+        <!-- Interactive bounding guide elements -->
+        <div class="editing-border"></div>
+        <div class="resize-handle handle-tl" data-dir="tl"></div>
+        <div class="resize-handle handle-tr" data-dir="tr"></div>
+        <div class="resize-handle handle-bl" data-dir="bl"></div>
+        <div class="resize-handle handle-br" data-dir="br"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Dashboard Controls -->
+  <footer class="bottom-dashboard">
+    
+    <!-- Available Predefined Catalog Tray -->
+    <div id="catalogPanel" class="catalog-panel">
+      <div id="tvScrollTray" class="tv-scroll-tray">
+        <!-- Dynamically injected JavaScript items go here -->
+      </div>
+    </div>
+
+    <!-- Actions Panel beside Capture Button -->
+    <div id="captureActionsPanel" class="capture-actions-panel hidden">
+      <button id="btnSwitchTV" class="btn-action-side">Change TV</button>
+      
+      <div class="shutter-wrapper">
+        <button id="btnCaptureShutter" class="btn-capture-shutter" aria-label="Capture Room Preview">
+          <div class="btn-capture-shutter-inner"></div>
+        </button>
+      </div>
+
+      <button id="btnToggleLockState" class="btn-action-side primary-glow">Lock Position</button>
+    </div>
+
+  </footer>
+
+  <!-- Final Snapshot Render Modal -->
+  <div id="snapshotModal" class="snapshot-modal-overlay">
+    <div class="snapshot-card">
+      <div class="snapshot-header">
+        <h3 class="snapshot-title">Your Room Preview</h3>
+        <button id="btnCloseModal" class="btn-close-modal" aria-label="Close">×</button>
+      </div>
+      <div class="snapshot-img-container">
+        <img id="renderedSnapshotImg" src="" alt="Samsung TV Room Preview">
+      </div>
+      <div class="snapshot-footer">
+        <a id="btnDownloadImg" class="btn-download" download="Samsung-TV-Room-View.jpg">
+          Save Snapshot
+        </a>
+        <button id="btnRetakeImg" class="btn-retake">Retake</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Internal Processing Hidden Canvas -->
+  <canvas id="renderCanvas" style="display: none;"></canvas>
+
+  <script>
+    // --- TV Predefined Catalog (Using customized aspect ratios that tightly match the visual screen outline to eliminate layout margins) ---
+    const PREDEFINED_TVS = [
+      {
+        id: "q8f-55",
+        name: "QLED 4K Q8F",
+        size: 55,
+        img: "./tv/Samsung 55Q8F 55 Inch QLED 4K Vision AI Smart TV.webp",
+        aspectRatio: 1.82, // Squarer bounding box hugging the product tightly
+        baseWidth: 320
+      },
+      {
+        id: "q8f-65",
+        name: "QLED 4K Q8F",
+        size: 65,
+        img: "./tv/Samsung 65Q8F 65 Inch QLED 4K Vision AI Smart TV.webp",
+        aspectRatio: 1.82,
+        baseWidth: 380
+      },
+      {
+        id: "s95c-65",
+        name: "OLED 4K S95C",
+        size: 65,
+        img: "./tv/Samsung 65S95C 65%22 OLED 4K Smart TV.webp",
+        aspectRatio: 1.82,
+        baseWidth: 380
+      },
+      {
+        id: "qn85c-75",
+        name: "Neo QLED QN85C",
+        size: 75,
+        img: "./tv/Samsung 75QN85C 75%22 Neo QLED UHD 4K Smart TV.webp",
+        aspectRatio: 1.82,
+        baseWidth: 440
+      },
+      {
+        id: "qn85c-85",
+        name: "Neo QLED 8K",
+        size: 85,
+        img: "./tv/Samsung 75QN85C 75%22 Neo QLED UHD 4K Smart TV.webp",
+        aspectRatio: 1.82,
+        baseWidth: 500
+      }
+    ];
+
+    // --- References ---
+    const video = document.getElementById("liveVideo");
+    const instructionText = document.getElementById("instructionText");
+    const tvOverlay = document.getElementById("tvOverlay");
+    const tvOverlayImage = document.getElementById("tvOverlayImage");
+    const tvScrollTray = document.getElementById("tvScrollTray");
+    const catalogPanel = document.getElementById("catalogPanel");
+    const captureActionsPanel = document.getElementById("captureActionsPanel");
+    const sideScalePanel = document.getElementById("sideScalePanel");
+    
+    const btnSwitchTV = document.getElementById("btnSwitchTV");
+    const btnCaptureShutter = document.getElementById("btnCaptureShutter");
+    const btnToggleLockState = document.getElementById("btnToggleLockState");
+    const btnSideScaleUp = document.getElementById("btnSideScaleUp");
+    const btnSideScaleDown = document.getElementById("btnSideScaleDown");
+    const btnSideRotate = document.getElementById("btnSideRotate");
+    
+    // Modal References
+    const snapshotModal = document.getElementById("snapshotModal");
+    const btnCloseModal = document.getElementById("btnCloseModal");
+    const renderedSnapshotImg = document.getElementById("renderedSnapshotImg");
+    const btnDownloadImg = document.getElementById("btnDownloadImg");
+    const btnRetakeImg = document.getElementById("btnRetakeImg");
+    const renderCanvas = document.getElementById("renderCanvas");
+
+    // --- Application State ---
+    let activeTV = null;
+    let isLocked = false;
+    let stream = null;
+
+    // Overlay geometry state
+    let overlayState = {
+      x: 0,
+      y: 0,
+      width: 320,
+      height: 180,
+      aspectRatio: 1.82,
+      rotation: 0
+    };
+
+    // Interaction trackers
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let initialOverlayX = 0;
+    let initialOverlayY = 0;
+
+    let isPinching = false;
+    let initialPinchDist = 0;
+    let initialPinchWidth = 0;
+    let initialPinchHeight = 0;
+
+    let isResizing = false;
+    let resizeDir = "";
+    let resizeStartX = 0;
+    let resizeStartY = 0;
+    let initialResizeW = 0;
+    let initialResizeH = 0;
+    let initialResizeX = 0;
+    let initialResizeY = 0;
+
+    // --- Initialize Camera ---
+    async function startCameraFeed() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = stream;
+        
+        video.onloadedmetadata = () => {
+          video.play().catch(e => console.warn("Auto-play prevented:", e));
+        };
+      } catch (err) {
+        console.error("Camera access failed:", err);
+        instructionText.innerText = "Camera access required to preview TVs in your room.";
+      }
+    }
+
+    // --- Build Dynamic Catalog ---
+    function buildCatalog() {
+      tvScrollTray.innerHTML = "";
+      PREDEFINED_TVS.forEach((tv) => {
+        const card = document.createElement("div");
+        card.className = "tv-card";
+        card.dataset.id = tv.id;
+
+        card.innerHTML = `
+          <div class="tv-card-img-box">
+            <img src="${tv.img}" alt="${tv.name}" loading="lazy" onerror="this.style.opacity='0.3'">
+          </div>
+          <div class="tv-card-info">
+            <div class="tv-card-size">${tv.size}"</div>
+            <div class="tv-card-name">${tv.name}</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => selectTV(tv, card));
+        tvScrollTray.appendChild(card);
+      });
+    }
+
+    // --- Select TV Model ---
+    function selectTV(tvItem, cardElement) {
+      activeTV = tvItem;
+      
+      // Update Selection Highlight
+      document.querySelectorAll(".tv-card").forEach(c => c.classList.remove("active"));
+      if (cardElement) {
+        cardElement.classList.add("active");
+      }
+
+      // Reset rotation state
+      overlayState.rotation = 0;
+
+      // Update Overlay Display safely
+      tvOverlayImage.src = tvItem.img;
+      overlayState.aspectRatio = tvItem.aspectRatio || 1.82;
+      
+      // Scale/position setup if not already displayed
+      if (tvOverlay.style.display !== "block") {
+        overlayState.width = tvItem.baseWidth || 350;
+        overlayState.height = overlayState.width / overlayState.aspectRatio;
+        
+        // Center dynamically
+        overlayState.x = (window.innerWidth - overlayState.width) / 2;
+        overlayState.y = (window.innerHeight - overlayState.height) / 2.2;
+        
+        tvOverlay.style.display = "block";
+      } else {
+        overlayState.height = overlayState.width / overlayState.aspectRatio;
+      }
+
+      updateOverlayTransforms();
+      unlockPlacement(); // Automatically let them edit the newly chosen TV
+
+      // Reveal side control panel & bottom capture panel
+      sideScalePanel.classList.remove("hidden");
+      captureActionsPanel.classList.remove("hidden");
+      catalogPanel.classList.add("collapsed");
+    }
+
+    // --- Apply Geometry Updates ---
+    function updateOverlayTransforms() {
+      const minWidth = 100;
+      const maxWidth = window.innerWidth * 1.5;
+      
+      if (overlayState.width < minWidth) {
+        overlayState.width = minWidth;
+        overlayState.height = overlayState.width / overlayState.aspectRatio;
+      }
+      if (overlayState.width > maxWidth) {
+        overlayState.width = maxWidth;
+        overlayState.height = overlayState.width / overlayState.aspectRatio;
+      }
+
+      tvOverlay.style.width = `${overlayState.width}px`;
+      tvOverlay.style.height = `${overlayState.height}px`;
+      tvOverlay.style.left = `${overlayState.x}px`;
+      tvOverlay.style.top = `${overlayState.y}px`;
+      tvOverlay.style.transform = `rotate(${overlayState.rotation}deg)`;
+    }
+
+    // --- Lock/Unlock Logic ---
+    function lockPlacement() {
+      isLocked = true;
+      tvOverlay.classList.add("locked");
+      
+      // Update toggle button UI
+      btnToggleLockState.innerText = "Adjust";
+      btnToggleLockState.classList.remove("primary-glow");
+      
+      // Hide sidebar sizing panel for clean snapshot context
+      sideScalePanel.classList.add("hidden");
+      
+      instructionText.innerText = "Position locked. Tap Capture to preview!";
+    }
+
+    // --- Unlock Placement ---
+    function unlockPlacement() {
+      isLocked = false;
+      tvOverlay.classList.remove("locked");
+      
+      // Update toggle button UI
+      btnToggleLockState.innerText = "Lock Position";
+      btnToggleLockState.classList.add("primary-glow");
+      
+      // Reveal side scale controls
+      if (activeTV) {
+        sideScalePanel.classList.remove("hidden");
+      }
+      
+      instructionText.innerText = "Drag to move • Pinch or use side controls to scale";
+    }
+
+    // --- Button Fast Handlers ---
+    btnToggleLockState.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isLocked) {
+        unlockPlacement();
+      } else {
+        lockPlacement();
+      }
+    });
+
+    btnSwitchTV.addEventListener("click", () => {
+      catalogPanel.classList.remove("collapsed");
+      captureActionsPanel.classList.add("hidden");
+      sideScalePanel.classList.add("hidden");
+      tvOverlay.style.display = "none";
+      activeTV = null;
+      instructionText.innerText = "Select a TV below to start viewing in your space";
+    });
+
+    btnSideScaleUp.addEventListener("click", (e) => {
+      e.stopPropagation();
+      scaleOverlayFromCenter(1.08);
+    });
+
+    btnSideScaleDown.addEventListener("click", (e) => {
+      e.stopPropagation();
+      scaleOverlayFromCenter(0.92);
+    });
+
+    btnSideRotate.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isLocked) return;
+      overlayState.rotation = (overlayState.rotation + 90) % 360;
+      updateOverlayTransforms();
+    });
+
+    function scaleOverlayFromCenter(factor) {
+      if (isLocked) return;
+      const origW = overlayState.width;
+      const origH = overlayState.height;
+      
+      overlayState.width *= factor;
+      overlayState.height = overlayState.width / overlayState.aspectRatio;
+      
+      overlayState.x -= (overlayState.width - origW) / 2;
+      overlayState.y -= (overlayState.height - origH) / 2;
+      
+      updateOverlayTransforms();
+    }
+
+    // --- Drag & Touch Interaction System ---
+    
+    // Mouse Dragging
+    tvOverlay.addEventListener("mousedown", (e) => {
+      if (isLocked || e.target.classList.contains("resize-handle")) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      initialOverlayX = overlayState.x;
+      initialOverlayY = overlayState.y;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (isDragging) {
+        overlayState.x = initialOverlayX + (e.clientX - dragStartX);
+        overlayState.y = initialOverlayY + (e.clientY - dragStartY);
+        updateOverlayTransforms();
+      } else if (isResizing) {
+        handleResizeMove(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+      isResizing = false;
+    });
+
+    // Handle Custom Handle Resizing
+    document.querySelectorAll(".resize-handle").forEach((handle) => {
+      handle.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+        if (isLocked) return;
+        isResizing = true;
+        resizeDir = handle.dataset.dir;
+        resizeStartX = e.clientX;
+        resizeStartY = e.clientY;
+        initialResizeW = overlayState.width;
+        initialResizeH = overlayState.height;
+        initialResizeX = overlayState.x;
+        initialResizeY = overlayState.y;
+      });
+      
+      handle.addEventListener("touchstart", (e) => {
+        e.stopPropagation();
+        if (isLocked) return;
+        isResizing = true;
+        resizeDir = handle.dataset.dir;
+        resizeStartX = e.touches[0].clientX;
+        resizeStartY = e.touches[0].clientY;
+        initialResizeW = overlayState.width;
+        initialResizeH = overlayState.height;
+        initialResizeX = overlayState.x;
+        initialResizeY = overlayState.y;
+      }, { passive: true });
+    });
+
+    function handleResizeMove(clientX, clientY) {
+      const dx = clientX - resizeStartX;
+      const dy = clientY - resizeStartY;
+      
+      let newW = initialResizeW;
+      
+      if (resizeDir.includes("r")) {
+        newW = initialResizeW + dx;
+      } else if (resizeDir.includes("l")) {
+        newW = initialResizeW - dx;
+      }
+
+      if (newW > 100) {
+        overlayState.width = newW;
+        overlayState.height = overlayState.width / overlayState.aspectRatio;
+
+        if (resizeDir.includes("l")) {
+          overlayState.x = initialResizeX + (initialResizeW - overlayState.width);
+        }
+        if (resizeDir.includes("t")) {
+          overlayState.y = initialResizeY + (initialResizeH - overlayState.height);
+        }
+        updateOverlayTransforms();
+      }
+    }
+
+    // Touch Support (Drag & Pinch Zoom)
+    tvOverlay.addEventListener("touchstart", (e) => {
+      if (isLocked || e.target.classList.contains("resize-handle")) return;
+      
+      if (e.touches.length === 1) {
+        isDragging = true;
+        dragStartX = e.touches[0].clientX;
+        dragStartY = e.touches[0].clientY;
+        initialOverlayX = overlayState.x;
+        initialOverlayY = overlayState.y;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        isPinching = true;
+        initialPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        initialPinchWidth = overlayState.width;
+        initialPinchHeight = overlayState.height;
+        initialOverlayX = overlayState.x;
+        initialOverlayY = overlayState.y;
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (isDragging && e.touches.length === 1) {
+        overlayState.x = initialOverlayX + (e.touches[0].clientX - dragStartX);
+        overlayState.y = initialOverlayY + (e.touches[0].clientY - dragStartY);
+        updateOverlayTransforms();
+      } else if (isPinching && e.touches.length === 2) {
+        const currentDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        
+        const scale = currentDist / initialPinchDist;
+        const targetW = initialPinchWidth * scale;
+        
+        overlayState.width = targetW;
+        overlayState.height = overlayState.width / overlayState.aspectRatio;
+        
+        overlayState.x = initialOverlayX - (overlayState.width - initialPinchWidth) / 2;
+        overlayState.y = initialOverlayY - (overlayState.height - initialPinchHeight) / 2;
+        
+        updateOverlayTransforms();
+      } else if (isResizing && e.touches.length === 1) {
+        handleResizeMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      isDragging = false;
+      isPinching = false;
+      isResizing = false;
+    });
+
+    // Mouse Wheel Over Screen Scaling
+    window.addEventListener("wheel", (e) => {
+      if (!activeTV || isLocked) return;
+      const scaleSpeed = 0.05;
+      const factor = e.deltaY < 0 ? (1 + scaleSpeed) : (1 - scaleSpeed);
+      scaleOverlayFromCenter(factor);
+    }, { passive: true });
+
+    // --- High-Fidelity Room Shutter Capture System ---
+    btnCaptureShutter.addEventListener("click", () => {
+      captureCompositeSnapshot();
+    });
+
+    function captureCompositeSnapshot() {
+      if (!activeTV) return;
+
+      if (!isLocked) lockPlacement();
+
+      let vWidth = video.videoWidth || window.innerWidth;
+      let vHeight = video.videoHeight || window.innerHeight;
+
+      // On mobile devices, the native videoWidth and videoHeight of camera streams can be landscape
+      // (e.g. 1280x720) even when the phone is held in portrait mode and the video is displayed upright.
+      // We detect this orientation mismatch and swap the dimensions so the canvas cropping matches screen layout.
+      const isScreenPortrait = window.innerHeight > window.innerWidth;
+      const isVideoLandscape = vWidth > vHeight;
+      if (isScreenPortrait && isVideoLandscape) {
+        const temp = vWidth;
+        vWidth = vHeight;
+        vHeight = temp;
+      }
+
+      renderCanvas.width = window.innerWidth * 2;
+      renderCanvas.height = window.innerHeight * 2;
+      const ctx = renderCanvas.getContext("2d");
+
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, renderCanvas.width, renderCanvas.height);
+
+      const screenAspect = window.innerWidth / window.innerHeight;
+      const videoAspect = vWidth / vHeight;
+      
+      let sX = 0, sY = 0, sW = vWidth, sH = vHeight;
+      
+      if (videoAspect > screenAspect) {
+        sW = vHeight * screenAspect;
+        sX = (vWidth - sW) / 2;
+      } else {
+        sH = vWidth / screenAspect;
+        sY = (vHeight - sH) / 2;
+      }
+
+      try {
+        ctx.drawImage(video, sX, sY, sW, sH, 0, 0, renderCanvas.width, renderCanvas.height);
+      } catch (err) {
+        console.warn("Could not copy live video frame, proceeding with black base screen setup:", err);
+      }
+
+      const scaleRatioX = renderCanvas.width / window.innerWidth;
+      const scaleRatioY = renderCanvas.height / window.innerHeight;
+
+      const tvRenderX = overlayState.x * scaleRatioX;
+      const tvRenderY = overlayState.y * scaleRatioY;
+      const tvRenderW = overlayState.width * scaleRatioX;
+      const tvRenderH = overlayState.height * scaleRatioY;
+
+      // Draw high-quality TV image directly scaling factor (1.22) to match canvas snapshot visually!
+      try {
+        ctx.save();
+        // Translate to TV center
+        const centerX = tvRenderX + tvRenderW / 2;
+        const centerY = tvRenderY + tvRenderH / 2;
+        ctx.translate(centerX, centerY);
+        if (overlayState.rotation) {
+          ctx.rotate((overlayState.rotation * Math.PI) / 180);
+        }
+        ctx.scale(1.22, 1.22); // Apply matching scale scaling to canvas output
+
+        // Calculate the object-fit: contain dimensions for the square 1:1 image inside the wide tvRender bounding box
+        const imgWidth = tvOverlayImage.naturalWidth || tvOverlayImage.width || 1;
+        const imgHeight = tvOverlayImage.naturalHeight || tvOverlayImage.height || 1;
+        const imgRatio = imgWidth / imgHeight;
+        const containerRatio = tvRenderW / tvRenderH;
+
+        let drawW = tvRenderW;
+        let drawH = tvRenderH;
+
+        if (imgRatio > containerRatio) {
+          drawH = tvRenderW / imgRatio;
+        } else {
+          drawW = tvRenderH * imgRatio;
+        }
+
+        ctx.drawImage(tvOverlayImage, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+      } catch (e) {
+        console.error("Failed drawing TV asset onto composite canvas:", e);
+      }
+
+      // Inject premium Watermark Overlay
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+      const footerHeight = 100;
+      ctx.fillRect(0, renderCanvas.height - footerHeight, renderCanvas.width, footerHeight);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px Outfit, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`SAMSUNG ${activeTV.size}"`, 40, renderCanvas.height - 40);
+
+      ctx.fillStyle = "#a0a0a0";
+      ctx.font = "500 24px Outfit, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Viewed in Place • AR Home Placement", renderCanvas.width - 40, renderCanvas.height - 42);
+
+      try {
+        const snapshotDataUrl = renderCanvas.toDataURL("image/jpeg", 0.92);
+        renderedSnapshotImg.src = snapshotDataUrl;
+        btnDownloadImg.href = snapshotDataUrl;
+        btnDownloadImg.download = `Samsung_${activeTV.name.replace(/\s+/g, "_")}_Preview.jpg`;
+        snapshotModal.classList.add("show");
+      } catch (err) {
+        console.warn("Could not export canvas snapshot:", err);
+      }
+    }
+
+    btnCloseModal.addEventListener("click", () => {
+      snapshotModal.classList.remove("show");
+    });
+    
+    btnRetakeImg.addEventListener("click", () => {
+      snapshotModal.classList.remove("show");
+      unlockPlacement();
+    });
+
+    window.addEventListener("load", () => {
+      buildCatalog();
+      startCameraFeed();
+    });
+
+  </script>
+</body>
+</html>
