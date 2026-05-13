@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lens</title>
+    <style>
+   
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Telenor", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background: #000;
+      }
+
+      body {
+        height: 100dvh;
+        width: 100vw;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .container {
+        height: 100dvh;
+        width: 100vw;
+        position: relative;
+        overflow: hidden;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .preview-stack {
+        position: absolute;
+        inset: 0;
+        margin-top: -2.5vh;
+        width: 100%;
+        height: 100%;
+        z-index: 5;
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      /* Width of center strip (gap) between before / after; images clip to either side */
+      .preview-stack.compare-active {
+        --compare-divider: clamp(3px, 1.4vw, 9px);
+      }
+
+      #preview-img,
+      #result-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center center;
+        pointer-events: auto;
+      }
+
+      /* 50/50 split: same box + cover so both halves share one continuous “stage” */
+      .preview-stack.compare-active #preview-img,
+      .preview-stack.compare-active #result-img {
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        object-fit: contain;
+        object-position: center center;
+      }
+
+      #preview-img {
+        display: none;
+        z-index: 6;
+      }
+
+      #preview-img.preview-full {
+        clip-path: none;
+        -webkit-clip-path: none;
+      }
+
+      #preview-img.compare-left {
+        clip-path: polygon(
+          0 0,
+          calc(50% - var(--compare-divider) / 2) 0,
+          calc(50% - var(--compare-divider) / 2) 100%,
+          0 100%
+        );
+        -webkit-clip-path: polygon(
+          0 0,
+          calc(50% - var(--compare-divider) / 2) 0,
+          calc(50% - var(--compare-divider) / 2) 100%,
+          0 100%
+        );
+      }
+
+      #result-img {
+        display: none;
+        z-index: 7;
+      }
+
+      #result-img.compare-right {
+        clip-path: polygon(
+          calc(50% + var(--compare-divider) / 2) 0,
+          100% 0,
+          100% 100%,
+          calc(50% + var(--compare-divider) / 2) 100%
+        );
+        -webkit-clip-path: polygon(
+          calc(50% + var(--compare-divider) / 2) 0,
+          100% 0,
+          100% 100%,
+          calc(50% + var(--compare-divider) / 2) 100%
+        );
+      }
+
+      .compare-divider {
+        display: none;
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: var(--compare-divider, 6px);
+        transform: translateX(-50%);
+        background: #ffffff;
+        box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+        z-index: 8;
+        pointer-events: none;
+      }
+
+      .preview-stack.compare-active .compare-divider {
+        display: block;
+      }
+
+      .vdocontainer {
+        position: relative;
+        width: 100vw;
+        height: auto;
+        overflow: hidden;
+      }
+
+      #video {
+        transition: all 0.3s ease;
+      }
+
+      #capture-btn {
+        position: relative;
+        z-index: 1000;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: none;
+        background: #ffffff9b;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(255, 255, 255, 0.2);
+        transition:
+          background 0.2s,
+          box-shadow 0.2s,
+          transform 0.1s;
+        outline: none;
+        font-size: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      #capture-btn:hover,
+      #capture-btn.active {
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(255, 255, 255, 0.4);
+        transform: scale(1.05);
+      }
+
+      @keyframes capture-btn-animation {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(0.8);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      #result-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10050;
+        cursor: pointer;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.65);
+      }
+
+      #result-container p {
+        font-size: clamp(1.25rem, 4vw, 2rem);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .result-hint {
+        margin-top: 1rem;
+        font-size: 0.95rem !important;
+        font-weight: 400 !important;
+        opacity: 0.85;
+      }
+
+      .loading {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10070;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(3px);
+      }
+
+      .loading-spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 255, 255, 0.25);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .bottomContainer {
+        position: absolute;
+        bottom: 12%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10030;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        width: min(90vw, 420px);
+      }
+
+      .zoom-slider-container {
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .zoom-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .zoom-slider {
+        width: 100%;
+        height: 6px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 3px;
+        outline: none;
+      }
+
+      .zoom-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+
+      .zoom-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+
+      .focus-mode-container {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+      }
+
+      .focus-mode-select {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: rgba(0, 0, 0, 0.4);
+        color: #fff;
+        font-size: 0.8rem;
+        font-family: inherit;
+        cursor: pointer;
+        min-width: 160px;
+        width: 100%;
+      }
+
+      .btncontainer {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .capture {
+        height: 55px;
+        width: 55px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      @media (max-width: 768px) {
+        .bottomContainer {
+          bottom: 8%;
+          width: min(92vw, 100%);
+        }
+      }
+
+      /* Berger logo — visible while live camera is active */
+      .brand-logo {
+        display: none;
+        position: absolute;
+        top: max(12px, 1vh);
+        right: max(12px, 2vw);
+        width: min(30vw, 180px);
+        height: auto;
+        z-index: 10035;
+        pointer-events: none;
+        object-fit: contain;
+        opacity: 0;
+        transition: opacity 0.12s linear;
+      }
+
+      .brand-logo.visible {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Post-capture CTA strip (reference layout: teal footer + orange pill + hand) */
+      .post-capture-ui {
+        display: none;
+        position: fixed;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        z-index: 10055;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        box-sizing: border-box;
+        cursor: pointer;
+      }
+
+      .post-capture-ui.visible {
+        display: flex;
+      }
+
+      .cta-stack {
+        position: relative;
+        margin: 0 auto 10px;
+      }
+
+      .cta-button-bg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: -35%;
+      }
+
+      .cta-text {
+        position: absolute;
+        left: 50%;
+        top: 70%;
+        transform: translate(-50%, -50%);
+        width: 38%;
+        max-width: 360px;
+        height: auto;
+        pointer-events: none;
+      }
+      .focus-mode-container {
+        display: none !important;
+      }
+      .top,.bottom{
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        object-fit: contain;
+        object-position: center center;
+        pointer-events: none;
+        z-index: 999999;
+      }
+      .left,.right{
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        object-fit: contain;
+        object-position: center center;
+        pointer-events: none;
+        z-index: 999999;
+
+      }
+      .bottom{
+        top:auto;
+        bottom: 0;
+        rotate:180deg
+      }
+      .left{
+        left: -.7%;
+        rotate:180deg
+      }
+      .right{
+        right: -.7%;
+        left:auto
+      }
+           .info-container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 70vw;
+        height: 30vh;
+        z-index: 1050;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: rgba(9, 83, 161, 0.5);
+        border-radius: 10px;
+        padding: 10px;
+      }
+      .info-container .text-img{
+        width: 100%;
+        height: auto;
+        margin-bottom: 2vh;
+        object-fit: contain;
+      }
+      .close-btn{
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        cursor: pointer;
+        position: absolute;
+        top: calc(50% - 15vh);
+        right: calc(50% - 35vw);
+        transform: translate(50%, -50%);
+        transition: all 0.3s ease;
+        &:hover{
+          transform: translate(50%, -50%) scale(1.1);
+          transition: all 0.3s ease;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+
+      <div class="vdocontainer" id="vdocontainer">
+
+        <video id="video" autoplay playsinline muted></video>
+                      <img
+        id="brand-logo"
+        src="./logo.png"
+        alt="Berger"
+        class="brand-logo"
+     />
+      </div>
+      <div class="preview-stack" id="preview-stack">
+        <img id="preview-img" class="preview-full" alt="Captured preview" />
+        <img id="result-img" alt="Generated result" />
+        <div class="compare-divider" aria-hidden="true"></div>
+      </div>
+      <div
+        id="post-capture-ui"
+        class="post-capture-ui"
+        hidden
+        aria-label="Tap to scan again">
+        <div class="cta-stack">
+          <img src="./after-click-picture.png" alt="" class="cta-button-bg" />
+
+        </div>
+      </div>
+      <div id="result-container">
+        <p id="result-text"></p>
+        <p class="result-hint">Tap anywhere to scan again</p>
+      </div>
+      <div class="loading" id="loadingOverlay">
+        <div class="loading-spinner" aria-hidden="true"></div>
+      </div>
+      <div class="bottomContainer">
+        <div
+          class="zoom-slider-container"
+          id="zoomSliderContainer"
+          style="display: none">
+          <label for="zoomSlider" class="zoom-label">Zoom</label>
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="0.1"
+            value="1"
+            id="zoomSlider"
+            class="zoom-slider" />
+        </div>
+        <div
+          class="focus-mode-container"
+          id="focusModeContainer"
+          style="display: none">
+          <label for="focusModeSelect" class="zoom-label">Focus</label>
+          <select id="focusModeSelect" class="focus-mode-select"></select>
+        </div>
+        <div class="btncontainer">
+          <button id="capture-btn" aria-label="Take Picture">
+            <div class="capture"></div>
+          </button>
+        </div>
+      </div>
+        <img src="./top.png" alt="" class="top">
+              <img src="./top.png" alt="" class="bottom">
+                      <img src="./left.png" alt="" class="left">
+                      <img src="./left.png" alt="" class="right">
+
+     <div class="info-container">
+
+          <img src="./text.png" alt="Info"  class="text-img"/>
+            <img src="https://static-rtb2.reachableads.com/storage/RE/bZ/Pb/REbZPb.png" alt="Close" class="close-btn" />
+          </div>
+        </div>
+        
+    </div>
+    <script>
+      var imageData;
+
+      function isMobile() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent,
+        );
+      }
+            const infoContainer = document.querySelector(".info-container");
+      const closeBtn = document.querySelector(".close-btn");
+      isClose = false;
+      timer = null;
+      function closeInfoContainer() {
+        isClose = true;
+        infoContainer.style.transition = "opacity 0.3s ease";
+        infoContainer.style.opacity = 0;
+        clearTimeout(timer);
+        setTimeout(() => {
+          infoContainer.style.display = "none";
+        }, 300);
+      }
+      closeBtn.addEventListener("click",closeInfoContainer);
+
+      timer = setTimeout(() => {
+        closeInfoContainer();
+      }, 5000);
+
+      const SERVER_BASE = "https://nanobanana.reachableads.com";
+
+      const WALL_RESTORATION_PROMPT = `
+Restore the wall surface to a fully fresh, newly painted condition.
+
+Completely remove ALL signs of dampness, moisture stains, water marks, discoloration, cracks, peeling paint, patches, mold, and dirt from the wall.
+
+The wall should look like it has been recently repainted and professionally finished.
+
+IMPORTANT:
+- Do NOT preserve any damp texture or stain patterns — eliminate them entirely.
+- Replace damaged or stained areas with clean, uniform wall texture.
+- Maintain the original wall color family, but make it look fresh, even-toned, and consistent.
+- Ensure smooth, natural wall texture (not plastic or overly blurred).
+- Keep lighting and shadows consistent with the original scene.
+- Do NOT modify people, furniture, floor, ceiling, or any objects.
+- Apply changes ONLY to the wall area.
+
+The final result should show a spotless, dry, freshly painted wall with no visible defects or dampness.
+
+Photo-realistic, high-detail output.
+`;
+      function trackdata() {
+        /* optional analytics hook */
+      }
+
+      var captureBtn = document.getElementById("capture-btn");
+      var previewImg = document.getElementById("preview-img");
+      var resultImg = document.getElementById("result-img");
+      var previewStack = document.getElementById("preview-stack");
+      var loading = document.getElementById("loadingOverlay");
+      var resultContainer = document.getElementById("result-container");
+      var resultText = document.getElementById("result-text");
+      var bottomContainer = document.querySelector(".bottomContainer");
+      var brandLogo = document.getElementById("brand-logo");
+      var postCaptureUi = document.getElementById("post-capture-ui");
+      var apiSession = 0;
+
+      function setCameraPhase(active) {
+        if (active) {
+          setTimeout(() => {
+            brandLogo.classList.add("visible");
+          }, 200);
+          postCaptureUi.classList.remove("visible");
+          postCaptureUi.setAttribute("hidden", "");
+        } else {
+          brandLogo.classList.remove("visible");
+          brandLogo.style.position = "fixed";
+        }
+      }
+
+      function showPostCaptureCta() {
+        postCaptureUi.removeAttribute("hidden");
+        postCaptureUi.classList.add("visible");
+      }
+
+      function hidePostCaptureCta() {
+        postCaptureUi.classList.remove("visible");
+        postCaptureUi.setAttribute("hidden", "");
+      }
+
+      function setPreviewCompareMode(enabled) {
+        previewStack.classList.toggle("compare-active", !!enabled);
+        if (enabled) {
+          previewImg.classList.remove("preview-full");
+          previewImg.classList.add("compare-left");
+          resultImg.classList.add("compare-right");
+          resultImg.style.display = "block";
+        } else {
+          previewImg.classList.add("preview-full");
+          previewImg.classList.remove("compare-left");
+          resultImg.classList.remove("compare-right");
+          resultImg.style.display = "none";
+          resultImg.removeAttribute("src");
+        }
+      }
+
+      function setLoading(on) {
+        loading.style.display = on ? "flex" : "none";
+      }
+
+      function adjustVideoDimensions() {
+        const video = document.getElementById("video");
+        const videocontainer = document.querySelector(".vdocontainer");
+        if (!video || !videocontainer) return;
+        if (isMobile()) {
+          video.style.height = "auto";
+          video.style.width = "100vw";
+          video.style.objectFit = "contain";
+          videocontainer.style.marginTop = "-10%";
+          brandLogo.style.top = videocontainer.clientTop + "px";
+        } else {
+          video.style.height = "100vh";
+          video.style.width = "100vw";
+          video.style.objectFit = "contain";
+          brandLogo.style.top = "max(12px, 1vh)";
+          
+        }
+      }
+
+      async function setZoom(zoomValue) {
+        const video = document.getElementById("video");
+        const stream = video && video.srcObject;
+        if (!stream) return;
+        const mediaTrack = stream.getVideoTracks()[0];
+        if (!mediaTrack) return;
+        const capabilities = mediaTrack.getCapabilities();
+        if (!capabilities.zoom) return;
+        try {
+          await mediaTrack.applyConstraints({
+            advanced: [{ zoom: parseFloat(zoomValue) }],
+          });
+        } catch (e) {
+          console.warn("Zoom constraint failed:", e);
+        }
+      }
+
+      function setupZoomSlider(stream) {
+        const zoomContainer = document.getElementById("zoomSliderContainer");
+        const slider = document.getElementById("zoomSlider");
+        if (!zoomContainer || !slider) return;
+        const mediaTrack = stream.getVideoTracks()[0];
+        if (!mediaTrack) return;
+        const capabilities = mediaTrack.getCapabilities();
+        if (!capabilities.zoom) return;
+        const zoomCap = capabilities.zoom;
+        const min = zoomCap.min ?? 1;
+        const max = zoomCap.max ?? 5;
+        const step = zoomCap.step ?? 0.1;
+        slider.min = min;
+        slider.max = max;
+        slider.step = step;
+        slider.value = min;
+        zoomContainer.style.display = "flex";
+        slider.oninput = function () {
+          setZoom(slider.value);
+        };
+      }
+
+      async function setFocusMode(mode) {
+        const video = document.getElementById("video");
+        const stream = video && video.srcObject;
+        if (!stream) return;
+        const mediaTrack = stream.getVideoTracks()[0];
+        if (!mediaTrack) return;
+        try {
+          await mediaTrack.applyConstraints({
+            advanced: [{ focusMode: mode }],
+          });
+        } catch (e) {
+          console.warn("Focus mode constraint failed:", e);
+        }
+      }
+
+      function setupFocusModeSelector(stream) {
+        const container = document.getElementById("focusModeContainer");
+        const select = document.getElementById("focusModeSelect");
+        if (!container || !select) return;
+        const mediaTrack = stream.getVideoTracks()[0];
+        if (!mediaTrack) return;
+        const capabilities = mediaTrack.getCapabilities();
+        const focusModes = capabilities.focusMode;
+        if (
+          !focusModes ||
+          !Array.isArray(focusModes) ||
+          focusModes.length === 0
+        ) {
+          return;
+        }
+        container.style.display = "flex";
+        select.innerHTML = "";
+        const preferredOrder = ["continuous", "single-shot", "manual"];
+        const options = preferredOrder.filter((m) => focusModes.includes(m));
+        options.forEach((mode) => {
+          const opt = document.createElement("option");
+          opt.value = mode;
+          opt.style.display = "none !important";
+          opt.style.visibility = "hidden !important";
+          opt.textContent =
+            mode === "continuous" ? "Continuous (track)"
+            : mode === "single-shot" ? "Single shot"
+            : "Manual";
+          select.appendChild(opt);
+        });
+        if (options.includes("continuous")) {
+          select.value = "continuous";
+          setFocusMode("continuous");
+        } else if (options.length) {
+          select.value = options[0];
+          setFocusMode(options[0]);
+        }
+        select.onchange = function () {
+          setFocusMode(select.value);
+        };
+      }
+
+      async function startCamera() {
+        const video = document.getElementById("video");
+        const videocontainer = document.querySelector(".vdocontainer");
+        if (!video || !videocontainer) return;
+
+        const constraints = {
+          video: {
+            facingMode:
+              isMobile() ? { ideal: "environment" } : { ideal: "user" },
+          },
+          audio: false,
+        };
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          video.srcObject = stream;
+          video.setAttribute("playsinline", "");
+          video.muted = true;
+
+          // Wait for video metadata before sizing and forcing playback.
+          await new Promise((resolve) => {
+            if (video.readyState >= 1) return resolve();
+            video.onloadedmetadata = () => resolve();
+          });
+          await video.play();
+
+          adjustVideoDimensions();
+          setupZoomSlider(stream);
+          setupFocusModeSelector(stream);
+          videocontainer.style.display = "block";
+          setCameraPhase(true);
+        } catch (err) {
+          alert("Could not access the camera: " + err.message);
+          setCameraPhase(false);
+        }
+      }
+
+      function sendImage(base64FullDataUrl) {
+        setLoading(true);
+        callApi(base64FullDataUrl, apiSession);
+      }
+
+      function reloadPage() {
+        apiSession++;
+        setLoading(false);
+        hidePostCaptureCta();
+        resultContainer.style.display = "none";
+        setPreviewCompareMode(false);
+        previewImg.style.display = "none";
+        captureBtn.style.display = "flex";
+        bottomContainer.style.display = "flex";
+        resultText.textContent = "";
+        const video = document.getElementById("video");
+        video.style.display = "block";
+        document.getElementById("zoomSliderContainer").style.display = "none";
+        document.getElementById("focusModeContainer").style.display = "none";
+        startCamera();
+      }
+
+      captureBtn.addEventListener("click", function () {
+        apiSession++;
+        const session = apiSession;
+        captureBtn.style.animation = "capture-btn-animation .4s ease-in-out";
+        const video = document.getElementById("video");
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const originalImageData = canvas.toDataURL("image/png");
+        imageData = originalImageData;
+        setPreviewCompareMode(false);
+        previewImg.src = originalImageData;
+        previewImg.style.display = "block";
+//        brandLogo.style.top = previewImg.BoundingClientRect().top + "px";
+
+        captureBtn.style.display = "none";
+        bottomContainer.style.display = "none";
+        hidePostCaptureCta();
+        sendImage(originalImageData);
+        const stream = video.srcObject;
+        if (stream) {
+          stream.getTracks().forEach((track) =>{
+                track.enabled = false;
+
+          });
+        }
+      });
+
+      previewStack.addEventListener("click", reloadPage);
+
+      resultContainer.addEventListener("click", reloadPage);
+
+      postCaptureUi.addEventListener("click", reloadPage);
+
+      function callApi(imageDataUrl, session) {
+        if (!imageDataUrl) return;
+        const img = new Image();
+        img.onload = function () {
+          if (session !== apiSession) return;
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          const imgAspect = img.width / img.height;
+          const canvasAspect = 1;
+          let sx, sy, sWidth, sHeight;
+          if (imgAspect > canvasAspect) {
+            sHeight = img.height;
+            sWidth = sHeight * canvasAspect;
+            sx = (img.width - sWidth) / 2;
+            sy = 0;
+          } else {
+            sWidth = img.width;
+            sHeight = sWidth / canvasAspect;
+            sx = 0;
+            sy = (img.height - sHeight) / 2;
+          }
+          ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, 512, 512);
+          const userImageDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+
+          (async function () {
+            try {
+              const response = await fetch(SERVER_BASE + "/generate-selfie", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  prompt: WALL_RESTORATION_PROMPT,
+                  userImage: imageDataUrl,
+                  hamzaImage: null,
+                  crop_need: false,
+                  bg_remove_need: false,
+                }),
+              });
+              const data = await response.json();
+              if (session !== apiSession) return;
+              if (!response.ok)
+                throw new Error( "ছবি প্রসেস করা যায়নি।");
+              if (!data.imageUrl) throw new Error("ছবির URL প্রাপ্ত করা যায়নি।");
+              resultImg.src = data.imageUrl;
+              
+              previewImg.style.display = "block";
+              setPreviewCompareMode(true);
+              resultImg.onload = function () {
+                setLoading(false);
+              };
+              resultText.textContent = "";
+              showPostCaptureCta();
+              resultContainer.style.display = "none";
+            } catch (err) {
+              if (session !== apiSession) return;
+              setLoading(false);
+              setPreviewCompareMode(false);
+              previewImg.style.display = "none";
+              hidePostCaptureCta();
+              resultText.textContent =
+                err && err.message ?
+                  err.message
+                : "অনুরোধ সম্পন্ন করা যায়নি।";
+              resultContainer.style.display = "flex";
+              brandLogo.style.top = resultContainer.BoundingClientRect().top + "px";
+            }
+          })();
+        };
+        img.onerror = function () {
+          if (session !== apiSession) return;
+          setLoading(false);
+          setPreviewCompareMode(false);
+          hidePostCaptureCta();
+          resultText.textContent = "ছবি প্রসেস করা যায়নি।";
+          resultContainer.style.display = "flex";
+        };
+        img.src = imageDataUrl;
+      }
+
+      window.addEventListener("resize", function () {
+        if (document.getElementById("video").srcObject) {
+          setTimeout(adjustVideoDimensions, 100);
+        }
+      });
+
+      window.addEventListener("orientationchange", function () {
+        setTimeout(function () {
+          if (document.getElementById("video").srcObject) {
+            adjustVideoDimensions();
+          }
+        }, 500);
+      });
+
+      startCamera();
+    </script>
+  </body>
+</html>
