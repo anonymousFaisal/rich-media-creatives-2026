@@ -1,0 +1,132 @@
+<!-- # SIZE: 100vwx100vh -->
+<!-- # TYPE: gsap-only -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD Nahid Hasan" />
+    <title>Takeover Ad</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: white;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Asset Layering */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        visibility: hidden;
+      }
+
+      /* Responsive Containers */
+      .desktop-only {
+        display: block;
+      }
+      .mobile-only {
+        display: none;
+      }
+      @media (max-width: 768px) {
+        .desktop-only {
+          display: none;
+        }
+        .mobile-only {
+          display: block;
+        }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <!-- # DESKTOP ASSETS -->
+      <div class="desktop-only">
+        <!-- For gsap-only: Add your images/elements here -->
+        <div
+          id="desktop-content"
+          class="asset"
+          style="background: #000; color: #fff; display: flex; align-items: center; justify-content: center; font-family: sans-serif; font-size: 3vw"
+        >
+          <div>Samsung Takeover (Desktop) - GSAP Ready</div>
+        </div>
+      </div>
+
+      <!-- # MOBILE ASSETS -->
+      <div class="mobile-only">
+        <!-- For gsap-only: Add your images/elements here -->
+        <div
+          id="mobile-content"
+          class="asset"
+          style="
+            background: #000;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: sans-serif;
+            font-size: 6vw;
+            text-align: center;
+          "
+        >
+          <div>Samsung Takeover<br />(Mobile) - GSAP Ready</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Initialization Logic
+       */
+      const isMobile = window.innerWidth <= 768;
+
+      function init() {
+        const type = "gsap-only"; // Substitution: video-swap | gsap-only
+
+        if (type === "video-swap") {
+          setupVideoSwap();
+        } else {
+          setupGSAP();
+        }
+      }
+
+      function setupVideoSwap() {
+        const vid = document.getElementById(isMobile ? "vid-mobile" : "vid-desktop");
+        const img = document.getElementById(isMobile ? "img-mobile" : "img-desktop");
+
+        if (!vid) return;
+
+        gsap.set(vid, { visibility: "visible", opacity: 1 });
+
+        vid.addEventListener("ended", () => {
+          gsap.timeline().to(vid, { opacity: 0, duration: 0.8 }).set(img, { visibility: "visible" }).to(img, { opacity: 1, duration: 1 }, "-=0.4");
+        });
+      }
+
+      function setupGSAP() {
+        // Generic GSAP entrance for all elements marked as .asset
+        gsap.set(".asset", { visibility: "visible" });
+        gsap.from(".asset", { opacity: 0, duration: 1, stagger: 0.2 });
+      }
+
+      window.onload = init;
+    </script>
+  </body>
+</html>
