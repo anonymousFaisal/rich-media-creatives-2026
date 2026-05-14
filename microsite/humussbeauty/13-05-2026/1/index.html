@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Skincare Expert | Hemas</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d0f12;
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+    }
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      background: #0a0b0e;
+      transform: scaleX(-1); /* Mirror selfie preview */
+    }
+    .captured-preview {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 10;
+      display: none;
+      transform: scaleX(-1); /* Mirror captured photo to match preview */
+    }
+    .captured-preview.show {
+      display: block;
+    }
+    .brand-header {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-logo img {
+      height: clamp(20px, 5.5vw, 26px);
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 12px rgba(0,0,0,0.6));
+    }
+    .brand-subtitle {
+      font-size: clamp(9px, 2.5vw, 11px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #6bb38a;
+      text-transform: uppercase;
+      background: rgba(10, 14, 12, 0.75);
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(107, 179, 138, 0.3);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .controls {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 32px;
+      display: flex;
+      align-items: center;
+      z-index: 45; /* Above everything */
+    }
+    .cam-btn {
+      width: clamp(72px, 18vw, 84px);
+      height: clamp(72px, 18vw, 84px);
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      background: rgba(107, 179, 138, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .cam-btn::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      border: 2px solid rgba(107, 179, 138, 0.5);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .cam-btn:hover::before {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    .cam-btn:active {
+      transform: scale(0.94);
+    }
+    .cam-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .icon-capture {
+      width: clamp(52px, 13.5vw, 62px);
+      height: clamp(52px, 13.5vw, 62px);
+      border-radius: 999px;
+      background: #fff;
+      border: 4px solid #e1efe7;
+      box-shadow: inset 0 0 10px rgba(107, 179, 138, 0.4), 0 4px 16px rgba(0,0,0,0.2);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .cam-btn:hover .icon-capture {
+      transform: scale(1.03);
+    }
+    .result-pill {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 18, 20, 0.85);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: clamp(13px, 3.5vw, 15px);
+      z-index: 20;
+      min-width: 200px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      transition: all 0.3s ease;
+    }
+    .result-pill h3 {
+      margin: 0;
+      font-weight: 600;
+      font-size: clamp(13px, 3.5vw, 15px);
+      letter-spacing: 0.3px;
+    }
+    .shutter-flash {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.15s ease-out;
+    }
+    .shutter-flash.fire {
+      opacity: 1;
+    }
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 12, 14, 0.75);
+      z-index: 30;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .loading-overlay.show {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .spinner {
+      width: clamp(45px, 12vw, 55px);
+      height: clamp(45px, 12vw, 55px);
+      border: 4px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #6bb38a;
+      border-radius: 999px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-text {
+      font-size: clamp(14px, 4vw, 16px);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #e1efe7;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+    button {
+      border: none;
+      padding: 0;
+    }
+    .product-swiper {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: none;
+      pointer-events: auto;
+    }
+    .product-swiper.show {
+      display: block;
+    }
+    .product-swiper-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 45%;
+      transform: translateY(-50%);
+      height: 50vh;
+      max-height: 380px;
+      overflow: hidden;
+    }
+    .product-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 80vw;
+      max-width: 320px;
+      height: 46vh;
+      max-height: 360px;
+      border-radius: 22px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(0.62);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, border-color 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+      color: #0d0f12;
+      text-decoration: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .product-card-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none; /* Let parent card handle click/drag */
+    }
+    .product-card-img-container {
+      width: 100%;
+      height: 46%;
+      background: radial-gradient(circle, #f8faf9 0%, #e8edea 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+    .product-card-img-container img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.1));
+    }
+    .product-card-info {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .product-card-name {
+      margin: 0;
+      font-size: clamp(14px, 4vw, 16px);
+      font-weight: 800;
+      color: #0d0f12;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .product-card-specs {
+      font-size: clamp(9px, 2.5vw, 11px);
+      font-weight: 700;
+      color: #559b74;
+      margin-top: 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .product-card-desc {
+      margin: 6px 0 0 0;
+      font-size: clamp(11px, 3.2vw, 13px);
+      color: #555;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-grow: 1;
+    }
+    .product-card-btn {
+      align-self: flex-start;
+      margin-top: 10px;
+      font-size: clamp(10px, 3vw, 12px);
+      font-weight: 700;
+      color: #fff;
+      background: #0d0f12;
+      padding: 8px 18px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: background 0.2s ease, transform 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      pointer-events: auto; /* Clickable button inside card */
+    }
+    .product-card:hover .product-card-btn {
+      background: #559b74;
+      transform: translateY(-1px);
+    }
+    .product-card.center {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      z-index: 3;
+      pointer-events: auto;
+      border-color: rgba(107, 179, 138, 0.6);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(107, 179, 138, 0.25);
+    }
+    .product-card.left {
+      transform: translate(calc(-50% - min(54vw, 340px)), -50%) scale(0.68);
+      opacity: 0.65;
+      z-index: 2;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .product-card.right {
+      transform: translate(calc(-50% + min(54vw, 340px)), -50%) scale(0.68);
+      opacity: 0.65;
+      z-index: 2;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .product-card.hidden {
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .reason-below {
+      position: fixed;
+      left: 50%;
+      bottom: 95px; /* Safely above the bottom scan again button */
+      transform: translateX(-50%);
+      z-index: 36;
+      color: #e1efe7;
+      background: rgba(15, 18, 20, 0.9);
+      border: 1px solid rgba(107, 179, 138, 0.4);
+      border-radius: 20px;
+      padding: 14px 20px;
+      font-size: clamp(12px, 3.5vw, 14px);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      display: none;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      width: 90vw;
+      max-width: 440px;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .reason-below.show {
+      display: block;
+      animation: fadeInUp 0.5s ease;
+    }
+    .products-suggested-title {
+      color: #6bb38a;
+      font-size: clamp(10px, 3vw, 12px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      display: block;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .capture-hint-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55; /* Higher than controls and header */
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .capture-hint-overlay.hide {
+      opacity: 0;
+    }
+    .capture-hint-box {
+      background: rgba(15, 18, 20, 0.95);
+      border: 1px solid rgba(107, 179, 138, 0.4);
+      border-radius: 26px;
+      padding: 24px 24px;
+      width: 90vw;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transform: translateY(0);
+      animation: floatBox 3.5s ease-in-out infinite alternate;
+      pointer-events: auto;
+    }
+    @keyframes floatBox {
+      from { transform: translateY(-6px); }
+      to { transform: translateY(6px); }
+    }
+    .capture-hint-title {
+      color: #fff;
+      font-size: clamp(20px, 5.5vw, 24px);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .capture-hint-title span {
+      background: linear-gradient(135deg, #6bb38a, #a2deb8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .capture-hint-subtitle {
+      color: #bbb;
+      font-size: clamp(12px, 3.2vw, 14px);
+      line-height: 1.35;
+      margin-bottom: 18px;
+    }
+    .capture-rules {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 22px;
+    }
+    .capture-rule-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(12px, 3.2vw, 14px);
+      font-weight: 600;
+      color: #e1efe7;
+      text-align: left;
+    }
+    .rule-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: rgba(107, 179, 138, 0.2);
+      color: #6bb38a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(107, 179, 138, 0.4);
+    }
+    .dismiss-hint-btn {
+      background: linear-gradient(135deg, #6bb38a, #559b74);
+      color: #0d0f12;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: clamp(12px, 3.5vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(107, 179, 138, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .dismiss-hint-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(107, 179, 138, 0.5);
+    }
+    .action-buttons {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+    }
+    .action-buttons.show {
+      display: flex;
+    }
+    .restart-btn {
+      background: linear-gradient(135deg, #6bb38a, #559b74);
+      color: #0d0f12;
+      border: 2px solid #a2deb8;
+      padding: 14px 36px;
+      border-radius: 999px;
+      font-size: clamp(13px, 3.5vw, 15px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(107, 179, 138, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .restart-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 12px 36px rgba(107, 179, 138, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+<div class="brand-header">
+  <div class="brand-logo">
+    <img src="./logo.png" alt="Hemas" />
+  </div>
+  <div class="brand-subtitle">AI Skincare Expert</div>
+</div>
+
+<video id="video" autoplay playsinline></video>
+<img id="capturedPreview" class="captured-preview" alt="Captured Selfie preview" />
+<div id="shutterFlash" class="shutter-flash"></div>
+
+<div id="captureHintOverlay" class="capture-hint-overlay">
+  <div class="capture-hint-box">
+    <div class="capture-hint-title">Discover Your <span>Clean Glow</span></div>
+    <div class="capture-hint-subtitle">Take a quick selfie for an instant AI skin analysis and customized skincare routine.</div>
+    <div class="capture-rules">
+      <div class="capture-rule-item">
+        <span class="rule-icon">✓</span> Front-facing view
+      </div>
+      <div class="capture-rule-item">
+        <span class="rule-icon">✓</span> Good, natural lighting
+      </div>
+      <div class="capture-rule-item">
+        <span class="rule-icon">✓</span> No makeup or filters
+      </div>
+    </div>
+    <button class="dismiss-hint-btn" onclick="hideCaptureHint()">Got it, View Camera</button>
+  </div>
+</div>
+
+<div class="result-pill" id="resultPill" style="display: none;">
+  <h3 id="result">Tap capture to start</h3>
+</div>
+
+<div class="controls" id="controls" style="display: none;">
+  <button id="recordBtn" class="cam-btn" onclick="takeSelfie()" aria-label="Capture Selfie">
+    <span class="icon-capture"></span>
+    <span class="sr-only">Capture Selfie</span>
+  </button>
+</div>
+
+<div class="action-buttons" id="actionButtons">
+  <button class="restart-btn" onclick="restartAnalysis()">↺ Scan Again</button>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Analyzing skin profile...</div>
+</div>
+
+<div id="productSwiper" class="product-swiper">
+  <div id="productSwiperTrack" class="product-swiper-track"></div>
+</div>
+
+<div id="reasonBelow" class="reason-below"></div>
+
+<script>
+let video = document.getElementById("video");
+let capturedPreviewEl = document.getElementById("capturedPreview");
+let stream = null;
+let isAnalyzing = false;
+let capturedFrame = null;
+
+const recordBtn = document.getElementById("recordBtn");
+const resultEl = document.getElementById("result");
+const resultPillEl = document.getElementById("resultPill");
+const loadingOverlay = document.getElementById("loadingOverlay");
+const loadingText = document.getElementById("loadingText");
+const productSwiperEl = document.getElementById("productSwiper");
+const productSwiperTrackEl = document.getElementById("productSwiperTrack");
+const reasonBelowEl = document.getElementById("reasonBelow");
+const captureHintOverlayEl = document.getElementById("captureHintOverlay");
+const controlsEl = document.getElementById("controls");
+const actionButtonsEl = document.getElementById("actionButtons");
+const shutterFlashEl = document.getElementById("shutterFlash");
+
+let productLoopTimerId = null;
+let productCards = [];
+let productActiveIndex = 0;
+let swiperResumeTimerId = null;
+let swipeStartX = null;
+let isCaptureHintHidden = false;
+
+// Hemas Catalog with 16 Local Images & Targeted Tags
+const CATALOG = [
+  {
+    name: "Glow'O Clock - 10% Niacinamide Serum",
+    img: "./product_images/Glow%27O%20Clock%20-%2010%25%20Niacinamide%20%26%20Hyaluronic%20Acid%20Serum.webp",
+    tag: "Clarifying Serum",
+    desc: "Visibly fades blemishes, evens skin tone, and controls excess oil without stickiness.",
+    link: "javascript:void(0)",
+    concerns: ["acne", "oily", "dark_spots"]
+  },
+  {
+    name: "Berry Breeze - Mulberry Face Wash",
+    img: "./product_images/Berry%20Breeze%20-%20Mulberry%20%26%20Hyaluronic%20Acid%20Face%20Wash.webp",
+    tag: "Daily Cleanser",
+    desc: "Gentle cleansing, deep hydration, and natural brightening glow for all skin types.",
+    link: "javascript:void(0)",
+    concerns: ["acne", "oily", "common", "default"]
+  },
+  {
+    name: "Hello Hydration - Ceramide Moisturizer",
+    img: "./product_images/Hello%20Hydration%20-%20Ceramide%20%26%20Hyaluronic%20Acid%20Face%20Moisturizer.webp",
+    tag: "Barrier Repair",
+    desc: "Ceramides & Hyaluronic acid for deep hydration and robust skin barrier repair.",
+    link: "javascript:void(0)",
+    concerns: ["dry", "common", "default"]
+  },
+  {
+    name: "Sun-sational - SPF 50 Sunscreen",
+    img: "./product_images/Sun-sational%20-%20SPF%2050%20Hyaluronic%20Acid%20Sunscreen.webp",
+    tag: "UV Protection",
+    desc: "Broad-spectrum SPF 50 protection with lightweight, zero white-cast hydration.",
+    link: "javascript:void(0)",
+    concerns: ["all", "common", "default"]
+  },
+  {
+    name: "Saffron Rush - Anti-Aging Night Cream",
+    img: "./product_images/Saffron%20Rush%20-%20Anti-Aging%20Saffron%20Night%20Cream.webp",
+    tag: "Night Nourishment",
+    desc: "Overnight saffron nourishment to fade dark spots and boost youthful elasticity.",
+    link: "javascript:void(0)",
+    concerns: ["dark_spots"]
+  },
+  {
+    name: "Daily Dew Duo",
+    img: "./product_images/Daily%20Dew%20Duo.webp",
+    tag: "Hydration Bundle",
+    desc: "The ultimate hydration and skin barrier support pairing for dry skin.",
+    link: "javascript:void(0)",
+    concerns: ["dry"]
+  },
+  {
+    name: "Acne Breakup Kit",
+    img: "./product_images/Acne%20Breakup%20Kit.webp",
+    tag: "Acne Bundle",
+    desc: "Complete 3-step breakout reduction and oil control regimen.",
+    link: "javascript:void(0)",
+    concerns: ["acne"]
+  },
+  {
+    name: "Moon Kissed - 0.3% Retinol Serum",
+    img: "./product_images/Moon%20Kissed%20-%200.3%25%20Retinol%20Anti-Aging%20Serum.webp",
+    tag: "Retinol Serum",
+    desc: "Advanced 0.3% Retinol to smooth skin texture and improve fine lines.",
+    link: "javascript:void(0)",
+    concerns: ["dark_spots"]
+  },
+  {
+    name: "Advanced Night Repair",
+    img: "./product_images/Advanced%20Night%20Repair.webp",
+    tag: "Repair Routine",
+    desc: "Intensive overnight repair system for restored skin health and glow.",
+    link: "javascript:void(0)",
+    concerns: ["dark_spots", "dry"]
+  },
+  {
+    name: "Main Character Trio",
+    img: "./product_images/Main%20Character%20Trio.webp",
+    tag: "Complete Starter",
+    desc: "Your complete daily clean skincare starter routine.",
+    link: "javascript:void(0)",
+    concerns: ["default"]
+  },
+  {
+    name: "Daily Defence",
+    img: "./product_images/Daily%20Defence.webp",
+    tag: "Daily Protection",
+    desc: "Everyday defense and hydration combo for balanced, healthy skin.",
+    link: "javascript:void(0)",
+    concerns: ["default"]
+  },
+  {
+    name: "Summer Essentials",
+    img: "./product_images/Summer%20Essentials.webp",
+    tag: "Summer Care",
+    desc: "Lightweight, refreshing essentials curated for warm weather and oily skin.",
+    link: "javascript:void(0)",
+    concerns: ["oily"]
+  },
+  {
+    name: "Berry Breeze Tester 20g",
+    img: "./product_images/Berry%20Breeze%20-%20Mulberry%20%26%20Hyaluronic%20Acid%20Face%20Wash%20-%20Tester%2020g.webp",
+    tag: "Mini / Tester",
+    desc: "Trial-size mulberry face wash to sample clean hydration.",
+    link: "javascript:void(0)",
+    concerns: ["tester"]
+  },
+  {
+    name: "Hello Hydration Tester 20g",
+    img: "./product_images/Hello%20Hydration%20-%20Ceramide%20%26%20Hyaluronic%20Acid%20Face%20Moisturiser%20-%20Tester%2020g.webp",
+    tag: "Mini / Tester",
+    desc: "Trial-size ceramide moisturizer to sample deep skin barrier repair.",
+    link: "javascript:void(0)",
+    concerns: ["tester"]
+  },
+  {
+    name: "Sun-sational Tester 20g",
+    img: "./product_images/Sun-Sational%20-%20SPF%2050%20Hyaluronic%20Acid%20Sunscreen%20-%20Tester%2020g.webp",
+    tag: "Mini / Tester",
+    desc: "Trial-size SPF 50 sunscreen to sample lightweight zero white-cast protection.",
+    link: "javascript:void(0)",
+    concerns: ["tester"]
+  },
+  {
+    name: "Tester Combo",
+    img: "./product_images/TESTER-COMBO.webp",
+    tag: "Mini Bundle",
+    desc: "Sample all core Hemas daily essentials in convenient travel sizes.",
+    link: "javascript:void(0)",
+    concerns: ["tester"]
+  }
+];
+
+function setLoading(isLoading, text = "Analyzing selfie...") {
+  loadingOverlay.classList.toggle("show", isLoading);
+  loadingText.innerText = text;
+}
+
+function hideCaptureHint() {
+  if (isCaptureHintHidden || !captureHintOverlayEl) return;
+  isCaptureHintHidden = true;
+  if (document.activeElement?.blur) {
+    document.activeElement.blur();
+  }
+  captureHintOverlayEl.classList.add("hide");
+  
+  // Instantly reveal camera button controls and result pill once hint is dismissed
+  resultPillEl.style.display = "block";
+  controlsEl.style.display = "flex";
+
+  setTimeout(() => {
+    if (captureHintOverlayEl) captureHintOverlayEl.style.display = "none";
+  }, 350);
+}
+
+function hideProductSwiper() {
+  stopProductLoop();
+  stopSwiperResumeTimer();
+  productCards = [];
+  productActiveIndex = 0;
+  productSwiperEl.classList.remove("show");
+  productSwiperTrackEl.innerHTML = "";
+  reasonBelowEl.classList.remove("show");
+  reasonBelowEl.innerText = "";
+  actionButtonsEl.classList.remove("show");
+  controlsEl.style.display = "flex";
+  capturedPreviewEl.classList.remove("show");
+  capturedPreviewEl.src = "";
+  resultPillEl.style.display = "block";
+}
+
+function restartAnalysis() {
+  hideProductSwiper();
+  resultEl.innerText = "Tap capture to start";
+  isCaptureHintHidden = false;
+  
+  // Hide controls & pill while hint overlay is re-shown
+  resultPillEl.style.display = "none";
+  controlsEl.style.display = "none";
+
+  captureHintOverlayEl.classList.remove("hide");
+  captureHintOverlayEl.style.display = "flex";
+  startCamera(true, false);
+}
+
+function showProductSwiper(concerns, reasonText) {
+  controlsEl.style.display = "none";
+  resultPillEl.style.display = "none";
+  actionButtonsEl.classList.add("show");
+
+  let selected = [];
+  const primary = Array.isArray(concerns) ? concerns : ["default"];
+
+  CATALOG.forEach(p => {
+    if (p.concerns.some(c => primary.includes(c))) {
+      selected.push(p);
+    }
+  });
+
+  const hasCommon = selected.some(p => p.concerns.includes("common"));
+  if (!hasCommon) {
+    const commons = CATALOG.filter(p => p.concerns.includes("common"));
+    if (commons.length > 0) {
+      selected.push(commons[Math.floor(Math.random() * commons.length)]);
+    }
+  }
+
+  const seen = new Set();
+  selected = selected.filter(p => {
+    if (seen.has(p.name)) return false;
+    seen.add(p.name);
+    return true;
+  });
+
+  if (selected.length > 4) {
+    selected = selected.slice(0, 4);
+  } else if (selected.length === 0) {
+    selected = CATALOG.filter(p => p.concerns.includes("default")).slice(0, 3);
+  }
+
+  const count = selected.length;
+
+  productSwiperTrackEl.innerHTML = "";
+  productCards = [];
+  productActiveIndex = 0;
+
+  selected.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "product-card hidden";
+    
+    card.addEventListener("click", () => {
+      if (card.classList.contains("left")) {
+        onSwiperInteraction("prev");
+      } else if (card.classList.contains("right")) {
+        onSwiperInteraction("next");
+      }
+    });
+
+    const cardInner = document.createElement("div");
+    cardInner.className = "product-card-inner";
+
+    const imgContainer = document.createElement("div");
+    imgContainer.className = "product-card-img-container";
+
+    const image = document.createElement("img");
+    image.src = item.img;
+    image.alt = item.name;
+    image.loading = idx === 0 ? "eager" : "lazy";
+    image.onerror = () => { image.style.opacity = "0.35"; };
+    imgContainer.appendChild(image);
+
+    const infoContainer = document.createElement("div");
+    infoContainer.className = "product-card-info";
+
+    const nameEl = document.createElement("h4");
+    nameEl.className = "product-card-name";
+    nameEl.innerText = item.name;
+
+    const specsEl = document.createElement("div");
+    specsEl.className = "product-card-specs";
+    specsEl.innerText = item.tag;
+
+    const descEl = document.createElement("p");
+    descEl.className = "product-card-desc";
+    descEl.innerText = item.desc;
+
+    const btnEl = document.createElement("a");
+    btnEl.className = "product-card-btn";
+    btnEl.innerText = "Shop Now";
+    btnEl.href = item.link;
+    btnEl.target = "_blank";
+    btnEl.rel = "noopener noreferrer";
+
+    infoContainer.appendChild(nameEl);
+    infoContainer.appendChild(specsEl);
+    infoContainer.appendChild(descEl);
+    infoContainer.appendChild(btnEl);
+
+    cardInner.appendChild(imgContainer);
+    cardInner.appendChild(infoContainer);
+    card.appendChild(cardInner);
+
+    productSwiperTrackEl.appendChild(card);
+    productCards.push(card);
+  });
+
+  productSwiperEl.classList.add("show");
+  
+  if (reasonText) {
+    reasonBelowEl.innerHTML = `<span class="products-suggested-title">${count} Curated Products Suggested</span>${reasonText}`;
+    reasonBelowEl.classList.add("show");
+  }
+
+  renderProductCarousel();
+  startProductLoop();
+}
+
+function renderProductCarousel() {
+  const len = productCards.length;
+  if (len === 0) return;
+
+  productCards.forEach(card => {
+    card.classList.remove("left", "center", "right");
+    card.classList.add("hidden");
+  });
+
+  const center = productActiveIndex % len;
+  productCards[center].classList.remove("hidden");
+  productCards[center].classList.add("center");
+
+  if (len > 1) {
+    const right = (center + 1) % len;
+    productCards[right].classList.remove("hidden");
+    productCards[right].classList.add("right");
+  }
+
+  if (len > 2) {
+    const left = (center - 1 + len) % len;
+    productCards[left].classList.remove("hidden");
+    productCards[left].classList.add("left");
+  }
+}
+
+function stopProductLoop() {
+  if (productLoopTimerId) {
+    clearInterval(productLoopTimerId);
+    productLoopTimerId = null;
+  }
+}
+
+function stopSwiperResumeTimer() {
+  if (swiperResumeTimerId) {
+    clearTimeout(swiperResumeTimerId);
+    swiperResumeTimerId = null;
+  }
+}
+
+function startProductLoop() {
+  stopProductLoop();
+  if (productCards.length <= 1) return;
+
+  productLoopTimerId = setInterval(() => {
+    nextProductSlide();
+  }, 3200);
+}
+
+function nextProductSlide() {
+  if (productCards.length === 0) return;
+  productActiveIndex = (productActiveIndex + 1) % productCards.length;
+  renderProductCarousel();
+}
+
+function prevProductSlide() {
+  if (productCards.length === 0) return;
+  productActiveIndex = (productActiveIndex - 1 + productCards.length) % productCards.length;
+  renderProductCarousel();
+}
+
+function onSwiperInteraction(direction) {
+  if (productCards.length <= 1) return;
+  stopProductLoop();
+  stopSwiperResumeTimer();
+  if (direction === "next") {
+    nextProductSlide();
+  } else if (direction === "prev") {
+    prevProductSlide();
+  }
+  swiperResumeTimerId = setTimeout(() => {
+    startProductLoop();
+  }, 4000);
+}
+
+function setControlsEnabled(enabled) {
+  recordBtn.disabled = !enabled;
+}
+
+function closeCameraStream() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+  video.srcObject = null;
+}
+
+async function startCamera(showErrorAlert = true, forceRestart = false) {
+  try {
+    const hasActiveStream = stream && stream.getTracks().some(track => track.readyState === "live");
+    if (hasActiveStream && !forceRestart) {
+      if (video.srcObject !== stream) video.srcObject = stream;
+      setControlsEnabled(true);
+      return true;
+    }
+
+    closeCameraStream();
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+    } catch (_) {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+    }
+
+    video.srcObject = stream;
+    setControlsEnabled(true);
+    return true;
+  } catch (err) {
+    console.error(err);
+    if (showErrorAlert) alert("Could not access camera for selfie analysis.");
+    return false;
+  }
+}
+
+function captureOptimizedFrame(sourceVideo) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const videoWidth = sourceVideo.videoWidth || 0;
+  const videoHeight = sourceVideo.videoHeight || 0;
+  if (!videoWidth || !videoHeight) return null;
+
+  const maxWidth = Math.min(1280, videoWidth);
+  const scale = maxWidth / videoWidth;
+
+  canvas.width = maxWidth;
+  canvas.height = Math.max(1, Math.round(videoHeight * scale));
+
+  ctx.drawImage(sourceVideo, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+// 📸 Instantly Capture 1 Selfie
+async function takeSelfie() {
+  if (isAnalyzing) return;
+
+  // Trigger shutter flash
+  shutterFlashEl.classList.add("fire");
+  setTimeout(() => shutterFlashEl.classList.remove("fire"), 150);
+
+  hideCaptureHint();
+  setControlsEnabled(false);
+  resultEl.innerText = "Capturing selfie...";
+
+  capturedFrame = captureOptimizedFrame(video);
+  if (!capturedFrame) {
+    alert("Could not capture selfie. Please ensure camera is allowed.");
+    setControlsEnabled(true);
+    resultEl.innerText = "Tap capture to start";
+    return;
+  }
+
+  // Display taken image in background
+  capturedPreviewEl.src = capturedFrame;
+  capturedPreviewEl.classList.add("show");
+
+  await analyze([capturedFrame]);
+}
+
+// AI Skincare Consultant Analysis Endpoint
+async function analyze(frameList) {
+  isAnalyzing = true;
+  setLoading(true, "AI Consultant analyzing selfie...");
+  resultEl.innerText = "Analyzing skin profile...";
+
+  const systemPrompt = `
+You are an expert AI dermatologist and skincare consultant for Hemas.
+
+Analyze the user's face in the provided selfie image under ambient lighting.
+Detect visible facial skin conditions strictly from these 4 simple categories:
+1. "acne" (pimples, bumps, active breakouts)
+2. "oily" (shiny forehead/nose, excess sebum)
+3. "dry" (dull/flaky texture, lack of suppleness)
+4. "dark_spots" (acne marks, hyperpigmentation, uneven tone)
+
+Decision rules:
+- Identify the top 1-2 primary concerns.
+- Provide a simple human-language reason explaining what was noticed (e.g., "We noticed visible acne and excess shine.", "Your skin appears slightly dry.", "Some dark spots or acne marks are visible.").
+- If the skin looks generally balanced, clear, or confidence is low, do not invent problems. Set primary_concerns to ["default"] and reason to "Your skin looks generally balanced. Here are some daily essentials to maintain healthy skin."
+- Output JSON ONLY in this exact format:
+{"primary_concerns": ["acne", "oily"], "reason": "We noticed visible acne and excess shine."}
+- Do NOT return numerical scores, extra markdown, or any explanation text.
+`;
+
+  const userPromptText = "Analyze facial skin condition and return strict JSON with primary_concerns array and human-language reason.";
+
+  let timeoutId = null;
+  try {
+    const controller = new AbortController();
+    timeoutId = setTimeout(() => controller.abort(), 60000);
+    const response = await fetch(
+      "https://chat.openai.reachableads.com/openai",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemPrompt: systemPrompt,
+          prompt: [
+            { type: "text", text: userPromptText },
+            ...frameList.map(img => ({
+              type: "image_url",
+              image_url: { url: img, detail: "high" }
+            }))
+          ],
+          json: false,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      throw new Error(`API request failed (${response.status}) ${errorText}`.trim());
+    }
+
+    const chatData = await response.json();
+    let raw = chatData.result || chatData.response || chatData.data || "";
+
+    if (typeof raw === "object") {
+      raw = raw.text || raw.message || raw.content || JSON.stringify(raw);
+    }
+
+    raw = String(raw).trim();
+    const result = parseAnalysisResponse(raw);
+    
+    showProductSwiper(result.concerns, result.reason);
+
+  } catch (err) {
+    console.error(err);
+    const reason = String(err?.message || err || "unknown error");
+    resultEl.innerText = `Failed to analyze. ${reason}`;
+    hideProductSwiper();
+    alert("Error analyzing skin profile");
+  } finally {
+    isAnalyzing = false;
+    setLoading(false);
+    setControlsEnabled(true);
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
+function parseAnalysisResponse(rawText) {
+  const clean = String(rawText || "").trim();
+  let concerns = ["default"];
+  let reason = "Your skin looks generally balanced. Here are some daily essentials to maintain healthy skin.";
+
+  const jsonBlob = clean.match(/\{[\s\S]*\}/);
+  if (jsonBlob) {
+    try {
+      const parsed = JSON.parse(jsonBlob[0]);
+      if (Array.isArray(parsed?.primary_concerns) && parsed.primary_concerns.length > 0) {
+        concerns = parsed.primary_concerns;
+      }
+      if (parsed?.reason && typeof parsed.reason === "string") {
+        reason = parsed.reason;
+      }
+      return { concerns, reason };
+    } catch (_) {}
+  }
+
+  const found = [];
+  if (/acne|pimples|breakout/i.test(clean)) found.push("acne");
+  if (/oily|shine|sebum/i.test(clean)) found.push("oily");
+  if (/dry|flaky|dull/i.test(clean)) found.push("dry");
+  if (/dark[\s_]*spot|pigment|mark/i.test(clean)) found.push("dark_spots");
+
+  if (found.length > 0) {
+    concerns = found;
+    reason = "Based on visual evidence, we tailored this targeted routine for your skin.";
+  }
+
+  return { concerns, reason };
+}
+
+window.addEventListener("load", () => {
+  startCamera(false, true);
+});
+
+productSwiperTrackEl.addEventListener("touchstart", (event) => {
+  swipeStartX = event.touches[0]?.clientX ?? null;
+}, { passive: true });
+productSwiperTrackEl.addEventListener("touchend", (event) => {
+  if (swipeStartX == null) return;
+  const endX = event.changedTouches[0]?.clientX ?? swipeStartX;
+  const deltaX = endX - swipeStartX;
+  swipeStartX = null;
+  if (Math.abs(deltaX) < 35) return;
+  onSwiperInteraction(deltaX < 0 ? "next" : "prev");
+}, { passive: true });
+
+productSwiperTrackEl.addEventListener("mousedown", (event) => {
+  swipeStartX = event.clientX;
+});
+productSwiperTrackEl.addEventListener("mouseup", (event) => {
+  if (swipeStartX == null) return;
+  const deltaX = event.clientX - swipeStartX;
+  swipeStartX = null;
+  if (Math.abs(deltaX) < 35) return;
+  onSwiperInteraction(deltaX < 0 ? "next" : "prev");
+});
+</script>
+
+</body>
+</html>
