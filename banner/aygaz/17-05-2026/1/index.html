@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>AYGAZ Ad - 300x250</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #ffffff;
+      }
+
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+      }
+
+      .cta-button {
+        position: absolute;
+        left: 110px; 
+        top: 120px;
+        width: 80px;
+        height: 32px;
+        box-sizing: border-box;
+        background-color: #f26d2e;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 16px;
+        font-family: sans-serif;
+        font-size: 13px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        z-index: 10;
+        opacity: 0;
+        animation: ctaEntrance 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        pointer-events: none;
+      }
+
+      .cta-button.hidden {
+        animation: ctaExit 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+
+      @keyframes ctaEntrance {
+        0% {
+          opacity: 0;
+          transform: scale(0.6) translateY(30px);
+        }
+        70% {
+          transform: scale(1.05) translateY(-5px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @keyframes ctaExit {
+        0% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.8) translateY(15px);
+        }
+      }
+
+      @keyframes handTap {
+        0% { transform: translate(0, 0) rotate(-20deg); }
+        50% { transform: translate(-4px, -2px) rotate(-28deg) scale(0.9); }
+        100% { transform: translate(0, 0) rotate(-20deg); }
+      }
+
+      .hand-icon {
+        position: absolute;
+        width: 35px;
+        height: auto;
+        right: -25px;
+        top: 4px;
+        animation: handTap 0.8s infinite ease-in-out;
+        flex-shrink: 0;
+        transform-origin: bottom right;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <video id="main-video" class="asset" muted playsinline preload="auto">
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+      <div id="cta-btn" class="cta-button">
+        ক্লিক করুন
+        <img class="hand-icon" src="hand.svg" alt="hand pointer" />
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const video = document.getElementById("main-video");
+        const ctaBtn = document.getElementById("cta-btn");
+        let isPlaying = false;
+
+        const playVideo = () => {
+          if (!isPlaying) {
+            isPlaying = true;
+            video.play().catch(err => console.log("Playback failed:", err));
+            ctaBtn.classList.add("hidden");
+          }
+        };
+
+        const autoPlayTimer = setTimeout(playVideo, 15000);
+
+        banner.addEventListener("click", () => {
+          if (!isPlaying) {
+            clearTimeout(autoPlayTimer);
+            playVideo();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
