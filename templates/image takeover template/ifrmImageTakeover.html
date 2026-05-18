@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="'author" content="MD. ATIQUZZAMAN SNIGDHO" />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: light;
+        background: transparent !important;
+      }
+
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: transparent !important;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+        background: transparent !important;
+      }
+
+      .container img {
+        position: absolute;
+      }
+
+      .gif,
+      .full {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        position: absolute;
+        top: 0;
+        left: 0;
+        overflow: hidden;
+        display: none;
+      }
+
+      .full {
+        clip-path: polygon(0 0, 0% 0%, 0% 0);
+      }
+
+      .banner {
+        width: 100vw;
+        object-fit: contain;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        display: none;
+      }
+
+      .roller {
+        width: 20vw;
+        object-fit: contain;
+        position: absolute;
+        top: -30vh;
+        left: -30vw;
+        rotate: -40deg;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <a
+      href="https://www.bergerbd.com/product-category/waterproofing/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <div class="container">
+        <img
+          src="https://static-rtb2.reachableads.com/storage/wO/Da/uy/wODauy.png"
+          alt=""
+          class="banner"
+        />
+        <img
+          src="https://static-rtb2.reachableads.com/storage/vZ/tu/Cy/vZtuCy.png"
+          alt=""
+          class="gif"
+        />
+        <img
+          src="https://static-rtb2.reachableads.com/storage/ll/uV/Bd/lluVBd.png"
+          alt=""
+          class="full"
+        />
+        <img
+          src="https://static-rtb2.reachableads.com/storage/ET/Nj/Zx/ETNjZx.png"
+          alt=""
+          class="roller"
+        />
+      </div>
+    </a>
+  </body>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+    integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+  <script>
+    const gif = document.querySelector(".gif");
+    const banner = document.querySelector(".banner");
+    const roller = document.querySelector(".roller");
+    const full = document.querySelector(".full");
+
+    const tl = gsap.timeline();
+
+    tl.from(banner, {
+      duration: 1,
+      y: "100%",
+      ease: "power2.out",
+      onStart: () => {
+        banner.style.display = "block";
+      },
+    })
+      .from(gif, {
+        duration: 1,
+        opacity: 0,
+        ease: "power2.inOut",
+        onStart: () => {
+          gif.style.display = "block";
+        },
+      })
+      .to(roller, {
+        duration: 3,
+        y: "130vh",
+        x: "130vw",
+        ease: "power2.out",
+        onStart: () => {
+          roller.style.display = "block";
+        },
+      })
+      .to(
+        full,
+        {
+          duration: 3,
+          clipPath: "polygon(0 0, 0% 250%, 200% 0)",
+          ease: "power2.out",
+          onStart: () => {
+            full.style.display = "block";
+          },
+          onComplete: () => {
+            gif.style.display = "none";
+          },
+        },
+        "-=2.8",
+      )
+      .to(
+        full,
+        {
+          duration: 0.5,
+          opacity: 0,
+          ease: "power2.inOut",
+          onComplete: () => {
+            full.style.display = "none";
+          },
+        },
+        "+=2",
+      );
+  </script>
+</html>
