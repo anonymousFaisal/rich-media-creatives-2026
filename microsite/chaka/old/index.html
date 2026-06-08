@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chaka AR Challenge</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --brand-blue: #0055ff;
+      }
+
+      body {
+        background-color: #000;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: white;
+      }
+
+      .ar-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        border: 0px solid var(--brand-blue);
+        transition: border-width 0.3s ease;
+      }
+
+      .ar-container.hand-active {
+        border-width: 10px;
+        box-shadow: inset 0 0 50px rgba(0, 85, 255, 0.5);
+      }
+
+      #webcam {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        z-index: 1;
+      }
+
+      #bubble-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 14;
+        pointer-events: none;
+      }
+
+      #chaka-product {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100px;
+        height: auto;
+        object-fit: contain;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 15;
+        /* Updated to pivot from center center to match the new alignment */
+        transform-origin: center center;
+        filter: drop-shadow(0px 8px 12px rgba(0, 0, 0, 0.4));
+      }
+
+      .tshirt-wrapper {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 450px;
+        height: 450px;
+        z-index: 10;
+      }
+
+      #clean-shirt,
+      #dirty-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      #clean-shirt {
+        z-index: 11;
+      }
+      #dirty-canvas {
+        z-index: 12;
+      }
+
+      .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 40;
+        background: rgba(0, 0, 0, 0.7);
+        transition: opacity 0.5s ease;
+        text-align: center;
+      }
+
+      #prompt-screen {
+        opacity: 1;
+      }
+      .hand-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: pulse 1.5s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ar-container" id="main-container">
+      <div class="overlay" id="prompt-screen">
+        <div class="hand-icon">✋</div>
+        <h2>Show your hand</h2>
+        <p>Use the Chaka pack to scrub the stain!</p>
+      </div>
+
+      <video id="webcam" autoplay playsinline></video>
+      <canvas id="bubble-canvas"></canvas>
+
+      <img id="chaka-product" src="chaka.png" alt="chaka" />
+
+      <div class="tshirt-wrapper">
+        <img id="clean-shirt" src="clean-shirt.png" alt="Clean Shirt" />
+        <canvas id="dirty-canvas" width="450" height="450"></canvas>
+      </div>
+    </div>
+
+    <script>
+      const container = document.getElementById("main-container");
+      const videoElement = document.getElementById("webcam");
+      const dirtyCanvas = document.getElementById("dirty-canvas");
+      const dirtyCtx = dirtyCanvas.getContext("2d");
+      const bubbleCanvas = document.getElementById("bubble-canvas");
+      const bubbleCtx = bubbleCanvas.getContext("2d");
+      const chakaProduct = document.getElementById("chaka-product");
+      const promptScreen = document.getElementById("prompt-screen");
+
+      let isHandVisible = false;
+      let bubbles = [];
+
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+
+      // FIX: Change offsets to center the image perfectly on the fingertip coordinate matrix
+      gsap.set(chakaProduct, { xPercent: -50, yPercent: -50 });
+
+      class Bubble {
+        constructor(x, y) {
+          this.x = x + (Math.random() - 0.5) * 40;
+          this.y = y + (Math.random() - 0.5) * 40;
+          this.size = Math.random() * 12 + 4;
+          this.speedY = Math.random() * -2 - 1;
+          this.speedX = (Math.random() - 0.5) * 1.5;
+          this.life = 1.0;
+          this.decay = Math.random() * 0.03 + 0.01;
+        }
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.life -= this.decay;
+        }
+        draw(ctx) {
+          ctx.globalAlpha = this.life;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.stroke();
+        }
+      }
+
+      function handleBubbles() {
+        bubbleCtx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+        for (let i = 0; i < bubbles.length; i++) {
+          bubbles[i].update();
+          bubbles[i].draw(bubbleCtx);
+          if (bubbles[i].life <= 0) {
+            bubbles.splice(i, 1);
+            i--;
+          }
+        }
+      }
+      function resizeBubbles() {
+        bubbleCanvas.width = window.innerWidth;
+        bubbleCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeBubbles);
+      resizeBubbles();
+
+      const dirtyImage = new Image();
+      dirtyImage.src = "dirty-shirt.png";
+      dirtyImage.onload = () => {
+        dirtyCtx.drawImage(dirtyImage, 0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        dirtyCtx.globalCompositeOperation = "destination-out";
+      };
+
+      const hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
+      hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+      hands.onResults(onHandResults);
+
+      const camera = new Camera(videoElement, {
+        onFrame: async () => {
+          await hands.send({ image: videoElement });
+        },
+        width: 1280,
+        height: 720,
+      });
+      camera.start();
+
+      // --- STABILIZER TICKER LOOP ---
+      function trackingUpdateLoop() {
+        if (isHandVisible) {
+          // FIX: Increased the Lerp step from 0.25 to 0.65 to completely remove responsiveness lag
+          currentX += (targetX - currentX) * 0.65;
+          currentY += (targetY - currentY) * 0.65;
+
+          gsap.set(chakaProduct, { x: currentX, y: currentY });
+
+          // ERASE LOGIC USING STABILIZED POINTS
+          const canvasRect = dirtyCanvas.getBoundingClientRect();
+          if (currentX >= canvasRect.left && currentX <= canvasRect.right && currentY >= canvasRect.top && currentY <= canvasRect.bottom) {
+            const localX = currentX - canvasRect.left;
+            const localY = currentY - canvasRect.top;
+            dirtyCtx.beginPath();
+            dirtyCtx.arc(localX, localY, 35, 0, Math.PI * 2);
+            dirtyCtx.fill();
+            if (Math.random() > 0.4) {
+              bubbles.push(new Bubble(currentX, currentY));
+            }
+          }
+        }
+
+        handleBubbles();
+        requestAnimationFrame(trackingUpdateLoop);
+      }
+      requestAnimationFrame(trackingUpdateLoop);
+
+      function onHandResults(results) {
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+          if (!isHandVisible) {
+            isHandVisible = true;
+            container.classList.add("hand-active");
+            gsap.to(promptScreen, { opacity: 0, duration: 0.2 });
+            gsap.to(chakaProduct, { opacity: 1, scale: 1, duration: 0.2 });
+
+            const rect = container.getBoundingClientRect();
+            currentX = rect.width - results.multiHandLandmarks[0][8].x * rect.width;
+            currentY = results.multiHandLandmarks[0][8].y * rect.height;
+          }
+
+          const hand = results.multiHandLandmarks[0];
+          const indexFingerTip = hand[8];
+
+          // COMPUTE OBJECT-FIT COVER CROP COMPENSATION:
+          const videoW = videoElement.videoWidth;
+          const videoH = videoElement.videoHeight;
+          const containerW = container.clientWidth;
+          const containerH = container.clientHeight;
+
+          const scaleFactor = Math.max(containerW / videoW, containerH / videoH);
+          const renderedW = videoW * scaleFactor;
+          const renderedH = videoH * scaleFactor;
+
+          const offsetX = (containerW - renderedW) / 2;
+          const offsetY = (containerH - renderedH) / 2;
+
+          targetX = (1 - indexFingerTip.x) * renderedW + offsetX;
+          targetY = indexFingerTip.y * renderedH + offsetY;
+        } else {
+          if (isHandVisible) {
+            isHandVisible = false;
+            container.classList.remove("hand-active");
+            gsap.to(promptScreen, { opacity: 1, duration: 0.2 });
+            gsap.to(chakaProduct, { opacity: 0, scale: 0.5, duration: 0.2 });
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
