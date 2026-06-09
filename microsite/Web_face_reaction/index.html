@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA // Live Emotion Scanner</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+
+    <style>
+        :root {
+            --bg-base: #07060b;
+            --panel-bg: rgba(255, 255, 255, 0.02);
+            --panel-border: rgba(255, 255, 255, 0.07);
+            --text-main: #f3f4f6;
+            --text-muted: #8e8da2;
+            --accent-glow: #00f2fe;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-base);
+            background: radial-gradient(circle at center, #131125 0%, var(--bg-base) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            justify-content: space-between;
+        }
+
+        /* Loading Screen overlay */
+        #loader-screen {
+            position: fixed;
+            inset: 0;
+            background: #090811;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loader-content h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .loader-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            border-top-color: var(--accent-glow);
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Header setup */
+        header {
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        #status-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--panel-border);
+            color: var(--accent-glow);
+            transition: color 0.3s ease;
+        }
+
+        /* Main Workspace Layout */
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        @media (max-width: 968px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+        }
+
+        /* Left Side: Camera Container */
+        .camera-panel {
+            position: relative;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+        }
+
+        #webcam {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror camera feed */
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            inset: 0;
+            border: 2px solid transparent;
+            pointer-events: none;
+            border-radius: 24px;
+            transition: border-color 0.5s ease;
+        }
+
+        /* Right Side: Metrics Dashboard */
+        .metrics-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-intro h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .panel-intro p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        #dominant-emblem {
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        #dominant-label {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .emotion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        /* Emotion Data Module */
+        .emotion-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 16px 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            transition: border-color 0.3s, background 0.3s;
+        }
+
+        .emotion-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .emotion-name {
+            text-transform: capitalize;
+        }
+
+        .score {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--text-muted);
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--text-muted);
+            border-radius: 10px;
+        }
+
+        footer {
+            padding: 20px 40px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--panel-border);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader-screen">
+        <div class="loader-content">
+            <h2>SYNCING AURA ENGINE</h2>
+            <p>Downloading framework and models from neural CDN...</p>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <header class="hero-header">
+        <h1>AURA // INTENT</h1>
+        <div id="status-badge">Engine Offline</div>
+    </header>
+
+    <main>
+        <div class="camera-panel panel">
+            <video id="webcam" autoplay muted playsinline></video>
+            <div class="scanner-overlay" id="ambient-glow"></div>
+        </div>
+
+        <div class="metrics-panel panel">
+            <div class="panel-intro">
+                <h2>Facial Matrix</h2>
+                <p>Express yourself naturally to alter the site environment.</p>
+                <div id="dominant-emblem">Dominant State: <span id="dominant-label">None Detected</span></div>
+            </div>
+
+            <div class="emotion-list">
+                <div class="emotion-card" data-emotion="neutral">
+                    <div class="emotion-info"><span class="emotion-name">Neutral</span><span class="score">0%</span></div>
+                    <div class="bar-track"><div class="bar-fill"></div></div>
+                </div>
+                <div class="emotion-card" data-emotion="happy">
+                    <div class="emotion-info"><span class="emotion-name">Happy</span><span class="score">0%</span></div>
+                    <div class="bar-track"><div class="bar-fill"></div></div>
+                </div>
+                <div class="emotion-card" data-emotion="sad">
+                    <div class="emotion-info"><span class="emotion-name">Sad</span><span class="score">0%</span></div>
+                    <div class="bar-track"><div class="bar-fill"></div></div>
+                </div>
+                <div class="emotion-card" data-emotion="surprised">
+                    <div class="emotion-info"><span class="emotion-name">Surprised</span><span class="score">0%</span></div>
+                    <div class="bar-track"><div class="bar-fill"></div></div>
+                </div>
+                <div class="emotion-card" data-emotion="angry">
+                    <div class="emotion-info"><span class="emotion-name">Angry</span><span class="score">0%</span></div>
+                    <div class="bar-track"><div class="bar-fill"></div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Aura Microsites — Client-Side Face Vector Analysis
+    </footer>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const loaderText = document.querySelector('#loader-screen p');
+        const statusBadge = document.getElementById('status-badge');
+
+        // Dynamic Environment Themes Maps mapped directly by Emotion String
+        const emotionThemes = {
+            neutral:   { bg: "radial-gradient(circle at center, #121d24 0%, #06090c 100%)", accent: "#00f2fe" },
+            happy:     { bg: "radial-gradient(circle at center, #2e260f 0%, #0c0a05 100%)", accent: "#ffd700" },
+            sad:       { bg: "radial-gradient(circle at center, #11142b 0%, #05060f 100%)", accent: "#387aff" },
+            surprised: { bg: "radial-gradient(circle at center, #27132d 0%, #0b050d 100%)", accent: "#e040fb" },
+            angry:     { bg: "radial-gradient(circle at center, #2b0f14 0%, #0d0506 100%)", accent: "#ff3b30" }
+        };
+
+        let currentActiveEmotion = "";
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // 1. Fetching models directly via jsDelivr CDN
+                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+                
+                // 2. Request user webcam hardware
+                loaderText.innerText = "Accessing device optical feeds...";
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480, facingMode: "user" } 
+                });
+                video.srcObject = stream;
+                
+                video.onloadedmetadata = () => {
+                    // 3. Clear initialization phase overlay using GSAP
+                    gsap.to("#loader-screen", {
+                        opacity: 0,
+                        pointerEvents: "none",
+                        duration: 0.8,
+                        onComplete: () => {
+                            statusBadge.innerText = "Tracking Ready";
+                            // Intro Stagger
+                            gsap.from(".hero-header", { y: -20, opacity: 0, duration: 0.5 });
+                            gsap.from(".panel", { scale: 0.96, opacity: 0, duration: 0.6, stagger: 0.1 });
+                        }
+                    });
+                    startTrackingLoop();
+                };
+            } catch (err) {
+                console.error(err);
+                loaderText.innerHTML = `<span style="color: #ff3b30; font-weight:bold;">Initialization Aborted</span><br><br>
+                <span style="font-size: 0.85rem; line-height:1.6; display:block; max-width:400px; color:#bbb;">
+                    ${err.message}<br><br>
+                    Please ensure you are opening this file using a <strong>Local Development Server</strong> (such as VS Code Live Server) or HTTPS connection. Direct file execution (file://) blocks webcam permissions.
+                </span>`;
+                document.querySelector('.spinner').style.display = 'none';
+            }
+        });
+
+        function startTrackingLoop() {
+            async function loop() {
+                if (!video.paused && !video.ended) {
+                    // Query Face API on current video frame frame state
+                    const result = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                                                .withFaceExpressions();
+                    
+                    if (result && result.expressions) {
+                        statusBadge.innerText = "Face Locked";
+                        statusBadge.style.color = "var(--accent-glow)";
+                        
+                        let dominantExpression = "neutral";
+                        let highestValue = 0;
+
+                        // Iterate and animate across standard mapped dashboard elements
+                        Object.entries(result.expressions).forEach(([emotion, value]) => {
+                            const card = document.querySelector(`[data-emotion="${emotion}"]`);
+                            if (card) {
+                                const fill = card.querySelector('.bar-fill');
+                                const text = card.querySelector('.score');
+                                
+                                // GSAP updates standard width arrays flawlessly without frame drops
+                                gsap.to(fill, { width: `${value * 100}%`, duration: 0.2, ease: "power1.out" });
+                                text.innerText = `${Math.round(value * 100)}%`;
+                                
+                                if (value > highestValue) {
+                                    highestValue = value;
+                                    dominantExpression = emotion;
+                                }
+                            }
+                        });
+
+                        // Shift site-wide visual elements based on expressions if over certainty baseline threshold
+                        if (highestValue > 0.45) {
+                            modifyInterfaceTheme(dominantExpression);
+                        }
+
+                    } else {
+                        // Safe layout fallbacks when standard profile bounds vanish
+                        statusBadge.innerText = "Searching Target...";
+                        statusBadge.style.color = "#ffb300";
+                        resetDashboardBars();
+                    }
+                }
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        function modifyInterfaceTheme(emotion) {
+            if (currentActiveEmotion === emotion || !emotionThemes[emotion]) return;
+            currentActiveEmotion = emotion;
+
+            const theme = emotionThemes[emotion];
+            document.getElementById('dominant-label').innerText = emotion.toUpperCase();
+            document.getElementById('dominant-label').style.color = theme.accent;
+
+            // Animate site-wide dynamic structural changes via GSAP
+            gsap.to("body", { background: theme.bg, duration: 1.2, ease: "power2.out" });
+            gsap.to("#ambient-glow", { borderColor: theme.accent, boxShadow: `inset 0 0 30px ${theme.accent}33`, duration: 0.5 });
+            
+            document.querySelectorAll('.emotion-card').forEach(card => {
+                const isCurrent = card.getAttribute('data-emotion') === emotion;
+                gsap.to(card, {
+                    borderColor: isCurrent ? theme.accent : "var(--panel-border)",
+                    background: isCurrent ? "rgba(255,255,255,0.05)" : "var(--panel-bg)",
+                    scale: isCurrent ? 1.02 : 1,
+                    duration: 0.3
+                });
+                
+                const fill = card.querySelector('.bar-fill');
+                if(fill) {
+                    gsap.to(fill, { backgroundColor: isCurrent ? theme.accent : "#8e8da2", duration: 0.3 });
+                }
+            });
+        }
+
+        function resetDashboardBars() {
+            document.querySelectorAll('.emotion-card .bar-fill').forEach(fill => {
+                gsap.to(fill, { width: "0%", duration: 0.3 });
+            });
+            document.querySelectorAll('.emotion-card .score').forEach(text => {
+                text.innerText = "0%";
+            });
+            document.getElementById('dominant-label').innerText = "None Detected";
+            document.getElementById('dominant-label').style.color = "var(--text-muted)";
+            gsap.to("#ambient-glow", { borderColor: "transparent", boxShadow: "none", duration: 0.5 });
+        }
+    </script>
+</body>
+</html>
