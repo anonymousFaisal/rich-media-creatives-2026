@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <title>Banner Ad - 300x250</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px;
+        height: 250px;
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
+        color: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #banner *,
+      #banner *::before,
+      #banner *::after {
+        box-sizing: border-box;
+      }
+
+      #banner .step {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px 20px 14px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      #banner .step.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      #banner .step-body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        flex: 1;
+      }
+
+      #banner .title {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0 0 3px;
+        text-align: center;
+        background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      #banner .subtitle {
+        font-size: 10px;
+        color: #94a3b8;
+        margin: 0 0 14px;
+        text-align: center;
+        font-weight: 400;
+      }
+
+      #banner .team-picker {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        justify-content: center;
+        width: 100%;
+      }
+
+      #banner .team-option {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(4px);
+        border-radius: 10px;
+        padding: 8px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: 76px;
+        position: relative;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s;
+      }
+
+      #banner .team-option:hover {
+        background: rgba(30, 41, 59, 0.8);
+        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      #banner .team-option img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+      }
+
+      #banner .team-option span {
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #94a3b8;
+        transition: color 0.2s;
+      }
+
+      #banner .team-option.selected {
+        border-color: #22c55e;
+        background: rgba(22, 163, 74, 0.15);
+        box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
+      }
+
+      #banner .team-option.selected span {
+        color: #22c55e;
+        font-weight: 700;
+      }
+
+      #banner .btn {
+        border: none;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        cursor: pointer;
+        padding: 10px 28px;
+        width: 100%;
+        max-width: 180px;
+        margin-top: auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.2s;
+      }
+
+      #banner .btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      #banner .btn-primary {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      }
+
+      #banner .btn-primary:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
+      }
+
+      #banner .btn-primary:not(:disabled):active {
+        transform: translateY(0);
+      }
+
+      #banner .btn-ghost {
+        background: none;
+        color: #64748b;
+        font-size: 9px;
+        padding: 4px;
+        margin-top: 8px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+        box-shadow: none;
+        width: auto;
+      }
+
+      #banner .btn-ghost:hover {
+        color: #94a3b8;
+        text-decoration: underline;
+      }
+
+      #banner .upload-zone {
+        width: 100%;
+        height: 82px;
+        border: 1.5px dashed #475569;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        background: rgba(30, 41, 59, 0.4);
+        overflow: hidden;
+        position: relative;
+        transition: border-color 0.2s, background-color 0.2s;
+      }
+
+      #banner .upload-zone::before {
+        content: "↑";
+        font-size: 16px;
+        color: #64748b;
+        font-weight: bold;
+        transition: color 0.2s;
+      }
+
+      #banner .upload-zone:hover,
+      #banner .upload-zone.dragover {
+        border-color: #22c55e;
+        background: rgba(30, 41, 59, 0.7);
+      }
+      
+      #banner .upload-zone:hover::before {
+        color: #22c55e;
+      }
+
+      #banner .upload-zone.has-image {
+        border-style: solid;
+        border-color: #22c55e;
+      }
+
+      #banner .upload-zone.has-image::before {
+        display: none;
+      }
+
+      #banner .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      #banner .upload-text {
+        font-size: 10px;
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      #banner .upload-preview {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 0.25s ease-in-out;
+      }
+
+      #banner .upload-preview.visible {
+        opacity: 1;
+      }
+
+      #banner .loader-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      #banner .spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid rgba(255, 255, 255, 0.08);
+        border-top-color: #22c55e;
+        border-radius: 50%;
+      }
+
+      #banner .loader-text {
+        font-size: 11px;
+        color: #94a3b8;
+        text-align: center;
+        line-height: 1.5;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      #banner .loader-team {
+        color: #22c55e;
+        font-weight: 700;
+      }
+
+      #banner .result-frame {
+        position: absolute;
+        inset: 0;
+      }
+
+      #banner .result-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      #banner .result-overlay {
+        position: absolute;
+        inset: auto 0 0;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.7) 70%, transparent 100%);
+        padding: 14px 14px 12px;
+      }
+
+      #banner .result-tagline {
+        font-size: 12px;
+        font-weight: 700;
+        margin: 0 0 8px;
+        text-align: center;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      }
+
+      #banner .result-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      #banner .btn-sm {
+        font-size: 10px;
+        padding: 8px 12px;
+        margin-top: 0;
+        max-width: 110px;
+      }
+
+      #banner .btn-outline {
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(4px);
+      }
+
+      #banner .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+
+      #banner .error-msg {
+        font-size: 9px;
+        color: #f87171;
+        text-align: center;
+        margin: 6px 0 0 0;
+        display: none;
+        font-weight: 500;
+      }
+
+      #banner .error-msg.visible {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <div class="step active" id="step-1">
+        <div class="step-body">
+          <h1 class="title">Pick Your Team</h1>
+          <p class="subtitle">Select a nation to represent</p>
+          <div class="team-picker" id="team-picker">
+            <button type="button" class="team-option selected" data-team="brazil">
+              <img src="brazil.png" alt="Brazil" />
+              <span>Brazil</span>
+            </button>
+            <button type="button" class="team-option" data-team="argentina">
+              <img src="argentina.png" alt="Argentina" />
+              <span>Argentina</span>
+            </button>
+            <button type="button" class="team-option" data-team="france">
+              <img src="france.png" alt="France" />
+              <span>France</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-step1-next">Continue</button>
+      </div>
+
+      <div class="step" id="step-2">
+        <div class="step-body">
+          <h1 class="title">Upload Photo</h1>
+          <p class="subtitle" id="step2-hint">We'll put you in the Brazil jersey</p>
+          <input type="file" id="photo-input" class="file-input" accept="image/*" />
+          <label class="upload-zone" id="upload-zone" for="photo-input">
+            <span class="upload-text" id="upload-text">Tap to upload a selfie</span>
+            <img class="upload-preview" id="upload-preview" alt="" />
+          </label>
+          <button type="button" class="btn btn-ghost" id="btn-back">Change team</button>
+          <p class="error-msg" id="upload-error"></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-generate" disabled>Generate</button>
+      </div>
+
+      <div class="step" id="step-3">
+        <div class="loader-wrap">
+          <div class="spinner" id="spinner"></div>
+          <p class="loader-text">
+            Creating your <span class="loader-team" id="loader-team">Brazil</span> selfie…
+          </p>
+        </div>
+      </div>
+
+      <div class="step" id="step-4">
+        <div class="result-frame">
+          <img class="result-image" id="result-image" alt="Generated selfie" />
+          <div class="result-overlay">
+            <p class="result-tagline" id="result-tagline">You in Brazil colours!</p>
+            <div class="result-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-download">Download</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-restart">Try Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const REPLICATE_API = "https://nanobanana.reachableads.com/replicateapi";
+      const NANO_BANANA_MODEL = "google/nano-banana-2";
+
+      const TEAMS = {
+        brazil: { name: "Brazil", jerseyImage: "brazil.png" },
+        argentina: { name: "Argentina", jerseyImage: "argentina.png" },
+        france: { name: "France", jerseyImage: "france.png" },
+      };
+
+      const jerseyCache = {};
+
+      const loadImageAsDataUrl = async (src) => {
+        if (jerseyCache[src]) return jerseyCache[src];
+        const res = await fetch(src);
+        if (!res.ok) throw new Error(`Jersey not found: ${src}`);
+        const blob = await res.blob();
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            jerseyCache[src] = reader.result;
+            resolve(reader.result);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      };
+
+      const resizeImageDataUrl = (dataUrl, maxSize = 768) =>
+        new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.88));
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+
+      const extractReplicateMediaUrl = (data) =>
+        (typeof data?.output === "string" ? data.output : null) ||
+        data?.output?.url ||
+        data?.output?.[0]?.url ||
+        (Array.isArray(data?.output) && typeof data?.output[0] === "string" ? data?.output[0] : null) ||
+        data?.url ||
+        data?.imageUrl;
+
+      const requestReplicateImage = async (payload) => {
+        const res = await fetch(REPLICATE_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.details || data.error || "Generation failed");
+        const url = extractReplicateMediaUrl(data);
+        if (!url) throw new Error("No image returned");
+        return url;
+      };
+
+      let currentStep = 1;
+      let selectedTeam = "brazil";
+      let uploadedImageData = null;
+      let generatedImageUrl = null;
+      let spinnerTween = null;
+
+      const teamPicker = document.getElementById("team-picker");
+      const step2Hint = document.getElementById("step2-hint");
+      const loaderTeam = document.getElementById("loader-team");
+      const resultTagline = document.getElementById("result-tagline");
+      const uploadZone = document.getElementById("upload-zone");
+      const photoInput = document.getElementById("photo-input");
+      const uploadPreview = document.getElementById("upload-preview");
+      const uploadText = document.getElementById("upload-text");
+      const uploadError = document.getElementById("upload-error");
+      const btnGenerate = document.getElementById("btn-generate");
+      const resultImage = document.getElementById("result-image");
+      const spinner = document.getElementById("spinner");
+
+      gsap.set("#step-1", { visibility: "visible", opacity: 1 });
+
+      function updateTeamUI() {
+        const team = TEAMS[selectedTeam];
+        teamPicker.querySelectorAll(".team-option").forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.team === selectedTeam);
+        });
+        step2Hint.textContent = `We'll put you in the ${team.name} jersey`;
+        loaderTeam.textContent = team.name;
+        resultTagline.textContent = `You in ${team.name} colours!`;
+      }
+
+      teamPicker.addEventListener("click", (e) => {
+        const btn = e.target.closest(".team-option");
+        if (!btn) return;
+        selectedTeam = btn.dataset.team;
+        updateTeamUI();
+      });
+
+      function goToStep(next, dir = 1) {
+        const prev = document.getElementById(`step-${currentStep}`);
+        const nextEl = document.getElementById(`step-${next}`);
+
+        // Modernized direction slide fade using Y axis for better banner flow
+        gsap.to(prev, {
+          y: dir * -15,
+          opacity: 0,
+          duration: 0.25,
+          ease: "power2.in",
+          onComplete: () => {
+            prev.classList.remove("active");
+            prev.style.visibility = "hidden";
+            gsap.set(prev, { y: 0 });
+          },
+        });
+
+        nextEl.style.visibility = "visible";
+        nextEl.classList.add("active");
+        gsap.fromTo(nextEl, { y: dir * 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" });
+
+        if (next === 3) {
+          spinnerTween = gsap.to(spinner, { rotation: 360, duration: 0.8, repeat: -1, ease: "none" });
+        } else if (spinnerTween) {
+          spinnerTween.kill();
+          spinnerTween = null;
+          gsap.set(spinner, { rotation: 0 });
+        }
+
+        currentStep = next;
+      }
+
+      function showError(msg) {
+        uploadError.textContent = msg;
+        uploadError.classList.toggle("visible", !!msg);
+      }
+
+      function handleFile(file) {
+        if (!file?.type.startsWith("image/")) return showError("Upload a valid image.");
+        if (file.size > 8 * 1024 * 1024) return showError("Image must be under 8 MB.");
+
+        showError("");
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          uploadedImageData = e.target.result;
+          uploadPreview.src = uploadedImageData;
+          uploadPreview.classList.add("visible");
+          uploadText.textContent = "Photo ready";
+          uploadZone.classList.add("has-image");
+          btnGenerate.disabled = false;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      photoInput.addEventListener("change", (e) => {
+        if (e.target.files?.[0]) handleFile(e.target.files[0]);
+      });
+
+      uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+      uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+
+      async function downloadImage(url, teamName) {
+        const filename = `${teamName.toLowerCase()}-stadium-selfie.jpg`;
+        try {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(blobUrl);
+        } catch {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.target = "_blank";
+          a.click();
+        }
+      }
+
+      async function generateSelfie() {
+        if (!uploadedImageData) return;
+
+        goToStep(3);
+        const team = TEAMS[selectedTeam];
+
+        const prompt = [
+          "A photorealistic, wide-angle stadium selfie taken from an authentic arm's-length perspective",
+          "The framing is wide enough to clearly showcase their face, full upper body, chest, shoulders, and sleeves.",
+          "The person has an neutral smile, wearing the official",
+          `${team.name} national football jersey, with the kit's vibrant colors, texture, and team crest sharply detailed as the focal point.`,
+          "Background features a packed, vibrant FIFA World Cup stadium filled with a blurring crowd and cinematic sports stadium lighting.",
+          "Shot on a modern smartphone ultra-wide front camera, crisp details, natural skin tones, dynamic depth of field, authentic daylight atmosphere.",
+          "Image 1 is the person's real face — preserve their exact facial features, proportions, bone structure, skin tone, hair, and identity with zero deformation or distortion.",
+          `Image 2 is the official ${team.name} jersey reference — match this kit exactly.`,
+          "Anatomically correct face, realistic eyes, nose, and mouth, no warping, no AI face artifacts.",
+        ].join(" ");
+
+        try {
+          const [userRef, jerseyRef] = await Promise.all([
+            resizeImageDataUrl(uploadedImageData),
+            loadImageAsDataUrl(team.jerseyImage),
+          ]);
+
+          const imageUrl = await requestReplicateImage({
+            modelName: NANO_BANANA_MODEL,
+            input: {
+              prompt,
+              image_input: [userRef, jerseyRef],
+              aspect_ratio: "3:4",
+              output_format: "jpg",
+            },
+          });
+
+          generatedImageUrl = imageUrl;
+          resultImage.src = imageUrl;
+          await new Promise((resolve, reject) => {
+            resultImage.onload = resolve;
+            resultImage.onerror = reject;
+          });
+
+          downloadImage(imageUrl, team.name);
+          goToStep(4);
+        } catch (err) {
+          showError(err.message || "Generation failed. Try again.");
+          goToStep(2, -1);
+        }
+      }
+
+      document.getElementById("btn-step1-next").addEventListener("click", () => goToStep(2));
+      document.getElementById("btn-back").addEventListener("click", () => goToStep(1, -1));
+      btnGenerate.addEventListener("click", generateSelfie);
+      document.getElementById("btn-download").addEventListener("click", () => {
+        if (generatedImageUrl) downloadImage(generatedImageUrl, TEAMS[selectedTeam].name);
+      });
+      document.getElementById("btn-restart").addEventListener("click", () => {
+        generatedImageUrl = null;
+        uploadedImageData = null;
+        uploadPreview.src = "";
+        uploadPreview.classList.remove("visible");
+        uploadText.textContent = "Tap to upload a selfie";
+        uploadZone.classList.remove("has-image");
+        btnGenerate.disabled = true;
+        photoInput.value = "";
+        showError("");
+        goToStep(1, -1);
+      });
+
+      updateTeamUI();
+      Object.values(TEAMS).forEach((t) => loadImageAsDataUrl(t.jerseyImage).catch(() => {}));
+    </script>
+  </body>
+</html>
