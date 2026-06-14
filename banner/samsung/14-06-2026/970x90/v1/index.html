@@ -1,0 +1,1037 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Banner Ad - 970x90</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&display=block" rel="stylesheet" />
+    <style>
+      /* --- Strict Core Layout Styles (from banner-initialization skill) --- */
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 970px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-image: url('https://static-rtb2.reachableads.com/storage/kF/cI/op/kFcIop.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        font-family: 'Barlow Condensed', sans-serif;
+      }
+
+      #banner.playing {
+        cursor: default;
+      }
+
+      /* --- Asset Layer Styling & Positioning --- */
+      #brand-txt {
+        position: absolute;
+        left: 5px;
+        top: 14px;
+        height: 62px;
+        width: auto;
+        z-index: 12;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      #samsung-logo {
+        position: absolute;
+        right: 15px;
+        top: 20px;
+        height: 20px;
+        width: auto;
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      #tagline-txt {
+        position: absolute;
+        right: 165px;
+        top: 12px;
+        height: 65px;
+        width: auto;
+        z-index: 12;
+        pointer-events: none;
+      }
+
+      /* Center TV Scorecard Frame Views */
+      #loading-view, #error-view {
+        position: absolute;
+        left: 50%;
+        top: calc(50% + 8px);
+        transform: translate(-50%, -50%);
+        width: 300px;
+        height: 76px;
+        z-index: 10;
+        box-sizing: border-box;
+      }
+
+      #scorecard-view {
+        position: absolute;
+        left: 50%;
+        top: calc(50% + 8px);
+        margin-left: -150px; /* half of width — center without transform so GSAP scale can't break it */
+        margin-top: -38px;   /* half of height */
+        width: 300px;
+        height: 76px;
+        z-index: 10;
+        box-sizing: border-box;
+        opacity: 0; /* Start hidden for GSAP reveal */
+        visibility: hidden;
+      }
+
+      /* Team Name Container (Home / Away background overlay) */
+      .team-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 2px;
+      }
+
+      #home-container {
+        position: absolute;
+        left: -16px;
+        top: calc(50% - 12px);
+        transform: translateY(-50%);
+        width: 84px;
+        height: 62px;
+      }
+
+      #away-container {
+        position: absolute;
+        left: 252px;
+        top: calc(50% - 12px);
+        transform: translateY(-50%);
+        width: 84px;
+        height: 62px;
+      }
+
+      /* Solid-color team badge (replaces flag images for legal compliance) */
+      .team-badge {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .team-badge.visible {
+        display: flex;
+      }
+
+      .team-badge-color {
+        position: absolute;
+        inset: 0;
+        background-color: #333333;
+        -webkit-mask-image: url('https://static-rtb2.reachableads.com/storage/VP/bY/Os/VPbYOs.svg');
+        mask-image: url('https://static-rtb2.reachableads.com/storage/VP/bY/Os/VPbYOs.svg');
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+      }
+
+      .team-badge.away .team-badge-color {
+        -webkit-mask-image: url('https://static-rtb2.reachableads.com/storage/az/zV/vB/azzVvB.svg');
+        mask-image: url('https://static-rtb2.reachableads.com/storage/az/zV/vB/azzVvB.svg');
+      }
+
+      .team-name {
+        position: relative;
+        z-index: 2;
+        color: #ffffff;
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: 0.5px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      /* Score Column */
+      .score-column {
+        position: absolute;
+        left: calc(50% + 10px);
+        top: calc(50% - 12px);
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 65px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      #status-badge, #time-text, #date-text {
+        display: none !important;
+      }
+
+      #score-digits-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        line-height: 1;
+      }
+
+      .score-digit {
+        font-size: 32px;
+        font-weight: 900;
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        min-width: 20px;
+        text-align: center;
+      }
+
+      .live-timer {
+        display: none;
+        position: absolute;
+        left: 50%;
+        bottom: -2px;
+        transform: translateX(-50%);
+        background-color: #000000;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        text-shadow: none;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        z-index: 5;
+      }
+
+      #upcoming-badge {
+        display: none;
+        position: absolute;
+        left: 50%;
+        bottom: -2px;
+        transform: translateX(-50%);
+        font-size: 13px;
+        font-weight: 900;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      }
+
+      /* Loading / Error Text styles */
+      #loading-view, #error-view {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 970x90 -->
+    <div id="banner">
+      
+      <!-- Asset Layers -->
+      <img id="brand-txt" src="https://static-rtb2.reachableads.com/storage/gd/Yi/AJ/gdYiAJ.png" alt="Samsung Television" />
+      <img id="samsung-logo" src="https://static-rtb2.reachableads.com/storage/hM/sb/Oe/hMsbOe.png" alt="Samsung" />
+      <img id="tagline-txt" src="https://static-rtb2.reachableads.com/storage/QH/YL/mN/QHYLmN.png" alt="Tagline" />
+
+      <!-- Loading State -->
+      <div id="loading-view"></div>
+      
+      <!-- Scorecard View -->
+      <div id="scorecard-view">
+        <!-- Home Team -->
+        <div id="home-container" class="team-container home">
+          <div id="home-badge" class="team-badge home">
+            <div id="home-badge-color" class="team-badge-color"></div>
+            <span id="home-name" class="team-name"></span>
+          </div>
+        </div>
+        
+        <!-- Score/VS Indicator -->
+        <div class="score-column">
+          <div id="status-badge">LIVE</div>
+          <div id="score-digits-container">
+            <span id="home-score" class="score-digit" style="display: none;"></span>
+            <span id="score-separator" class="score-digit">VS</span>
+            <span id="away-score" class="score-digit" style="display: none;"></span>
+          </div>
+          <div id="upcoming-badge">UPCOMING</div>
+          <div id="live-timer-badge" class="live-timer"></div>
+          <div id="time-text">45'</div>
+          <div id="date-text">TODAY</div>
+        </div>
+        
+        <!-- Away Team -->
+        <div id="away-container" class="team-container away">
+          <div id="away-badge" class="team-badge away">
+            <div id="away-badge-color" class="team-badge-color"></div>
+            <span id="away-name" class="team-name"></span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Error / Offline State -->
+      <div id="error-view"></div>
+      
+      <!-- Hidden CTA link cache for JS navigation -->
+      <a href="#" id="cta-link" style="display: none;">Watch Match</a>
+      
+    </div>
+    <!-- # BANNER SIZE: 728x90 -->
+
+    
+    <!-- Load GSAP CDN for premium reveal and loop animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+      // Configuration
+      const API_BASE = "https://fifa.reachableads.com";
+      const POLL_INTERVAL = 15000; // 15 seconds
+      
+      // State Variables
+      let currentMatchId = null;
+      let currentHomeScore = null;
+      let currentAwayScore = null;
+      let pollingTimer = null;
+      let countdownTimer = null;
+      let scorecardRevealed = false;
+      const body = document.body;
+      body.addEventListener("click", () => {
+        window.open("https://www.samsung.com/bd/tvs/all-tvs/", "_blank");
+      });
+      
+      // DOM Cache
+      const loadingView = document.getElementById("loading-view");
+      const errorView = document.getElementById("error-view");
+      const scorecardView = document.getElementById("scorecard-view");
+      
+      const homeName = document.getElementById("home-name");
+      const awayName = document.getElementById("away-name");
+      const homeBadge = document.getElementById("home-badge");
+      const awayBadge = document.getElementById("away-badge");
+      const homeBadgeColor = document.getElementById("home-badge-color");
+      const awayBadgeColor = document.getElementById("away-badge-color");
+      
+      const statusBadge = document.getElementById("status-badge");
+      const scoreDigitsContainer = document.getElementById("score-digits-container");
+      const timeText = document.getElementById("time-text");
+      const dateText = document.getElementById("date-text");
+      const ctaLink = document.getElementById("cta-link");
+
+      // Fixed team colors for review / legal-safe display (no flag imagery)
+      const TEAM_COLORS = {
+        GER: "#C9A100",
+        CUW: "#002776",
+      };
+
+      const DEFAULT_TEAM_COLOR = "#333333";
+
+      function getTeamColor(team) {
+        const code = getCountryCode(team);
+        if (code && TEAM_COLORS[code]) return TEAM_COLORS[code];
+        if (!code) return DEFAULT_TEAM_COLOR;
+        // Deterministic fallback — never returns white or near-white
+        let hash = 0;
+        for (let i = 0; i < code.length; i++) {
+          hash = code.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const hue = Math.abs(hash) % 360;
+        return `hsl(${hue}, 55%, 32%)`;
+      }
+
+      function setBadgeVisibility(badgeElement, visible) {
+        badgeElement.classList.toggle("visible", visible);
+      }
+
+      function renderTeamBadge(team, badgeElement, colorElement) {
+        const code = getCountryCode(team);
+        if (!code) {
+          badgeElement.dataset.code = "";
+          badgeElement.dataset.teamColor = "";
+          colorElement.style.backgroundColor = DEFAULT_TEAM_COLOR;
+          setBadgeVisibility(badgeElement, false);
+          return;
+        }
+
+        const color = getTeamColor(team);
+        badgeElement.dataset.code = code;
+        badgeElement.dataset.teamColor = color;
+        colorElement.style.backgroundColor = color;
+        setBadgeVisibility(badgeElement, true);
+      }
+
+      function animateBadgeUpdate(badgeElement, colorElement, team, force) {
+        const code = getCountryCode(team);
+        const nextColor = code ? getTeamColor(team) : "";
+        const currentColor = badgeElement.dataset.teamColor || "";
+        if (!force && nextColor === currentColor) return;
+
+        gsap.killTweensOf(badgeElement);
+
+        if (!nextColor) {
+          gsap.to(badgeElement, {
+            opacity: 0,
+            scale: 0.5,
+            duration: 0.2,
+            onComplete: () => {
+              renderTeamBadge(team, badgeElement, colorElement);
+              gsap.set(badgeElement, { clearProps: "opacity,transform" });
+            },
+          });
+          return;
+        }
+
+        gsap.to(badgeElement, {
+          opacity: 0,
+          scale: 0.5,
+          duration: 0.2,
+          onComplete: () => {
+            renderTeamBadge(team, badgeElement, colorElement);
+            gsap.fromTo(
+              badgeElement,
+              { opacity: 0, scale: 0.8 },
+              { opacity: 1, scale: 1, duration: 0.3, clearProps: "transform" }
+            );
+          },
+        });
+      }
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", () => {
+        // Initialize GSAP Reveal and Loop animations
+        initBannerAnimations();
+
+        // Support ?mock=true or ?mock_state=live/finished/upcoming/review/empty for visual testing
+        const urlParams = new URLSearchParams(window.location.search);
+        const mockState = urlParams.get("mock_state");
+        if (mockState) {
+          if (mockState === "review") {
+            console.log("Mocking Review Match — GER vs CUW (solid color badges)");
+            const tonight = new Date();
+            tonight.setHours(23, 0, 0, 0);
+            renderUpcomingMatch({
+              id: 99999,
+              home_team: { name: "Germany", name_code: "GER" },
+              away_team: { name: "Curaçao", name_code: "CUW" },
+              start_timestamp: Math.floor(tonight.getTime() / 1000),
+              status: { type: "notstarted" }
+            });
+          } else if (mockState === "live") {
+            console.log("Mocking Live Match (Hyphen separator)");
+            renderMatch({
+              id: 12345,
+              live: true,
+              home_team: { name: "Mexico", name_code: "MEX", flag_url: "https://flagcdn.com/w80/mx.png" },
+              away_team: { name: "South Africa", name_code: "RSA", flag_url: "https://flagcdn.com/w80/za.png" },
+              home_score: { current: 2, display: "2" },
+              away_score: { current: 1, display: "1" },
+              status: { type: "inprogress", description: "45'" }
+            }, "live", "World Cup");
+          } else if (mockState === "finished") {
+            console.log("Mocking Finished Match (Full Time)");
+            renderMatch({
+              id: 12345,
+              live: false,
+              home_team: { name: "Mexico", name_code: "MEX", flag_url: "https://flagcdn.com/w80/mx.png" },
+              away_team: { name: "South Africa", name_code: "RSA", flag_url: "https://flagcdn.com/w80/za.png" },
+              home_score: { current: 3, display: "3" },
+              away_score: { current: 2, display: "2" },
+              status: { type: "finished", description: "FT" }
+            }, "today", "World Cup");
+          } else if (mockState === "upcoming") {
+            console.log("Mocking Upcoming Match (VS separator)");
+            renderUpcomingMatch({
+              id: 12346,
+              home_team: { name: "Mexico", name_code: "MEX", flag_url: "https://flagcdn.com/w80/mx.png" },
+              away_team: { name: "South Africa", name_code: "RSA", flag_url: "https://flagcdn.com/w80/za.png" },
+              start_timestamp: Math.floor(Date.now() / 1000) + 7200, // 2 hours from now
+              status: { type: "notstarted" }
+            });
+          } else if (mockState === "empty") {
+            console.log("Mocking Empty State");
+            renderEmptyState();
+          }
+        } else if (urlParams.get("mock") === "true") {
+          let testStep = 0;
+          const runMock = () => {
+            if (testStep === 0) {
+              console.log("Mocking Live Match (Hyphen separator)");
+              renderMatch({
+                id: 12345,
+                live: true,
+                home_team: { name: "Mexico", name_code: "MEX", flag_url: "https://flagcdn.com/w80/mx.png" },
+                away_team: { name: "South Africa", name_code: "RSA", flag_url: "https://flagcdn.com/w80/za.png" },
+                home_score: { current: 2, display: "2" },
+                away_score: { current: 1, display: "1" },
+                status: { type: "inprogress", description: "45'" }
+              }, "live", "World Cup");
+            } else if (testStep === 1) {
+              console.log("Mocking Finished Match (Full Time)");
+              renderMatch({
+                id: 12345,
+                live: false,
+                home_team: { name: "Mexico", name_code: "MEX", flag_url: "https://flagcdn.com/w80/mx.png" },
+                away_team: { name: "South Africa", name_code: "RSA", flag_url: "https://flagcdn.com/w80/za.png" },
+                home_score: { current: 3, display: "3" },
+                away_score: { current: 2, display: "2" },
+                status: { type: "finished", description: "FT" }
+              }, "today", "World Cup");
+            } else if (testStep === 2) {
+              console.log("Mocking Upcoming Match (VS separator)");
+              renderUpcomingMatch({
+                id: 12346,
+                home_team: { name: "Mexico", name_code: "MEX", flag_url: "https://flagcdn.com/w80/mx.png" },
+                away_team: { name: "South Africa", name_code: "RSA", flag_url: "https://flagcdn.com/w80/za.png" },
+                start_timestamp: Math.floor(Date.now() / 1000) + 7200, // 2 hours from now
+                status: { type: "notstarted" }
+              });
+            } else {
+              console.log("Mocking Empty State");
+              renderEmptyState();
+            }
+            testStep = (testStep + 1) % 4;
+          };
+          runMock();
+          setInterval(runMock, 5000);
+        } else {
+          fetchScoreboardCycle();
+          pollingTimer = setInterval(fetchScoreboardCycle, POLL_INTERVAL);
+        }
+      });
+
+      function initBannerAnimations() {
+        if (typeof gsap === "undefined") {
+          console.warn("GSAP failed to load — showing scorecard without animation");
+          scorecardView.style.opacity = "1";
+          scorecardView.style.visibility = "visible";
+          return;
+        }
+
+        // Scorecard is centered via CSS margins; GSAP only animates opacity/scale here
+        gsap.set("#scorecard-view", { transformOrigin: "center center" });
+
+        // Set transform origins for anchor alignment scaling
+        gsap.set("#brand-txt", { transformOrigin: "left center" });
+        gsap.set("#tagline-txt", { transformOrigin: "right center" });
+        gsap.set("#samsung-logo", { transformOrigin: "center center" });
+
+        // 1. One-time entrance reveal and infinite breathing for #brand-txt (left text)
+        gsap.fromTo("#brand-txt", 
+          { opacity: 0, x: -150, scale: 1.0 },
+          { 
+            opacity: 1, 
+            x: 0, 
+            duration: 0.8, 
+            ease: "power3.out",
+            onComplete: () => {
+              // Gentle continuous subtle breathing loop
+              gsap.to("#brand-txt", {
+                scale: 1.03,
+                duration: 1.0,
+                ease: "power1.inOut",
+                yoyo: true,
+                repeat: -1
+              });
+            }
+          }
+        );
+
+        // 2. Loop timeline for tagline text and central Samsung logo repeating infinitely
+        const master = gsap.timeline({ repeat: -1 });
+
+        master
+          // Initial State for tagline & logo in each loop cycle
+          .set(["#tagline-txt", "#samsung-logo"], { opacity: 0, scale: 1.0 })
+          .set("#tagline-txt", { x: 150 })
+          .set("#samsung-logo", { scale: 0.5 })
+          
+          // Slide Reveal tagline / Fade-scale in logo
+          .to("#tagline-txt", { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" })
+          .to("#samsung-logo", { opacity: 1, scale: 1.0, duration: 0.8, ease: "back.out(1.7)" }, "-=0.6")
+          
+          // Coordinated breathing scale animation (yoyo repeating twice)
+          .to("#tagline-txt", { scale: 1.03, duration: 1.5, ease: "power1.inOut", yoyo: true, repeat: 2 })
+          .to("#samsung-logo", { scale: 0.92, duration: 1.5, ease: "power1.inOut", yoyo: true, repeat: 2 }, "<")
+          
+          // Fade out tagline and logo together
+          .to(["#tagline-txt", "#samsung-logo"], {
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.inOut"
+          })
+          // Extra pause before next cycle
+          .to({}, { duration: 0.5 });
+      }
+
+      /**
+       * Infer match phase — FIFA payloads often mislabel status (e.g. scheduled + 97' + score,
+       * or finished on a future kickoff). Kickoff time and minute text are more reliable.
+       */
+      function hasMatchMinute(desc) {
+        if (!desc) return false;
+        const clean = desc.trim();
+        return /^\d+(\+\d+)?'?$/.test(clean);
+      }
+
+      function hasRealScore(match) {
+        const homeDisp = match.home_score?.display ?? String(match.home_score?.current ?? "-");
+        const awayDisp = match.away_score?.display ?? String(match.away_score?.current ?? "-");
+        return homeDisp !== "-" && awayDisp !== "-";
+      }
+
+      function resolveMatchPhase(match) {
+        const now = Math.floor(Date.now() / 1000);
+        const kickoff = match.start_timestamp || 0;
+        const statusType = match.status?.type || "";
+        const desc = (match.status?.description || "").trim();
+        const minute = hasMatchMinute(desc);
+        const scored = hasRealScore(match);
+
+        // Future kickoff wins over wrong status.type (e.g. finished on CAN vs BIH tomorrow)
+        if (kickoff && kickoff > now) return "upcoming";
+
+        if (match.live || statusType === "inprogress" || statusType === "live") return "live";
+
+        if (minute && kickoff && kickoff <= now) {
+          const hoursSince = (now - kickoff) / 3600;
+          return hoursSince > 2.5 ? "finished" : "live";
+        }
+
+        if (statusType === "finished") return "finished";
+
+        if (kickoff && kickoff <= now && scored) {
+          const hoursSince = (now - kickoff) / 3600;
+          if (hoursSince > 0.1) return "finished";
+        }
+
+        if (statusType === "scheduled" || statusType === "notstarted") {
+          return kickoff && kickoff <= now ? "finished" : "upcoming";
+        }
+
+        return "unknown";
+      }
+
+      function sortByKickoff(matches) {
+        return [...matches].sort((a, b) => (a.start_timestamp || 0) - (b.start_timestamp || 0));
+      }
+
+      function selectTodayMatch(todayMatches) {
+        const now = Math.floor(Date.now() / 1000);
+        const sorted = sortByKickoff(todayMatches);
+
+        const live = sorted.find(m => resolveMatchPhase(m) === "live");
+        if (live) return live;
+
+        const upcoming = sorted.find(m => resolveMatchPhase(m) === "upcoming");
+        if (upcoming) return upcoming;
+
+        return sorted.find(m => {
+          if (resolveMatchPhase(m) !== "finished") return false;
+          const hoursSince = m.start_timestamp ? (now - m.start_timestamp) / 3600 : 99;
+          return hoursSince >= 0 && hoursSince < 1.5;
+        }) || null;
+      }
+
+      function selectUpcomingMatch(upcomingMatches) {
+        const now = Math.floor(Date.now() / 1000);
+        return sortByKickoff(upcomingMatches).find(m => {
+          const kickoff = m.start_timestamp || 0;
+          if (kickoff && kickoff > now) return true;
+          return resolveMatchPhase(m) === "upcoming";
+        }) || null;
+      }
+
+      /**
+       * State Machine: Fetches FIFA match data (explicitly FIFA only, no general sport fallbacks):
+       * 1. Live FIFA World Cup (/live)
+       * 2. Today's FIFA World Cup (/fixtures/today)
+       * 3. Next upcoming FIFA World Cup (/fifa/upcoming)
+       */
+      async function fetchScoreboardCycle() {
+        try {
+          // Clear any existing ticking countdowns to prevent overlaps
+          if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+          }
+
+          // 1. Fetch Live FIFA World Cup Matches
+          let liveMatches = await fetchEndpoint("/live");
+          if (liveMatches && liveMatches.length > 0) {
+            renderMatch(liveMatches[0], "live", "World Cup");
+            setInteractiveCTA(liveMatches[0], true);
+            return;
+          }
+          
+          // 2. Fetch Today's FIFA World Cup Matches
+          let todayMatches = await fetchEndpoint("/fixtures/today");
+          if (todayMatches && todayMatches.length > 0) {
+            const selectedMatch = selectTodayMatch(todayMatches);
+
+            if (selectedMatch) {
+              const phase = resolveMatchPhase(selectedMatch);
+              if (phase === "upcoming") {
+                renderUpcomingMatch(selectedMatch);
+              } else {
+                renderMatch(selectedMatch, "today", "World Cup");
+              }
+              setInteractiveCTA(selectedMatch, phase === "live");
+              return;
+            }
+          }
+          
+          // 3. Fetch Next Upcoming FIFA World Cup Match
+          let upcomingMatches = await fetchEndpoint("/fifa/upcoming");
+          const nextMatch = upcomingMatches ? selectUpcomingMatch(upcomingMatches) : null;
+          if (nextMatch) {
+            renderUpcomingMatch(nextMatch);
+            setInteractiveCTA(nextMatch, false);
+            return;
+          }
+          
+          // If no FIFA events found, render empty state
+          renderEmptyState();
+        } catch (error) {
+          console.error("Scoreboard API connection error:", error);
+          renderEmptyState();
+        }
+      }
+
+      function renderEmptyState() {
+        showStatusView("scorecard");
+        
+        // Hide team names
+        homeName.textContent = "";
+        awayName.textContent = "";
+        
+        // Hide team badges
+        homeBadge.classList.remove("visible");
+        awayBadge.classList.remove("visible");
+        homeBadge.dataset.code = "";
+        awayBadge.dataset.code = "";
+        homeBadge.dataset.teamColor = "";
+        awayBadge.dataset.teamColor = "";
+        homeBadgeColor.style.backgroundColor = DEFAULT_TEAM_COLOR;
+        awayBadgeColor.style.backgroundColor = DEFAULT_TEAM_COLOR;
+        currentMatchId = null;
+        
+        // Hide score digits container completely
+        document.getElementById("score-digits-container").style.display = "none";
+        
+        // Hide upcoming and live timer badges
+        document.getElementById("upcoming-badge").style.display = "none";
+        const timerBadge = document.getElementById("live-timer-badge");
+        timerBadge.style.display = "none";
+        timerBadge.style.opacity = 0;
+        
+        // Ensure scorecard view remains visible
+        scorecardRevealed = true;
+        if (typeof gsap !== "undefined") {
+          gsap.to("#scorecard-view", {
+            opacity: 1,
+            scale: 1,
+            visibility: "visible",
+            duration: 0.5,
+          });
+        } else {
+          scorecardView.style.opacity = "1";
+          scorecardView.style.visibility = "visible";
+        }
+      }
+
+      /**
+       * Helper to fetch endpoints and return the array of events
+       */
+      async function fetchEndpoint(path) {
+        try {
+          const response = await fetch(`${API_BASE}${path}`, {
+            signal: AbortSignal.timeout(6000) // 6 second fetch timeout
+          });
+          if (!response.ok) return null;
+          const data = await response.json();
+          
+          if (data && data.events && data.events.length > 0) {
+            return data.events;
+          }
+          return null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Note: fetchUpcomingWorldCup() removed — upcoming FIFA matches are now
+      // fetched via the standard fetchEndpoint("/fifa/upcoming") in the cycle.
+
+      function showStatusView(state) {
+        // Scorecard view remains permanently visible.
+      }
+
+      /**
+       * Update CTA link dynamically based on the match
+       */
+      function setInteractiveCTA(match, isLive) {
+        if (match.id) {
+          ctaLink.href = `https://www.sofascore.com/event/${match.id}`;
+        } else {
+          ctaLink.href = "https://www.samsung.com";
+        }
+      }
+
+      /**
+       * Helper to extract a 3-letter country code from team object
+       */
+      function getCountryCode(team) {
+        if (!team) return "";
+        if (team.country && team.country.alpha2) return team.country.alpha2.toUpperCase();
+        if (team.country && team.country.alpha3) return team.country.alpha3.toUpperCase();
+        if (team.name_code) return team.name_code.toUpperCase();
+        if (team.nameCode) return team.nameCode.toUpperCase();
+        const name = team.short_name || team.name || "";
+        return name.substring(0, 3).toUpperCase();
+      }
+
+      /**
+       * Helper to update the scorecard with smooth fade-in and scale animations
+       */
+      function updateScoreDisplay(scoreText) {
+        const homeScore = document.getElementById("home-score");
+        const awayScore = document.getElementById("away-score");
+        const scoreSeparator = document.getElementById("score-separator");
+        const scoreDigitsContainer = document.getElementById("score-digits-container");
+        
+        // Ensure scorecard container is visible
+        scoreDigitsContainer.style.display = "flex";
+        
+        const scoreParts = scoreText.split(" - ");
+        if (scoreParts.length === 2) {
+          homeScore.textContent = scoreParts[0];
+          awayScore.textContent = scoreParts[1];
+          homeScore.style.display = "inline-block";
+          awayScore.style.display = "inline-block";
+          if (scoreSeparator) {
+            scoreSeparator.textContent = "-";
+            scoreSeparator.style.display = "inline-block";
+            scoreSeparator.style.fontSize = "32px";
+          }
+        } else {
+          homeScore.textContent = "";
+          awayScore.textContent = "";
+          homeScore.style.display = "none";
+          awayScore.style.display = "none";
+          if (scoreSeparator) {
+            scoreSeparator.textContent = "VS";
+            scoreSeparator.style.display = "inline-block";
+            scoreSeparator.style.fontSize = "22px";
+          }
+        }
+      }
+
+      function getScoreTextFromDOM() {
+        const homeScore = document.getElementById("home-score");
+        const awayScore = document.getElementById("away-score");
+        const scoreSeparator = document.getElementById("score-separator");
+        if (scoreSeparator && scoreSeparator.textContent === "VS") {
+          return "VS";
+        }
+        return `${homeScore.textContent} - ${awayScore.textContent}`;
+      }
+
+      /**
+       * Helper to update the scorecard with smooth fade-in and scale animations
+       */
+      function animateScorecardUpdate(newHomeName, newAwayName, newScoreText, homeTeamObj, awayTeamObj, matchId) {
+        const isFirstLoad = !scorecardRevealed;
+        const matchChanged = matchId != null && String(matchId) !== String(currentMatchId);
+        if (matchId != null) currentMatchId = matchId;
+
+        if (isFirstLoad) {
+          scorecardRevealed = true;
+          homeName.textContent = newHomeName;
+          awayName.textContent = newAwayName;
+          updateScoreDisplay(newScoreText);
+          renderTeamBadge(homeTeamObj, homeBadge, homeBadgeColor);
+          renderTeamBadge(awayTeamObj, awayBadge, awayBadgeColor);
+          if (typeof gsap !== "undefined") {
+            gsap.set([homeBadge, awayBadge], { opacity: 1, scale: 1 });
+          }
+
+          const revealScorecard = () => {
+            if (typeof gsap === "undefined") {
+              scorecardView.style.opacity = "1";
+              scorecardView.style.visibility = "visible";
+              return;
+            }
+            gsap.fromTo(
+              "#scorecard-view",
+              { opacity: 0, scale: 0.8, visibility: "visible" },
+              {
+                opacity: 1,
+                scale: 1,
+                duration: 1.0,
+                ease: "back.out(1.5)",
+              }
+            );
+          };
+
+          // Wait for web fonts so team codes / scores don't reflow mid-reveal
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(revealScorecard);
+          } else {
+            revealScorecard();
+          }
+        } else {
+          if (homeName.textContent !== newHomeName) {
+            gsap.to(homeName, { opacity: 0, duration: 0.25, onComplete: () => {
+              homeName.textContent = newHomeName;
+              gsap.to(homeName, { opacity: 1, duration: 0.25 });
+            }});
+          }
+          
+          if (awayName.textContent !== newAwayName) {
+            gsap.to(awayName, { opacity: 0, duration: 0.25, onComplete: () => {
+              awayName.textContent = newAwayName;
+              gsap.to(awayName, { opacity: 1, duration: 0.25 });
+            }});
+          }
+
+          animateBadgeUpdate(homeBadge, homeBadgeColor, homeTeamObj, matchChanged);
+          animateBadgeUpdate(awayBadge, awayBadgeColor, awayTeamObj, matchChanged);
+
+          if (getScoreTextFromDOM() !== newScoreText) {
+            gsap.to(scoreDigitsContainer, { scale: 0.5, opacity: 0, duration: 0.2, onComplete: () => {
+              updateScoreDisplay(newScoreText);
+              gsap.to(scoreDigitsContainer, { scale: 1, opacity: 1, duration: 0.5, ease: "elastic.out(1, 0.5)" });
+            }});
+          }
+        }
+      }
+
+      /**
+       * Format a Unix timestamp as a 12-hour local time string, e.g. "Starts at 1:00 AM"
+       */
+      function formatStartTime(timestamp) {
+        if (!timestamp) return null;
+        const d = new Date(timestamp * 1000);
+        const h = d.getHours();
+        const m = d.getMinutes();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        const mStr = String(m).padStart(2, '0');
+        return `Starts at ${h12}:${mStr} ${ampm}`;
+      }
+
+      function formatLiveTimer(desc) {
+        if (!desc) return "";
+        const clean = desc.trim();
+        
+        // If it's a number (or number+number) like 45, 90+2, 89', keep it cleanly formatted
+        if (/^\d+\'?$/.test(clean) || /^\d+\+\d+\'?$/.test(clean)) {
+          return clean.endsWith("'") ? clean : clean + "'";
+        }
+        
+        // Normalize common phrases to standard short abbreviations
+        const lower = clean.toLowerCase();
+        if (lower.includes("1st") || lower.includes("first")) return "1H";
+        if (lower.includes("2nd") || lower.includes("second")) return "2H";
+        if (lower.includes("half") && lower.includes("time")) return "HT";
+        if (lower === "ht") return "HT";
+        if (lower.includes("extra")) return "ET";
+        if (lower.includes("pen")) return "PEN";
+        
+        // Safety truncation to prevent badge text from wrapping or overflowing
+        return clean.substring(0, 6);
+      }
+
+      /**
+       * Render a Match (Live, Scheduled, or Finished)
+       * Shows "Starts at HH:MM" if no real score yet (VS state), hides it if a score is displayed.
+       */
+      function renderMatch(match, sourceMode, compLabel) {
+        showStatusView("scorecard");
+        
+        const hName = getCountryCode(match.home_team) || "";
+        const aName = getCountryCode(match.away_team) || "";
+        const phase = resolveMatchPhase(match);
+        const scored = hasRealScore(match);
+        let scoreText = "VS";
+        
+        if ((phase === "live" || phase === "finished") && scored) {
+          const homeScore = match.home_score.current !== null ? match.home_score.current : 0;
+          const awayScore = match.away_score.current !== null ? match.away_score.current : 0;
+          scoreText = `${homeScore} - ${awayScore}`;
+        }
+        
+        const badge = document.getElementById("upcoming-badge");
+        if (scoreText === "VS") {
+          const timeStr = formatStartTime(match.start_timestamp);
+          badge.textContent = timeStr || "";
+          badge.style.display = timeStr ? "block" : "none";
+          if (timeStr) gsap.fromTo(badge, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.9 });
+        } else {
+          gsap.to(badge, { opacity: 0, duration: 0.2, onComplete: () => badge.style.display = "none" });
+        }
+        
+        const timerBadge = document.getElementById("live-timer-badge");
+        if (phase === "live" && match.status && match.status.description) {
+          const formattedTime = formatLiveTimer(match.status.description);
+          if (formattedTime) {
+            timerBadge.textContent = formattedTime;
+            timerBadge.style.display = "inline-block";
+            gsap.to(timerBadge, { opacity: 1, duration: 0.3 });
+          } else {
+            timerBadge.style.display = "none";
+            timerBadge.style.opacity = 0;
+          }
+        } else if (phase === "finished") {
+          timerBadge.textContent = "Full Time";
+          timerBadge.style.display = "inline-block";
+          gsap.to(timerBadge, { opacity: 1, duration: 0.3 });
+        } else {
+          timerBadge.style.display = "none";
+          timerBadge.style.opacity = 0;
+        }
+        
+        animateScorecardUpdate(hName, aName, scoreText, match.home_team, match.away_team, match.id);
+      }
+
+      /**
+       * Render an Upcoming Match — shows VS + "Starts at HH:MM"
+       */
+      function renderUpcomingMatch(match) {
+        showStatusView("scorecard");
+        const badge = document.getElementById("upcoming-badge");
+        const timeStr = formatStartTime(match.start_timestamp);
+        badge.textContent = timeStr || "";
+        badge.style.display = timeStr ? "block" : "none";
+        if (timeStr) gsap.fromTo(badge, { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.9 });
+        
+        // Hide live timer
+        const timerBadge = document.getElementById("live-timer-badge");
+        timerBadge.style.display = "none";
+        timerBadge.style.opacity = 0;
+        
+        const hName = getCountryCode(match.home_team) || "";
+        const aName = getCountryCode(match.away_team) || "";
+        
+        animateScorecardUpdate(hName, aName, "VS", match.home_team, match.away_team, match.id);
+      }
+    </script>
+  </body>
+</html>
