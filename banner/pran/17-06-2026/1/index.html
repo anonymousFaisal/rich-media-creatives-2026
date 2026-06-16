@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 250px;
+      width: 300px;
+      overflow: hidden;
+    }
+
+    .container {
+      height: 250px;
+      width: 300px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .asset {
+      position: absolute;
+    }
+
+    .master-background {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+    }
+
+    .hurray-logo {
+      width: 120px;
+      height: auto;
+      left: 30%;
+      top: 5%;
+    }
+
+    .mid-title {
+      width: 250px;
+      height: auto;
+      left: 10%;
+      top: 35%;
+    }
+
+    .start-button {
+      height: 35px;
+      width: auto;
+      left: 25%;
+      top: 70%;
+      cursor: pointer;
+    }
+
+
+    .confetti {
+      width: 260px;
+      height: auto;
+      right: 7%;
+      top: 10%;
+    }
+
+    .meter-container {
+      position: absolute;
+      left: 45%;
+      top: 15%;
+      width: 40px;
+      height: 210px;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .meter-back {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: auto;
+    }
+
+    .meter-front {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: auto;
+    }
+
+    .football_pointer {
+      position: absolute;
+      width: 100px;
+      height: auto;
+      left: 35%;
+      top: 55%;
+      transform: translateX(-50%);
+      filter: drop-shadow(5px 5px 7px rgba(0,0,0,0.6));
+    }
+
+
+    .wafer-left-1 {
+      width: 260px;
+      height: auto;
+      /* top: -120px; */
+    }
+
+    .wafer-left-2 {
+      width: 260px;
+      height: auto;
+    }
+
+    .wafer-right-1 {
+      width: 260px;
+      height: auto;
+      right: 0;
+    }
+
+    .wafer-right-2 {
+      width: 260px;
+      height: auto;
+      right: 0;
+    }
+
+    .score-white-box {
+      width: 220px;
+      height: auto;
+      left: 13%;
+      top: 35%;
+    }
+
+    .submit-here-button {
+      width: 160px;
+      height: auto;
+      left: 23%;
+      top: 73%;
+    }
+
+    .status-text {
+      width: 100%;
+      text-align: center;
+      top: 15px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      color: #0b4d9c;
+      text-shadow: 0px 2px 4px rgba(255, 255, 255, 0.8);
+      z-index: 10;
+      text-transform: uppercase;
+    }
+
+    .score-text {
+      position: absolute;
+      left: 36%;
+      top: 38%;
+      width: 150px;
+      text-align: center;
+      font-family: 'Nunito', sans-serif;
+      font-size: 55px;
+      font-weight: 900;
+      color: #0b4d9c;
+      z-index: 11;
+      line-height: 1;
+    }
+
+    .instruction-text {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      top: 35%;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      color: #0b4d9c;
+      z-index: 10;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+
+
+
+
+</head>
+
+<body>
+  <div class="container">
+    <img src="./master-background.jpg" class="asset master-background" alt="">
+
+    <!-- Starting Screen Elements -->
+    <img src="Hurray-logo.png" class="asset hurray-logo" alt="">
+    <img src="./starting-mid-title.png" class="asset mid-title" alt="">
+    <img src="click-to-start-button.png" class="asset start-button" alt="">
+
+    <!-- Game Elements (Initially Hidden) -->
+    <img src="confetti.png" class="asset confetti" id="confetti" alt="" style="opacity: 0; pointer-events: none;">
+
+    <div class="meter-container" id="meterContainer">
+      <img src="meter-back.png" class="meter-back" id="meterBack" alt="">
+      <img src="meter-front.png" class="meter-front" id="meterFront" alt="" style="clip-path: inset(100% 0px 0px 0px);">
+      <img src="football_pointer.png" class="football_pointer" id="footballPointer" alt="">
+    </div>
+
+    <img src="Hurray-Wafer king_Banan_left_2.png" class="asset wafer-left-1" id="waferLeft1" alt=""
+      style="opacity: 0; pointer-events: none;">
+    <img src="Hurray-Wafer king_milk_left_1.png" class="asset wafer-left-2" id="waferLeft2" alt=""
+      style="opacity: 0; pointer-events: none;">
+
+    <img src="Hurray-Wafer king_Pineapple_right_2.png" class="asset wafer-right-1" id="waferRight1" alt=""
+      style="opacity: 0; pointer-events: none;">
+    <img src="Hurray-Wafer-Strawberry-Nabtai-right-1.png" class="asset wafer-right-2" id="waferRight2" alt=""
+      style="opacity: 0; pointer-events: none;">
+
+    <!-- Success Screen Elements -->
+    <img src="score-white-box.png" class="asset score-white-box" id="scoreBox" alt=""
+      style="opacity: 0; pointer-events: none; transform: scale(0);">
+    <img src="submit-here-button.png" class="asset submit-here-button" id="submitBtn" alt=""
+      style="opacity: 0; pointer-events: none; transform: scale(0);">
+
+    <!-- Custom Overlays -->
+    <div class="instruction-text" id="instructionText" style="opacity: 0; pointer-events: none;">YOUR SHOUT SCORE</div>
+    <div class="asset status-text" id="statusText" style="opacity: 0; pointer-events: none;"></div>
+    <div class="asset score-text" id="scoreText" style="opacity: 0; pointer-events: none;">--</div>
+  </div>
+</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  const DEBUG_FRAME = 0; // 0 = actual flow, 1 = first frame, 2 = second frame, 3 = third frame
+
+
+
+  window.addEventListener('load', () => {
+    if (DEBUG_FRAME === 1) {
+      // Show first frame statically (Starting Screen)
+      gsap.set(".mid-title", { scale: 1, transformOrigin: "center center", opacity: 1 });
+      gsap.set(".hurray-logo", { y: 0, opacity: 1, scale: 1 });
+      gsap.set(".start-button", { scale: 1, transformOrigin: "center center", opacity: 1 });
+
+      // Hide second & third frames
+      gsap.set(["#waferLeft1", "#waferLeft2", "#waferRight1", "#waferRight2", "#meterContainer", "#statusText"], { display: "none" });
+      gsap.set(["#scoreBox", "#submitBtn", "#confetti", "#scoreText"], { display: "none" });
+      return;
+    }
+
+    if (DEBUG_FRAME === 2) {
+      // Hide first frame (Starting Screen Elements)
+      gsap.set([".hurray-logo", ".mid-title", ".start-button"], { display: "none" });
+
+      // Hide third frame (Success Screen Elements)
+      gsap.set(["#scoreBox", "#submitBtn", "#confetti", "#scoreText"], { display: "none" });
+
+      // Show second frame (Game Elements)
+      gsap.set(["#waferLeft1", "#waferLeft2", "#waferRight1", "#waferRight2", "#meterContainer", "#statusText"], {
+        display: "block",
+        opacity: 1,
+        pointerEvents: "auto"
+      });
+
+      // Set second frame static layout positions for design editing
+      gsap.set("#meterContainer", { left: "45%", top: "15%", scale: 1 });
+      gsap.set("#meterFront", { clipPath: "inset(50% 0px 0px 0px)" }); // Show half-filled meter for styling
+      gsap.set("#footballPointer", { top: "42.5%" }); // Pointer in the middle (50% filled)
+      gsap.set(["#waferLeft1", "#waferLeft2"], { x: 0 });
+      gsap.set(["#waferRight1", "#waferRight2"], { x: 0 });
+
+      const statusEl = document.getElementById("statusText");
+      if (statusEl) {
+        statusEl.textContent = "SAY HURRAY LOUDLY";
+      }
+      return;
+    }
+
+    if (DEBUG_FRAME === 3) {
+      // Hide first frame except the logo (Starting Screen Elements)
+      gsap.set([".mid-title", ".start-button"], { display: "none" });
+
+      // Show logo in success state
+      gsap.set(".hurray-logo", { display: "block", y: 0, scale: 1, opacity: 1 });
+
+      // Hide status text
+      gsap.set("#statusText", { display: "none", opacity: 0 });
+
+      // Show wafers
+      gsap.set(["#waferLeft1", "#waferLeft2", "#waferRight1", "#waferRight2"], {
+        display: "block",
+        opacity: 1,
+        x: 0,
+        pointerEvents: "auto"
+      });
+
+      // Show success screen elements
+      const scoreBox = document.getElementById("scoreBox");
+      const submitBtn = document.getElementById("submitBtn");
+      const confetti = document.getElementById("confetti");
+      const scoreText = document.getElementById("scoreText");
+      const meterContainer = document.getElementById("meterContainer");
+      const instructionText = document.getElementById("instructionText");
+
+      gsap.set([scoreBox, submitBtn, confetti, scoreText, meterContainer, instructionText], {
+        display: "block",
+        opacity: 1,
+        scale: 1,
+        pointerEvents: "auto"
+      });
+
+      // Set score values and positions
+      if (scoreText) {
+        scoreText.textContent = "85"; // Mock score
+      }
+      gsap.set(scoreText, { left: "25%", top: "43%", opacity: 1, scale: 1 });
+
+      // Position meterContainer to the left of the score inside the white box
+      gsap.set(meterContainer, {
+        left: "15%",
+        top: "10%",
+        scale: 0.35
+      });
+
+      // Set meter front and pointer for the success score (e.g. 85%)
+      const level = 85;
+      const meterFront = document.getElementById("meterFront");
+      if (meterFront) {
+        gsap.set(meterFront, {
+          clipPath: `inset(calc(100% - ${level}%) 0px 0px 0px)`
+        });
+      }
+      const pointerTop = 65 - (level * 0.55);
+      gsap.set("#footballPointer", { top: `${pointerTop}%` });
+
+      return;
+    }
+
+    // Set initial properties via GSAP to prevent visual jump/FOUC
+    gsap.set(".mid-title", { scale: 0, transformOrigin: "center center" });
+    gsap.set(".hurray-logo", { y: -150, opacity: 0 });
+    gsap.set(".start-button", { scale: 0, transformOrigin: "center center" });
+
+    // 1. Create entrance timeline
+    const tl = gsap.timeline();
+
+    tl.to(".mid-title", {
+      scale: 1,
+      duration: 0.8,
+      ease: "back.out(1.7)"
+    })
+      .to(".hurray-logo", {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power2.out"
+      }, "<")
+      .to(".start-button", {
+        scale: 1,
+        duration: 0.6,
+        ease: "back.out(1.7)"
+      })
+      .add(() => {
+        gsap.to(".start-button", {
+          scale: 1.08,
+          duration: 0.6,
+          yoyo: true,
+          repeat: -1,
+          ease: "power1.inOut"
+        });
+      });
+
+    // 4. Click handler to remove starting elements and transition to game
+    const startBtn = document.querySelector(".start-button");
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        unlockAudioContext();
+        // Kill active start screen animations
+        gsap.killTweensOf(".start-button");
+        gsap.killTweensOf(".mid-title");
+        gsap.killTweensOf(".hurray-logo");
+
+        // Animate exit of all starting elements (logo, mid-title, start-button)
+        gsap.to([".hurray-logo", ".mid-title", ".start-button"], {
+          scale: 0,
+          opacity: 0,
+          y: (index, target) => target.classList.contains("hurray-logo") ? -150 : 0,
+          duration: 0.5,
+          stagger: 0.1,
+          ease: "power2.in",
+          onComplete: () => {
+            document.querySelectorAll(".hurray-logo, .mid-title, .start-button").forEach(el => {
+              el.style.display = "none";
+            });
+
+            // Reset game elements position immediately before transitioning them in
+            gsap.set("#meterContainer", { left: "45%", top: "15%", scale: 1 });
+            gsap.set("#meterFront", { clipPath: "inset(100% 0px 0px 0px)" });
+            gsap.set("#footballPointer", { top: "65%" });
+
+            // Set initial off-screen positions for wafers (from far left and far right)
+            gsap.set(["#waferLeft1", "#waferLeft2"], { x: -300, opacity: 0 });
+            gsap.set(["#waferRight1", "#waferRight2"], { x: 300, opacity: 0 });
+            gsap.set(["#meterContainer", "#statusText"], { opacity: 0 });
+
+            // Transition to Game Elements
+            gsap.set(["#waferLeft1", "#waferLeft2", "#waferRight1", "#waferRight2", "#meterContainer", "#statusText"], { display: "block" });
+
+            // Animate wafers sliding from far sides, then fade in meter & status
+            gsap.timeline({
+              onComplete: () => {
+                startFlow();
+              }
+            })
+              .to(["#waferLeft1", "#waferLeft2"], { x: 0, opacity: 1, duration: 0.8, ease: "power2.out" })
+              .to(["#waferRight1", "#waferRight2"], { x: 0, opacity: 1, duration: 0.8, ease: "power2.out" }, "<")
+              .to(["#meterContainer", "#statusText"], { opacity: 1, duration: 0.5 }, "-=0.4");
+          }
+        });
+      });
+    }
+  });
+
+  // VOICE CHALLENGE LOGIC INTEGRATION
+  const VOICE_ACTIVE_DB = -38;
+  const MATCH_LETTERS = ["h", "u", "r", "e", "a", "y", "i", "l", "t"];
+
+  let stream = null;
+  let audioCtx = null;
+  let analyser = null;
+  let sourceNode = null;
+  let animationId = null;
+  let mediaRecorder = null;
+  let chunks = [];
+  let sessionStart = 0;
+  let sessionEnd = 0;
+  let dbSamples = [];
+  let avgDb = -100;
+  let peakDb = -100;
+  let voiceDbSamples = [];
+  let voicePeakDb = -100;
+  let maxScorePercent = 0;
+  let voiceFirstDetectedAt = NaN;
+  let voiceLastDetectedAt = NaN;
+  let isRecording = false;
+  let isStopping = false;
+  let recorderMimeType = "audio/webm";
+  let safetyTimeoutId = null;
+
+  // #region agent log helper
+  function agentDebugLog(location, message, data, hypothesisId, runId) {
+    const entry = {
+      sessionId: "32d6cd",
+      runId: runId || "debug-safari",
+      hypothesisId,
+      location,
+      message,
+      data,
+      timestamp: Date.now(),
+    };
+    try {
+      const key = "debug-32d6cd";
+      const prev = JSON.parse(sessionStorage.getItem(key) || "[]");
+      prev.push(entry);
+      sessionStorage.setItem(key, JSON.stringify(prev));
+    } catch (_) { }
+    fetch("http://127.0.0.1:7620/ingest/942f105d-6639-49a6-8c8f-016cad45afd7", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "32d6cd" },
+      body: JSON.stringify(entry),
+    }).catch(() => { });
+  }
+  window.exportAgentDebugLogs = function exportAgentDebugLogs() {
+    return sessionStorage.getItem("debug-32d6cd") || "[]";
+  };
+  // #endregion
+
+  function clearSafetyTimeout() {
+    if (safetyTimeoutId !== null) {
+      clearTimeout(safetyTimeoutId);
+      safetyTimeoutId = null;
+    }
+  }
+
+  function scheduleSafetyTimeout() {
+    clearSafetyTimeout();
+    safetyTimeoutId = setTimeout(() => {
+      if (isRecording && !isStopping) {
+        // #region safari debug log H4 safetyTimeoutTrigger
+        agentDebugLog("index.html:scheduleSafetyTimeout", "Safety timeout trigger", {
+          elapsedMs: performance.now() - sessionStart,
+          isRecording,
+          isStopping,
+          sessionStartMs: sessionStart,
+        }, "H4", "debug-safari-post-fix");
+        // #endregion
+        stopFlow("auto_timeout");
+      }
+    }, 5000);
+  }
+
+  async function unlockAudioContext() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
+      agentDebugLog("index.html:unlockAudioContext", "AudioContext unlocked on gesture", {
+        state: audioCtx.state,
+      }, "H1", "debug-safari-post-fix");
+    } catch (err) {
+      agentDebugLog("index.html:unlockAudioContext", "AudioContext unlock failed", {
+        error: String(err),
+      }, "H1", "debug-safari-post-fix");
+    }
+  }
+
+  function pickRecorderMimeType() {
+    if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+      return { options: {}, mimeType: "audio/webm" };
+    }
+    const isSafari = /safari/i.test(navigator.userAgent) && !/chrome|crios|fxios|edg/i.test(navigator.userAgent);
+    const candidates = isSafari
+      ? ["audio/mp4", "audio/aac", "audio/webm"]
+      : ["audio/webm", "audio/mp4", "audio/aac"];
+    for (const mimeType of candidates) {
+      if (MediaRecorder.isTypeSupported(mimeType)) {
+        return { options: { mimeType }, mimeType };
+      }
+    }
+    return { options: {}, mimeType: "audio/webm" };
+  }
+
+  function setStatus(text) {
+    const statusEl = document.getElementById("statusText");
+    if (statusEl) {
+      statusEl.textContent = text;
+    }
+  }
+
+  function getVoiceDurationMs(nowMs) {
+    if (!Number.isFinite(voiceFirstDetectedAt) || !Number.isFinite(voiceLastDetectedAt)) return 0;
+    return Math.max(0, Math.min(voiceLastDetectedAt, nowMs) - voiceFirstDetectedAt);
+  }
+
+  function isVoiceActive(nowMs) {
+    if (!Number.isFinite(voiceFirstDetectedAt) || !Number.isFinite(voiceLastDetectedAt)) return false;
+    return nowMs - voiceLastDetectedAt <= 700;
+  }
+
+  function normalizePronunciationText(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function bestHurrayTranscriptMatch(text) {
+    const normalized = normalizePronunciationText(text);
+    const words = normalized.split(" ").filter(Boolean);
+    let bestWord = "";
+    let bestLettersCount = 0;
+    let bestMatchedLetters = [];
+    let bestScore = 0;
+
+    for (const word of words) {
+      const uniqueLetters = new Set(word.split(""));
+      let presentCount = 0;
+      const matchedLetters = [];
+      for (const letter of MATCH_LETTERS) {
+        if (uniqueLetters.has(letter)) {
+          presentCount += 1;
+          matchedLetters.push(letter);
+        }
+      }
+      const similarity = presentCount / MATCH_LETTERS.length;
+      if (similarity > bestScore) {
+        bestScore = similarity;
+        bestWord = word;
+        bestLettersCount = presentCount;
+        bestMatchedLetters = matchedLetters;
+      }
+    }
+
+    return {
+      matched: bestLettersCount >= 3,
+      similarity: bestScore,
+      bestWord,
+      lettersMatched: bestLettersCount,
+      matchedLetters: bestMatchedLetters,
+      transcript: normalized,
+    };
+  }
+
+  function normalizedLevelFromDb(db) {
+    const minDb = -38;
+    const maxDb = -5;
+    const clamped = Math.min(maxDb, Math.max(minDb, db));
+    const normalized = (clamped - minDb) / (maxDb - minDb);
+    const curved = Math.pow(normalized, 1.5);
+    return curved * 100;
+  }
+
+  function cleanupAudio() {
+    clearSafetyTimeout();
+    if (animationId) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+    if (sourceNode) {
+      sourceNode.disconnect();
+      sourceNode = null;
+    }
+    if (audioCtx) {
+      audioCtx.close();
+      audioCtx = null;
+    }
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      stream = null;
+    }
+    analyser = null;
+  }
+
+  function analyzeVolume() {
+    if (!analyser) {
+      if (isRecording && !isStopping) {
+        animationId = requestAnimationFrame(analyzeVolume);
+      }
+      return;
+    }
+    const data = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(data);
+
+    let sumSquares = 0;
+    for (let i = 0; i < data.length; i += 1) {
+      const normalized = (data[i] - 128) / 128;
+      sumSquares += normalized * normalized;
+    }
+    const rms = Math.sqrt(sumSquares / data.length);
+    const db = 20 * Math.log10(rms + 1e-8);
+
+    if (Number.isFinite(db)) {
+      const now = performance.now();
+      dbSamples.push(db);
+      peakDb = Math.max(peakDb, db);
+      avgDb = dbSamples.reduce((acc, v) => acc + v, 0) / dbSamples.length;
+
+      if (db >= VOICE_ACTIVE_DB) {
+        if (!Number.isFinite(voiceFirstDetectedAt)) voiceFirstDetectedAt = now;
+        voiceLastDetectedAt = now;
+      }
+
+      if (isVoiceActive(now)) {
+        voiceDbSamples.push(db);
+        voicePeakDb = Math.max(voicePeakDb, db);
+      }
+
+      const level = normalizedLevelFromDb(db);
+
+      // Update meter fill clip-path
+      const meterFront = document.getElementById("meterFront");
+      if (meterFront) {
+        meterFront.style.clipPath = `inset(calc(100% - ${level.toFixed(0)}%) 0px 0px 0px)`;
+      }
+
+      // Update pointer position (0% -> top 65%, 100% -> top 10%)
+      const pointerTop = 65 - (level * 0.55);
+      gsap.to("#footballPointer", { top: `${pointerTop}%`, duration: 0.15, ease: "sine.out", overwrite: "auto" });
+
+      const liveScorePercent = scoreFromPeakDb(db);
+      maxScorePercent = Math.max(maxScorePercent, liveScorePercent);
+
+      // Auto-stop if user already started voice but then goes silent
+      if (
+        isRecording &&
+        !isStopping &&
+        Number.isFinite(voiceFirstDetectedAt) &&
+        now - voiceLastDetectedAt > 1200
+      ) {
+        console.log(`Auto-silence detected: now=${now.toFixed(0)}, voiceLastDetectedAt=${voiceLastDetectedAt.toFixed(0)}, diff=${(now - voiceLastDetectedAt).toFixed(0)}ms`);
+        stopFlow("auto_silence");
+        return;
+      }
+
+      // Safety max length timeout
+      if (isRecording && !isStopping && now - sessionStart > 5000) {
+        console.log(`Safety timeout reached: elapsed=${(now - sessionStart).toFixed(0)}ms`);
+        // #region safari debug log H4 safetyTimeoutTrigger
+        agentDebugLog("index.html:607", "Safety timeout trigger (rAF)", {
+          elapsedMs: now - sessionStart,
+          isRecording,
+          isStopping,
+          nowMs: now,
+          sessionStartMs: sessionStart,
+        }, "H4", "debug-safari-post-fix");
+        // #endregion
+        stopFlow("auto_timeout");
+        return;
+      }
+    }
+
+    animationId = requestAnimationFrame(analyzeVolume);
+  }
+
+  function localRuleCheck(totalDurationMs) {
+    const voiceDurationMs = getVoiceDurationMs(sessionEnd);
+    const longEnough = totalDurationMs >= 1200 && voiceDurationMs >= 800;
+    const avgVoiceDb = voiceDbSamples.length
+      ? voiceDbSamples.reduce((acc, v) => acc + v, 0) / voiceDbSamples.length
+      : -100;
+    const loudEnough = avgVoiceDb > -40 || voicePeakDb > -30;
+
+    return {
+      pass: longEnough && loudEnough,
+      longEnough,
+      loudEnough,
+      voiceDurationMs,
+      avgVoiceDb,
+    };
+  }
+
+  function localFailReason(localResult) {
+    if (!localResult.longEnough) return "too_short";
+    if (!localResult.loudEnough) return "not_loud_enough";
+    return null;
+  }
+
+  function scoreFromPeakDb(peakDbValue) {
+    const numeric = Number(peakDbValue);
+    if (!Number.isFinite(numeric)) return 0;
+    const minDb = -38;
+    const maxDb = -5;
+    const clamped = Math.min(maxDb, Math.max(minDb, numeric));
+    const normalized = (clamped - minDb) / (maxDb - minDb);
+    const curved = Math.pow(normalized, 1.5);
+    return Math.min(95, Math.max(0, Math.round(curved * 95)));
+  }
+
+  function computeLocalScore(localResult, totalDurationMs) {
+    return scoreFromPeakDb(voicePeakDb);
+  }
+
+  async function blobToBase64DataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result || ""));
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function extractBase64FromDataUrl(dataUrl) {
+    if (typeof dataUrl !== "string") return "";
+    const commaIndex = dataUrl.indexOf(",");
+    if (commaIndex === -1) return "";
+    return dataUrl.slice(commaIndex + 1);
+  }
+
+  // Audio WAV helper
+  function audioBufferToWavBytes(audioBuffer) {
+    const channels = audioBuffer.numberOfChannels;
+    const sampleRate = audioBuffer.sampleRate;
+    const bitsPerSample = 16;
+    const bytesPerSample = bitsPerSample / 8;
+    const blockAlign = channels * bytesPerSample;
+    const frameCount = audioBuffer.length;
+    const dataByteLength = frameCount * blockAlign;
+    const buffer = new ArrayBuffer(44 + dataByteLength);
+    const view = new DataView(buffer);
+
+    const writeString = (offset, text) => {
+      for (let i = 0; i < text.length; i += 1) {
+        view.setUint8(offset + i, text.charCodeAt(i));
+      }
+    };
+
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataByteLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, channels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeString(36, "data");
+    view.setUint32(40, dataByteLength, true);
+
+    let offset = 44;
+    const channelData = [];
+    for (let ch = 0; ch < channels; ch += 1) {
+      channelData.push(audioBuffer.getChannelData(ch));
+    }
+
+    for (let i = 0; i < frameCount; i += 1) {
+      for (let ch = 0; ch < channels; ch += 1) {
+        const sample = Math.max(-1, Math.min(1, channelData[ch][i]));
+        const int16 = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+        view.setInt16(offset, int16, true);
+        offset += 2;
+      }
+    }
+
+    return new Uint8Array(buffer);
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      const part = bytes.subarray(i, i + chunk);
+      binary += String.fromCharCode(...part);
+    }
+    return btoa(binary);
+  }
+
+  async function blobToWavBase64(blob) {
+    console.log(`blobToWavBase64 starting. Blob size: ${blob.size} bytes, type: ${blob.type}`);
+    const arrayBuffer = await blob.arrayBuffer();
+    console.log(`ArrayBuffer obtained. size: ${arrayBuffer.byteLength} bytes`);
+    const tempContext = new (window.AudioContext || window.webkitAudioContext)();
+    try {
+      console.log(`Decoding audio data... tempContext state: ${tempContext.state}`);
+      const audioBuffer = await tempContext.decodeAudioData(arrayBuffer.slice(0));
+      console.log(`Audio decoded successfully. Channels: ${audioBuffer.numberOfChannels}, Duration: ${audioBuffer.duration.toFixed(2)}s, SampleRate: ${audioBuffer.sampleRate}`);
+      const wavBytes = audioBufferToWavBytes(audioBuffer);
+      console.log(`WAV bytes generated: ${wavBytes.length} bytes`);
+      return bytesToBase64(wavBytes);
+    } catch (e) {
+      console.error(`decodeAudioData failed: ${e.message || e}`);
+      throw e;
+    } finally {
+      await tempContext.close();
+    }
+  }
+
+  async function stopRecorderAndBuildAudioPayload() {
+    if (!mediaRecorder) {
+      console.warn("stopRecorderAndBuildAudioPayload: mediaRecorder is null!");
+      return { base64Audio: "", format: "wav" };
+    }
+    console.log(`stopRecorderAndBuildAudioPayload: state=${mediaRecorder.state}, mimeType=${recorderMimeType}, chunks=${chunks.length}`);
+    // #region safari debug log H2_H3 stopRecorderEntry
+    agentDebugLog("index.html:754", "stopRecorderAndBuildAudioPayload entry", {
+      mediaRecorderState: mediaRecorder && mediaRecorder.state,
+      recorderMimeType,
+      chunksLen: chunks && chunks.length,
+    }, "H2", "debug-safari-post-fix");
+    // #endregion
+
+    if (mediaRecorder.state === "inactive") {
+      const inactiveBlob = chunks.length ? new Blob(chunks, { type: recorderMimeType }) : null;
+      if (!inactiveBlob) {
+        console.warn("No chunks found in inactive state.");
+        return { base64Audio: "", format: "wav" };
+      }
+      const wavBase64 = await blobToWavBase64(inactiveBlob);
+      return { base64Audio: wavBase64, format: "wav" };
+    }
+
+    const base64DataUrl = await new Promise((resolve) => {
+      const timeoutId = setTimeout(() => {
+        console.warn("Promise timeout: MediaRecorder.onstop did not fire in 6.5s");
+        // #region safari debug log H3 promiseTimeoutFired
+        agentDebugLog("index.html:768", "MediaRecorder onstop promise timeout fired", {
+          chunksLen: chunks && chunks.length,
+          mediaRecorderState: mediaRecorder && mediaRecorder.state,
+          recorderMimeType,
+        }, "H3", "debug-safari-post-fix");
+        // #endregion
+        resolve("");
+      }, 6500);
+      mediaRecorder.onstop = async () => {
+        clearTimeout(timeoutId);
+        console.log(`MediaRecorder stopped. Chunks collected: ${chunks.length}`);
+        // #region safari debug log H3 onstopFired
+        agentDebugLog("index.html:773", "MediaRecorder onstop fired", {
+          chunksLen: chunks && chunks.length,
+          mediaRecorderState: mediaRecorder && mediaRecorder.state,
+          recorderMimeType,
+        }, "H3", "debug-safari-post-fix");
+        // #endregion
+        const blob = chunks.length ? new Blob(chunks, { type: recorderMimeType }) : null;
+        if (!blob) {
+          console.warn("No chunks recorded inside MediaRecorder.onstop!");
+          resolve("");
+          return;
+        }
+        try {
+          const dataUrl = await blobToBase64DataUrl(blob);
+          resolve(dataUrl);
+        } catch (err) {
+          console.error("blobToBase64DataUrl failed:", err);
+          resolve("");
+        }
+      };
+      try {
+        console.log("Requesting final chunks data...");
+        mediaRecorder.requestData();
+      } catch (e) {
+        console.warn("mediaRecorder.requestData failed:", e.message);
+      }
+      try {
+        console.log("Stopping MediaRecorder...");
+        mediaRecorder.stop();
+      } catch (e) {
+        console.error("mediaRecorder.stop failed:", e.message);
+      }
+    });
+
+    if (!base64DataUrl) {
+      if (chunks.length) {
+        // #region safari debug log H3 chunksFallback
+        agentDebugLog("index.html:802", "Using recorded chunks after onstop timeout", {
+          chunksLen: chunks.length,
+          recorderMimeType,
+        }, "H3", "debug-safari-post-fix");
+        // #endregion
+        try {
+          const fallbackBlob = new Blob(chunks, { type: recorderMimeType });
+          const wavBase64 = await blobToWavBase64(fallbackBlob);
+          return { base64Audio: wavBase64, format: "wav" };
+        } catch (err) {
+          console.error("Chunk fallback conversion failed:", err);
+        }
+      }
+      console.warn("Could not retrieve base64DataUrl from recording.");
+      return { base64Audio: "", format: "wav" };
+    }
+
+    const webmBase64 = extractBase64FromDataUrl(base64DataUrl);
+    if (!webmBase64) {
+      console.warn("Extracted base64 string is empty.");
+      return { base64Audio: "", format: "wav" };
+    }
+
+    const finalBlob = new Blob([Uint8Array.from(atob(webmBase64), c => c.charCodeAt(0))], { type: recorderMimeType });
+    const wavBase64 = await blobToWavBase64(finalBlob);
+    return { base64Audio: wavBase64, format: "wav" };
+  }
+
+  function parseOpenAIJson(raw) {
+    if (typeof raw !== "string") throw new Error("Invalid API response");
+    const trimmed = raw.trim();
+    const parseMaybeWrapped = (value) => {
+      if (!value || typeof value !== "object") return value;
+      if (Object.prototype.hasOwnProperty.call(value, "score")) return value;
+      if (typeof value.result === "string") {
+        const inner = value.result.trim();
+        if (!inner) return value;
+        try {
+          return JSON.parse(inner);
+        } catch {
+          return value;
+        }
+      }
+      if (value.result && typeof value.result === "object") return value.result;
+      return value;
+    };
+
+    try {
+      const parsed = JSON.parse(trimmed);
+      return parseMaybeWrapped(parsed);
+    } catch {
+      const match = trimmed.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("No JSON found");
+      const parsed = JSON.parse(match[0]);
+      return parseMaybeWrapped(parsed);
+    }
+  }
+
+  async function validateWithOpenAI(payload) {
+    const systemPrompt = "You validate one-voice-word challenge. Return strict JSON only.";
+    const trimmed = `
+User must loudly and continuously say the word "hurray".
+
+Rules:
+1) has_hurray=true only if speech contains a hurray-like pronunciation.
+2) score must be 0-100 based on loudness, continuity, and duration.
+3) If user stops quickly or speech is unclear, score should be low.
+4) peak_dB MUST exactly equal peak_db_hurray_local from metrics.
+5) Never invent or estimate dB values.
+
+Treat close phonetic variations as valid, including:
+hari, harī, huri, huree, hurrah, harray, hurraya, hooray, hurrey, hurryy, hureee, huraaay, hurrraay, hrrray, hrey, hurey, hura, haraay, huraaa, hoorraaay.
+
+Accept stretched pronunciations and minor speech-recognition mistakes if they clearly sound like "hurray".
+
+Return STRICT JSON only:
+{
+  "score": number,
+  "peak_dB": number,
+  "has_hurray": boolean
+}
+`;
+
+    const requestWithAudio = () => ({
+      systemPrompt,
+      model: "gpt-4o-mini",
+      prompt: [
+        { type: "text", text: trimmed },
+        {
+          type: "input_audio",
+          input_audio: {
+            data: payload.base64Audio,
+            format: payload.audioFormat,
+          },
+        },
+      ],
+      json: false,
+    });
+
+    const callApi = async (bodyObj) => {
+      const response = await fetch("https://chat.openai.reachableads.com/openai", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(bodyObj),
+      });
+      const raw = await response.json();
+      if (!response.ok) {
+        throw new Error(`API failed: ${response.status} ${raw.result}`);
+      }
+      return raw.result;
+    };
+
+    let raw = "";
+    const hasAudioBytes = typeof payload.base64Audio === "string" && payload.base64Audio.length > 24;
+    if (hasAudioBytes) {
+      try {
+        raw = await callApi(requestWithAudio());
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : String(error);
+        const needsTextFallback =
+          msg.includes("Content blocks are expected to be either text or image_url type") ||
+          msg.includes("Invalid 'messages[1]'") ||
+          msg.includes("Invalid value: 'input_audio'");
+        if (!needsTextFallback) throw error;
+      }
+    }
+
+    try {
+      const parsed = parseOpenAIJson(raw);
+      const score = Number(parsed.score);
+      const peakValue = Number(parsed.peak_dB);
+      const rawHasHurray = parsed.has_hurray;
+      const hasHurray = typeof rawHasHurray === "string"
+        ? rawHasHurray.trim().toLowerCase() === "true"
+        : Boolean(rawHasHurray);
+
+      if (!Number.isFinite(score) || !Number.isFinite(peakValue)) {
+        throw new Error("Invalid JSON fields from API");
+      }
+
+      const transcriptText = typeof parsed.transcript === "string" ? parsed.transcript : "";
+      const transcriptResult = transcriptText ? bestHurrayTranscriptMatch(transcriptText) : { matched: false, similarity: 0 };
+      return {
+        score: scoreFromPeakDb(peakValue),
+        peak_dB: peakValue,
+        has_hurray: hasHurray || transcriptResult.matched,
+        similarity: transcriptResult.similarity,
+        matchedByLetters: transcriptResult.matched,
+      };
+    } catch {
+      const isJsonLike = typeof raw === "string" && raw.trim().startsWith("{");
+      const cleanRaw = isJsonLike ? "" : raw;
+      const transcriptResult = bestHurrayTranscriptMatch(cleanRaw);
+      const score = scoreFromPeakDb(payload.peak_db_hurray_local);
+      return {
+        score,
+        peak_dB: Number(payload.peak_db_hurray_local),
+        has_hurray: transcriptResult.matched,
+        similarity: transcriptResult.similarity,
+        matchedByLetters: transcriptResult.matched,
+      };
+    }
+  }
+
+  async function startFlow() {
+    console.log("startFlow requested.");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+      console.log("Microphone access GRANTED.");
+    } catch (error) {
+      console.error("Microphone access DENIED:", error);
+      setStatus("Microphone permission denied.");
+      return;
+    }
+
+    chunks = [];
+    dbSamples = [];
+    voiceDbSamples = [];
+    avgDb = -100;
+    peakDb = -100;
+    voicePeakDb = -100;
+    maxScorePercent = 0;
+    voiceFirstDetectedAt = NaN;
+    voiceLastDetectedAt = NaN;
+
+    gsap.set("#meterContainer", { left: "45%", top: "15%", scale: 1 });
+    gsap.set("#meterFront", { clipPath: "inset(100% 0px 0px 0px)" });
+    gsap.set("#footballPointer", { top: "65%" });
+
+    isRecording = true;
+    isStopping = false;
+
+    setStatus('SAY HURRAY LOUDLY');
+
+    // Initialize Audio Context
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      console.log(`AudioContext ready. State: ${audioCtx.state}`);
+
+      if (audioCtx.state === "suspended") {
+        console.log("AudioContext is suspended. Resuming context...");
+        await audioCtx.resume();
+        console.log(`AudioContext resumed. State: ${audioCtx.state}`);
+      }
+    } catch (err) {
+      console.error("Failed to initialize AudioContext:", err);
+      agentDebugLog("index.html:startFlow", "AudioContext init failed", { error: String(err) }, "H1", "debug-safari-post-fix");
+    }
+
+    // Set sessionStart BEFORE analyzing volume so safety timeout checks against a valid start time
+    sessionStart = performance.now();
+    console.log(`sessionStart initialized at ${sessionStart.toFixed(0)}ms`);
+    scheduleSafetyTimeout();
+
+    if (!audioCtx) {
+      agentDebugLog("index.html:startFlow", "No AudioContext before analyser setup", {}, "H1", "debug-safari-post-fix");
+    } else {
+      try {
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        sourceNode = audioCtx.createMediaStreamSource(stream);
+        sourceNode.connect(analyser);
+        analyzeVolume();
+        console.log("Volume analyzer started successfully.");
+        agentDebugLog("index.html:startFlow", "Volume analyzer started", {
+          audioCtxState: audioCtx.state,
+        }, "H1", "debug-safari-post-fix");
+      } catch (err) {
+        console.error("Failed to connect AnalyserNode:", err);
+        agentDebugLog("index.html:startFlow", "Analyser setup failed", { error: String(err) }, "H1", "debug-safari-post-fix");
+      }
+    }
+
+    const pickedRecorder = pickRecorderMimeType();
+    let options = pickedRecorder.options;
+    recorderMimeType = pickedRecorder.mimeType;
+    console.log(`Determined supported MIME type: ${recorderMimeType}`);
+
+    if (typeof MediaRecorder === "undefined") {
+      console.error("MediaRecorder is not supported in this browser.");
+      agentDebugLog("index.html:startFlow", "MediaRecorder unsupported", {}, "H2", "debug-safari-post-fix");
+      return;
+    }
+
+    try {
+      mediaRecorder = new MediaRecorder(stream, options);
+
+      // In case the browser forces its own type, catch it
+      if (mediaRecorder.mimeType) {
+        recorderMimeType = mediaRecorder.mimeType;
+        console.log(`Browser-enforced MIME type: ${recorderMimeType}`);
+      }
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+      mediaRecorder.start(250);
+      console.log(`MediaRecorder started. State: ${mediaRecorder.state}`);
+      // #region safari debug log H1_H2 mediaRecorderStart
+      agentDebugLog("index.html:1054", "MediaRecorder started", {
+        audioCtxState: audioCtx && audioCtx.state,
+        sessionStartMs: sessionStart,
+        recorderMimeType,
+        mediaRecorderState: mediaRecorder && mediaRecorder.state,
+        chunksLen: chunks && chunks.length,
+      }, "H1", "debug-safari-post-fix");
+      // #endregion
+    } catch (err) {
+      console.error("Failed to start MediaRecorder:", err);
+      agentDebugLog("index.html:startFlow", "MediaRecorder start failed", { error: String(err) }, "H2", "debug-safari-post-fix");
+    }
+  }
+
+
+  async function stopFlow(stopReason = "manual") {
+    if (!isRecording || isStopping) {
+      console.log(`stopFlow ignored: isRecording=${isRecording}, isStopping=${isStopping}`);
+      return;
+    }
+    isStopping = true;
+    isRecording = false;
+    clearSafetyTimeout();
+    console.log(`stopFlow entered. Reason: ${stopReason}`);
+    setStatus("Checking result...");
+    sessionEnd = performance.now();
+    const totalDurationMs = Math.max(0, sessionEnd - sessionStart);
+    console.log(`Session total duration: ${totalDurationMs.toFixed(0)}ms`);
+    // #region safari debug log H3 stopFlowEntry
+    agentDebugLog("index.html:1072", "stopFlow entered", {
+      stopReason,
+      sessionStartMs: sessionStart,
+      sessionEndMs: sessionEnd,
+      totalDurationMs,
+    }, "H3", "debug-safari-post-fix");
+    // #endregion
+
+    // Reset meter visually
+    const meterFront = document.getElementById("meterFront");
+    if (meterFront) {
+      meterFront.style.clipPath = `inset(100% 0px 0px 0px)`;
+    }
+    gsap.to("#footballPointer", { top: "65%", duration: 0.2, ease: "power2.out", overwrite: "auto" });
+
+    let audioPayload = { base64Audio: "", format: "wav" };
+    try {
+      audioPayload = await stopRecorderAndBuildAudioPayload();
+      console.log(`Audio Payload generated. length: ${audioPayload.base64Audio ? audioPayload.base64Audio.length : 0}`);
+    } catch (err) {
+      console.error("stopRecorderAndBuildAudioPayload failed:", err);
+    }
+    mediaRecorder = null;
+    cleanupAudio();
+
+    const localResult = localRuleCheck(totalDurationMs);
+    const localScore = computeLocalScore(localResult, totalDurationMs);
+    console.log(`Local rules: pass=${localResult.pass}, voiceDuration=${localResult.voiceDurationMs.toFixed(0)}ms, avgDb=${localResult.avgVoiceDb.toFixed(1)}dB, peakDb=${voicePeakDb.toFixed(1)}dB, score=${localScore}`);
+
+    const apiPayload = {
+      total_duration_ms: Math.round(totalDurationMs),
+      hurray_duration_ms: Math.round(localResult.voiceDurationMs),
+      avg_db: Number(avgDb.toFixed(2)),
+      peak_db_all: Number(peakDb.toFixed(2)),
+      peak_db_hurray_local: Number((Number.isFinite(voicePeakDb) ? voicePeakDb : -100).toFixed(2)),
+      base64Audio: audioPayload.base64Audio,
+      audioFormat: audioPayload.format,
+    };
+
+    console.log("Sending to OpenAI validation...");
+    try {
+      const aiResult = await validateWithOpenAI(apiPayload);
+      console.log(`OpenAI result: has_hurray=${aiResult.has_hurray}, peak_dB=${aiResult.peak_dB}, similarity=${aiResult.similarity}`);
+      const finalScore = scoreFromPeakDb(aiResult.peak_dB);
+
+      if (aiResult.has_hurray) {
+        console.log(`OpenAI check PASSED. Score: ${finalScore}`);
+        setStatus("");
+        showSuccessScreen(finalScore, aiResult.peak_dB);
+      } else {
+        console.log("OpenAI check FAILED (has_hurray=false).");
+        setStatus("TRY AGAIN");
+        showFailureScreen();
+      }
+    } catch (error) {
+      console.error("OpenAI call failed. Error details:", error.message || error);
+      console.log("Falling back to local validation results...");
+      if (localResult.pass) {
+        console.log(`Local check PASSED. Score: ${localScore}`);
+        setStatus("");
+        showSuccessScreen(localScore, voicePeakDb);
+      } else {
+        console.log("Local check FAILED.");
+        setStatus("TRY AGAIN");
+        showFailureScreen();
+      }
+    } finally {
+      isStopping = false;
+      console.log("stopFlow process complete.");
+    }
+  }
+
+  function showSuccessScreen(score, peakDb) {
+    const scoreBox = document.getElementById("scoreBox");
+    const scoreText = document.getElementById("scoreText");
+    const submitBtn = document.getElementById("submitBtn");
+    const confetti = document.getElementById("confetti");
+    const instructionText = document.getElementById("instructionText");
+    const meterContainer = document.getElementById("meterContainer");
+
+    // Display just the raw score number
+    scoreText.textContent = Math.round(score);
+
+    // Hide status text
+    gsap.to("#statusText", { opacity: 0, duration: 0.3 });
+
+    // Show Hurray logo on success frame (last frame)
+    gsap.set(".hurray-logo", { display: "block", y: -150, scale: 0, opacity: 0 });
+    gsap.to(".hurray-logo", { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.5)" });
+    gsap.set([scoreBox, submitBtn, confetti, instructionText], { display: "block", pointerEvents: "auto" });
+    gsap.set(scoreText, { left: "25%", top: "43%" });
+    // Animate meterContainer to the left of the score inside the white box
+    gsap.to(meterContainer, {
+      left: "15%",
+      top: "10%",
+      scale: 0.35,
+      duration: 0.8,
+      ease: "power2.inOut"
+    });
+
+    // Set the meter level and pointer position to show how much they achieved
+    const level = normalizedLevelFromDb(Number.isFinite(peakDb) ? peakDb : -38);
+    const meterFront = document.getElementById("meterFront");
+    if (meterFront) {
+      gsap.to(meterFront, {
+        clipPath: `inset(calc(100% - ${level.toFixed(0)}%) 0px 0px 0px)`,
+        duration: 0.8,
+        ease: "power2.out"
+      });
+    }
+    const pointerTop = 65 - (level * 0.55);
+    gsap.to("#footballPointer", {
+      top: `${pointerTop}%`,
+      duration: 0.8,
+      ease: "power2.out"
+    });
+
+    // Animate in success UI
+    gsap.timeline()
+      .to(confetti, { opacity: 1, duration: 0.5 })
+      .to(scoreBox, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.5)" }, "<")
+      .to(scoreText, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, "-=0.3")
+      .to(instructionText, { opacity: 1, duration: 0.4 }, "-=0.2")
+      .to(submitBtn, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, "-=0.2")
+      .add(() => {
+        gsap.to(submitBtn, {
+          scale: 1.05,
+          duration: 0.6,
+          yoyo: true,
+          repeat: -1,
+          ease: "power1.inOut"
+        });
+      });
+  }
+
+  function showFailureScreen() {
+    setTimeout(() => {
+      // Fade out gameplay elements
+      gsap.to(["#meterContainer", "#statusText", "#waferLeft1", "#waferLeft2", "#waferRight1", "#waferRight2"], {
+        opacity: 0,
+        duration: 0.5,
+        onComplete: () => {
+          // Hide gameplay elements from display
+          document.querySelectorAll("#meterContainer, #statusText, #waferLeft1, #waferLeft2, #waferRight1, #waferRight2").forEach(el => {
+            el.style.display = "none";
+          });
+
+          // Reset meter position
+          gsap.set("#meterContainer", { left: "45%", top: "15%", scale: 1 });
+
+          // Reset starting screen elements (logo, mid-title, start-button)
+          gsap.set([".hurray-logo", ".mid-title", ".start-button"], { display: "block", opacity: 0, scale: 0, y: 0 });
+          gsap.set(".hurray-logo", { y: -150 });
+
+          // Entrance animation again
+          const tl = gsap.timeline();
+          tl.to(".mid-title", {
+            scale: 1,
+            opacity: 1,
+            duration: 0.8,
+            ease: "back.out(1.7)"
+          })
+            .to(".hurray-logo", {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.8,
+              ease: "power2.out"
+            }, "<")
+            .to(".start-button", {
+              scale: 1,
+              opacity: 1,
+              duration: 0.6,
+              ease: "back.out(1.7)"
+            })
+            .add(() => {
+              gsap.to(".start-button", {
+                scale: 1.08,
+                duration: 0.6,
+                yoyo: true,
+                repeat: -1,
+                ease: "power1.inOut"
+              });
+            });
+        }
+      });
+    }, 2500);
+  }
+
+  // Set submit button interactive event
+  const submitBtn = document.getElementById("submitBtn");
+  if (submitBtn) {
+    submitBtn.addEventListener("click", async () => {
+      // 1. Hide the submit button to exclude it from the screenshot
+      submitBtn.style.visibility = "hidden";
+
+      // Give a tiny delay for browser visibility update
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      try {
+        // 2. Capture screenshot of the container
+        const container = document.querySelector(".container");
+        const canvas = await html2canvas(container, {
+          scale: 2, // Retain sharp display
+          useCORS: true,
+          backgroundColor: null
+        });
+
+        // 3. Download the screenshot
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.download = "hurray_voice_challenge.png";
+        link.href = dataUrl;
+        link.click();
+      } catch (err) {
+        console.error("Screenshot capture failed:", err);
+      } finally {
+        // 4. Restore the submit button visibility on screen
+        submitBtn.style.visibility = "visible";
+      }
+    });
+  }
+</script>
+
+</html>
