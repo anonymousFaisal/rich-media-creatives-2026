@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Tata EV Showcase Banner - 300x250</title>
+    <!-- Poppins Font for clean automotive branding -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff; /* Default clean white background */
+      }
+
+      /* Main Banner Container */
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #000000;
+        border: 1px solid #222222;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        opacity: 0; /* Starts hidden for the GSAP reveal animation */
+        -webkit-tap-highlight-color: transparent; /* Disable mobile blue highlight */
+      }
+
+      /* Prevent selection on all child elements */
+      #banner * {
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        -webkit-tap-highlight-color: transparent; /* Disable mobile blue highlight */
+      }
+
+      #banner.playing {
+        cursor: default;
+      }
+
+      /* --- Static Background Layer --- */
+      .bg-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* --- Sliding Carousel Card Viewport --- */
+      .carousel-viewport {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 110px; /* Fits 1.5 aspect ratio of image cards */
+        height: 55px;
+        overflow: hidden;
+        z-index: 4;
+        border-radius: 15px;
+        background-color: transparent;
+      }
+
+      /* Carousel Card Images */
+      .carousel-card {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* --- Feature Text Label Container --- */
+      .text-container {
+        position: absolute;
+        top: 72px; /* Positioned directly below the card viewport */
+        left: 10px;
+        width: 280px;
+        height: 25px;
+        text-align: center;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      /* Feature Text Title style */
+      .card-title {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      /* --- Wheel Area Layout (Outer Wrapper) --- */
+      .wheel-wrapper {
+        position: absolute;
+        top: 200px; /* Center height of circle (lowered to accommodate larger radius) */
+        left: 150px; /* Center width of circle */
+        width: 250px; /* Diameter increased from 200px */
+        height: 250px;
+        transform: translate(-50%, -50%); /* Handles translation separately */
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Rotating Wheel Container (Contains image and overlay click zones) */
+      .wheel-container {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Wheel Image Asset styling */
+      .wheel-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 250px; /* Width increased to match wrapper */
+        height: 250px;
+        pointer-events: auto;
+      }
+
+      /* --- Pointer Caret (Manual Position fixed by user) --- */
+      .pointer-img {
+        position: absolute;
+        bottom: 75px; /* User manually fixed height position */
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: auto;
+        z-index: 12;
+        pointer-events: none;
+      }
+
+      /* --- Background Blur overlay between wheel and car --- */
+      .blur-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* --- Car Showcase Layer --- */
+      .car-container {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        width: 160px;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      /* Car Image Asset */
+      .car-img {
+        width: 160px;
+        height: auto;
+        display: block;
+      }
+
+      /* --- Left Navigation Button --- */
+      .prev-btn {
+        position: absolute;
+        top: 148px;
+        left: 8px;
+        width: 20px;
+        height: 20px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        padding: 0;
+        outline: none;
+      }
+
+      /* --- Right Navigation Button --- */
+      .next-btn {
+        position: absolute;
+        top: 148px;
+        right: 8px;
+        width: 20px;
+        height: 20px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        padding: 0;
+        outline: none;
+      }
+
+      /* Left Chevron mirrored horizontally */
+      .prev-btn img {
+        width: 20px;
+        height: auto;
+        transform: scaleX(-1);
+      }
+
+      /* Right Chevron */
+      .next-btn img {
+        width: 20px;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Background Image -->
+      <img src="bg.png" class="bg-layer" alt="Background" draggable="false" />
+
+      <!-- Carousel Viewport -->
+      <div class="carousel-viewport">
+        <img src="1.png" class="carousel-card" data-index="0" draggable="false" />
+        <img src="2.png" class="carousel-card" data-index="1" draggable="false" />
+        <img src="3.png" class="carousel-card" data-index="2" draggable="false" />
+        <img src="4.png" class="carousel-card" data-index="3" draggable="false" />
+        <img src="5.png" class="carousel-card" data-index="4" draggable="false" />
+        <img src="6.png" class="carousel-card" data-index="5" draggable="false" />
+      </div>
+
+      <!-- Feature Description Texts (Below Card) -->
+      <div class="text-container">
+        <div class="card-title" id="card-title">acti.ev Platform</div>
+      </div>
+
+      <!-- Wheel Area -->
+      <div class="wheel-wrapper">
+        <div class="wheel-container" id="wheel-container">
+          <!-- Rotatable wheel image -->
+          <img src="round-slider.png" class="wheel-img" alt="Wheel" draggable="false" />
+        </div>
+      </div>
+
+      <!-- Pointer image, manually positioned at bottom: 90px -->
+      <img src="arrow-downward.png" class="pointer-img" id="pointer" alt="Pointer" draggable="false" />
+
+      <!-- Background Blur overlay between wheel and car -->
+      <img src="bg-blur.png" class="blur-layer" alt="Blur Overlay" draggable="false" />
+
+      <!-- Car Showcase -->
+      <div class="car-container">
+        <img src="car.png" class="car-img" alt="Car" draggable="false" />
+      </div>
+
+      <!-- Navigation buttons -->
+      <button class="nav-btn prev-btn" id="prev-btn" aria-label="Previous">
+        <img src="arrow.png" alt="Prev" draggable="false" />
+      </button>
+      <button class="nav-btn next-btn" id="next-btn" aria-label="Next">
+        <img src="arrow.png" alt="Next" draggable="false" />
+      </button>
+    </div>
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script>
+      // 6 Feature names sorted in clockwise order (wheel rotates anticlockwise to select next)
+      const features = [
+        { name: "acti.ev Platform" },
+        { name: "Arcade.ev 2.0 App Suite" },
+        { name: "Navigation in Cockpit" },
+        { name: "Front Ventilated & Leatherette Seats" },
+        { name: "SOS Calling Function" },
+        { name: "i-6 in 1 Box" }
+      ];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const wheelContainer = document.getElementById("wheel-container");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const cardTitle = document.getElementById("card-title");
+        const cards = document.querySelectorAll(".carousel-card");
+
+        let currentIndex = 0;
+        let currentRotation = 0;
+        let autoplayTimer = null;
+
+        // Initialize carousel card positions (active is centered, others are offscreen)
+        cards.forEach((card, idx) => {
+          if (idx === 0) {
+            gsap.set(card, { xPercent: 0 });
+          } else {
+            gsap.set(card, { xPercent: 100 });
+          }
+        });
+
+        function goToIndex(index) {
+          if (index === currentIndex) return;
+
+          let diff = index - currentIndex;
+          // Shortest path logic for 6 features
+          if (diff > 3) diff -= 6;
+          if (diff < -3) diff += 6;
+          
+          const direction = diff > 0 ? 1 : -1;
+          const oldIndex = currentIndex;
+          const newIndex = index;
+          
+          currentIndex = index;
+          currentRotation = currentRotation - diff * 60; // 60 degrees steps
+          
+          // 1. Rotate the wheel container (both image and overlay click zones spin together)
+          gsap.to(wheelContainer, {
+            rotation: currentRotation,
+            duration: 0.5,
+            ease: "power1.out"
+          });
+          
+          // 2. Carousel card transition
+          if (direction === 1) {
+            // Slide current out to left
+            gsap.to(cards[oldIndex], { xPercent: -100, duration: 0.4, ease: "power1.out" });
+            // Put new one on the right and slide it in
+            gsap.set(cards[newIndex], { xPercent: 100 });
+            gsap.to(cards[newIndex], { xPercent: 0, duration: 0.4, ease: "power1.out" });
+          } else {
+            // Slide current out to right
+            gsap.to(cards[oldIndex], { xPercent: 100, duration: 0.4, ease: "power1.out" });
+            // Put new one on the left and slide it in
+            gsap.set(cards[newIndex], { xPercent: -100 });
+            gsap.to(cards[newIndex], { xPercent: 0, duration: 0.4, ease: "power1.out" });
+          }
+
+          // 3. Slide text horizontally while fading
+          gsap.to(cardTitle, {
+            opacity: 0,
+            x: -direction * 8,
+            duration: 0.15,
+            onComplete: () => {
+              const feature = features[newIndex];
+              cardTitle.textContent = feature.name;
+              
+              gsap.set(cardTitle, { x: direction * 8 });
+              gsap.to(cardTitle, { opacity: 1, x: 0, duration: 0.2 });
+            }
+          });
+        }
+
+        function prevFeature() {
+          goToIndex((currentIndex - 1 + 6) % 6);
+        }
+
+        function nextFeature() {
+          goToIndex((currentIndex + 1) % 6);
+        }
+
+        function startAutoplay() {
+          if (autoplayTimer) clearInterval(autoplayTimer);
+          autoplayTimer = setInterval(nextFeature, 4000);
+        }
+
+        function resetAutoplay() {
+          clearInterval(autoplayTimer);
+          startAutoplay();
+        }
+
+        // Interaction event handlers
+        prevBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          resetAutoplay();
+          prevFeature();
+        });
+
+        nextBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          resetAutoplay();
+          nextFeature();
+        });
+
+        // Swipe gestures (Mouse and Touch)
+        let startX = 0;
+        let isDragging = false;
+        const banner = document.getElementById("banner");
+
+        banner.addEventListener("mousedown", (e) => {
+          startX = e.clientX;
+          isDragging = true;
+        });
+
+        banner.addEventListener("touchstart", (e) => {
+          startX = e.touches[0].clientX;
+          isDragging = true;
+        }, { passive: true });
+
+        window.addEventListener("mouseup", (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          handleSwipeEnd(e.clientX);
+        });
+
+        banner.addEventListener("touchend", (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          handleSwipeEnd(e.changedTouches[0].clientX);
+        });
+
+        function handleSwipeEnd(endX) {
+          const diffX = endX - startX;
+          if (Math.abs(diffX) > 40) {
+            resetAutoplay();
+            if (diffX > 0) {
+              prevFeature();
+            } else {
+              nextFeature();
+            }
+          }
+        }
+
+        // --- Prevent FOUC & Play Reveal Animation ---
+        function playReveal() {
+          // Set initial hidden properties via GSAP
+          gsap.set(".carousel-viewport", { y: -20, opacity: 0 });
+          gsap.set(".text-container", { opacity: 0, y: 10 });
+          gsap.set(".wheel-wrapper", { scale: 0.8, opacity: 0 });
+          gsap.set("#wheel-container", { rotation: 180 }); // Start rotated 180deg
+          gsap.set("#pointer", { scale: 0, opacity: 0 });
+          gsap.set(".car-container", { x: 40, opacity: 0 });
+          gsap.set(".nav-btn", { opacity: 0 });
+
+          const tl = gsap.timeline({
+            onComplete: () => {
+              startAutoplay();
+            }
+          });
+
+          tl.to("#banner", { opacity: 1, duration: 0.3 })
+            .to(".carousel-viewport", { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" })
+            .to(".text-container", { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, "-=0.2")
+            .to(".wheel-wrapper", { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, "-=0.2")
+            .to("#wheel-container", { rotation: 0, duration: 0.7, ease: "power2.out" }, "-=0.5") // Spin dial on entry
+            .to("#pointer", { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.2)" }, "-=0.4")
+            .to(".car-container", { x: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, "-=0.3")
+            .to(".nav-btn", { opacity: 1, duration: 0.3, stagger: 0.1 }, "-=0.2");
+        }
+
+        // Execute reveal entrance
+        playReveal();
+      });
+    </script>
+  </body>
+</html>

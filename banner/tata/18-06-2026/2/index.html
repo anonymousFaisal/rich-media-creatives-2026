@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Banner Ad - 300x250</title>
+    <!-- Outfit Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #080b11;
+        font-family: 'Outfit', sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        perspective: 1000px;
+      }
+
+      #banner * {
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        box-sizing: border-box;
+      }
+
+      /* Background radial glow (optimized, no filter) */
+      .bg-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 300px;
+        height: 250px;
+        background: radial-gradient(circle at center, #1b2230 0%, #080b11 80%);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* Progress Bar Container (10 segments) */
+      .progress-container {
+        position: absolute;
+        top: 12px;
+        left: 20px;
+        right: 20px;
+        display: flex;
+        gap: 3px;
+        z-index: 10;
+      }
+
+      .progress-segment {
+        flex: 1;
+        height: 3px;
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background-color: #ffffff;
+        border-radius: 2px;
+      }
+
+      /* Header Info */
+      .header-info {
+        position: absolute;
+        top: 22px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .header-title {
+        font-size: 8px;
+        font-weight: 800;
+        color: #a0aec0;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      /* Card Stack Container */
+      #card-stack {
+        position: absolute;
+        top: 42px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 160px;
+        height: 160px;
+        z-index: 5;
+      }
+
+      /* Individual Square Cards (Optimized: no box-shadow or blur) */
+      .card {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 160px;
+        height: 160px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--color-start), var(--color-end));
+        color: #ffffff;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transform-origin: center bottom;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+      }
+
+      /* Card Content styling for Square size (Optimized: no backdrop-filter) */
+      .card-badge {
+        font-size: 6px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        background-color: rgba(255, 255, 255, 0.25);
+        padding: 2px 6px;
+        border-radius: 20px;
+        width: fit-content;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .card-body {
+        margin-top: 6px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .card-title {
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 2px 0;
+        line-height: 1.2;
+      }
+
+      .card-desc {
+        font-size: 9px;
+        font-weight: 400;
+        line-height: 1.3;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+      }
+
+      .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .card-arrow {
+        font-size: 9px;
+      }
+
+      /* Footer Instruction */
+      .footer-info {
+        position: absolute;
+        bottom: 12px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .footer-text {
+        font-size: 8px;
+        font-weight: 500;
+        color: #4b5563;
+        letter-spacing: 0.5px;
+        margin: 0;
+        animation: pulse 2s infinite ease-in-out;
+      }
+
+      /* End Card Screen (CTA Screen) */
+      #end-card {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        background-color: #080b11;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 30;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .end-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 250px;
+        height: 200px;
+        background: radial-gradient(circle at center, rgba(255, 65, 108, 0.15) 0%, transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .end-logo {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 4px;
+        color: #ffffff;
+        margin-bottom: 8px;
+        z-index: 1;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+      }
+
+      .end-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 6px 0;
+        z-index: 1;
+      }
+
+      .end-desc {
+        font-size: 10px;
+        color: #a0aec0;
+        margin: 0 0 16px 0;
+        max-width: 200px;
+        line-height: 1.4;
+        z-index: 1;
+      }
+
+      .end-cta {
+        background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        border: none;
+        color: #ffffff;
+        padding: 8px 18px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: 20px;
+        cursor: pointer;
+        z-index: 1;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <div class="bg-glow"></div>
+
+      <!-- Instagram style stories progress bars -->
+      <div class="progress-container">
+        <div class="progress-segment"><div class="progress-fill" style="width: 100%;"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+        <div class="progress-segment"><div class="progress-fill"></div></div>
+      </div>
+
+      <!-- Header Label -->
+      <div class="header-info">
+        <h1 class="header-title">Nissan Feature Highlights</h1>
+      </div>
+
+      <!-- Interactive Card Stack -->
+      <div id="card-stack">
+        <!-- Card 1 -->
+        <div class="card" data-card-id="0" style="--color-start: #ff416c; --color-end: #ff4b2b;">
+          <span class="card-badge">Intelligent Integration</span>
+          <div class="card-body">
+            <h2 class="card-title">Premium I-Key</h2>
+            <p class="card-desc">Experience effortless walk-away auto lock and remote engine start.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card" data-card-id="1" style="--color-start: #00b4db; --color-end: #0083b0;">
+          <span class="card-badge">Safety Shield</span>
+          <div class="card-body">
+            <h2 class="card-title">Around View</h2>
+            <p class="card-desc">Four cameras give you a virtual 360° bird's-eye view of your surroundings.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card" data-card-id="2" style="--color-start: #11998e; --color-end: #38ef7d;">
+          <span class="card-badge">Interior Comfort</span>
+          <div class="card-body">
+            <h2 class="card-title">Spacious Cabin</h2>
+            <p class="card-desc">Premium crafted seats and dual-tone theme designed for luxury comfort.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="card" data-card-id="3" style="--color-start: #7f00ff; --color-end: #e100ff;">
+          <span class="card-badge">Engineered Power</span>
+          <div class="card-body">
+            <h2 class="card-title">Turbo Charged</h2>
+            <p class="card-desc">Unleash powerful performance with class-leading fuel efficiency.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="card" data-card-id="4" style="--color-start: #f857a6; --color-end: #ff5858;">
+          <span class="card-badge">Dynamic Lighting</span>
+          <div class="card-body">
+            <h2 class="card-title">Bi-Projector LED</h2>
+            <p class="card-desc">Sleek automatic headlamps and sharp signature daytime running lights.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="card" data-card-id="5" style="--color-start: #4776e6; --color-end: #8e54e9;">
+          <span class="card-badge">Audio Experience</span>
+          <div class="card-body">
+            <h2 class="card-title">Premium Bose</h2>
+            <p class="card-desc">Immersive sound stage with custom tuned speakers throughout the cabin.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="card" data-card-id="6" style="--color-start: #ff9966; --color-end: #ff5e62;">
+          <span class="card-badge">Smart Storage</span>
+          <div class="card-body">
+            <h2 class="card-title">Flex-Space Boot</h2>
+            <p class="card-desc">60:40 split fold-down seats for completely customizable cargo options.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="card" data-card-id="7" style="--color-start: #00c6ff; --color-end: #0072ff;">
+          <span class="card-badge">Climate Control</span>
+          <div class="card-body">
+            <h2 class="card-title">Automatic AC</h2>
+            <p class="card-desc">Intelligent temperature controls keep the entire cabin perfectly cool.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 9 -->
+        <div class="card" data-card-id="8" style="--color-start: #3a7bd5; --color-end: #3a6073;">
+          <span class="card-badge">Drive Infotainment</span>
+          <div class="card-body">
+            <h2 class="card-title">8-Inch Display</h2>
+            <p class="card-desc">Seamless wireless smartphone connectivity for navigation and media.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+
+        <!-- Card 10 -->
+        <div class="card" data-card-id="9" style="--color-start: #e15b64; --color-end: #f47e60;">
+          <span class="card-badge">Nissan Connect</span>
+          <div class="card-body">
+            <h2 class="card-title">50+ Smart Tech</h2>
+            <p class="card-desc">Track status, lock/unlock, and locate your vehicle remotely via mobile.</p>
+          </div>
+          <div class="card-footer">
+            <span>Tap Card</span>
+            <span class="card-arrow">➔</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- End Card Screen (CTA Screen) -->
+      <div id="end-card">
+        <div class="end-glow"></div>
+        <div class="end-logo">NISSAN</div>
+        <h2 class="end-title">Empower Your Drive</h2>
+        <p class="end-desc">Experience intelligent performance & comfort.</p>
+        <button class="end-cta">Explore SUV Range</button>
+      </div>
+
+      <!-- Footer Cue -->
+      <div class="footer-info">
+        <p class="footer-text">Click cards to explore</p>
+      </div>
+    </div>
+
+    <!-- GSAP Core Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const cardStack = document.getElementById("card-stack");
+        
+        // Setup card arrays
+        const cardElements = Array.from(document.querySelectorAll(".card"));
+        let stack = [...cardElements]; // Index 0 is top card, Index 9 is bottom card
+        
+        // EDITABLE RESTING SLOTS PROPERTIES (Scale, Y-offset, Opacity, zIndex depth)
+        const restProps = [
+          { scale: 1.00, y: 0,  opacity: 1, zIndex: 20 }, // Slot 0 (Front Card Slot)
+          { scale: 0.93, y: 8,  opacity: 1, zIndex: 19 }, // Slot 1 (2nd Card Slot)
+          { scale: 0.86, y: 16, opacity: 1, zIndex: 18 }, // Slot 2 (3rd Card Slot)
+          { scale: 0.79, y: 24, opacity: 1, zIndex: 17 }, // Slot 3 (4th Card Slot)
+          { scale: 0.72, y: 32, opacity: 0, zIndex: 16 }, // Slot 4 (5th Card Slot, hidden)
+          { scale: 0.72, y: 32, opacity: 0, zIndex: 15 }, // Slot 5 (6th Card Slot, hidden)
+          { scale: 0.72, y: 32, opacity: 0, zIndex: 14 }, // Slot 6 (7th Card Slot, hidden)
+          { scale: 0.72, y: 32, opacity: 0, zIndex: 13 }, // Slot 7 (8th Card Slot, hidden)
+          { scale: 0.72, y: 32, opacity: 0, zIndex: 12 }, // Slot 8 (9th Card Slot, hidden)
+          { scale: 0.72, y: 32, opacity: 0, zIndex: 11 }  // Slot 9 (10th Card Slot, hidden)
+        ];
+
+        // EDITABLE DECK ROTATION PATTERNS FOR EVEN AND ODD STEPS
+        // Adjust these to stagger and shuffle the stack rotations manually.
+        // Even steps: Card 1 is top. Odd steps: Card 2 is top.
+        // The values alternate in sign so that successive stack cards always tilt in opposite directions!
+        const rotationsEven = [-6,  6, -4,  4, -5,  5, -3,  3, -2,  2]; // Slot rotations for steps 0, 2, 4...
+        const rotationsOdd  = [ 6, -6,  4, -4,  5, -5,  3, -3,  2, -2]; // Slot rotations for steps 1, 3, 5...
+
+        let currentActiveIndex = 0; // Current active top card for indicators (step index)
+        let isAnimating = false;
+        let flyOutDirection = 1; // 1 for right, -1 for left (starts right)
+
+        // Initialize stack positions
+        function initStack() {
+          stack.forEach((card, i) => {
+            const props = restProps[i];
+            const rotation = rotationsEven[i]; // Starts at step 0 (even)
+            
+            gsap.set(card, {
+              x: 0,
+              y: props.y,
+              scale: props.scale,
+              rotation: rotation,
+              zIndex: props.zIndex,
+              opacity: props.opacity
+            });
+            
+            // Add click listener for fly out
+            card.addEventListener("click", (e) => {
+              e.stopPropagation(); // Prevent triggering banner background CTA
+              if (stack[0] !== card || isAnimating) return;
+              handleCardClick(card);
+            });
+          });
+        }
+
+        // Handle card click (fly out)
+        function handleCardClick(card) {
+          isAnimating = true;
+          
+          // CRITICAL FIX: Instantly set exiting card's zIndex to 50 so it stays 
+          // on top of the next card coming forward during the slide transition.
+          gsap.set(card, { zIndex: 50 });
+
+          // Determine fly-out variables based on current toggle direction
+          const targetX = flyOutDirection * 350; // Fly out past banner width (300px)
+          const targetRot = flyOutDirection * 40;
+
+          // Toggle direction for the next card (so it goes the opposite way)
+          flyOutDirection = -flyOutDirection;
+
+          // Slide card away fast
+          gsap.to(card, {
+            x: targetX,
+            y: 35,
+            rotation: targetRot,
+            opacity: 0,
+            duration: 0.35,
+            onComplete: () => {
+              card.remove(); // Remove card from DOM
+            }
+          });
+
+          // Shift remaining stack forward
+          animateStackForward();
+        }
+
+        // Move remaining cards forward with a kinetic shudder & bouncy settle
+        function animateStackForward() {
+          // Remove top card from the memory stack array
+          stack.shift();
+
+          // Increment currentActiveIndex to toggle rotation config
+          currentActiveIndex++;
+
+          if (stack.length === 0) {
+            updateProgress(); // Fill the last progress bar segment
+            showEndCard();
+            return;
+          }
+
+          // Use corresponding rotations array based on active index
+          const activeRotations = (currentActiveIndex % 2 === 0) ? rotationsEven : rotationsOdd;
+          const prevRotations = (currentActiveIndex % 2 === 0) ? rotationsOdd : rotationsEven;
+
+          // Animate remaining cards
+          stack.forEach((card, i) => {
+            const props = restProps[i];
+            const targetRot = activeRotations[i];
+            
+            // Set z-index immediately to prevent overlap sorting errors
+            gsap.set(card, { zIndex: props.zIndex });
+            
+            // Wobble offset to add physical kinetic shudder on click
+            const wobble = (i % 2 === 0) ? 3 : -3;
+            const prevProps = restProps[i + 1];
+            
+            // Retrieve previous rotation in slot before shift
+            const prevRot = prevProps ? prevRotations[i + 1] : targetRot;
+            const startScale = prevProps ? prevProps.scale : props.scale;
+
+            // Two-phase custom physical jiggle animation
+            // 1. Shudder impact (kinetic reaction)
+            gsap.to(card, {
+              scale: startScale * 1.06,
+              rotation: prevRot + wobble,
+              duration: 0.08,
+              ease: "power2.out",
+              onComplete: () => {
+                // 2. Bouncy settle into its new target slot (swapping directions!)
+                gsap.to(card, {
+                  x: 0,
+                  y: props.y,
+                  scale: props.scale,
+                  rotation: targetRot,
+                  opacity: props.opacity, // Handles fading in collapsed cards
+                  duration: 0.75,
+                  ease: "elastic.out(1.1, 0.55)", // Snappy physical spring settle
+                  overwrite: "auto",
+                  onComplete: i === 0 ? () => { isAnimating = false; } : undefined
+                });
+              }
+            });
+          });
+
+          updateProgress();
+        }
+
+        // Show final end screen with a premium animation
+        function showEndCard() {
+          isAnimating = true;
+          
+          gsap.set("#end-card", { visibility: "visible" });
+          
+          // Main panel entrance
+          gsap.to("#end-card", {
+            opacity: 1,
+            duration: 0.5,
+            ease: "power2.out",
+            onComplete: () => { isAnimating = false; }
+          });
+          
+          // Staggered contents entrance
+          gsap.from(".end-logo", {
+            scale: 0.5,
+            opacity: 0,
+            duration: 0.6,
+            ease: "back.out(1.5)",
+            delay: 0.1
+          });
+          
+          gsap.from(".end-title", {
+            y: 15,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            delay: 0.2
+          });
+          
+          gsap.from(".end-desc", {
+            y: 15,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            delay: 0.3
+          });
+          
+          gsap.from(".end-cta", {
+            scale: 0.8,
+            opacity: 0,
+            duration: 0.6,
+            ease: "back.out(1.8)",
+            delay: 0.4
+          });
+        }
+
+        // Manage Instagram-style progress segments
+        const fills = document.querySelectorAll(".progress-fill");
+        function updateProgress() {
+          // Progress tracks currentActiveIndex
+          fills.forEach((fill, index) => {
+            if (index < currentActiveIndex) {
+              gsap.to(fill, { width: "100%", duration: 0.2, ease: "power1.out" });
+            } else if (index === currentActiveIndex) {
+              gsap.fromTo(fill, { width: "0%" }, { width: "100%", duration: 0.4, ease: "power2.out" });
+            } else {
+              gsap.to(fill, { width: "0%", duration: 0.2, ease: "power1.out" });
+            }
+          });
+        }
+
+        // Set click handler on banner background and CTA for landing page
+        banner.addEventListener("click", () => {
+          console.log("Banner clicked - landing page CTA!");
+          // window.open("https://www.nissan.in/", "_blank");
+        });
+
+        // Initialize stack
+        initStack();
+      });
+    </script>
+  </body>
+</html>
