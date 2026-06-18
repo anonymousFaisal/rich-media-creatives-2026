@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Saidur Rahaman" />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(5px);
+        position: relative;
+        z-index: 1;
+        --tv-frame-width: 29.5vw;
+        --tv-frame-top: 51%;
+        --tv-screen-inset: 89%;
+      }
+
+      /* Good TV: large frame, zooms in from small (bad TV size) to full */
+      .good_tv_stage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        overflow: hidden;
+        width: calc(100vw * 0.868);
+        max-width: 100vw;
+        max-height: 100vh;
+        height: auto;
+        display: none;
+        z-index: 2;
+        --tv-screen-width: calc(100vw * 0.8933);
+      }
+
+      .good_tv_stand {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: -2%;
+        position: relative;
+        object-fit: fill;
+        z-index: 0;
+      }
+
+      .video_bad_tv,
+      .bad_tv_stand {
+        width: var(--tv-frame-width);
+        object-fit: fill;
+        position: absolute;
+        top: var(--tv-frame-top);
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .video_bad_tv {
+        width: 26.3vw;
+        top: 50%;
+      }
+
+      .video_good_tv {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(var(--tv-screen-width) * 0.87);
+        aspect-ratio: 16 / 9;
+        height: auto;
+        display: none;
+        z-index: 1;
+        pointer-events: none;
+        background: #000;
+      }
+
+      .video_good_tv video {
+        position: absolute;
+        inset: 0;
+        width: 99%;
+        height: 99%;
+        object-fit: fill;
+        z-index: 4;
+      }
+      .frame{
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        z-index: 5;
+      }
+
+      .btn {
+        width: 15vw;
+        object-fit: fill;
+        position: absolute;
+        bottom: 5%;
+        left: 42.6%;
+        transform: translateX(-50%);
+        animation: popup 0.7s linear alternate infinite;
+        cursor: pointer;
+      }
+
+      @keyframes popup {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .logo {
+        width: 10vw;
+        object-fit: fill;
+        position: absolute;
+        top: 5%;
+        left: 3%;
+        filter: invert(1);
+        z-index: 3;
+      }
+
+      .text1,
+      .text2 {
+        width: 25vw;
+        object-fit: fill;
+        position: absolute;
+        bottom: 5%;
+        right: 2.4%;
+        display: none;
+        z-index: 3;
+      }
+
+      .text1 {
+        bottom: 7%;
+        right: 3.4%;
+      }
+
+      .text2 {
+        width: 20vw;
+        bottom: 6%;
+        filter: invert(1);
+      }
+      .text{
+        width: 25vw;
+        object-fit: fill;
+        position: absolute;
+        bottom: 13%;
+        left:50%;
+        transform: translateX(-50%);
+        display: none;
+        z-index: 3;
+        display: block;
+        opacity: 1;
+      }
+
+      @media screen and (max-width: 768px) {
+        .container {
+          --tv-frame-width: 75vw;
+          --tv-frame-top: 50%;
+          --tv-screen-inset: 88%;
+        }
+
+        .logo {
+          width: 35vw;
+          left: 30%;
+          top: 24%;
+        }
+
+        .bad_tv_stand {
+          top: var(--tv-frame-top);
+        }
+
+        .video_bad_tv {
+          width: 66vw;
+          top: 49.3%;
+        }
+
+        .btn {
+          width: 35vw;
+          left: 33%;
+          bottom: 15%;
+        }
+      .text{
+        width: 85vw;
+        object-fit: fill;
+        position: absolute;
+        bottom: 20%;
+        left:50%;
+        transform: translateX(-50%);
+        display: none;
+        z-index: 3;
+        display: block;
+        opacity: 1;
+      }
+
+        .text1,
+        .text2 {
+          width: 75vw;
+          bottom: 10%;
+          right: 7%;
+        }
+
+        .text1 {
+          bottom: 22%;
+          right: 13.5%;
+        }
+        .text2 {
+          bottom: 21.5%;
+          right: 14%;
+        }
+
+        .good_tv_stage {
+          width: calc(100vw * 1);
+          --tv-screen-width: calc(100vw * 1.1);
+        }
+
+        .good_tv_stand {
+          width: var(--tv-screen-width);
+          left: 50%;
+          margin-top: -2%;
+          transform: translateX(-50%);
+        }
+
+        .video_good_tv {
+          width: 100%;
+          top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="./bad-tv-stand.png" alt="" class="bad_tv_stand" />
+      <div class="good_tv_stage">
+        <img src="./good-tv-with-stand.png" alt="" class="good_tv_stand" />
+        <div class="video_good_tv" aria-hidden="true">
+          <img src="./frame.png" alt="" class="frame">
+          <video
+            id="player"
+            src="https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/samsung/15-6-26/vdo.mp4"
+            muted
+            playsinline
+            preload="auto"></video>
+        </div>
+      </div>
+      <video
+        class="video_bad_tv"
+        muted=""
+        autoplay=""
+        playsinline=""
+        preload="auto">
+        <source src="./bad_tv.mp4" type="video/mp4" />
+      </video>
+
+      <img src="./btn2.png" alt="" class="btn" />
+      <img  alt="" class="logo" />
+      <img  alt="" class="text1" />
+      <img  alt="" class="text2" />
+      <img src="./text.png" alt="" class="text">
+    </div>
+
+    <script>
+      const player = document.getElementById("player");
+      const badTvStand = document.querySelector(".bad_tv_stand");
+      const videoBadTv = document.querySelector(".video_bad_tv");
+      const videoGoodTv = document.querySelector(".video_good_tv");
+      const goodTvStand = document.querySelector(".good_tv_stand");
+      const btn = document.querySelector(".btn");
+      const logo = document.querySelector(".logo");
+      const text1 = document.querySelector(".text1");
+      const text2 = document.querySelector(".text2");
+      const goodTvStage = document.querySelector(".good_tv_stage");
+      const text = document.querySelector(".text");
+      var takeoverAutoTimer = null;
+      var takeoverStarted = false;
+      // GSAP-only centering — CSS translate(-50%,-50%) doubles up and jumps top-left on scale
+      gsap.set(goodTvStage, {
+        top: "50%",
+        left: "50%",
+        xPercent: -50,
+        yPercent: -50,
+        transformOrigin: "50% 50%",
+      });
+
+
+
+
+
+
+      function isMobile() {
+        return (
+          window.navigator.userAgent.match(/Android/i) ||
+          window.navigator.userAgent.match(/webOS/i) ||
+          window.navigator.userAgent.match(/iPhone/i) ||
+          window.navigator.userAgent.match(/iPad/i) ||
+          window.navigator.userAgent.match(/iPod/i) ||
+          window.navigator.userAgent.match(/BlackBerry/i) ||
+          window.navigator.userAgent.match(/Windows Phone/i)
+        );
+      }
+
+      function startTakeover() {
+        if (takeoverStarted) return;
+        takeoverStarted = true;
+        if (takeoverAutoTimer !== null) {
+          clearTimeout(takeoverAutoTimer);
+          takeoverAutoTimer = null;
+        }
+        player.currentTime = videoBadTv.currentTime >4 ? 0.3 : videoBadTv.currentTime;
+        console.log('videoBadTv.currentTime',videoBadTv.currentTime);
+        console.log('player.currentTime',player.currentTime);
+        player.play().catch(() => {});
+        pl
+
+        var tl = gsap.timeline();
+        gsap.to('.container', {
+          duration: 1,
+          background: "transparent",
+          backdropFilter: "none",
+          ease: "power2.out",
+   
+        })
+        tl.from(goodTvStage, {
+          duration: 1,
+          opacity:0,
+          ease: "power2.out",
+          onStart: () => {
+            gsap.set(goodTvStage, { display: "block" });
+            gsap.set(goodTvStand, { display: "block" });
+          },
+        })
+          .to(
+            [badTvStand, videoBadTv, btn, text],
+            {
+              duration: 1,
+              opacity: 0,
+              ease: "power2.out",
+              onComplete: () => {
+                badTvStand.style.display = "none";
+                videoBadTv.style.display = "none";
+                btn.style.display = "none";
+                text.style.display = "none";
+              },
+            },
+            "-=1",
+          )
+          .from(goodTvStage, {
+            duration: 2,
+            scale: isMobile() ? 0.7 : 0.35,
+            y: isMobile() ? "0" : "2%",
+            xPercent: -50,
+            yPercent: -50,
+            ease: "linear",
+            onComplete: () => {
+              let isMac = navigator.userAgent.toLowerCase().includes('mac');
+              if(!isMobile()){
+              gsap.to([videoGoodTv,goodTvStage,goodTvStand], {
+                y:(i)=>i==2?'10%':0,
+                duration:(i)=>i==2?1:0.5,
+                width:(i)=>i==0?'100.5vw':'100vw',  
+                height: "100vh",
+                left:(i)=>(i==0  && isMac)?'38.5%': (i==2 && !isMobile())?'10%':'50%',
+                aspectRatio: 'auto',
+                objectFit: "fill",
+                opacity: (i)=>i==2?0:1,
+            ease: "linear",
+              })
+            }
+            },
+         
+          })
+          .from(
+            videoGoodTv,
+            {
+              duration: 1,
+              opacity: 0.5,
+              ease: "power2.out",
+              onStart: () => {
+                videoGoodTv.style.display = "block";
+              },
+            },
+            "",
+          )
+          .from(
+            [text1, text2],
+            {
+              duration: 1,
+              opacity: 0,
+              ease: "power2.out",
+              onStart: () => {
+                text1.style.display = "block";
+                text2.style.display = "block";
+                text.style.display = "block";
+              },
+            },
+            "-=0.5",
+          );
+      }
+  
+      btn.addEventListener("click",startTakeover);
+
+      takeoverAutoTimer = setTimeout(startTakeover, 7000);
+    </script>
+  </body>
+</html>
