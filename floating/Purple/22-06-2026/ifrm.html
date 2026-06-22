@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        width: 500px;
+        height: 500px;
+        overflow: hidden;
+        font-family: "Hind Siliguri", sans-serif;
+        font-weight: 700;
+        font-style: normal;
+        color: #3da9f0;
+        font-size: 40px;
+      }
+      .container {
+        width: 500px;
+        height: 500px;
+        position: relative;
+        overflow: hidden;
+        perspective: 800px;
+      }
+
+      .top {
+        width: 290px;
+        object-fit: contain;
+        border-radius: 10px 10px 0px 0;
+        padding: 5px;
+        right: 0;
+        position: absolute;
+        background-color: #3ca7f1;
+        display: none;
+      }
+      video {
+        width: 290px;
+        top: 150px;
+        padding: 5px;
+        object-fit: contain;
+        border-radius: 0px 0 10px 10px;
+        position: absolute;
+        background: transparent;
+        right: 0px;
+        background-color: #3ca7f1;
+        display: none;
+        transform-origin: top center;
+        backface-visibility: visible;
+      }
+      .sheild {
+        position: absolute;
+        top: 0px;
+        left: 230px;
+        height: 130px;
+        rotate: 0deg;
+        display: none;
+        overflow: hidden;
+      }
+
+      .sheild_text {
+        position: absolute;
+        height: 100px;
+        top: 20px;
+        right: 40px;
+        display: none;
+      }
+
+      .clock {
+        position: absolute;
+        top: 0px;
+        left: 230px;
+        height: 130px;
+        rotate: 0deg;
+        display: none;
+        overflow: hidden;
+      }
+      .clock_text {
+        position: absolute;
+        height: 100px;
+        top: 20px;
+        right: 40px;
+        display: none;
+      }
+
+      .flower_top {
+        position: absolute;
+        top: 107px;
+        right: -10px;
+        width: 330px;
+        rotate: 0deg;
+        display: none;
+        overflow: hidden;
+      }
+
+      .flower_text {
+        position: absolute;
+        top: 0px;
+        right: 70px;
+        height: 150px;
+        display: none;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="./Sheild-txt.png" alt="" class="sheild_text" />
+      <img src="./Sheild.png" alt="" class="sheild" />
+      <img src="./CLOCK-txt.png" alt="" class="clock_text" />
+      <img src="./CLOCK.png" alt="" class="clock" />
+      <img src="./flower-line-txt.png" alt="" class="flower_text" />
+      <img src="./top.png" alt="" class="top" />
+      <video autoplay="" loop="" muted="" playsinline="" class="gif">
+        <source src="./vdo.mp4" />
+      </video>
+      <img src="./flower.png" alt="" class="flower_top" />
+    </div>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script>
+      const tl = gsap.timeline();
+      const sheild = document.querySelector(".sheild");
+      const topimg = document.querySelector(".top");
+      const video = document.querySelector("video");
+      const sheild_text = document.querySelector(".sheild_text");
+      const clock = document.querySelector(".clock");
+      const clock_text = document.querySelector(".clock_text");
+      const flower_top = document.querySelector(".flower_top");
+      const flower_text = document.querySelector(".flower_text");
+
+      tl.from(topimg, {
+        x: 300,
+        duration: 1,
+        ease: "elastic.out(.3, 1)",
+        onStart: () => {
+          topimg.style.display = "block";
+        },
+      })
+        .from(video, {
+          rotateX: 180,
+          duration: 0.6,
+          y: 10,
+          ease: Linear.easeNone,
+          onStart: () => {
+            video.style.display = "block";
+          },
+        })
+        .to([video, topimg], {
+          y: 135,
+          duration: 0.7,
+          ease: "power1.out",
+        })
+        .from(
+          sheild,
+          {
+            y: 105,
+            rotate: 15,
+            scale: 0.7,
+            duration: 0.5,
+            ease: "power2.out",
+            onStart: () => {
+              sheild.style.display = "block";
+            },
+          },
+          "+=0.9"
+        )
+        .from(sheild_text, {
+          x: -100,
+          scale: 0.3,
+          duration: 0.5,
+          ease: "power2.out",
+          onStart: () => {
+            sheild_text.style.display = "block";
+          },
+        })
+
+        .to([sheild, sheild_text], {
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          onComplete: () => {
+            sheild.style.display = "none";
+            sheild_text.style.display = "none";
+          },
+        })
+        .from(
+          clock,
+          {
+            y: 105,
+            rotate: 15,
+            scale: 0.7,
+            duration: 0.7,
+            ease: "power1.out",
+            onStart: () => {
+              clock.style.display = "block";
+            },
+          },
+          "-=0.3"
+        )
+        .from(clock_text, {
+          x: -100,
+          duration: 0.5,
+          scale: 0.3,
+          ease: "power2.out",
+          onStart: () => {
+            clock_text.style.display = "block";
+          },
+        })
+        .to([clock, clock_text], {
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          onComplete: () => {
+            clock.style.display = "none";
+            clock_text.style.display = "none";
+          },
+        })
+        .from(flower_top, {
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          onStart: () => {
+            flower_top.style.display = "block";
+          },
+        })
+        .from(flower_text, {
+          y: 100,
+          duration: 0.7,
+          ease: "power2.out",
+          onStart: () => {
+            flower_text.style.display = "block";
+          },
+        })
+        .to(
+          flower_text,
+          {
+            opacity: 0,
+            duration: 0.5,
+            ease: "power2.out",
+            onComplete: () => {
+              flower_text.style.display = "none";
+            },
+          },
+          "+=0.3"
+        );
+    </script>
+  </body>
+</html>
