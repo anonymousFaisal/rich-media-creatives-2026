@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Takeover Ad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+      body { height: 100vh; width: 100vw; overflow: hidden; background: #000; font-family: 'Outfit', sans-serif; }
+      .container { height: 100vh; width: 100vw; overflow: hidden; position: relative; }
+      
+      /* Camera Layer - Small bottom-right preview */
+      #webcam {
+        position: absolute;
+        bottom: 24px;
+        right: 24px;
+        width: 160px;
+        height: 120px;
+        border-radius: 12px;
+        border: 2.5px solid rgba(255, 255, 255, 0.3);
+        object-fit: cover;
+        transform: scaleX(-1);
+        z-index: 5;
+        display: none;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      }
+      
+      /* Creative Layer Stack */
+      #paper-wrapper {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: 2;
+        opacity: 0; /* Animated on load */
+      }
+      
+      #normal-page {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        object-fit: fit;
+        z-index: 1;
+      }
+      
+      #dirty-canvas {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        object-fit: fit;
+        z-index: 2;
+        cursor: none;
+      }
+      
+      /* Bubble & Cursor Overlay */
+      #bubble-canvas {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: 3;
+        pointer-events: none;
+      }
+      
+      #hand-cursor {
+        position: absolute;
+        width: 26vw;
+        max-width: 240px;
+        height: auto;
+        z-index: 4;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        display: none;
+      }
+
+      /* Premium Glassmorphic UI Overlays */
+      .ui-overlay {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: opacity 0.4s ease;
+      }
+      
+      .card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 40px;
+        text-align: center;
+        max-width: 480px;
+        width: 90%;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      }
+      
+      .card h2 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+      }
+      
+      .card p {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+      
+      .btn-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .btn {
+        background: #fff;
+        color: #000;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        padding: 14px 28px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      
+      .btn:hover {
+        background: #e6e6e6;
+        transform: scale(1.03);
+      }
+      
+      .btn.btn-outline {
+        background: transparent;
+        color: #fff;
+        border: 1.5px solid rgba(255, 255, 255, 0.4);
+      }
+      
+      .btn.btn-outline:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: #fff;
+      }
+      
+      /* HUD Clean Progress Indicator */
+      #hud {
+        position: absolute;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        background: rgba(0, 0, 0, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        padding: 12px 24px;
+        color: #fff;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+      .hud-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .progress-bar-bg {
+        width: 120px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #progress-bar-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #3ae374, #32ff7e);
+        border-radius: 3px;
+        transition: width 0.2s ease;
+      }
+      #hud-percentage {
+        font-size: 15px;
+        font-weight: 800;
+        color: #32ff7e;
+        min-width: 40px;
+        text-align: right;
+      }
+      
+      /* Final Screen Layout Layers */
+      #final-screen {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: 8;
+        display: none;
+      }
+      
+      .final-layer {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        object-fit: fit;
+      }
+      
+      /* Spinner Loader */
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 1s infinite linear;
+        margin: 0 auto 20px;
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      
+      <!-- Interactive Camera Feed -->
+      <video id="webcam" autoplay playsinline muted></video>
+      
+      <!-- Erase & Paper Layers -->
+      <div id="paper-wrapper">
+        <img id="normal-page" src="normal-page.png" alt="Clean Paper" />
+        <canvas id="dirty-canvas" width="1903" height="934"></canvas>
+      </div>
+      
+      <!-- Particles and Cursor -->
+      <canvas id="bubble-canvas"></canvas>
+      <img id="hand-cursor" src="hand.png" alt="Hand Cursor" />
+      
+      <!-- Clean Percentage Indicator -->
+      <div id="hud">
+        <div class="hud-label">CLEAN PROGRESS</div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar-fill"></div>
+        </div>
+        <div id="hud-percentage">0%</div>
+      </div>
+      
+      <!-- Starting Menu Card -->
+      <div id="start-screen" class="ui-overlay">
+        <div class="card">
+          <h2>CLEAN THE GREASE</h2>
+          <p>Wipe away the greasy spots to clean the paper! Select camera for interactive AR, or swipe manually.</p>
+          <div class="btn-container">
+            <button id="camera-btn" class="btn">START CAMERA (AR)</button>
+            <button id="fallback-btn" class="btn btn-outline">CLEAN WITH MOUSE/TOUCH</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Loading Overlay -->
+      <div id="loading-screen" class="ui-overlay" style="display: none;">
+        <div class="card" style="padding: 30px;">
+          <div class="spinner"></div>
+          <h2 style="font-size: 20px; margin-bottom: 0;">Initializing AR Camera...</h2>
+        </div>
+      </div>
+      
+      <!-- Final Screen Elements -->
+      <div id="final-screen">
+        <img id="final-bg" class="final-layer" src="bg.png" alt="Background" />
+        <img id="final-bottle" class="final-layer" src="bottle.png" alt="Clean Bottle" />
+        <img id="final-text" class="final-layer" src="text.png" alt="Main Text" />
+      </div>
+      
+    </div>
+
+    <!-- MediaPipe Tasks Vision Modules -->
+    <script type="module">
+      import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/vision_bundle.mjs";
+
+      // Global refs
+      const startScreen = document.getElementById('start-screen');
+      const loadingScreen = document.getElementById('loading-screen');
+      const webcam = document.getElementById('webcam');
+      const dirtyCanvas = document.getElementById('dirty-canvas');
+      const dirtyCtx = dirtyCanvas.getContext('2d');
+      const bubbleCanvas = document.getElementById('bubble-canvas');
+      const bubbleCtx = bubbleCanvas.getContext('2d');
+      const handCursor = document.getElementById('hand-cursor');
+      const hud = document.getElementById('hud');
+      const paperWrapper = document.getElementById('paper-wrapper');
+
+      let cameraStream = null;
+      let handLandmarker = null;
+      let isCameraActive = false;
+      let activeTracking = false;
+      let frameCount = 0;
+      let completed = false;
+
+      // 15-second automatic fallback timer
+      let autoRevealTimer = null;
+      let timerStarted = false;
+
+      function startAutoRevealTimer() {
+        if (timerStarted) return;
+        timerStarted = true;
+        autoRevealTimer = setTimeout(() => {
+          triggerFinalReveal();
+        }, 25000); // 25 seconds
+      }
+
+      // Erasing & Coordinates
+      let isDrawing = false;
+      let bubbles = [];
+
+      // Lerp stabilization variables
+      let targetX = 0, targetY = 0;
+      let currentX = 0, currentY = 0;
+      let handActive = false;
+      let lostHandFrames = 0;
+      const HAND_PREDICT = 2; // Frame preview projection offset
+
+      // 1. Initial Load Fade reveal normal & greasy papers
+      const greasyImage = new Image();
+      greasyImage.src = 'greasy-page.png';
+      greasyImage.onload = () => {
+        // Draw the greasy page onto our canvas using Cover scaling
+        drawImageProp(dirtyCtx, greasyImage);
+        dirtyCtx.globalCompositeOperation = 'destination-out';
+        
+        // Reveal papers
+        gsap.to(paperWrapper, { opacity: 1, duration: 1.2, ease: "power2.out" });
+      };
+
+      // Bubble Particle Class
+      class Bubble {
+        constructor(x, y) {
+          this.x = x + (Math.random() - 0.5) * 30;
+          this.y = y + (Math.random() - 0.5) * 30;
+          this.size = Math.random() * 8 + 4;
+          this.speedY = Math.random() * -3 - 1.5;
+          this.speedX = (Math.random() - 0.5) * 2;
+          this.life = 1.0;
+          this.decay = Math.random() * 0.02 + 0.015;
+        }
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.life -= this.decay;
+        }
+        draw(ctx) {
+          ctx.save();
+          ctx.globalAlpha = this.life;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          
+          const grad = ctx.createRadialGradient(
+            this.x - this.size * 0.3, this.y - this.size * 0.3, this.size * 0.1,
+            this.x, this.y, this.size
+          );
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.7)');
+          grad.addColorStop(0.4, 'rgba(230, 245, 255, 0.3)');
+          grad.addColorStop(0.9, 'rgba(200, 230, 255, 0.5)');
+          grad.addColorStop(1, 'rgba(150, 200, 255, 0.8)');
+          ctx.fillStyle = grad;
+          ctx.fill();
+          
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function handleBubbles() {
+        bubbleCtx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+        for (let i = 0; i < bubbles.length; i++) {
+          bubbles[i].update();
+          bubbles[i].draw(bubbleCtx);
+          if (bubbles[i].life <= 0) {
+            bubbles.splice(i, 1);
+            i--;
+          }
+        }
+      }
+
+      function resizeOverlayCanvases() {
+        bubbleCanvas.width = window.innerWidth;
+        bubbleCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeOverlayCanvases);
+      resizeOverlayCanvases();
+
+      // Premium Aspect Ratio Cover Drawer Utility
+      function drawImageProp(ctx, img) {
+        const w = ctx.canvas.width;
+        const h = ctx.canvas.height;
+        const iw = img.width;
+        const ih = img.height;
+        let r = Math.min(w / iw, h / ih);
+        let nw = iw * r;
+        let nh = ih * r;
+
+        if (nw < w) r = w / iw;
+        if (nh < h) r = h / ih;
+        nw = iw * r;
+        nh = ih * r;
+
+        const cw = iw / (nw / w);
+        const ch = ih / (nh / h);
+        const cx = (iw - cw) * 0.5;
+        const cy = (ih - ch) * 0.5;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(img, cx, cy, cw, ch, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      // Convert Screen relative coordinates to fixed 1903x934 canvas coordinates
+      function getCanvasCoords(clientX, clientY) {
+        const rect = dirtyCanvas.getBoundingClientRect();
+        const x_screen = clientX - rect.left;
+        const y_screen = clientY - rect.top;
+
+        const iw = 1903;
+        const ih = 934;
+        const w = rect.width;
+        const h = rect.height;
+
+        const r_layout = w / h;
+        const r_internal = iw / ih;
+
+        let scale, offsetX, offsetY;
+
+        if (r_layout > r_internal) {
+          scale = w / iw;
+          offsetX = 0;
+          offsetY = (h - ih * scale) / 2;
+        } else {
+          scale = h / ih;
+          offsetX = (w - iw * scale) / 2;
+          offsetY = 0;
+        }
+
+        return {
+          x: (x_screen - offsetX) / scale,
+          y: (y_screen - offsetY) / scale
+        };
+      }
+
+      // Map normalized webcam coordinates to screen pixels
+      function getVideoScreenCoords(x_norm, y_norm) {
+        const mirroredX = 1 - x_norm;
+        const videoW = webcam.videoWidth || 640;
+        const videoH = webcam.videoHeight || 480;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        const r_layout = w / h;
+        const r_internal = videoW / videoH;
+
+        let scale, offsetX, offsetY;
+
+        if (r_layout > r_internal) {
+          scale = w / videoW;
+          offsetX = 0;
+          offsetY = (h - videoH * scale) / 2;
+        } else {
+          scale = h / videoH;
+          offsetX = (w - videoW * scale) / 2;
+          offsetY = 0;
+        }
+
+        return {
+          x: mirroredX * videoW * scale + offsetX,
+          y: y_norm * videoH * scale + offsetY
+        };
+      }
+
+      // Erase Circle logic
+      function eraseSpot(canvasX, canvasY) {
+        if (completed) return;
+        dirtyCtx.beginPath();
+        dirtyCtx.arc(canvasX, canvasY, 140, 0, Math.PI * 2);
+        dirtyCtx.fill();
+      }
+
+      // Check cleaned percentage (Checks alpha values on transparent step values)
+      function getCleanedPercentage() {
+        const imgData = dirtyCtx.getImageData(0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        const data = imgData.data;
+        let transparent = 0;
+        const step = 8; // Performance optimized step skip
+        let checked = 0;
+        for (let i = 3; i < data.length; i += 4 * step) {
+          checked++;
+          if (data[i] < 20) {
+            transparent++;
+          }
+        }
+        return Math.min(100, Math.round((transparent / checked) * 100));
+      }
+
+      // Phase 4: Final Reveal GSAP Timeline
+      function triggerFinalReveal() {
+        if (completed) return;
+        completed = true;
+        activeTracking = false;
+
+        // Clear automatic reveal fallback timer
+        if (autoRevealTimer) {
+          clearTimeout(autoRevealTimer);
+        }
+
+        // Turn off webcam tracks to stop webcam active indicator LED
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+        }
+
+        // Fade out hand detection elements
+        const fadeTl = gsap.timeline();
+        fadeTl.to([webcam, paperWrapper, handCursor, bubbleCanvas, hud], {
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.inOut",
+          onComplete: () => {
+            webcam.style.display = 'none';
+            paperWrapper.style.display = 'none';
+            handCursor.style.display = 'none';
+            bubbleCanvas.style.display = 'none';
+            hud.style.display = 'none';
+            
+            // Trigger main reveal
+            revealFinalTimeline();
+          }
+        });
+      }
+
+      function revealFinalTimeline() {
+        const finalScreen = document.getElementById('final-screen');
+        finalScreen.style.display = 'block';
+
+        const revealTl = gsap.timeline();
+        revealTl
+          .fromTo("#final-bg", { xPercent: 100 }, { xPercent: 0, duration: 1.0, ease: "power2.out" })
+          .fromTo("#final-bottle", { xPercent: -100 }, { xPercent: 0, duration: 1.0, ease: "power2.out" })
+          .fromTo("#final-text", { scale: 0 }, { scale: 1, duration: 0.8, ease: "back.out(1.4)", transformOrigin: "center center" })
+          .addLabel("endloop")
+          // Idle scale breathing animation loop
+          .to("#final-text", {
+            scale: 1.035,
+            duration: 1.8,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut"
+          }, "endloop");
+      }
+
+      // Mouse & Touch scrub events (acting as feeder targets to the smooth loop)
+      function bindPointerEvents() {
+        const onStart = (e) => {
+          if (completed || isCameraActive) return;
+          isDrawing = true;
+          const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+          const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+          if (clientX !== undefined) {
+            targetX = clientX;
+            targetY = clientY;
+            if (!handActive) {
+              currentX = targetX;
+              currentY = targetY;
+              handActive = true;
+            }
+          }
+        };
+
+        const onMove = (e) => {
+          if (!isDrawing || completed || isCameraActive) return;
+          const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+          const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+          if (clientX !== undefined) {
+            targetX = clientX;
+            targetY = clientY;
+          }
+        };
+
+        const onEnd = () => {
+          isDrawing = false;
+          if (!isCameraActive) handActive = false;
+        };
+
+        dirtyCanvas.addEventListener('mousedown', onStart);
+        dirtyCanvas.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onEnd);
+
+        dirtyCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); onStart(e); });
+        dirtyCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); onMove(e); });
+        window.addEventListener('touchend', onEnd);
+      }
+
+      // Start Camera (AR Setup)
+      document.getElementById('camera-btn').addEventListener('click', async () => {
+        startScreen.style.opacity = 0;
+        setTimeout(() => startScreen.style.display = 'none', 400);
+        loadingScreen.style.display = 'flex';
+        
+        try {
+          // Define metadata callback first to guarantee it catches the event
+          const playVideoPromise = new Promise((resolve) => {
+            webcam.onloadedmetadata = () => {
+              webcam.play();
+              resolve();
+            };
+          });
+
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+            audio: false
+          });
+          
+          webcam.srcObject = cameraStream;
+          
+          // Load MediaPipe hand models
+          const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm"
+          );
+          
+          handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+              delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numHands: 1
+          });
+
+          // Wait for both video metadata to play and handLandmarker to load
+          await playVideoPromise;
+
+          webcam.style.display = 'block';
+          isCameraActive = true;
+          activeTracking = true;
+          loadingScreen.style.display = 'none';
+          hud.style.opacity = 1;
+          bindPointerEvents(); // Bind pointer events too as secondary helper
+        } catch (err) {
+          console.error("Camera access failed:", err);
+          // Auto fallback to touch manual
+          loadingScreen.style.display = 'none';
+          isCameraActive = false;
+          hud.style.opacity = 1;
+          bindPointerEvents();
+        }
+      });
+
+      // Start Manual Touch/Mouse Flow
+      document.getElementById('fallback-btn').addEventListener('click', () => {
+        startScreen.style.opacity = 0;
+        setTimeout(() => startScreen.style.display = 'none', 400);
+        isCameraActive = false;
+        hud.style.opacity = 1;
+        bindPointerEvents();
+      });
+
+      // Main Loop
+      let lastVideoTime = -1;
+      function tick() {
+        frameCount++;
+        
+        // Bubbles update
+        handleBubbles();
+
+        // Start auto-reveal countdown as soon as camera is active or user starts manual cleaning
+        if (isCameraActive || isDrawing || handActive) {
+          startAutoRevealTimer();
+        }
+
+        // 1. Process Hand landmark updates asynchronously (updates feeder targets)
+        if (activeTracking && webcam.readyState >= 3) {
+          if (webcam.currentTime !== lastVideoTime) {
+            lastVideoTime = webcam.currentTime;
+            const results = handLandmarker.detectForVideo(webcam, performance.now());
+            
+            if (results.landmarks && results.landmarks.length > 0) {
+              const hand = results.landmarks[0];
+              const indexTip = hand[8]; // Index finger tip
+              
+              const screenPos = getVideoScreenCoords(indexTip.x, indexTip.y);
+              targetX = screenPos.x;
+              targetY = screenPos.y;
+              lostHandFrames = 0;
+              
+              if (!handActive) {
+                currentX = targetX;
+                currentY = targetY;
+                handActive = true;
+              }
+            } else {
+              lostHandFrames++;
+              if (lostHandFrames > 12) { // 12 frames of grace before losing hand
+                if (handActive && isCameraActive) {
+                  handActive = false;
+                  gsap.set(handCursor, { display: "none" });
+                }
+              }
+            }
+          }
+        }
+
+        // 2. Perform 60fps continuous smoothing, projection, erasing and bubble spawns
+        if (handActive && (isCameraActive || isDrawing)) {
+          const prevX = currentX;
+          const prevY = currentY;
+          
+          // Ultra-smooth Continuous Lerp (0.35 factor)
+          currentX += (targetX - currentX) * 0.35;
+          currentY += (targetY - currentY) * 0.35;
+          
+          const velX = currentX - prevX;
+          const velY = currentY - prevY;
+          
+          // Velocity projection
+          const renderX = currentX + velX * HAND_PREDICT;
+          const renderY = currentY + velY * HAND_PREDICT;
+          
+          // Position cursor (using xPercent/yPercent to prevent GSAP inline transform override issues)
+          gsap.set(handCursor, { x: renderX, y: renderY, xPercent: -50, yPercent: -50, display: "block" });
+          
+          // Canvas erasing
+          const canvasCoords = getCanvasCoords(renderX, renderY);
+          eraseSpot(canvasCoords.x, canvasCoords.y);
+          
+
+          
+          // Spawning bubbles
+          if (Math.random() > 0.35) {
+            bubbles.push(new Bubble(renderX, renderY));
+          }
+        } else if (!isCameraActive && !isDrawing) {
+          gsap.set(handCursor, { display: "none" });
+        }
+
+        // 3. Periodically verify clean state percentage and update HUD
+        if (!completed && frameCount % 15 === 0 && (isCameraActive || isDrawing || handActive)) {
+          const cleanPct = getCleanedPercentage();
+          
+          // Animate the progress bar fill and text
+          document.getElementById('progress-bar-fill').style.width = `${cleanPct}%`;
+          document.getElementById('hud-percentage').innerText = `${cleanPct}%`;
+          
+          if (cleanPct >= 50) {
+            triggerFinalReveal();
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+      
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>
