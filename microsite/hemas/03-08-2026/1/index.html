@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hemas - NIA Digital Skin Sense</title>
+  
+  <!-- Fonts & MediaPipe Tasks Vision (Goalkeeper Sim Engine) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Preloader, Tutorial Video & Camera Permission Screen -->
+  <div class="start-overlay" id="start-overlay">
+    <div class="start-card">
+      <div class="start-brand">HEMAS</div>
+      <h1 class="start-title">NIA Digital Skin Sense</h1>
+      <p class="start-desc" id="start-desc">Warming up AI hand tracking engine...</p>
+
+      <!-- Tutorial Video Player with Loading Indicator -->
+      <div class="tutorial-video-wrapper">
+        <video id="tutorial-video" src="Video Demo.mp4" autoplay loop muted playsinline></video>
+        <div class="video-loading-badge" id="video-loading-badge">
+          <div class="spinner-sm" id="loader-spinner"></div>
+          <span id="badge-status-text">Loading Engine...</span>
+        </div>
+      </div>
+
+      <div class="start-buttons" id="start-buttons" style="display: none;">
+        <button class="btn btn-primary" id="btn-enable-cam">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Enable Camera & Start
+        </button>
+        <button class="btn btn-secondary" id="btn-mouse-mode">
+          Continue with Mouse
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Screen Stage -->
+  <div class="stage-container" id="stage-container">
+    <canvas id="base-canvas" width="1903" height="934"></canvas>
+    <canvas id="canvas-dark_spots" class="problem-canvas" width="1903" height="934"></canvas>
+    <canvas id="canvas-acne" class="problem-canvas" width="1903" height="934"></canvas>
+    <canvas id="canvas-dry" class="problem-canvas" width="1903" height="934"></canvas>
+  </div>
+
+  <!-- Floating Hand Not Detected Warning Banner -->
+  <div class="no-hand-banner" id="no-hand-banner">
+    <div class="no-hand-icon">✋</div>
+    <div class="no-hand-text">
+      <strong>Hand Not Detected</strong>
+      <span>Please show your hand to the camera to move finger ring!</span>
+    </div>
+  </div>
+
+  <!-- Animated Guidance Pointer Banner for First Time Users -->
+  <div class="guide-banner" id="guide-banner">
+    <div class="guide-badge">HOW TO PLAY</div>
+    <div class="guide-text">
+      <span class="step-num">1</span> Pick a Serum box on top right ↗<br>
+      <span class="step-num">2</span> Rub over skin to dissolve concern ✨
+    </div>
+    <button class="guide-close" id="guide-close-btn">✕</button>
+  </div>
+
+  <!-- Transparent Top-Right Selection Sidebar -->
+  <aside class="sidebar-panel" id="sidebar-panel">
+    <div class="sidebar-header">
+      <span class="sidebar-brand">HEMAS</span>
+      <span class="sidebar-subtitle">SELECT TREATMENT</span>
+    </div>
+
+    <div class="boxes-stack">
+      
+      <!-- Box 1: Anti Darkspot Serum -->
+      <div class="product-box theme-amber pulse-attention" id="card-dark_spots" data-problem="dark_spots">
+        <svg class="dwell-ring" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="46"/>
+          <circle class="ring-fill" id="dwell-fill-dark_spots" cx="50" cy="50" r="46"/>
+        </svg>
+
+        <div class="box-thumb">
+          <img src="serum_1.png" alt="Anti Darkspot Serum">
+        </div>
+        
+        <div class="box-content">
+          <div class="box-header-row">
+            <span class="box-name">Anti Darkspot Serum</span>
+            <span class="check-badge" id="check-dark_spots">✓</span>
+          </div>
+          <span class="box-concern">Dark Spots & Hyperpigmentation</span>
+          <div class="progress-bar-mini">
+            <div class="fill" id="prog-dark_spots" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 2: Acne Care Serum -->
+      <div class="product-box theme-emerald" id="card-acne" data-problem="acne">
+        <svg class="dwell-ring" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="46"/>
+          <circle class="ring-fill" id="dwell-fill-acne" cx="50" cy="50" r="46"/>
+        </svg>
+
+        <div class="box-thumb">
+          <img src="serum_2.png" alt="Acne Care Serum">
+        </div>
+        
+        <div class="box-content">
+          <div class="box-header-row">
+            <span class="box-name">Acne Care Serum</span>
+            <span class="check-badge" id="check-acne">✓</span>
+          </div>
+          <span class="box-concern">Active Acne & Clogged Pores</span>
+          <div class="progress-bar-mini">
+            <div class="fill" id="prog-acne" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box 3: Hydrating Serum -->
+      <div class="product-box theme-cyan" id="card-dry" data-problem="dry">
+        <svg class="dwell-ring" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="46"/>
+          <circle class="ring-fill" id="dwell-fill-dry" cx="50" cy="50" r="46"/>
+        </svg>
+
+        <div class="box-thumb">
+          <img src="serum_3.png" alt="Hydrating Serum">
+        </div>
+        
+        <div class="box-content">
+          <div class="box-header-row">
+            <span class="box-name">Hydrating Serum</span>
+            <span class="check-badge" id="check-dry">✓</span>
+          </div>
+          <span class="box-concern">Dryness & Rough Texture</span>
+          <div class="progress-bar-mini">
+            <div class="fill" id="prog-dry" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Clear & Visible Live Camera Feed (Bottom Right) -->
+  <div class="webcam-container" id="webcam-container">
+    <video id="webcam-video" autoplay playsinline muted></video>
+    <div class="cam-status" id="cam-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">Mouse Mode</span>
+    </div>
+  </div>
+
+  <!-- Finger Tracking Ring Pointer with Enlarged Serum Bottle Badge -->
+  <div id="finger-pointer" class="finger-pointer">
+    <div class="ring-core"></div>
+    <div class="ring-pulse"></div>
+    <div class="mini-serum-badge" id="mini-serum-badge">
+      <img src="serum_1.png" id="mini-serum-img" alt="Active Serum">
+    </div>
+  </div>
+
+  <!-- Toast Notice -->
+  <div class="toast-notice" id="toast-notice">
+    <span class="toast-msg" id="toast-msg">Patch Cleared! ✨</span>
+  </div>
+
+  <!-- Final Modal -->
+  <div class="modal-overlay" id="final-modal">
+    <div class="modal-card">
+      <div class="sparkle-header">✨ ✨ ✨</div>
+      <h2>Transformation Complete!</h2>
+      <p class="modal-sub">All skin concerns cleared with HEMAS NIA Digital Skin Sense.</p>
+
+      <!-- Pixel-Perfect Aligned Before / After Slider -->
+      <div class="ba-slider-container" id="ba-slider">
+        <div class="ba-image ba-after">
+          <img src="main.png" alt="Clean Skin" class="ba-base-img">
+          <span class="ba-tag tag-after">AFTER</span>
+        </div>
+        <div class="ba-before" id="ba-before-wrapper">
+          <div class="ba-before-inner" id="ba-before-inner">
+            <img src="main.png" alt="Original Skin" class="ba-base-img">
+            <img src="dark_spots_overlay.png" class="ba-patch">
+            <img src="acne_overlay.png" class="ba-patch">
+            <img src="dry_patch_overlay.png" class="ba-patch">
+          </div>
+          <span class="ba-tag tag-before">BEFORE</span>
+        </div>
+        <div class="ba-divider" id="ba-divider">
+          <div class="ba-handle">↔</div>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="buy-cta-btn">Discover Routine</button>
+        <button class="btn btn-secondary" id="restart-btn">Try Demo Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
