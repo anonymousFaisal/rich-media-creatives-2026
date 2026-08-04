@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skincare Chatbot - Floating Smartphone Ad</title>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      html, body {
+        width: 300px;
+        height: 600px;
+        overflow: hidden;
+        background: transparent !important;
+        user-select: none;
+      }
+
+      /* Authentic Smartphone Device Frame */
+      .app-container {
+        width: 300px;
+        height: 600px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background-color: #efeae2;
+        background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+        background-size: 14px 14px;
+        /* Phone Outer Bezel & Curved Top Corners */
+        border: 4px solid #111b21;
+        border-bottom: none;
+        border-radius: 20px 20px 0 0;
+        /* Phone Side Shadow & Elevation */
+        box-shadow: -10px 8px 30px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateX(300px);
+      }
+
+      /* Phone Top Speaker Notch */
+      .phone-notch-bar {
+        height: 14px;
+        background: #111b21;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .speaker-notch {
+        width: 48px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.35);
+        border-radius: 4px;
+      }
+
+      /* WhatsApp Header */
+      .wa-header {
+        height: 54px;
+        background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        gap: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        z-index: 10;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .wa-header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transform: skewX(-25deg);
+        animation: shimmer 4s infinite ease-in-out;
+      }
+
+      @keyframes shimmer {
+        0% { left: -100%; }
+        35% { left: 180%; }
+        100% { left: 180%; }
+      }
+
+      .avatar-wrap {
+        position: relative;
+        width: 38px;
+        height: 38px;
+      }
+
+      .avatar-img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #ffffff;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      }
+
+      .online-badge {
+        position: absolute;
+        bottom: 1px;
+        right: 1px;
+        width: 10px;
+        height: 10px;
+        background: #25d366;
+        border: 2px solid #128c7e;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #25d366;
+        animation: pulseBadge 2s infinite;
+      }
+
+      @keyframes pulseBadge {
+        0% { transform: scale(1); box-shadow: 0 0 4px #25d366; }
+        50% { transform: scale(1.25); box-shadow: 0 0 10px #25d366; }
+        100% { transform: scale(1); box-shadow: 0 0 4px #25d366; }
+      }
+
+      .header-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .header-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        letter-spacing: 0.2px;
+      }
+
+      .verified-icon {
+        width: 14px;
+        height: 14px;
+        background: #25d366;
+        color: #fff;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: bold;
+      }
+
+      .header-status {
+        font-size: 10.5px;
+        opacity: 0.92;
+        white-space: nowrap;
+      }
+
+      .wa-direct-badge {
+        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 10px;
+        padding: 5px 10px;
+        border-radius: 14px;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(37, 211, 102, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: transform 0.2s ease;
+      }
+
+      .wa-direct-badge:hover {
+        transform: scale(1.06);
+      }
+
+      /* Chat Body */
+      .chat-body {
+        flex: 1;
+        padding: 10px 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        scroll-behavior: smooth;
+      }
+
+      .chat-body::-webkit-scrollbar {
+        width: 4px;
+      }
+      .chat-body::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 4px;
+      }
+
+      /* Encrypted Banner & Date */
+      .encryption-pill, .date-divider {
+        align-self: center;
+        background: #fff8d6;
+        color: #615638;
+        font-size: 9.5px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        max-width: 92%;
+        border: 1px solid rgba(245, 222, 137, 0.6);
+      }
+      .date-divider {
+        background: rgba(255, 255, 255, 0.92);
+        color: #54656f;
+        font-weight: 600;
+        font-size: 9.5px;
+        padding: 2px 10px;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      }
+
+      /* Message Bubbles */
+      .message-row {
+        display: flex;
+        flex-direction: column;
+        max-width: 88%;
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      .message-row.incoming {
+        align-self: flex-start;
+      }
+      .message-row.outgoing {
+        align-self: flex-end;
+      }
+
+      .bubble {
+        padding: 7px 11px;
+        border-radius: 10px;
+        font-size: 11.5px;
+        line-height: 1.35;
+        position: relative;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+        word-wrap: break-word;
+      }
+      .incoming .bubble {
+        background: #ffffff;
+        color: #111b21;
+        border-top-left-radius: 2px;
+      }
+      .outgoing .bubble {
+        background: #e7fce3;
+        color: #111b21;
+        border-top-right-radius: 2px;
+      }
+
+      .msg-meta {
+        font-size: 8.5px;
+        color: #667781;
+        float: right;
+        margin-left: 8px;
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .ticks {
+        color: #53bdeb;
+        font-weight: bold;
+      }
+
+      /* Option Buttons */
+      .options-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .option-btn {
+        background: #ffffff;
+        color: #008069;
+        border: 1.5px solid #008069;
+        padding: 6px 10px;
+        border-radius: 18px;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 2px 4px rgba(0,128,105,0.12);
+      }
+      .option-btn:hover, .option-btn:active {
+        background: #008069;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,128,105,0.3);
+      }
+
+      /* Product Recommendation Card */
+      .product-card {
+        background: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 128, 105, 0.2);
+        margin-top: 6px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      }
+      .card-header {
+        background: linear-gradient(135deg, #075e54, #128c7e);
+        color: #fff;
+        padding: 8px 10px;
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .card-body {
+        padding: 8px 10px;
+        font-size: 10.5px;
+        color: #333;
+        line-height: 1.35;
+      }
+      .card-act {
+        color: #008069;
+        font-weight: 700;
+        font-size: 10px;
+        margin-top: 4px;
+        background: #eefbf7;
+        padding: 3px 6px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+
+      .cta-buy-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: linear-gradient(90deg, #25d366, #128c7e, #25d366);
+        background-size: 200% 100%;
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 10.5px;
+        text-align: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        margin: 5px 8px 8px;
+        box-shadow: 0 3px 10px rgba(37, 211, 102, 0.45);
+        transition: all 0.3s ease;
+        animation: glowGradient 3s infinite linear;
+      }
+      @keyframes glowGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .cta-buy-btn:hover {
+        transform: scale(1.03);
+      }
+
+      /* Footer Input */
+      .wa-footer {
+        height: 50px;
+        background: #f0f2f5;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        gap: 6px;
+        border-top: 1px solid #e0e0e0;
+        flex-shrink: 0;
+      }
+      .input-box {
+        flex: 1;
+        background: #ffffff;
+        height: 35px;
+        border-radius: 20px;
+        padding: 0 12px;
+        font-size: 11.5px;
+        border: 1px solid #e2e8f0;
+        outline: none;
+        color: #111b21;
+      }
+      .send-btn {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, #008069, #128c7e);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 13px;
+        box-shadow: 0 2px 6px rgba(0,128,105,0.3);
+      }
+
+      /* Typing Indicator */
+      .typing-bubble {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 12px;
+        background: #fff;
+        border-radius: 14px;
+        width: fit-content;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .dot {
+        width: 5px;
+        height: 5px;
+        background: #008069;
+        border-radius: 50%;
+        animation: typing 1.4s infinite ease-in-out both;
+      }
+      .dot:nth-child(1) { animation-delay: 0s; }
+      .dot:nth-child(2) { animation-delay: 0.2s; }
+      .dot:nth-child(3) { animation-delay: 0.4s; }
+      @keyframes typing {
+        0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+        40% { transform: scale(1.2); opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container" id="appContainer">
+      <!-- Phone Top Speaker Notch -->
+      <div class="phone-notch-bar">
+        <div class="speaker-notch"></div>
+      </div>
+
+      <!-- WhatsApp Header -->
+      <div class="wa-header" onclick="window.open('https://google.com', '_blank')">
+        <div class="avatar-wrap">
+          <img src="https://api.iconify.design/heroicons:sparkles-20-solid.svg?color=%23008069" class="avatar-img" alt="Skincare Assistant Logo" />
+          <div class="online-badge"></div>
+        </div>
+        <div class="header-info">
+          <div class="header-name">
+            Skincare Assistant
+            <span class="verified-icon">✓</span>
+          </div>
+          <div class="header-status" id="headerStatus">online</div>
+        </div>
+        <div class="header-actions">
+          <a class="wa-direct-badge" href="https://google.com" target="_blank">
+            🛒 Shop
+          </a>
+        </div>
+      </div>
+
+      <!-- Chat Body -->
+      <div class="chat-body" id="chatBody">
+        <div class="encryption-pill">
+          🔒 Messages end-to-end encrypted. AI Skincare Bot.
+        </div>
+        <div class="date-divider">TODAY</div>
+
+        <!-- Dynamic Messages Container -->
+        <div id="messagesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+        <!-- Typing Indicator Element -->
+        <div class="message-row incoming" id="typingRow" style="display: none; opacity: 1; transform: none;">
+          <div class="typing-bubble">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp Footer Input -->
+      <div class="wa-footer">
+        <input type="text" id="userInput" class="input-box" placeholder="Type hi, hello, acne, dry skin..." />
+        <button class="send-btn" id="sendBtn">➤</button>
+      </div>
+    </div>
+
+    <script>
+      const DEFAULT_URL = "https://google.com";
+      const appContainer = document.getElementById("appContainer");
+      const chatBody = document.getElementById("chatBody");
+      const messagesList = document.getElementById("messagesList");
+      const typingRow = document.getElementById("typingRow");
+      const headerStatus = document.getElementById("headerStatus");
+      const userInput = document.getElementById("userInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      let isAutoPlaying = true;
+      let gsapTimeline = null;
+
+      function getTimeString() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function scrollToBottom() {
+        setTimeout(() => {
+          chatBody.scrollTop = chatBody.scrollHeight;
+        }, 60);
+      }
+
+      function showTyping(show) {
+        if (show) {
+          headerStatus.textContent = "typing...";
+          typingRow.style.display = "flex";
+        } else {
+          headerStatus.textContent = "online";
+          typingRow.style.display = "none";
+        }
+        scrollToBottom();
+      }
+
+      function addMessage({ type, text, options, productCard, ctaLink }) {
+        const row = document.createElement("div");
+        row.className = `message-row ${type}`;
+
+        let html = `<div class="bubble">${text}<span class="msg-meta">${getTimeString()}`;
+        if (type === "outgoing") {
+          html += ` <span class="ticks">✓✓</span>`;
+        }
+        html += `</span></div>`;
+
+        if (productCard) {
+          html += `
+            <div class="product-card">
+              <div class="card-header">🌿 ${productCard.title}</div>
+              <div class="card-body">
+                <div>${productCard.desc}</div>
+                <div class="card-act">✨ Key Ingredients: ${productCard.actives}</div>
+              </div>
+              <a href="${DEFAULT_URL}" target="_blank" class="cta-buy-btn">🛒 Click Here to Buy</a>
+            </div>
+          `;
+        } else if (ctaLink) {
+          html += `
+            <a href="${ctaLink.url || DEFAULT_URL}" target="_blank" class="cta-buy-btn" style="margin-top: 6px;">${ctaLink.label}</a>
+          `;
+        }
+
+        if (options && options.length > 0) {
+          html += `<div class="options-wrap">`;
+          options.forEach(opt => {
+            html += `<button class="option-btn" onclick="handleOptionClick('${opt.id}', '${opt.text}')">${opt.text}</button>`;
+          });
+          html += `</div>`;
+        }
+
+        row.innerHTML = html;
+        messagesList.appendChild(row);
+
+        // Smooth spring entrance for message bubbles
+        gsap.to(row, {
+          opacity: 1,
+          y: 0,
+          duration: 0.35,
+          ease: "power2.out"
+        });
+
+        scrollToBottom();
+      }
+
+      // Option click handler
+      function handleOptionClick(id, text) {
+        stopAutoPlay();
+        addMessage({ type: "outgoing", text });
+
+        showTyping(true);
+        setTimeout(() => {
+          showTyping(false);
+          routeInteraction(id);
+        }, 550);
+      }
+
+      function stopAutoPlay() {
+        if (isAutoPlaying) {
+          isAutoPlaying = false;
+          if (gsapTimeline) gsapTimeline.pause();
+        }
+      }
+
+      function routeInteraction(id) {
+        if (id === 'product_for_you') {
+          addMessage({
+            type: "incoming",
+            text: "Select your skin type for a personalized recommendation:",
+            options: [
+              { id: 'skin_combination', text: 'Combination Skin' },
+              { id: 'skin_dry', text: 'Dry Skin' },
+              { id: 'skin_oily', text: 'Oily to Acne-Prone' }
+            ]
+          });
+        } else if (id === 'know_the_facts') {
+          addMessage({
+            type: "incoming",
+            text: "Select a topic to learn more:",
+            options: [
+              { id: 'safe_on_skin', text: '🛡️ Is it safe on skin?' },
+              { id: 'sun_protection', text: '☀️ Sun Protection Guide' },
+              { id: 'main_menu', text: '🔙 Main Menu' }
+            ]
+          });
+        } else if (id === 'safe_on_skin') {
+          addMessage({
+            type: "incoming",
+            text: "✅ Yes! Formulated with dermatologically tested ingredients that are gentle and safe for daily routine use.",
+            options: [{ id: 'main_menu', text: '🔙 Main Menu' }]
+          });
+        } else if (id === 'sun_protection') {
+          addMessage({
+            type: "incoming",
+            text: "☀️ Daily Sunscreen SPF 50 offers broad-spectrum UVA/UVB protection with a lightweight, non-greasy finish!",
+            productCard: {
+              title: "Daily Sunscreen SPF 50",
+              desc: "Broad-spectrum UV protection with soothing antioxidants.",
+              actives: "SPF 50 / PA+++ + Vitamin E"
+            },
+            options: [{ id: 'main_menu', text: '🔙 Main Menu' }]
+          });
+        } else if (id === 'skin_oily') {
+          addMessage({
+            type: "incoming",
+            text: "For Oily / Acne-Prone skin: Use a gentle balancing cleanser and lightweight oil-control serum! 🌿",
+            productCard: {
+              title: "Oil Control Facial Serum",
+              desc: "Balances excess oil, minimizes pores, and clarifies skin tone.",
+              actives: "Salicylic Acid + Tea Tree Extract"
+            },
+            options: [{ id: 'main_menu', text: '🔄 Try Another Search' }]
+          });
+        } else if (id === 'skin_dry') {
+          addMessage({
+            type: "incoming",
+            text: "For Dry skin: Use an intensive hydration serum to nourish & replenish skin moisture 💧",
+            productCard: {
+              title: "Deep Hydration Facial Serum",
+              desc: "Intensive hydration to nourish and support the skin barrier.",
+              actives: "Hyaluronic Acid + Ceramides"
+            },
+            options: [{ id: 'main_menu', text: '🔄 Try Another Search' }]
+          });
+        } else if (id === 'skin_combination') {
+          addMessage({
+            type: "incoming",
+            text: "For Combination skin: A balancing serum helps even out skin texture and boost natural radiance ✨",
+            productCard: {
+              title: "Radiance Balance Serum",
+              desc: "Improves skin radiance, refines texture, and evens out skin tone.",
+              actives: "Niacinamide + Vitamin C"
+            },
+            options: [{ id: 'main_menu', text: '🔄 Try Another Search' }]
+          });
+        } else if (id === 'main_menu') {
+          showMainMenu();
+        }
+      }
+
+      function showMainMenu(customGreeting) {
+        const greetingText = customGreeting || "Welcome to Skincare Sense! 😊 Select a topic below to explore:";
+        addMessage({
+          type: "incoming",
+          text: greetingText,
+          options: [
+            { id: 'product_for_you', text: '💡 Product Recommendation' },
+            { id: 'know_the_facts', text: '❓ FAQs & Skincare Tips' }
+          ]
+        });
+      }
+
+      // Input Submit Handler
+      function handleSend() {
+        const text = userInput.value.trim();
+        if (!text) return;
+        stopAutoPlay();
+
+        userInput.value = "";
+        addMessage({ type: "outgoing", text });
+
+        showTyping(true);
+        setTimeout(() => {
+          showTyping(false);
+          const lower = text.toLowerCase();
+          const isGreeting = ["hi", "hello", "hey", "hii", "hlw", "helo", "salam", "start", "menu"].some(g => lower.includes(g));
+
+          if (isGreeting) {
+            showMainMenu("Hello there! 👋 How can I assist with your skincare routine today?");
+          } else if (lower.includes("sun") || lower.includes("spf")) {
+            routeInteraction("sun_protection");
+          } else if (lower.includes("acne") || lower.includes("oil")) {
+            routeInteraction("skin_oily");
+          } else if (lower.includes("dry")) {
+            routeInteraction("skin_dry");
+          } else {
+            addMessage({
+              type: "incoming",
+              text: `Thanks for your message! Here is our main menu to help you find what you need:`,
+              options: [
+                { id: 'product_for_you', text: '💡 Product Recommendation' },
+                { id: 'know_the_facts', text: '❓ FAQs & Skincare Tips' }
+              ]
+            });
+          }
+        }, 550);
+      }
+
+      sendBtn.addEventListener("click", handleSend);
+      userInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleSend();
+      });
+
+      // Flawless Slide-In Reveal (unhides container at timeline start)
+      function initAdRevealAndStory() {
+        // Step 1: Set visible & slide in smoothly
+        gsap.set(appContainer, { visibility: "visible" });
+        gsap.to(appContainer, {
+          opacity: 1,
+          x: 0,
+          duration: 0.55,
+          ease: "power2.out"
+        });
+
+        // Step 2: Auto-Play Story Timeline (<10 seconds total)
+        gsapTimeline = gsap.timeline({
+          onComplete: () => {
+            isAutoPlaying = false;
+          }
+        });
+
+        // 0.5s: Typing status
+        gsapTimeline.call(() => showTyping(true), null, 0.5);
+
+        // 1.8s: Bot Welcome Message
+        gsapTimeline.call(() => {
+          showTyping(false);
+          addMessage({
+            type: "incoming",
+            text: "Welcome to Skincare Sense! 😊 Want to find your ideal routine?",
+            options: [
+              { id: 'product_for_you', text: '💡 Product Recommendation' },
+              { id: 'know_the_facts', text: '❓ FAQs & Skincare Tips' }
+            ]
+          });
+        }, null, 1.8);
+
+        // 3.5s: Simulated User Option Selection
+        gsapTimeline.call(() => {
+          if (!isAutoPlaying) return;
+          addMessage({ type: "outgoing", text: "💡 Product Recommendation" });
+          showTyping(true);
+        }, null, 3.5);
+
+        // 5.2s: Bot Recommendation Response Card
+        gsapTimeline.call(() => {
+          if (!isAutoPlaying) return;
+          showTyping(false);
+          addMessage({
+            type: "incoming",
+            text: "For Oily to Acne-Prone skin, we recommend our Oil Control Facial Serum + Daily Sunscreen SPF 50!",
+            productCard: {
+              title: "Oil Control Facial Routine",
+              desc: "Balances excess oil, minimizes pores, and protects with SPF 50.",
+              actives: "Salicylic Acid + Botanical Extracts"
+            },
+            options: [
+              { id: 'know_the_facts', text: '❓ FAQs & Skincare Tips' }
+            ]
+          });
+        }, null, 5.2);
+      }
+
+      // Initialize on load
+      window.addEventListener("DOMContentLoaded", () => {
+        initAdRevealAndStory();
+      });
+    </script>
+  </body>
+</html>
