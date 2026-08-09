@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Takeover Banner</title>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: transparent;
+        pointer-events: none;
+      }
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      .bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+        visibility: hidden;
+      }
+
+      .video-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      .video-wrapper video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .knot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 3;
+        visibility: hidden;
+        user-select: none;
+        -webkit-user-drag: none;
+        transform-origin: top center;
+      }
+
+      .model {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: auto;
+        object-fit: contain;
+        z-index: 10;
+        pointer-events: none;
+        visibility: hidden;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      .hand-cursor {
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 65px;
+        height: auto;
+        z-index: 15;
+        pointer-events: none;
+        visibility: hidden;
+        filter: drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.4));
+      }
+
+      /* Mobile responsiveness */
+      @media (max-width: 768px) {
+        .container {
+          height: calc(100vh - 70px);
+        }
+        .model {
+          max-width: 65vw;
+        }
+        .hand-cursor {
+          width: 50px;
+          top: 35%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="takeoverContainer">
+      <img src="./bg.png" alt="Background" class="bg" id="bgImg" />
+      
+      <div class="video-wrapper" id="videoWrapper">
+        <video
+          id="takeoverVideo"
+          src="./desktop.mp4"
+          preload="auto"
+          muted
+          playsinline
+        ></video>
+      </div>
+
+      <img src="./knot.png" alt="Knot" class="knot" id="knotImg" />
+      <img src="./model.png" alt="Model" class="model" id="modelImg" />
+      <img src="./Hand-Cursor.png" alt="Interactive Hand" class="hand-cursor" id="handCursor" />
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const bgImg = document.getElementById("bgImg");
+        const knotImg = document.getElementById("knotImg");
+        const modelImg = document.getElementById("modelImg");
+        const handCursor = document.getElementById("handCursor");
+        const videoWrapper = document.getElementById("videoWrapper");
+        const takeoverVideo = document.getElementById("takeoverVideo");
+        const container = document.getElementById("takeoverContainer");
+
+        // Force preload video early
+        takeoverVideo.load();
+
+        let hasInteracted = false;
+        let cursorTween = null;
+        let autoPlayTimer = null;
+
+        // Master GSAP Intro Timeline
+        const introTl = gsap.timeline({
+          onComplete: () => {
+            // Start hand cursor hint animation after intro finishes
+            cursorTween = gsap.to(handCursor, {
+              y: "+=18",
+              duration: 0.8,
+              repeat: -1,
+              yoyo: true,
+              ease: "power1.inOut",
+            });
+
+            // Auto-play fallback after 4 seconds if user has not tapped
+            autoPlayTimer = setTimeout(() => {
+              handleInteraction();
+            }, 4000);
+          },
+        });
+
+        // 1. Background fades in
+        introTl.to(bgImg, {
+          autoAlpha: 1,
+          duration: 0.6,
+          ease: "power2.out",
+        })
+        // 2. Knot slides down from top
+        .fromTo(
+          knotImg,
+          { y: "-100%", autoAlpha: 0 },
+          { y: "0%", autoAlpha: 1, duration: 1.1, ease: "power3.out" },
+          "-=0.2"
+        )
+        // 3. Model slides in from extreme left
+        .fromTo(
+          modelImg,
+          { x: "-100%", autoAlpha: 0 },
+          { x: "0%", autoAlpha: 1, duration: 1.1, ease: "power3.out" },
+          "-=0.8"
+        )
+        // 4. Hand Cursor appears
+        .to(
+          handCursor,
+          { autoAlpha: 1, duration: 0.5, ease: "power2.out" },
+          "-=0.3"
+        );
+
+        // Interaction Handler (click / touch / drag trigger)
+        function handleInteraction() {
+          if (hasInteracted) return;
+          hasInteracted = true;
+
+          // Clear 4s fallback timer if active
+          if (autoPlayTimer) {
+            clearTimeout(autoPlayTimer);
+            autoPlayTimer = null;
+          }
+
+          // Stop hand cursor hint & fade out
+          if (cursorTween) cursorTween.kill();
+          gsap.to(handCursor, { autoAlpha: 0, duration: 0.15 });
+
+          // Ensure video is at frame 0 and paused during stretch
+          takeoverVideo.pause();
+          takeoverVideo.currentTime = 0;
+
+          // Stretch-bounce timeline
+          const pullTl = gsap.timeline({
+            onComplete: () => {
+              // ONLY AFTER stretch animation ends completely:
+              takeoverVideo.currentTime = 0;
+              const playPromise = takeoverVideo.play();
+              if (playPromise !== undefined) {
+                playPromise.catch((err) => {
+                  console.log("Video autoplay caught:", err);
+                });
+              }
+
+              // Smooth handover from knot image to video player
+              gsap.to(knotImg, { autoAlpha: 0, duration: 0.15 });
+              gsap.to(videoWrapper, { autoAlpha: 1, duration: 0.15 });
+            },
+          });
+
+          // Step 1: Stretch downward anchored at top center
+          pullTl.to(knotImg, {
+            scaleY: 1.08,
+            scaleX: 0.98,
+            transformOrigin: "top center",
+            duration: 0.22,
+            ease: "power2.out",
+          })
+          // Step 2: Return back to rest position
+          .to(knotImg, {
+            scaleY: 1,
+            scaleX: 1,
+            transformOrigin: "top center",
+            duration: 0.28,
+            ease: "back.out(1.5)",
+          });
+        }
+
+        // Bind interaction events
+        container.addEventListener("click", handleInteraction);
+        container.addEventListener("touchstart", handleInteraction, { passive: true });
+
+        // Optional drag support (mousedown -> mouseup)
+        let isDragging = false;
+        container.addEventListener("mousedown", (e) => {
+          isDragging = true;
+        });
+        window.addEventListener("mouseup", (e) => {
+          if (isDragging) {
+            isDragging = false;
+            handleInteraction();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

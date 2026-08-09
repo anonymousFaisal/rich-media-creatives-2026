@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Joya Cloth Untie Image to Fullscreen Takeover Banner</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+      }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        touch-action: pan-y;
+      }
+
+      img {
+        pointer-events: none;
+        -webkit-user-drag: none;
+        user-drag: none;
+      }
+
+      .canvas-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent !important;
+        touch-action: pan-y;
+      }
+
+      /* Initial Scene Wrapper */
+      .initial-scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        transition: opacity 0.5s ease;
+      }
+
+      /* Base Model Layer (1902x934) */
+      .layer-model-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        will-change: transform, opacity;
+        pointer-events: none;
+      }
+
+      .layer-model {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      /* Button Body Layer (Static Base Pill) */
+      .layer-button-body-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        will-change: opacity;
+        pointer-events: none;
+      }
+
+      .layer-button-body {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      /* Button Head Layer (Moves with drag) */
+      .layer-button-head-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        will-change: transform, opacity;
+        pointer-events: none;
+      }
+
+      .layer-button-head {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      /* Key Visual Layer (kv.png) */
+      .layer-kv-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        clip-path: inset(0 100% 0 0);
+        will-change: clip-path, transform;
+        pointer-events: none;
+      }
+
+      .layer-kv {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      /* Interactive Drag Target (Over button_head ONLY) */
+      .drag-target {
+        position: absolute;
+        left: 76%;
+        top: 42%;
+        width: 8%;
+        min-width: 65px;
+        height: 14%;
+        z-index: 20;
+        cursor: grab;
+        pointer-events: auto;
+        touch-action: pan-y;
+      }
+
+      .drag-target:active {
+        cursor: grabbing;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas-container" id="canvasContainer">
+      <!-- Initial Scene Layer -->
+      <div class="initial-scene" id="initialScene">
+        <!-- Model Layer (model.png) -->
+        <div class="layer-model-wrapper" id="modelWrapper">
+          <img src="model.png" alt="Model" class="layer-model" />
+        </div>
+
+        <!-- Button Body Layer (Static button_body.png) -->
+        <div class="layer-button-body-wrapper" id="buttonBodyWrapper">
+          <img src="button_body.png" alt="Button Body" class="layer-button-body" />
+        </div>
+
+        <!-- Button Head Layer (Moves on drag) -->
+        <div class="layer-button-head-wrapper" id="buttonHeadWrapper">
+          <img src="button_head.png" alt="Button Head" class="layer-button-head" />
+        </div>
+
+        <!-- Interactive Drag Target (Over button_head ONLY) -->
+        <div class="drag-target" id="dragTarget"></div>
+      </div>
+
+      <!-- Key Visual Layer (kv.png) -->
+      <div class="layer-kv-wrapper" id="kvWrapper">
+        <img src="kv.png" alt="Key Visual" class="layer-kv" />
+      </div>
+    </div>
+
+    <!-- GSAP Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+
+    <script>
+      window.addEventListener("dragstart", (e) => e.preventDefault());
+
+      const initialScene = document.getElementById("initialScene");
+      const modelWrapper = document.getElementById("modelWrapper");
+      const buttonBodyWrapper = document.getElementById("buttonBodyWrapper");
+      const buttonHeadWrapper = document.getElementById("buttonHeadWrapper");
+      const kvWrapper = document.getElementById("kvWrapper");
+      const dragTarget = document.getElementById("dragTarget");
+
+      let isCompleted = false;
+      let progress = 0;
+      let dragInstance = null;
+      let maxDragDist = 280; // Shorter drag travel distance
+
+      // Auto-Play Fallback Timer (3 seconds)
+      let autoPlayTimer = setTimeout(function () {
+        if (!isCompleted) {
+          triggerFullscreenTakeover();
+        }
+      }, 3000);
+
+      // Mouse Wheel Pass-Through to Parent Scroll
+      window.addEventListener("wheel", function (e) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.scrollBy({
+              top: e.deltaY,
+              left: 0,
+              behavior: "auto"
+            });
+          }
+        } catch (err) {}
+      }, { passive: true });
+
+      // Pulse button head gently
+      gsap.to(buttonHeadWrapper, {
+        scale: 1.05,
+        duration: 0.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      function triggerFullscreenTakeover() {
+        if (isCompleted) return;
+        isCompleted = true;
+
+        clearTimeout(autoPlayTimer);
+
+        if (dragInstance) {
+          dragInstance.disable();
+          dragTarget.style.cursor = "default";
+          dragTarget.style.pointerEvents = "none";
+        }
+
+        // 1. Notify parent window (script.js) to expand iframe to fixed full viewport
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ action: "expand_to_fullscreen" }, "*");
+          }
+        } catch (err) {}
+
+        // 2. Smoothly expand KV (kv.png) to 100% full screen
+        gsap.to(kvWrapper, {
+          clipPath: "inset(0 0% 0 0)",
+          duration: 0.7,
+          ease: "power2.out"
+        });
+
+        // 3. Move model & button head rightward and fade out cleanly
+        gsap.to([modelWrapper, buttonHeadWrapper], {
+          x: maxDragDist * 1.6,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out"
+        });
+
+        gsap.to([buttonBodyWrapper, initialScene], {
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          onComplete: () => {
+            initialScene.style.display = "none";
+          }
+        });
+
+        // 4. Auto close 6 seconds after full screen reveal
+        setTimeout(function () {
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ action: "takeover_auto_close" }, "*");
+            }
+          } catch (err) {}
+        }, 6000);
+      }
+
+      // Synchronized 1:1 pixel-for-pixel lockstep for button_head, model, and kv reveal
+      function updateProgress(p) {
+        if (isCompleted) return;
+        progress = Math.min(Math.max(p, 0), 1);
+
+        if (progress > 0.02) {
+          clearTimeout(autoPlayTimer);
+        }
+
+        const currentX = progress * maxDragDist;
+        const totalWidth = canvasContainer.offsetWidth || 1902;
+
+        // 1. ONLY button_head moves (button_body stays static!)
+        gsap.set(buttonHeadWrapper, { x: currentX });
+
+        // 2. Model moves in exact 1:1 pixel lockstep with button_head
+        gsap.set(modelWrapper, { x: currentX });
+
+        // 3. KV clip-path reveals in EXACT 1:1 pixel lockstep
+        const revealPercent = (currentX / totalWidth) * 100;
+        gsap.set(kvWrapper, { clipPath: `inset(0 ${Math.max(100 - revealPercent, 0)}% 0 0)` });
+
+        // 4. Deliberate 70% threshold
+        if (progress >= 0.70) {
+          triggerFullscreenTakeover();
+        }
+      }
+
+      function resetTakeover() {
+        if (isCompleted) return;
+        gsap.to([modelWrapper, buttonHeadWrapper], { x: 0, duration: 0.5 });
+        gsap.to(kvWrapper, { clipPath: "inset(0 100% 0 0)", duration: 0.5 });
+      }
+
+      // GSAP Draggable Setup attached ONLY to button_head
+      let dragWidth = dragTarget.offsetWidth;
+      window.addEventListener("resize", () => {
+        dragWidth = dragTarget.offsetWidth;
+      });
+
+      var draggables = Draggable.create(dragTarget, {
+        type: "x",
+        lockAxis: true,
+        allowNativeTouchScrolling: true,
+        edgeResistance: 0.65,
+        bounds: { minX: 0, maxX: maxDragDist },
+        onDrag: function () {
+          const currentProgress = this.x / maxDragDist;
+          updateProgress(currentProgress);
+        },
+        onDragEnd: function () {
+          if (isCompleted) return;
+          const currentProgress = this.x / maxDragDist;
+          if (currentProgress >= 0.60) {
+            triggerFullscreenTakeover();
+          } else {
+            resetTakeover();
+            gsap.to(this.target, { x: 0, duration: 0.5 });
+          }
+        }
+      });
+      dragInstance = draggables[0];
+
+      // Click Fallback on Button Head
+      dragTarget.addEventListener("click", () => {
+        if (!isCompleted) {
+          triggerFullscreenTakeover();
+        }
+      });
+    </script>
+  </body>
+</html>

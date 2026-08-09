@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Joya Takeover 2</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      body, html {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+
+      .stage-wrapper {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        position: relative;
+        background: transparent !important;
+      }
+
+      .canvas {
+        position: relative;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: calc(100vw * (724 / 1902));
+        overflow: hidden;
+        cursor: pointer;
+        touch-action: none;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      }
+
+      .layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      .back-layer {
+        z-index: 1;
+      }
+
+      .front-cloth-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        will-change: clip-path;
+      }
+
+      .front-cloth-img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+
+      .cloth-strip-container {
+        position: absolute;
+        top: -10%;
+        height: 120%;
+        width: 57.68%;
+        z-index: 3;
+        pointer-events: none;
+        will-change: transform, left;
+        transform-origin: center center;
+        filter: drop-shadow(-12px 0px 22px rgba(0, 0, 0, 0.55));
+      }
+
+      .cloth-strip-img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+
+      .drag-hint-container {
+        position: absolute;
+        top: 50%;
+        left: 78%;
+        transform: translate(-50%, -50%);
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .hand-icon {
+        width: 55px;
+        height: auto;
+        filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+        transform: scaleX(-1);
+        animation: pulseHandLeft 1.6s infinite ease-in-out;
+      }
+
+      .drag-text {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 8px 18px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .drag-arrow {
+        display: inline-block;
+        font-size: 1.2rem;
+        animation: arrowNudgeLeft 1.2s infinite ease-in-out;
+      }
+
+      @keyframes pulseHandLeft {
+        0%, 100% { transform: scaleX(-1) scale(1) translateX(0); }
+        50% { transform: scaleX(-1) scale(1.15) translateX(15px); }
+      }
+
+      @keyframes arrowNudgeLeft {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(-6px); }
+      }
+
+      @media (max-width: 768px) {
+        .drag-text { font-size: 0.85rem; padding: 6px 12px; }
+        .hand-icon { width: 40px; }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="stage-wrapper">
+      <div class="canvas" id="canvas">
+        <img src="model_with_copy.png" class="layer back-layer" alt="Model with Copy" />
+
+        <div class="front-cloth-container" id="frontCloth">
+          <img src="full_cloth.png" class="front-cloth-img" alt="Full Cloth" />
+        </div>
+
+        <div class="cloth-strip-container" id="clothStrip">
+          <img src="cloth_strip.png" class="cloth-strip-img" alt="Cloth Strip" />
+        </div>
+
+        <div class="drag-hint-container" id="dragHint">
+          <img src="Hand-Cursor.png" class="hand-icon" alt="Hint" />
+          <div class="drag-text">
+            <span class="drag-arrow">←</span>
+            <span>MOVE TO REVEAL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('canvas');
+      const frontCloth = document.getElementById('frontCloth');
+      const clothStrip = document.getElementById('clothStrip');
+      const dragHint = document.getElementById('dragHint');
+
+      let currentProgress = 62;
+      let targetProgress = 62;
+      let hasInteracted = false;
+      let isEntranceGliding = false;
+      let isLocked = false;
+      let lastX = 0;
+      let tiltTimeout = null;
+
+      const topArmOffsets = [
+        { y: 0,   dx: 46.5 },
+        { y: 5,   dx: 37.5 },
+        { y: 10,  dx: 29.5 },
+        { y: 15,  dx: 23.5 },
+        { y: 20,  dx: 17.5 },
+        { y: 25,  dx: 11.5 }
+      ];
+
+      const knotOffset = { y: 30, dx: 4.0 };
+
+      const bottomArmOffsets = [
+        { y: 35,  dx: 6.0  },
+        { y: 40,  dx: 8.0  },
+        { y: 45,  dx: 10.0 },
+        { y: 50,  dx: 12.0 },
+        { y: 55,  dx: 14.0 },
+        { y: 60,  dx: 17.0 },
+        { y: 70,  dx: 21.0 },
+        { y: 80,  dx: 26.0 },
+        { y: 90,  dx: 30.5 },
+        { y: 100, dx: 35.5 }
+      ];
+
+      function updateReveal(P) {
+        const topPoints = topArmOffsets.map(pt => `${(P + pt.dx).toFixed(2)}% ${pt.y}%`);
+        const knotPoint = `${(P + knotOffset.dx).toFixed(2)}% ${knotOffset.y}%`;
+        const bottomPoints = bottomArmOffsets.map(pt => `${(P + pt.dx).toFixed(2)}% ${pt.y}%`);
+
+        const polygonPoints = [
+          '0% 0%',
+          '100% 0%',
+          ...topPoints,
+          knotPoint,
+          ...bottomPoints,
+          '100% 100%',
+          '0% 100%'
+        ];
+
+        const polygonStr = `polygon(${polygonPoints.join(', ')})`;
+        frontCloth.style.clipPath = polygonStr;
+        frontCloth.style.webkitClipPath = polygonStr;
+        clothStrip.style.left = `${P.toFixed(2)}%`;
+
+        if (!hasInteracted && P >= 30) {
+          dragHint.style.left = `${(P + 16).toFixed(2)}%`;
+        }
+      }
+
+      updateReveal(62);
+
+      gsap.from(canvas, { opacity: 0, scale: 0.96, duration: 0.8, ease: "power2.out" });
+      gsap.from(clothStrip, { x: 80, opacity: 0, duration: 1, ease: "back.out(1.4)", delay: 0.3 });
+
+      function animateToProgress(val, duration = 0.2) {
+        if (isLocked) return;
+        gsap.to({ p: currentProgress }, {
+          p: val,
+          duration: duration,
+          ease: "power2.out",
+          onUpdate: function() {
+            if (isLocked) return;
+            currentProgress = this.targets()[0].p;
+            updateReveal(currentProgress);
+
+            if (currentProgress <= -12) {
+              lockAndCompleteReveal();
+            }
+          }
+        });
+      }
+
+      function lockAndCompleteReveal() {
+        if (isLocked) return;
+        isLocked = true;
+
+        gsap.to(dragHint, { opacity: 0, duration: 0.3 });
+
+        const lockPosition = -18; // Lock position shifted further right
+
+        gsap.to({ p: currentProgress }, {
+          p: lockPosition,
+          duration: 0.8,
+          ease: "power2.out",
+          onUpdate: function() {
+            currentProgress = this.targets()[0].p;
+            updateReveal(currentProgress);
+          },
+          onComplete: function() {
+            gsap.to(clothStrip, { rotation: 0, duration: 0.4, ease: "power2.out" });
+          }
+        });
+      }
+
+      function onPointerMove(e) {
+        if (isLocked) return;
+
+        const currentClientX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || lastX;
+        const rect = canvas.getBoundingClientRect();
+        const deltaX = currentClientX - lastX;
+        lastX = currentClientX;
+
+        const pointerCanvasX = ((currentClientX - rect.left) / rect.width) * 100;
+        targetProgress = Math.min(Math.max(pointerCanvasX - 25, -18), 68);
+
+        if (!hasInteracted) {
+          hasInteracted = true;
+          isEntranceGliding = true;
+
+          gsap.to(dragHint, { opacity: 0, duration: 0.3 });
+          animateToProgress(targetProgress, 0.75);
+
+          setTimeout(() => {
+            isEntranceGliding = false;
+          }, 750);
+          return;
+        }
+
+        if (isEntranceGliding) return;
+
+        if (targetProgress <= -12 || pointerCanvasX <= 15) {
+          lockAndCompleteReveal();
+          return;
+        }
+
+        const tilt = Math.min(Math.max(deltaX * 0.15, -2.5), 2.5);
+        gsap.to(clothStrip, { rotation: tilt, duration: 0.35, ease: "power2.out" });
+
+        clearTimeout(tiltTimeout);
+        tiltTimeout = setTimeout(() => {
+          if (!isLocked) {
+            gsap.to(clothStrip, { rotation: 0, duration: 0.5, ease: "power2.out" });
+          }
+        }, 120);
+
+        animateToProgress(targetProgress, 0.18);
+      }
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+    </script>
+  </body>
+</html>
