@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Singer Bangladesh - 300x250 Chatbot Banner</title>
+  <style>
+    /* --- Core Layout & Reset --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 300px;
+      height: 250px;
+      overflow: hidden;
+      background-color: transparent;
+    }
+
+    /* Strict 300x250 Container - Pure edge to edge */
+    #banner {
+      width: 300px;
+      height: 250px;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Banner Header (Clean Singer Logo Only) --- */
+    .header {
+      height: 34px;
+      background: linear-gradient(135deg, #1e242b 0%, #111518 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border-bottom: 2px solid #e31e24; /* Singer Red */
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .singer-logo {
+      display: flex;
+      align-items: center;
+      line-height: 0;
+    }
+
+    .singer-logo svg {
+      width: 115px;
+      height: auto;
+      max-height: 22px;
+      display: block;
+    }
+
+    /* --- Chat Display Area --- */
+    .chat-container {
+      flex: 1;
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8f9fa;
+      scrollbar-width: thin;
+      scrollbar-color: #cccccc transparent;
+    }
+
+    .chat-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-container::-webkit-scrollbar-thumb {
+      background-color: #cccccc;
+      border-radius: 4px;
+    }
+
+    /* --- Message Bubbles --- */
+    .msg {
+      max-width: 94%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.35;
+      word-wrap: break-word;
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #1a202c;
+      border-bottom-left-radius: 2px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      max-width: 100%;
+      padding: 6px 8px;
+    }
+
+    .msg.bot > p {
+      font-size: 10px;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: #e31e24;
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+
+    /* --- Compact horizontal product chips --- */
+    .product-rail {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-x;
+    }
+
+    .product-rail:active {
+      cursor: grabbing;
+    }
+
+    .product-rail::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .product-rail::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .product-card {
+      position: relative;
+      flex: 0 0 168px;
+      width: 168px;
+      height: 52px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #dbe3ee;
+      scroll-snap-align: start;
+      box-sizing: border-box;
+    }
+
+    .product-card.best {
+      border-color: #e31e24;
+      background: #fff7f7;
+      box-shadow: 0 0 0 1px rgba(227, 30, 36, 0.1);
+    }
+
+    .product-img-box {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      background: #ffffff;
+      border-radius: 6px;
+      display: block;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .product-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      background: #fff;
+    }
+
+    .best-badge {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      z-index: 3;
+      display: inline-flex;
+      background: #e31e24;
+      color: #fff;
+      font-size: 5.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      padding: 1px 3px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      line-height: 1.1;
+      pointer-events: none;
+    }
+
+    .product-card.best .product-img-box {
+      overflow: visible;
+    }
+
+    .product-card.best .best-badge {
+      max-width: 78px;
+    }
+
+    .product-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      overflow: hidden;
+    }
+
+    .product-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 9px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .product-size {
+      color: #64748b;
+      font-size: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-price {
+      color: #e31e24;
+      font-weight: 700;
+      font-size: 9px;
+      white-space: nowrap;
+    }
+
+    .msg-btn {
+      display: inline-block;
+      background: #1e242b;
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 8px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 3px;
+      transition: background 0.2s;
+      width: fit-content;
+      line-height: 1.2;
+    }
+
+    .msg-btn:hover {
+      background: #e31e24;
+    }
+
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .quick-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e242b;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .quick-chip:hover {
+      border-color: #e31e24;
+      color: #e31e24;
+    }
+
+    /* --- Input Area --- */
+    .input-area {
+      height: 42px;
+      padding: 5px 8px;
+      background: #ffffff;
+      border-top: 1px solid #dee2e6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      height: 30px;
+      border: 1px solid #ced4da;
+      border-radius: 15px;
+      padding: 0 10px;
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: #e31e24;
+    }
+
+    .send-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e31e24;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background: #c8161b;
+    }
+
+    .send-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* --- Typing Indicator --- */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 10px;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      background: #888888;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-5px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BANNER CONTAINER: 300x250 -->
+  <div id="banner">
+    <!-- Header (Clean Singer Logo Only) -->
+    <div class="header">
+      <span class="singer-logo" aria-label="Singer BD">
+        <svg xmlns="http://www.w3.org/2000/svg" width="172" height="32" viewBox="0 0 172 32" fill="none" class="w-full min-w-[115px] lg:min-w-[172px]"><path d="M7.86336 11.1293C7.84069 11.1293 5.44735 11.2814 4.44014 10.3526C4.14866 10.0808 4.00617 9.75393 4.00617 9.35264C4.00617 8.88338 4.15514 8.50151 4.4531 8.21672C4.7802 7.9028 5.47002 7.53711 6.90149 7.57271C6.93387 7.57271 6.95978 7.57271 6.97597 7.57271C10.3409 7.57271 12.7375 9.37206 12.7634 9.39147L12.9868 9.55976V4.52417L11.8436 5.57271C11.3287 5.42708 8.43011 4.63097 6.7007 4.63097C5.64167 4.63097 4.02236 4.88986 2.65566 5.62125C0.919766 6.55005 0 8.02578 0 9.89632C0 10.9837 0.356249 11.8866 1.05903 12.5759C2.50669 13.9999 5.02633 14.1455 6.04326 14.1326H6.08212C6.10803 14.1326 6.14365 14.1326 6.18899 14.1326C8.47222 14.0873 9.69965 14.7021 9.74175 15.9157C9.75795 16.3688 9.61868 16.741 9.33368 17.0258C8.62767 17.7248 7.17029 17.783 6.36388 17.7571C4.29764 17.6892 2.82083 16.9999 1.94641 16.4368C0.997492 15.8251 0.534373 15.2199 0.527896 15.2135L0.278521 14.8866V20.796L1.59663 19.6439C1.97879 19.9157 3.4977 20.8348 6.63268 20.8348C8.63738 20.8348 10.3474 20.4368 11.5748 19.6859C13.0613 18.7766 13.8159 17.3915 13.8159 15.5694C13.8159 11.2458 7.93784 11.1261 7.86659 11.1261L7.86336 11.1293Z" fill="#DB0032"></path><path d="M23.6911 6.80575L24.8117 5.44653H18.8299L19.8922 6.66983V19.3268L18.4219 20.631H24.8959L23.6911 19.2685V6.80575Z" fill="#DB0032"></path><path d="M47.6634 5.58545H41.536L42.8929 6.68577V14.3006L35.9558 5.63723L35.9137 5.58545H30.6801L31.4963 6.40098V19.2553L29.877 20.6307H36.134L35.1559 19.4074V10.6987L42.4363 20.5757L42.4784 20.6307H47.3234L46.4166 19.4786V6.74726L47.6634 5.58545Z" fill="#DB0032"></path><path d="M64.3072 13.9901V15.9157C64.2489 16.1034 63.6335 17.8671 61.1981 17.8671C57.9886 17.8671 56.3628 16.1034 56.3628 12.6212C56.3628 7.77652 60.9455 7.72151 60.9908 7.72151C64.4076 7.72151 66.4641 9.93186 66.4835 9.95451L66.7232 10.2166V4.97071L65.8002 5.89303C65.3727 5.67621 63.5526 4.8186 61.2661 4.8186C58.7529 4.8186 52.9072 5.61148 52.9072 12.9642C52.9072 20.7441 60.7252 20.8347 61.0588 20.8347C65.988 20.8347 67.6073 17.9836 67.6721 17.8639L67.6883 17.8315V14.1196L68.8833 12.6891H63.0894L64.3072 13.9869V13.9901Z" fill="#DB0032"></path><path d="M78.1898 17.5239V14.3492H83.9384L85.305 15.5531V10.0126L84.0031 11.3136H78.1898V8.34596H84.9715L86.4094 9.78285V5.30713H73.4355L74.4589 6.32978V19.333L73.2412 20.6307H87.0312V16.0191L85.522 17.5239H78.1898Z" fill="#DB0032"></path><path d="M103.827 14.8476C105.31 14.3104 106.991 13.1324 106.991 10.5564C106.991 5.65023 102.418 5.31366 102.363 5.31042H91.7373L93.1072 6.67935V19.346L92.2134 20.5661H97.9198L97.0421 19.2133V15.2521H99.6395L102.538 19.5305L101.819 20.5661H108.533L106.813 19.3622L103.824 14.8476H103.827ZM96.9774 8.48194H101.34C101.34 8.48194 102.107 8.4334 102.648 8.91883C102.991 9.22627 103.173 9.68582 103.192 10.2813C103.212 10.8897 103.06 11.3687 102.739 11.6988C102.256 12.2004 101.541 12.2101 101.534 12.2101H96.9741V8.48194H96.9774Z" fill="#DB0032"></path><path d="M108.953 4.6084C108.104 4.6084 107.431 5.28154 107.431 6.12619C107.431 6.97085 108.104 7.64399 108.953 7.64399C109.801 7.64399 110.475 6.97085 110.475 6.12619C110.475 5.28154 109.801 4.6084 108.953 4.6084ZM108.953 7.39804C108.257 7.39804 107.677 6.8414 107.677 6.12619C107.677 5.41098 108.257 4.85435 108.953 4.85435C109.649 4.85435 110.229 5.40775 110.229 6.12619C110.229 6.84464 109.649 7.39804 108.953 7.39804Z" fill="#DB0032"></path><path d="M109.671 5.7342C109.671 5.37498 109.393 5.28113 109.086 5.28113H108.367V6.98986H108.616V6.20022H108.934L109.37 6.98986H109.652L109.218 6.20022C109.448 6.19375 109.675 6.06753 109.675 5.7342H109.671ZM108.875 5.95427H108.613V5.53032H109.037C109.241 5.53032 109.422 5.5465 109.422 5.76333C109.422 5.99634 109.105 5.9575 108.875 5.9575V5.95427Z" fill="#DB0032"></path><path d="M149.388 5.35608V20.4887H153.012V15.1198L156.707 20.4887H161.354L156.228 14.4467L160.869 8.92889H156.224H156.189L153.012 13.7606V5.35608H149.388Z" fill="white"></path><path d="M141.149 13.4306C141.233 12.45 141.861 11.0843 143.374 11.0843C145.035 11.0843 145.417 12.5212 145.417 13.4306H141.149ZM143.591 8.67328C139.562 8.67328 137.716 11.9128 137.716 14.8642C137.716 18.5212 139.976 20.7865 143.915 20.7865C145.498 20.7865 146.933 20.5276 148.118 20.0745L147.645 17.6118C146.664 17.9192 145.689 18.1102 144.439 18.1102C142.765 18.1102 141.301 17.3852 141.155 15.916H148.633C148.714 15.6118 148.782 15.0875 148.782 14.4467C148.782 11.5729 147.351 8.67004 143.594 8.67004" fill="white"></path><path d="M131.18 18.2168C129.739 18.2168 128.913 16.8996 128.8 15.1229V14.3333C128.9 12.7443 129.554 11.2427 131.18 11.2427C132.806 11.2427 133.476 13.0226 133.476 14.7475C133.476 16.8219 132.569 18.22 131.18 18.22M131.254 8.6731C130.357 8.6731 129.548 8.8252 128.803 9.0841V5.35596H125.056V15.1262C125.208 18.6795 127.779 20.7896 131.063 20.7896C134.347 20.7896 137.194 18.8705 137.194 14.6407C137.194 11.1262 134.82 8.67634 131.254 8.67634" fill="white"></path><path d="M165.966 18.217C164.412 18.217 163.586 16.7122 163.586 14.7445C163.586 13.0196 164.224 11.2397 165.966 11.2397C167.589 11.2397 168.262 13.0196 168.262 14.7445C168.262 16.819 167.362 18.217 165.966 18.217ZM166.041 8.67334C162.336 8.67334 159.881 11.0843 159.881 14.8287C159.881 18.573 162.491 20.7866 165.853 20.7866C168.978 20.7866 172 18.8675 172 14.6377C172 11.1232 169.626 8.67334 166.041 8.67334Z" fill="white"></path><path d="M125.056 28.3787V32L170.574 25.5826V21.9904L125.056 28.3787Z" fill="white"></path><path d="M115.759 0H115.111V25.7119H115.759V0Z" fill="white"></path></svg>
+      </span>
+    </div>
+
+    <!-- Messages Container -->
+    <div class="chat-container" id="chatContainer">
+      <div class="msg bot">
+        👋 Hi! I'll help you pick the best Singer product. What do you need?
+        <div class="quick-replies">
+          <button type="button" class="quick-chip" onclick="sendQuickReply('TV')">TV</button>
+          <button type="button" class="quick-chip" onclick="sendQuickReply('Refrigerator')">Fridge</button>
+          <button type="button" class="quick-chip" onclick="sendQuickReply('AC')">AC</button>
+          <button type="button" class="quick-chip" onclick="sendQuickReply('Washing Machine')">Washer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Form -->
+    <div class="input-area">
+      <input type="text" id="userInput" class="chat-input" placeholder="Tell me what you need..." onkeydown="handleKeyDown(event)" />
+      <button class="send-btn" onclick="sendMessage()" id="sendBtn" title="Send">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- GSAP Library CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
