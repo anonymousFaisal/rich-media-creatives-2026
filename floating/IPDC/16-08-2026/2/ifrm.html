@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Floating Creative</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 450px;
+        width: 280px;
+        overflow: hidden;
+        background: transparent;
+      }
+      .container {
+        height: 450px;
+        width: 280px;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 16px 16px 0 0;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-bottom: none;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+      }
+      .floating-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom right;
+        display: block;
+        user-select: none;
+        position: relative;
+        z-index: 2;
+      }
+      #confetti-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+      }
+    </style>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  </head>
+  <body>
+    <div class="container" onclick="openCTA()">
+      <canvas id="confetti-canvas"></canvas>
+      <img src="./floating.gif" alt="IPDC Creative" class="floating-img" />
+    </div>
+
+    <script>
+      function openCTA() {
+        window.open("https://www.google.com", "_blank");
+      }
+
+      // Initialize Confetti instance bound to canvas
+      const canvas = document.getElementById("confetti-canvas");
+      const myConfetti = confetti.create(canvas, {
+        resize: true,
+        useWorker: true,
+      });
+
+      // Single clean confetti blast shooting up from the bottom
+      function shootConfetti() {
+        myConfetti({
+          particleCount: 40,
+          angle: 90,
+          spread: 60,
+          origin: { x: 0.5, y: 1 },
+          startVelocity: 45,
+          gravity: 1.0,
+          scalar: 0.9,
+          ticks: 250,
+          colors: ["#FF2A6D", "#05D9E8", "#FFEA00", "#FF6B6B", "#00F5D4", "#7B2CBF"],
+        });
+      }
+
+      // Trigger blast once at 1s, and once more after 5s (at 6s)
+      setTimeout(shootConfetti, 1000);
+      setTimeout(shootConfetti, 6000);
+    </script>
+  </body>
+</html>
