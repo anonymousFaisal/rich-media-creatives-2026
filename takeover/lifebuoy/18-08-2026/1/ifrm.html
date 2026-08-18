@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Mobile Takeover Ad</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #000;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      .container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Full Screen Video */
+      #main-vid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+
+      /* Final Key Visual (KV) End Card */
+      .final-kv {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 5;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: auto;
+      }
+
+      /* Bottom Arch Slider Area (Compact for mobile screens) */
+      .slider-wrapper {
+        position: absolute;
+        bottom: 0px;
+        left: 50%;
+        transform: translateX(-50%) translateY(30px);
+        width: 290px;
+        height: 145px;
+        z-index: 10;
+        touch-action: none;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .arch-bg {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+
+      /* Prompt Text (Inside the Arch Dome) */
+      .hint-text {
+        position: absolute;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #ffffff;
+        background: rgba(0, 0, 0, 0.65);
+        padding: 5px 14px;
+        border-radius: 16px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        z-index: 11;
+        pointer-events: none;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .hint-text.active {
+        animation: pulseHint 1.6s infinite ease-in-out;
+      }
+
+      @keyframes pulseHint {
+        0%, 100% { opacity: 0.95; transform: translateX(-50%) scale(1); }
+        50% { opacity: 0.6; transform: translateX(-50%) scale(0.96); }
+      }
+
+      /* Glowing Checkpoint Dots */
+      .checkpoint {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #2563eb;
+        border: 2px solid #ffffff;
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+        z-index: 12;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.9), 0 0 4px rgba(255, 255, 255, 0.7);
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .checkpoint::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: #ffffff;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 2px #ffffff;
+      }
+
+      .checkpoint.passed {
+        background: #3b82f6;
+        border-color: #ffffff;
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.95), 0 0 3px #ffffff;
+      }
+
+      .checkpoint.active {
+        background: #00e676;
+        border-color: #ffffff;
+        transform: translate(-50%, -50%) scale(1.3);
+        box-shadow: 0 0 16px #00e676, 0 0 6px #ffffff;
+      }
+
+      .checkpoint.active::after {
+        background: #ffffff;
+        box-shadow: 0 0 5px #ffffff;
+      }
+
+      /* Ball on Arch */
+      .slider-ball {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        transform: translate(-50%, -50%);
+        z-index: 15;
+        cursor: grab;
+        pointer-events: none;
+      }
+
+      .slider-ball img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+      }
+
+      /* Hand Pointer */
+      .slider-hand {
+        position: absolute;
+        width: 30px;
+        height: 38px;
+        transform: translate(-25%, 0%);
+        z-index: 16;
+        pointer-events: none;
+      }
+
+      .slider-hand img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Fullscreen Video -->
+      <video id="main-vid" muted playsinline webkit-playsinline preload="auto">
+        <source src="mobile.mp4" type="video/mp4" />
+      </video>
+
+      <!-- Final Key Visual (KV) End Card -->
+      <img id="final-kv" src="final_kv.png" class="final-kv" alt="Lifebuoy Final KV" />
+
+      <!-- Arch Slider Component -->
+      <div class="slider-wrapper" id="slider-wrapper">
+        <!-- Arch Image -->
+        <img src="slider_arch.png" class="arch-bg" alt="Arch Track" />
+
+        <!-- Prompt text (Positioned inside the arch dome) -->
+        <div class="hint-text" id="hint-text">Slide along the arch</div>
+
+        <!-- Checkpoints on Arch Line (5 Points: 1.4s -> 3.7s -> 5.8s -> Video End -> Final KV) -->
+        <div class="checkpoint" id="cp-0" title="1.4s"></div>
+        <div class="checkpoint" id="cp-1" title="3.7s"></div>
+        <div class="checkpoint" id="cp-2" title="5.8s"></div>
+        <div class="checkpoint" id="cp-3" title="Video End"></div>
+        <div class="checkpoint" id="cp-4" title="Final KV"></div>
+
+        <!-- Sliding Ball -->
+        <div class="slider-ball" id="slider-ball">
+          <img src="slider_ball.png" alt="Ball" />
+        </div>
+
+        <!-- Following Hand -->
+        <div class="slider-hand" id="slider-hand">
+          <img src="hand.png" alt="Hand" />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Points definition along the arch line:
+       * Point 0: 1.4s (Initial resting point revealed after autoplay) - progress 0.00
+       * Point 1: 3.7s (Segment 1) - progress 0.25
+       * Point 2: 5.8s (Segment 2) - progress 0.50
+       * Point 3: Video End (Segment 3) - progress 0.75
+       * Point 4: Final KV (The final end of the arch) - progress 1.00 -> Fades in Final KV & hides arch
+       */
+      const POINTS = [
+        { index: 0, time: 1.4, progress: 0.00 },
+        { index: 1, time: 3.7, progress: 0.25 },
+        { index: 2, time: 5.8, progress: 0.50 },
+        { index: 3, time: null, progress: 0.75 }, // End of video (dynamic)
+        { index: 4, time: null, progress: 1.00, isKV: true } // Final KV trigger
+      ];
+
+      // Geometry for the calibrated arch curve (Width 290, Height 145)
+      const ARCH = {
+        width: 290,
+        height: 145,
+        cx: 145,      // Center X
+        cy: 132,      // Center Y (Baseline of arch endpoints)
+        rx: 130,      // Horizontal radius
+        ry: 118       // Vertical radius
+      };
+
+      let currentPoint = 0;
+      let currentProgress = 0;
+      let isTransitioning = false;
+      let isDragging = false;
+      let hasTriggeredInDrag = false;
+      let dragStartX = 0;
+      let dragStartProg = 0;
+      let transitionTween = null;
+      let isFinalKVShown = false;
+
+      const vid = document.getElementById("main-vid");
+      const finalKv = document.getElementById("final-kv");
+      const wrapper = document.getElementById("slider-wrapper");
+      const ball = document.getElementById("slider-ball");
+      const hand = document.getElementById("slider-hand");
+      const hint = document.getElementById("hint-text");
+      const checkpoints = [
+        document.getElementById("cp-0"),
+        document.getElementById("cp-1"),
+        document.getElementById("cp-2"),
+        document.getElementById("cp-3"),
+        document.getElementById("cp-4")
+      ];
+
+      /**
+       * Convert progress t in [0, 1] to (x, y) coordinates centered on the arch stroke
+       */
+      function getArchCoords(t) {
+        const angle = Math.PI - (t * Math.PI);
+        const x = ARCH.cx + (ARCH.rx * Math.cos(angle));
+        const y = ARCH.cy - (ARCH.ry * Math.sin(angle));
+        return { x, y };
+      }
+
+      /**
+       * Update Ball, Hand, and Checkpoint states based on progress
+       */
+      function setSliderProgress(t) {
+        currentProgress = Math.max(0, Math.min(1, t));
+        const pos = getArchCoords(currentProgress);
+
+        ball.style.left = `${pos.x}px`;
+        ball.style.top = `${pos.y}px`;
+
+        hand.style.left = `${pos.x}px`;
+        hand.style.top = `${pos.y}px`;
+
+        // Update passed and active checkpoints
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        POINTS.forEach((pt, i) => {
+          const diff = Math.abs(currentProgress - pt.progress);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = i;
+          }
+
+          if (currentProgress >= pt.progress - 0.05) {
+            checkpoints[i].classList.add("passed");
+          } else {
+            checkpoints[i].classList.remove("passed");
+          }
+        });
+
+        checkpoints.forEach((cp, i) => {
+          if (i === closestIdx) cp.classList.add("active");
+          else cp.classList.remove("active");
+        });
+      }
+
+      /**
+       * Position checkpoint dots along the arch
+       */
+      function initCheckpoints() {
+        POINTS.forEach((pt, i) => {
+          const pos = getArchCoords(pt.progress);
+          checkpoints[i].style.left = `${pos.x}px`;
+          checkpoints[i].style.top = `${pos.y}px`;
+          checkpoints[i].addEventListener("click", (e) => {
+            e.stopPropagation();
+            goToPoint(i);
+          });
+        });
+      }
+
+      /**
+       * Get target video timestamp for a point
+       */
+      function getTimeForPoint(idx) {
+        const totalDuration = vid.duration || 7.0;
+        if (idx >= 3) return totalDuration;
+        return POINTS[idx].time;
+      }
+
+      /**
+       * Convert video currentTime to slider progress (maps 1.4s -> 0.0 and Video End -> 0.75)
+       */
+      function getProgressForTime(timeSec) {
+        const startTime = POINTS[0].time; // 1.4s
+        const videoEndTime = getTimeForPoint(3);
+
+        if (timeSec <= startTime) return 0;
+        if (timeSec >= videoEndTime) return POINTS[3].progress; // 0.75
+
+        // Interpolate between point segments 0 -> 1, 1 -> 2, 2 -> 3
+        for (let i = 0; i < 3; i++) {
+          const tA = getTimeForPoint(i);
+          const tB = getTimeForPoint(i + 1);
+          if (timeSec >= tA && timeSec <= tB) {
+            const ratio = (timeSec - tA) / (tB - tA);
+            return POINTS[i].progress + ratio * (POINTS[i + 1].progress - POINTS[i].progress);
+          }
+        }
+        return (timeSec - startTime) / (videoEndTime - startTime) * 0.75;
+      }
+
+      /**
+       * Stop any active playback or rollback transitions
+       */
+      function stopTransitions() {
+        isTransitioning = false;
+        if (transitionTween) {
+          transitionTween.kill();
+          transitionTween = null;
+        }
+        vid.pause();
+      }
+
+      /**
+       * Show Final KV end card and fade out the arch
+       */
+      function showFinalKV() {
+        isFinalKVShown = true;
+        gsap.timeline()
+          .to(wrapper, { opacity: 0, duration: 0.5, ease: "power2.out", onComplete: () => {
+            wrapper.style.visibility = "hidden";
+          }})
+          .set(finalKv, { visibility: "visible" }, "-=0.2")
+          .to(finalKv, { opacity: 1, duration: 0.8, ease: "power2.out" }, "-=0.2");
+      }
+
+      /**
+       * Hide Final KV if moving backwards
+       */
+      function hideFinalKV() {
+        if (!isFinalKVShown) return;
+        isFinalKVShown = false;
+        gsap.to(finalKv, { opacity: 0, duration: 0.3, onComplete: () => {
+          finalKv.style.visibility = "hidden";
+        }});
+        gsap.set(wrapper, { visibility: "visible" });
+        gsap.to(wrapper, { opacity: 1, duration: 0.4 });
+      }
+
+      /**
+       * Play forward at normal 1.0x speed, with unified consistent slider animation speed across all points
+       */
+      function goToPoint(targetIdx) {
+        if (targetIdx < 0 || targetIdx >= POINTS.length) return;
+        if (isTransitioning && currentPoint === targetIdx) return;
+
+        stopTransitions();
+
+        currentPoint = targetIdx;
+        const targetTime = getTimeForPoint(targetIdx);
+        const targetProg = POINTS[targetIdx].progress;
+        const startProg = currentProgress;
+        const curTime = vid.currentTime;
+
+        isTransitioning = true;
+
+        // If moving away from Point 4, ensure Final KV is hidden
+        if (isFinalKVShown && targetIdx < 4) {
+          hideFinalKV();
+        }
+
+        // ============================================
+        // 1. VIDEO PLAYBACK CONTROL (Normal 1.0x speed)
+        // ============================================
+        if (targetIdx < 4 && targetTime > curTime) {
+          vid.playbackRate = 1.0;
+          vid.play().catch(() => {});
+
+          function checkForwardVideo() {
+            if (!isTransitioning && currentPoint !== targetIdx) return;
+            if (vid.currentTime >= targetTime - 0.04 || vid.ended) {
+              vid.pause();
+              vid.currentTime = targetTime;
+              return;
+            }
+            requestAnimationFrame(checkForwardVideo);
+          }
+          requestAnimationFrame(checkForwardVideo);
+        } else {
+          vid.pause();
+          vid.currentTime = targetTime;
+        }
+
+        // ============================================================
+        // 2. UNIFIED SLIDER ANIMATION (Consistent speed everywhere)
+        // ============================================================
+        const distance = Math.abs(startProg - targetProg);
+        // Standardized: 0.7s per segment (0.25 progress)
+        const duration = Math.max(0.4, (distance / 0.25) * 0.7);
+
+        const animObj = { p: startProg };
+        transitionTween = gsap.to(animObj, {
+          p: targetProg,
+          duration: duration,
+          ease: "sine.inOut",
+          onUpdate: function() {
+            setSliderProgress(animObj.p);
+          },
+          onComplete: function() {
+            setSliderProgress(targetProg);
+            isTransitioning = false;
+
+            // If reaching Point 4 (Final KV), smoothly reveal it
+            if (targetIdx === 4) {
+              showFinalKV();
+            }
+          }
+        });
+      }
+
+      /**
+       * Touch / Drag handling on the arch
+       */
+      function getProgressFromTouch(e) {
+        const rect = wrapper.getBoundingClientRect();
+        const touch = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+        const touchX = touch.clientX - rect.left;
+        const touchY = touch.clientY - rect.top;
+
+        const dx = (touchX - ARCH.cx) / ARCH.rx;
+        const dy = (ARCH.cy - touchY) / ARCH.ry;
+
+        let angle = Math.atan2(dy, dx);
+        if (angle < 0) {
+          angle = dx < 0 ? Math.PI : 0;
+        }
+
+        angle = Math.max(0, Math.min(Math.PI, angle));
+        const t = (Math.PI - angle) / Math.PI;
+        return t;
+      }
+
+      function onStart(e) {
+        if (isFinalKVShown) return;
+        e.preventDefault();
+        isDragging = true;
+        hasTriggeredInDrag = false;
+
+        const touch = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+        dragStartX = touch.clientX;
+        dragStartProg = getProgressFromTouch(e);
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("touchmove", onMove, { passive: false });
+        window.addEventListener("mouseup", onEnd);
+        window.addEventListener("touchend", onEnd);
+      }
+
+      function onMove(e) {
+        if (!isDragging || hasTriggeredInDrag) return;
+        e.preventDefault();
+        const touch = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+        const touchProg = getProgressFromTouch(e);
+        const diffProg = touchProg - dragStartProg;
+        const diffX = touch.clientX - dragStartX;
+
+        // Detect swipe forward
+        if (diffProg > 0.05 || diffX > 20) {
+          hasTriggeredInDrag = true;
+          const nextIdx = Math.min(currentPoint + 1, POINTS.length - 1);
+          goToPoint(nextIdx);
+        }
+        // Detect swipe backward
+        else if (diffProg < -0.05 || diffX < -20) {
+          hasTriggeredInDrag = true;
+          const prevIdx = Math.max(currentPoint - 1, 0);
+          goToPoint(prevIdx);
+        }
+      }
+
+      function onEnd(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("mouseup", onEnd);
+        window.removeEventListener("touchend", onEnd);
+
+        if (!hasTriggeredInDrag) {
+          const touchProg = getProgressFromTouch(e);
+          let closestIdx = 0;
+          let minDiff = Infinity;
+          POINTS.forEach((pt, i) => {
+            const d = Math.abs(touchProg - pt.progress);
+            if (d < minDiff) {
+              minDiff = d;
+              closestIdx = i;
+            }
+          });
+          goToPoint(closestIdx);
+        }
+      }
+
+      wrapper.addEventListener("mousedown", onStart);
+      wrapper.addEventListener("touchstart", onStart, { passive: false });
+
+      /**
+       * Initialization:
+       * 1. Plays from 0.0s to 1.4s with arch hidden.
+       * 2. At 1.4s, video pauses and arch smoothly reveals!
+       */
+      function init() {
+        initCheckpoints();
+        setSliderProgress(0);
+
+        // Hand pulsing animation
+        gsap.to(hand, {
+          y: -4,
+          rotation: -5,
+          duration: 0.7,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        // Autoplay initial 0s -> 1.4s
+        vid.currentTime = 0;
+        vid.playbackRate = 1.0;
+        vid.play().then(() => {
+          function checkInitialIntro() {
+            if (vid.currentTime >= POINTS[0].time) {
+              vid.pause();
+              vid.currentTime = POINTS[0].time;
+              setSliderProgress(0);
+              currentPoint = 0;
+              revealArch();
+            } else {
+              requestAnimationFrame(checkInitialIntro);
+            }
+          }
+          requestAnimationFrame(checkInitialIntro);
+        }).catch(() => {
+          // Autoplay fallback
+          vid.currentTime = POINTS[0].time;
+          setSliderProgress(0);
+          currentPoint = 0;
+          revealArch();
+        });
+      }
+
+      /**
+       * Reveal Arch & Hint smoothly at 1.4s
+       */
+      function revealArch() {
+        gsap.timeline()
+          .set(wrapper, { visibility: "visible" })
+          .to(wrapper, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" })
+          .set(hint, { visibility: "visible" }, "-=0.3")
+          .to(hint, { opacity: 1, duration: 0.5, onComplete: () => {
+            hint.classList.add("active");
+          }}, "-=0.3");
+      }
+
+      window.onload = init;
+    </script>
+  </body>
+</html>
