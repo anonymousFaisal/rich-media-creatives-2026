@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Chaka AR Challenge</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- GSAP CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --brand-blue: #0066ff;
+        --brand-dark: #070d1e;
+        --brand-accent: #00d2ff;
+        --brand-gold: #ffc107;
+        --brand-glow: rgba(0, 102, 255, 0.6);
+      }
+
+      body {
+        background-color: var(--brand-dark);
+        font-family: 'Outfit', -apple-system, sans-serif;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        width: 100vw;
+        color: white;
+      }
+
+      .ar-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        border: 0px solid var(--brand-blue);
+        transition: border-width 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .ar-container.hand-active {
+        border-width: 6px;
+        box-shadow: inset 0 0 60px var(--brand-glow);
+      }
+
+      #webcam {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        z-index: 1;
+        background: #090e1a;
+      }
+
+      #bubble-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 14;
+        pointer-events: none;
+      }
+
+      #chaka-product {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 165px;
+        height: auto;
+        object-fit: contain;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 15;
+        transform-origin: center center;
+        filter: drop-shadow(0px 10px 20px rgba(0, 0, 0, 0.55));
+        will-change: transform, opacity;
+      }
+
+      .tshirt-wrapper {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(90vw, 82vh, 780px);
+        height: min(90vw, 82vh, 780px);
+        z-index: 10;
+        pointer-events: none;
+        transition: filter 0.4s ease;
+      }
+
+      /* Mobile Portrait Display */
+      @media (max-width: 768px) and (orientation: portrait) {
+        .tshirt-wrapper {
+          width: min(100vw, 62vh);
+          height: min(100vw, 62vh);
+          transform: translate(-50%, -50%) scale(1.25);
+        }
+        #chaka-product {
+          width: 145px;
+        }
+      }
+
+      @media (max-height: 520px) and (orientation: landscape) {
+        .tshirt-wrapper {
+          width: min(80vw, 86vh);
+          height: min(80vw, 86vh);
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+
+      #clean-shirt,
+      #dirty-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      #clean-shirt {
+        z-index: 11;
+      }
+
+      #dirty-canvas {
+        z-index: 12;
+      }
+
+      /* In-Game Progress HUD */
+      #hud-progress {
+        position: absolute;
+        top: max(16px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 25;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(7, 13, 30, 0.75);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 8px 18px;
+        border-radius: 30px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      #hud-progress.visible {
+        opacity: 1;
+      }
+      .hud-label {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #a0c4ff;
+        text-transform: uppercase;
+      }
+      .hud-bar-bg {
+        width: 120px;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .hud-bar-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #00d2ff, #00ff87);
+        border-radius: 6px;
+        transition: width 0.25s ease;
+      }
+      .hud-pct {
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+        min-width: 38px;
+      }
+
+      /* Fullscreen Overlays */
+      .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 40;
+        background: rgba(4, 9, 22, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        transition: opacity 0.4s ease;
+        text-align: center;
+        padding: 24px;
+      }
+
+      /* Premium Loading Screen */
+      #loading-screen {
+        z-index: 60;
+        background: radial-gradient(circle at center, #112248 0%, #060b18 100%);
+      }
+      .loading-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 360px;
+        width: 90%;
+      }
+      .brand-hero-logo {
+        width: 120px;
+        height: auto;
+        margin-bottom: 24px;
+        filter: drop-shadow(0 0 25px rgba(0, 150, 255, 0.6));
+        animation: floatPulse 2.4s ease-in-out infinite;
+      }
+      .loading-title {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+        background: linear-gradient(135deg, #ffffff 40%, #8ac7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .loading-subtitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.65);
+        margin-bottom: 24px;
+      }
+      .progress-container {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .progress-bar-inner {
+        width: 15%;
+        height: 100%;
+        background: linear-gradient(90deg, #0066ff, #00d2ff);
+        box-shadow: 0 0 12px rgba(0, 210, 255, 0.8);
+        border-radius: 20px;
+        transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+      .status-text {
+        font-size: 12px;
+        color: #8bb7ff;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+
+      /* Instruction Prompt */
+      #prompt-screen {
+        opacity: 1;
+        pointer-events: none;
+        background: rgba(4, 9, 22, 0.68);
+      }
+      .prompt-box {
+        background: rgba(13, 27, 62, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 24px 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      }
+      .hand-icon {
+        font-size: 64px;
+        margin-bottom: 12px;
+        animation: wavePulse 1.6s ease-in-out infinite;
+      }
+
+      /* Completion Key Visual (KV) Overlay */
+      #completion-screen {
+        display: none;
+        opacity: 0;
+        z-index: 55;
+        background: radial-gradient(circle at center, rgba(14, 38, 92, 0.95) 0%, rgba(3, 7, 18, 0.96) 100%);
+      }
+      .kv-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 420px;
+        width: 90%;
+        padding: 32px 24px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 28px;
+        box-shadow: 0 20px 60px rgba(0, 85, 255, 0.35);
+        overflow: hidden;
+      }
+      .kv-sunburst {
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(circle, rgba(0, 195, 255, 0.3) 0%, rgba(0, 102, 255, 0) 70%);
+        border-radius: 50%;
+        animation: spinSlow 12s linear infinite;
+        pointer-events: none;
+      }
+      .kv-product-img {
+        width: 160px;
+        height: auto;
+        margin: 10px 0 20px;
+        filter: drop-shadow(0 15px 30px rgba(0, 150, 255, 0.7));
+        animation: floatPulse 3s ease-in-out infinite;
+      }
+      .kv-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #00ff87, #60efff);
+        color: #042014;
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 1px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 15px rgba(0, 255, 135, 0.4);
+      }
+      .kv-title {
+        font-size: clamp(26px, 6vw, 34px);
+        font-weight: 900;
+        line-height: 1.15;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #ffffff 30%, #a2d2ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .kv-subtitle {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 24px;
+        line-height: 1.4;
+      }
+      .kv-replay-btn {
+        background: linear-gradient(135deg, #0066ff 0%, #00c6ff 100%);
+        color: #fff;
+        border: none;
+        outline: none;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        padding: 14px 36px;
+        border-radius: 30px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(0, 102, 255, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .kv-replay-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(0, 102, 255, 0.7);
+      }
+      .kv-replay-btn:active {
+        transform: scale(0.96);
+      }
+
+      /* Clean Shine Sweep Flash Effect */
+      #clean-flash {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 35;
+        mix-blend-mode: overlay;
+      }
+
+      @keyframes floatPulse {
+        0%, 100% {
+          transform: translateY(0px) scale(1);
+        }
+        50% {
+          transform: translateY(-8px) scale(1.04);
+        }
+      }
+
+      @keyframes wavePulse {
+        0%, 100% {
+          transform: scale(1) rotate(0deg);
+        }
+        25% {
+          transform: scale(1.1) rotate(-8deg);
+        }
+        75% {
+          transform: scale(1.1) rotate(8deg);
+        }
+      }
+
+      @keyframes spinSlow {
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ar-container" id="main-container">
+      <!-- Loading Screen -->
+      <div class="overlay" id="loading-screen">
+        <div class="loading-card">
+          <img src="chaka.png" alt="Chaka Logo" class="brand-hero-logo" />
+          <h2 class="loading-title">CHAKA AR</h2>
+          <p class="loading-subtitle">Power Clean Experience</p>
+          
+          <div class="progress-container">
+            <div class="progress-bar-inner" id="loading-bar"></div>
+          </div>
+          <p id="loading-status" class="status-text">Starting AI Vision engine…</p>
+        </div>
+      </div>
+
+      <!-- In-Game Progress HUD -->
+      <div id="hud-progress">
+        <span class="hud-label">Cleaned</span>
+        <div class="hud-bar-bg">
+          <div class="hud-bar-fill" id="hud-fill"></div>
+        </div>
+        <span class="hud-pct" id="hud-pct">0%</span>
+      </div>
+
+      <!-- Instruction Prompt Screen -->
+      <div class="overlay" id="prompt-screen" style="display: none;">
+        <div class="prompt-box">
+          <div class="hand-icon">✋</div>
+          <h2>Show your hand</h2>
+          <p style="color: rgba(255, 255, 255, 0.75); margin-top: 6px; font-size: 15px;">
+            Use the Chaka pack to scrub the stain away!
+          </p>
+        </div>
+      </div>
+
+      <!-- Completion Key Visual (KV) Screen -->
+      <div class="overlay" id="completion-screen">
+        <div class="kv-card">
+          <div class="kv-sunburst"></div>
+          <div class="kv-badge">✨ 100% Super Clean ✨</div>
+          <h1 class="kv-title">STAIN ERADICATED!</h1>
+          <p class="kv-subtitle">Chaka Ball Soap delivers spotless, sparkling perfection in seconds.</p>
+          
+          <img src="chaka.png" alt="Chaka Ball Soap" class="kv-product-img" />
+
+          <button class="kv-replay-btn" id="replay-btn">
+            <span>Play Again</span> 🔄
+          </button>
+        </div>
+      </div>
+
+      <!-- Flash Effect -->
+      <div id="clean-flash"></div>
+
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="bubble-canvas"></canvas>
+
+      <img id="chaka-product" src="chaka.png" alt="Chaka Soap" />
+
+      <div class="tshirt-wrapper" id="tshirt-wrap">
+        <img id="clean-shirt" src="clean-shirt.png" alt="Clean Shirt" />
+        <canvas id="dirty-canvas" width="780" height="780"></canvas>
+      </div>
+    </div>
+
+    <!-- MediaPipe Tasks Vision -->
+    <script type="module">
+      import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/vision_bundle.mjs";
+
+      const container = document.getElementById("main-container");
+      const videoElement = document.getElementById("webcam");
+      const dirtyCanvas = document.getElementById("dirty-canvas");
+      const dirtyCtx = dirtyCanvas.getContext("2d");
+      const bubbleCanvas = document.getElementById("bubble-canvas");
+      const bubbleCtx = bubbleCanvas.getContext("2d");
+      const chakaProduct = document.getElementById("chaka-product");
+      const promptScreen = document.getElementById("prompt-screen");
+      const loadingScreen = document.getElementById("loading-screen");
+      const loadingStatus = document.getElementById("loading-status");
+      const loadingBar = document.getElementById("loading-bar");
+      const completionScreen = document.getElementById("completion-screen");
+      const cleanFlash = document.getElementById("clean-flash");
+      const replayBtn = document.getElementById("replay-btn");
+      const hudProgress = document.getElementById("hud-progress");
+      const hudFill = document.getElementById("hud-fill");
+      const hudPct = document.getElementById("hud-pct");
+
+      let handLandmarker = null;
+      let isHandVisible = false;
+      let bubbles = [];
+      let lastVideoTime = -1;
+
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let currentX = window.innerWidth / 2;
+      let currentY = window.innerHeight / 2;
+
+      let totalInitialStain = 0;
+      let isCompleted = false;
+      let lastStainCheck = 0;
+
+      // Center Chaka product
+      gsap.set(chakaProduct, { xPercent: -50, yPercent: -50 });
+
+      // Bubble Particle System
+      class Bubble {
+        constructor(x, y) {
+          this.x = x + (Math.random() - 0.5) * 60;
+          this.y = y + (Math.random() - 0.5) * 60;
+          this.size = Math.random() * 16 + 5;
+          this.speedY = Math.random() * -3 - 1.2;
+          this.speedX = (Math.random() - 0.5) * 2;
+          this.life = 1.0;
+          this.decay = Math.random() * 0.03 + 0.015;
+          this.hue = Math.random() > 0.5 ? 210 : 0;
+        }
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.life -= this.decay;
+        }
+        draw(ctx) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, this.life);
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.hue ? "rgba(190, 230, 255, 0.45)" : "rgba(255, 255, 255, 0.4)";
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.stroke();
+
+          // Highlight glint
+          ctx.beginPath();
+          ctx.arc(this.x - this.size * 0.3, this.y - this.size * 0.3, this.size * 0.25, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function handleBubbles() {
+        bubbleCtx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+        for (let i = 0; i < bubbles.length; i++) {
+          bubbles[i].update();
+          bubbles[i].draw(bubbleCtx);
+          if (bubbles[i].life <= 0) {
+            bubbles.splice(i, 1);
+            i--;
+          }
+        }
+      }
+
+      function resizeCanvases() {
+        bubbleCanvas.width = window.innerWidth;
+        bubbleCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      // Load Dirty Shirt Image & Initialize Stain Count
+      const dirtyImage = new Image();
+      dirtyImage.src = "dirty-shirt.png";
+      dirtyImage.onload = () => {
+        resetDirtyCanvas();
+      };
+
+      function resetDirtyCanvas() {
+        dirtyCtx.globalCompositeOperation = "source-over";
+        dirtyCtx.clearRect(0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        dirtyCtx.drawImage(dirtyImage, 0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        dirtyCtx.globalCompositeOperation = "destination-out";
+
+        // Count initial stain pixels
+        const imgData = dirtyCtx.getImageData(0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        let count = 0;
+        for (let i = 3; i < imgData.data.length; i += 32) {
+          if (imgData.data[i] > 30) count++;
+        }
+        totalInitialStain = count || 1;
+        isCompleted = false;
+        updateCleanProgress(0);
+      }
+
+      function updateCleanProgress(percent) {
+        const clamped = Math.max(0, Math.min(100, percent));
+        hudFill.style.width = clamped + "%";
+        hudPct.innerText = clamped + "%";
+      }
+
+      function checkStainProgress() {
+        if (isCompleted || totalInitialStain <= 0) return;
+        const now = performance.now();
+        if (now - lastStainCheck < 250) return; // Check every 250ms
+        lastStainCheck = now;
+
+        const imgData = dirtyCtx.getImageData(0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        let remaining = 0;
+        for (let i = 3; i < imgData.data.length; i += 32) {
+          if (imgData.data[i] > 30) remaining++;
+        }
+
+        const cleanPercent = Math.min(100, Math.round((1 - remaining / totalInitialStain) * 100));
+        updateCleanProgress(cleanPercent);
+
+        // When 80% or more is cleaned, trigger completion KV
+        if (cleanPercent >= 80) {
+          triggerCompletionKV();
+        }
+      }
+
+      // Completion Key Visual Trigger
+      function triggerCompletionKV() {
+        if (isCompleted) return;
+        isCompleted = true;
+
+        // Erase remaining residual stain for 100% spotless finish
+        dirtyCtx.clearRect(0, 0, dirtyCanvas.width, dirtyCanvas.height);
+        updateCleanProgress(100);
+
+        // Flash clean effect
+        gsap.timeline()
+          .to(cleanFlash, { opacity: 0.8, duration: 0.15 })
+          .to(cleanFlash, { opacity: 0, duration: 0.45 });
+
+        // Confetti burst
+        if (window.confetti) {
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+          setTimeout(() => {
+            confetti({
+              particleCount: 60,
+              angle: 60,
+              spread: 55,
+              origin: { x: 0 }
+            });
+            confetti({
+              particleCount: 60,
+              angle: 120,
+              spread: 55,
+              origin: { x: 1 }
+            });
+          }, 300);
+        }
+
+        // Show KV Overlay with smooth GSAP transition
+        completionScreen.style.display = "flex";
+        gsap.to(completionScreen, {
+          opacity: 1,
+          duration: 0.5,
+          delay: 0.3,
+          ease: "power2.out"
+        });
+
+        // Hide prompt & HUD
+        gsap.to(hudProgress, { opacity: 0, duration: 0.3 });
+        gsap.to(chakaProduct, { opacity: 0, duration: 0.3 });
+      }
+
+      // Replay Action
+      replayBtn.addEventListener("click", () => {
+        gsap.to(completionScreen, {
+          opacity: 0,
+          duration: 0.35,
+          onComplete: () => {
+            completionScreen.style.display = "none";
+            resetDirtyCanvas();
+            gsap.to(hudProgress, { opacity: 1, duration: 0.3 });
+          }
+        });
+      });
+
+      // Update Loading Progress Helper
+      function setLoadProgress(pct, message) {
+        loadingBar.style.width = pct + "%";
+        loadingStatus.innerText = message;
+      }
+
+      // Initialize MediaPipe Tasks Vision Hand Tracking
+      async function initMediaPipe() {
+        try {
+          setLoadProgress(20, "Loading Vision AI modules…");
+          const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm"
+          );
+
+          setLoadProgress(50, "Loading Hand Landmarker model…");
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          
+          handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+              delegate: isMobile ? "CPU" : "GPU"
+            },
+            runningMode: "VIDEO",
+            numHands: 1
+          });
+
+          setLoadProgress(80, "Starting camera feed…");
+          await startWebcam();
+
+          setLoadProgress(100, "Ready!");
+
+          // Fade out loading screen smoothly
+          gsap.to(loadingScreen, {
+            opacity: 0,
+            duration: 0.5,
+            delay: 0.2,
+            onComplete: () => {
+              loadingScreen.style.display = "none";
+              promptScreen.style.display = "flex";
+              hudProgress.classList.add("visible");
+            }
+          });
+
+          requestAnimationFrame(renderLoop);
+        } catch (err) {
+          console.error("Initialization error:", err);
+          loadingStatus.innerText = `Note: ${err.message}. Touch/mouse scrub enabled!`;
+          loadingStatus.style.color = "#ff8888";
+          
+          setTimeout(() => {
+            loadingScreen.style.display = "none";
+            promptScreen.style.display = "flex";
+            hudProgress.classList.add("visible");
+            requestAnimationFrame(renderLoop);
+          }, 1800);
+        }
+      }
+
+      async function startWebcam() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error("Camera not supported in this browser context.");
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            facingMode: "user"
+          },
+          audio: false
+        });
+        videoElement.srcObject = stream;
+        return new Promise((resolve) => {
+          videoElement.onloadedmetadata = () => {
+            videoElement.play();
+            resolve();
+          };
+        });
+      }
+
+      // Continuous Render & Tracking Loop
+      function renderLoop() {
+        if (!isCompleted && handLandmarker && videoElement.readyState >= 2) {
+          if (videoElement.currentTime !== lastVideoTime) {
+            lastVideoTime = videoElement.currentTime;
+            const startTimeMs = performance.now();
+            const results = handLandmarker.detectForVideo(videoElement, startTimeMs);
+            processHandResults(results);
+          }
+        }
+
+        // Smooth Lerping for Chaka Product
+        if (isHandVisible && !isCompleted) {
+          currentX += (targetX - currentX) * 0.65;
+          currentY += (targetY - currentY) * 0.65;
+
+          gsap.set(chakaProduct, { x: currentX, y: currentY });
+
+          // Stain Scrubbing / Erase Logic
+          const canvasRect = dirtyCanvas.getBoundingClientRect();
+          if (
+            currentX >= canvasRect.left &&
+            currentX <= canvasRect.right &&
+            currentY >= canvasRect.top &&
+            currentY <= canvasRect.bottom
+          ) {
+            const scaleX = dirtyCanvas.width / canvasRect.width;
+            const scaleY = dirtyCanvas.height / canvasRect.height;
+            const localX = (currentX - canvasRect.left) * scaleX;
+            const localY = (currentY - canvasRect.top) * scaleY;
+
+            dirtyCtx.beginPath();
+            dirtyCtx.arc(localX, localY, 56, 0, Math.PI * 2);
+            dirtyCtx.fill();
+
+            // Spawn foam bubbles while scrubbing
+            if (Math.random() > 0.25) {
+              bubbles.push(new Bubble(currentX, currentY));
+            }
+
+            // Check cleanliness progress
+            checkStainProgress();
+          }
+        }
+
+        handleBubbles();
+        requestAnimationFrame(renderLoop);
+      }
+
+      function processHandResults(results) {
+        if (isCompleted) return;
+
+        if (results && results.landmarks && results.landmarks.length > 0) {
+          const hand = results.landmarks[0];
+          // Use index fingertip (landmark 8)
+          const indexFingerTip = hand[8];
+
+          if (!isHandVisible) {
+            isHandVisible = true;
+            container.classList.add("hand-active");
+            gsap.to(promptScreen, { opacity: 0, duration: 0.25 });
+            gsap.to(chakaProduct, { opacity: 1, scale: 1, duration: 0.25 });
+
+            const rect = container.getBoundingClientRect();
+            currentX = rect.width - indexFingerTip.x * rect.width;
+            currentY = indexFingerTip.y * rect.height;
+          }
+
+          // Video Cover Crop Compensation
+          const videoW = videoElement.videoWidth || 1280;
+          const videoH = videoElement.videoHeight || 720;
+          const containerW = container.clientWidth;
+          const containerH = container.clientHeight;
+
+          const scaleFactor = Math.max(containerW / videoW, containerH / videoH);
+          const renderedW = videoW * scaleFactor;
+          const renderedH = videoH * scaleFactor;
+
+          const offsetX = (containerW - renderedW) / 2;
+          const offsetY = (containerH - renderedH) / 2;
+
+          targetX = (1 - indexFingerTip.x) * renderedW + offsetX;
+          targetY = indexFingerTip.y * renderedH + offsetY;
+        } else {
+          if (isHandVisible && !isPointerDown) {
+            isHandVisible = false;
+            container.classList.remove("hand-active");
+            gsap.to(promptScreen, { opacity: 1, duration: 0.3 });
+            gsap.to(chakaProduct, { opacity: 0, scale: 0.6, duration: 0.3 });
+          }
+        }
+      }
+
+      // Mouse / Touch Fallback for interactive testing
+      let isPointerDown = false;
+      function handlePointerMove(e) {
+        if (!isPointerDown || isCompleted) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        targetX = clientX;
+        targetY = clientY;
+
+        if (!isHandVisible) {
+          isHandVisible = true;
+          container.classList.add("hand-active");
+          gsap.to(promptScreen, { opacity: 0, duration: 0.2 });
+          gsap.to(chakaProduct, { opacity: 1, scale: 1, duration: 0.2 });
+          currentX = targetX;
+          currentY = targetY;
+        }
+      }
+
+      window.addEventListener("mousedown", (e) => {
+        isPointerDown = true;
+        handlePointerMove(e);
+      });
+      window.addEventListener("mousemove", handlePointerMove);
+      window.addEventListener("mouseup", () => {
+        isPointerDown = false;
+      });
+
+      window.addEventListener("touchstart", (e) => {
+        isPointerDown = true;
+        handlePointerMove(e);
+      }, { passive: true });
+      window.addEventListener("touchmove", handlePointerMove, { passive: true });
+      window.addEventListener("touchend", () => {
+        isPointerDown = false;
+      });
+
+      // Start the application
+      initMediaPipe();
+    </script>
+  </body>
+</html>
