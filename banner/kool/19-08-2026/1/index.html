@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="MD. Nahid Hasan">
+  <title>Kool Deo Stick - 300x250 Banner</title>
+  <!-- GSAP & Draggable CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-family: sans-serif;
+    }
+
+    /* 300x250 Banner */
+    #banner {
+      width: 300px;
+      height: 250px;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      cursor: default;
+    }
+
+    .layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 250px;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #bg-armpit {
+      z-index: 1;
+      opacity: 0;
+    }
+
+    #bg-banner {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #bg-banner.active {
+      opacity: 1;
+    }
+
+    #kool-logo {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 70px;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Odor Canvas */
+    #odor-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 250px;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Instruction Guide */
+    #instruction-container {
+      position: absolute;
+      left: 10px;
+      top: 82px;
+      width: 92px;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      opacity: 0;
+    }
+
+    #instruction-img {
+      width: 100%;
+      height: auto;
+      animation: floatHint 1.8s ease-in-out infinite alternate;
+    }
+
+    .drag-hint-hand {
+      width: 22px;
+      height: 22px;
+      animation: swipeHand 2s ease-in-out infinite;
+    }
+
+    .drag-hint-hand path { fill: #ffffff; }
+
+    @keyframes floatHint {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-3px); }
+    }
+
+    @keyframes swipeHand {
+      0% { transform: translate(-8px, 26px) rotate(-15deg); opacity: 0.15; }
+      25% { opacity: 1; }
+      75% { transform: translate(65px, -20px) rotate(15deg); opacity: 1; }
+      100% { transform: translate(85px, -38px) rotate(22deg); opacity: 0; }
+    }
+
+    /* Product Stick */
+    #stick-wrapper {
+      position: absolute;
+      left: 14px;
+      top: 132px;
+      width: 58px;
+      height: 106px;
+      z-index: 25;
+      cursor: grab;
+      cursor: -webkit-grab;
+      touch-action: none;
+      opacity: 0;
+    }
+
+    #stick-wrapper:active {
+      cursor: grabbing;
+      cursor: -webkit-grabbing;
+    }
+
+    #kool-stick {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Phase 2 Video: Full width, positioned down */
+    #video-container {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      width: 300px;
+      height: 120px;
+      z-index: 10;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-15px);
+      background: #000;
+    }
+
+    #video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Unmute Icon Button inside Video Frame */
+    #unmute-btn {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      z-index: 35;
+      background: rgba(0, 0, 0, 0.75);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #unmute-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: #ffffff;
+      display: block;
+    }
+
+    /* Phase 2 Copy Texts: Bottom placement below video */
+    #copy-container {
+      position: absolute;
+      left: 95px;
+      top: 170px;
+      width: 205px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #txt-no-more {
+      width: 140px;
+      height: auto;
+    }
+
+    #txt-get-noticed {
+      width: 108px;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="banner">
+    <!-- Phase 1 -->
+    <img id="bg-armpit" class="layer" src="armpit_bg.png" alt="Armpit" />
+    <canvas id="odor-canvas" width="300" height="250"></canvas>
+    <img id="kool-logo" src="kool_logo.png" alt="Kool Logo" />
+
+    <div id="instruction-container">
+      <img id="instruction-img" src="instruction_text.png" alt="Swipe to clean" />
+      <svg class="drag-hint-hand" viewBox="0 0 64 64">
+        <path d="M48.294,26.119c-3.184-0.565-3.855,2.001-3.855,2.001s0.126-3.404-3.276-4.154c-2.987-0.659-3.98,2.318-3.98,2.318 s0.205-3.681-3.206-3.861c-3.131-0.165-3.501,2.845-3.501,2.845c-0.066-0.481-1.906-16.398-1.995-16.999 c-0.242-1.62-1.767-2.334-2.716-2.349c-1.225-0.019-2.573,1.235-2.554,2.616c0.004,0.339-0.039,20.824-0.057,29.256 C22.123,35.478,20.121,32.04,17,31c-3-1-5,1-5,1c6,11,9.017,21.024,18,25l-0.13-0.368c0.089,0.059,0.17,0.12,0.261,0.178 l17.704-3.404c0,0,1.626-3.228,2.482-7.616c0.871-4.467,1.087-9.023,1.036-11.186C51.273,31.264,50.976,26.595,48.294,26.119z"/>
+      </svg>
+    </div>
+
+    <!-- Product Stick -->
+    <div id="stick-wrapper">
+      <img id="kool-stick" src="kool_stick.png" alt="Kool Stick" />
+    </div>
+
+    <!-- Phase 2 -->
+    <img id="bg-banner" class="layer" src="banner_bg.png" alt="Banner BG" />
+
+    <!-- Video with Unmute Button inside its frame -->
+    <div id="video-container">
+      <video id="ad-video" src="video_half.mp4" playsinline muted autoplay loop></video>
+      <div id="unmute-btn" onclick="toggleMute(event)">
+        <svg id="mute-icon" viewBox="0 0 24 24">
+          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div id="copy-container">
+      <img id="txt-no-more" src="no_more_sweating_text.png" alt="No more sweating" />
+      <img id="txt-get-noticed" src="get_noticed_text.png" alt="Get noticed" />
+    </div>
+  </div>
+
+  <script>
+    const banner = document.getElementById('banner');
+    const odorCanvas = document.getElementById('odor-canvas');
+    const ctx = odorCanvas.getContext('2d');
+    const stickWrapper = document.getElementById('stick-wrapper');
+    const instructionBox = document.getElementById('instruction-container');
+    const koolLogo = document.getElementById('kool-logo');
+    
+    const bgArmpit = document.getElementById('bg-armpit');
+    const bgBanner = document.getElementById('bg-banner');
+    const videoContainer = document.getElementById('video-container');
+    const adVideo = document.getElementById('ad-video');
+    const copyContainer = document.getElementById('copy-container');
+    const txtNoMore = document.getElementById('txt-no-more');
+    const txtGetNoticed = document.getElementById('txt-get-noticed');
+    const unmuteBtn = document.getElementById('unmute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+
+    // Odor placement & reliable canvas drawing
+    const ODOR = { x: 140, y: 15, w: 160, h: 215 };
+    const odorImg = new Image();
+    function drawOdor() {
+      ctx.drawImage(odorImg, ODOR.x, ODOR.y, ODOR.w, ODOR.h);
+    }
+    odorImg.onload = drawOdor;
+    odorImg.src = 'bad_odor.png';
+    if (odorImg.complete) drawOdor();
+
+    // Sampling grid
+    const samplePoints = [];
+    const cols = 10, rows = 14;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        samplePoints.push({
+          x: ODOR.x + (c + 0.5) * (ODOR.w / cols),
+          y: ODOR.y + (r + 0.5) * (ODOR.h / rows),
+          cleared: false
+        });
+      }
+    }
+
+    let isCompleted = false;
+    let lastStickPos = null;
+    let idleTween = null;
+
+    function startIdleSway() {
+      idleTween = gsap.timeline({ repeat: -1, yoyo: true })
+        .to(stickWrapper, { rotation: -4, y: -4, duration: 1.5, ease: "sine.inOut" })
+        .to(stickWrapper, { rotation: 4, y: 4, duration: 1.5, ease: "sine.inOut" });
+    }
+
+    // GSAP Reveal Intro
+    const introTL = gsap.timeline();
+    introTL.fromTo(bgArmpit, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" })
+      .fromTo(koolLogo, { opacity: 0, y: -15 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, "-=0.3")
+      .fromTo(odorCanvas, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.3)" }, "-=0.3")
+      .fromTo(stickWrapper, { opacity: 0, y: 45 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.5)", onComplete: startIdleSway }, "-=0.35")
+      .fromTo(instructionBox, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, "-=0.25");
+
+    // Draggable stick
+    const stickDraggable = Draggable.create(stickWrapper, {
+      type: "x,y",
+      bounds: banner,
+      edgeResistance: 0.75,
+      onPress: function() {
+        if (isCompleted) return;
+        if (idleTween) idleTween.pause();
+        gsap.to(stickWrapper, { rotation: 6, scale: 1.05, duration: 0.2 });
+        gsap.to(instructionBox, { opacity: 0, duration: 0.2 });
+      },
+      onDrag: function() {
+        if (isCompleted) return;
+        eraseOdor();
+      },
+      onRelease: function() {
+        if (isCompleted) return;
+        lastStickPos = null;
+        gsap.to(stickWrapper, { rotation: 0, scale: 1, duration: 0.3 });
+      }
+    });
+
+    // Erase Odor with Ultra-Smooth Airbrushed Soft Feathering
+    function eraseOdor() {
+      const rect = stickWrapper.getBoundingClientRect();
+      const bRect = banner.getBoundingClientRect();
+      const tipX = (rect.left - bRect.left) + rect.width * 0.5;
+      const tipY = (rect.top - bRect.top) + 8;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+
+      const radius = 28;
+
+      function stampSoftBrush(x, y) {
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.5, 'rgba(0,0,0,0.85)');
+        grad.addColorStop(0.8, 'rgba(0,0,0,0.35)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (lastStickPos) {
+        const dist = Math.hypot(tipX - lastStickPos.x, tipY - lastStickPos.y);
+        const steps = Math.max(1, Math.ceil(dist / 4));
+        for (let i = 1; i <= steps; i++) {
+          const ix = lastStickPos.x + (tipX - lastStickPos.x) * (i / steps);
+          const iy = lastStickPos.y + (tipY - lastStickPos.y) * (i / steps);
+          stampSoftBrush(ix, iy);
+        }
+      } else {
+        stampSoftBrush(tipX, tipY);
+      }
+      ctx.restore();
+
+      checkProgress(lastStickPos || { x: tipX, y: tipY }, { x: tipX, y: tipY });
+      lastStickPos = { x: tipX, y: tipY };
+    }
+
+    function distToSegment(p, v, w) {
+      const l2 = (v.x - w.x)**2 + (v.y - w.y)**2;
+      if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+      let t = Math.max(0, Math.min(1, ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2));
+      return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+    }
+
+    function checkProgress(p1, p2) {
+      if (isCompleted) return;
+      let cleared = 0;
+      for (let i = 0; i < samplePoints.length; i++) {
+        const pt = samplePoints[i];
+        if (!pt.cleared && distToSegment(pt, p1, p2) <= 24) {
+          pt.cleared = true;
+        }
+        if (pt.cleared) cleared++;
+      }
+
+      // Trigger Phase 2 at exactly 60% odor removal
+      if (cleared / samplePoints.length >= 0.60) {
+        triggerSuccess();
+      }
+    }
+
+    // Phase 2 Success Transition
+    function triggerSuccess() {
+      if (isCompleted) return;
+      isCompleted = true;
+
+      stickDraggable[0].disable();
+      introTL.kill();
+      if (idleTween) idleTween.kill();
+
+      // Dissolve Phase 1 elements
+      gsap.to([odorCanvas, instructionBox, koolLogo], {
+        opacity: 0,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+
+      // Crossfade to Banner Background
+      bgBanner.classList.add('active');
+      gsap.to(bgArmpit, { opacity: 0, duration: 0.6, ease: "power2.inOut" });
+
+      // Product: slightly bigger (scale: 1.06) and slightly tilted left (rotation: -6deg), static
+      gsap.to(stickWrapper, {
+        x: -2,
+        y: 4,
+        rotation: -6,
+        scale: 1.06,
+        duration: 0.8,
+        ease: "power3.out"
+      });
+
+      // Video Entrance: positioned down
+      gsap.to(videoContainer, {
+        opacity: 1,
+        y: 0,
+        duration: 0.7,
+        delay: 0.2,
+        ease: "back.out(1.2)",
+        onStart: () => adVideo.play().catch(() => {})
+      });
+
+      // Copy text entrance at the bottom (no bleed)
+      copyContainer.style.opacity = '1';
+      gsap.fromTo(txtNoMore, 
+        { opacity: 0, x: 20 },
+        { opacity: 1, x: 0, duration: 0.5, delay: 0.35, ease: "back.out(1.3)" }
+      );
+      gsap.fromTo(txtGetNoticed,
+        { opacity: 0, x: 20 },
+        { opacity: 1, x: 0, duration: 0.5, delay: 0.5, ease: "back.out(1.3)" }
+      );
+    }
+
+    // Toggle Audio
+    function toggleMute(e) {
+      if (e) e.stopPropagation();
+      adVideo.muted = !adVideo.muted;
+      muteIcon.innerHTML = adVideo.muted
+        ? '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>'
+        : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+    }
+  </script>
+</body>
+</html>
