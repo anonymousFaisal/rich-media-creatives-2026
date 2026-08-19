@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Chaka - Fine Floral Perfume AR Experience</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --brand-magenta: #e0247d;
+      --brand-pink: #ff65a3;
+      --brand-rose: #ffd1e3;
+      --brand-gold: #ffcf33;
+      --brand-deep: #120924;
+      --glass-bg: rgba(18, 9, 36, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.18);
+    }
+
+    html, body {
+      background: var(--brand-deep);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+    }
+
+    #video { display: none; }
+
+    #canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top Navigation Header */
+    #top-bar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .brand-logo-wrap {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 6px 14px 6px 10px;
+      border-radius: 30px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-logo-wrap img {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    .brand-logo-wrap .tagline {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #fff, var(--brand-rose));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: rgba(224, 36, 125, 0.3);
+      border-color: var(--brand-pink);
+    }
+
+    /* HUD Fragrance Meter (Positioned Bottom Right) */
+    #hud {
+      position: absolute;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 32;
+      width: min(190px, 46vw);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .meter-card {
+      background: rgba(18, 9, 36, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 101, 163, 0.35);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(224, 36, 125, 0.2);
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .meter-title {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--brand-rose);
+      font-size: 10.5px;
+    }
+
+    .meter-percent {
+      color: var(--brand-gold);
+      font-weight: 800;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff65a3, #ffcf33, #e0247d);
+      border-radius: 8px;
+      transition: width 0.15s ease-out;
+      box-shadow: 0 0 8px var(--brand-pink);
+    }
+
+    .meter-hint {
+      margin-top: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating Mist Dispenser Element */
+    #perfume-dispenser {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 22;
+      pointer-events: none;
+      filter: drop-shadow(0 15px 30px rgba(224, 36, 125, 0.45));
+    }
+
+    #perfume-dispenser img {
+      width: 90px;
+      height: auto;
+      display: block;
+    }
+
+    /* Onboarding / Boot Screen */
+    #boot {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #26123f 0%, #0c0517 100%);
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      text-align: center;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
+    }
+
+    #boot.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .boot-card {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-banner-img {
+      width: 170px;
+      height: auto;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 12px 28px rgba(224, 36, 125, 0.4));
+      animation: floatHero 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatHero {
+      0% { transform: translateY(0px) rotate(-1.5deg); }
+      100% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .boot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(224, 36, 125, 0.2);
+      border: 1px solid rgba(255, 101, 163, 0.4);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-rose);
+      margin-bottom: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    #boot h1 {
+      font-size: clamp(24px, 7vw, 32px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #ffd1e3 70%, #ff65a3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #boot p {
+      font-size: clamp(13px, 3.8vw, 15px);
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    #boot-status {
+      font-size: 13px;
+      color: var(--brand-pink);
+      margin-bottom: 16px;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 16px 36px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff65a3 0%, #e0247d 100%);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(224, 36, 125, 0.45), 0 0 20px rgba(255, 101, 163, 0.3);
+      opacity: 0.45;
+      pointer-events: none;
+      touch-action: manipulation;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .primary-btn.ready {
+      opacity: 1;
+      pointer-events: auto;
+      animation: pulseBtn 2s infinite;
+    }
+
+    @keyframes pulseBtn {
+      0% { box-shadow: 0 10px 25px rgba(224, 36, 125, 0.45), 0 0 0 rgba(255, 101, 163, 0); }
+      70% { box-shadow: 0 10px 30px rgba(224, 36, 125, 0.6), 0 0 24px rgba(255, 101, 163, 0.6); }
+      100% { box-shadow: 0 10px 25px rgba(224, 36, 125, 0.45), 0 0 0 rgba(255, 101, 163, 0); }
+    }
+
+    .primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ========================================================
+       ANIMATED KEY VISUAL (KV) SCREEN
+       ======================================================== */
+    #kv-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #10061e;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
+    }
+
+    #kv-screen.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .kv-backdrop {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: brightness(0.6) saturate(1.2);
+      transform: scale(1.05);
+      z-index: 1;
+    }
+
+    .kv-ambient-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(224, 36, 125, 0.45) 0%, rgba(255, 101, 163, 0.2) 35%, rgba(16, 6, 30, 0.85) 75%, #0c0418 100%);
+      z-index: 2;
+    }
+
+    #kv-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .kv-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    /* Top Branding Header */
+    .kv-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kv-logo {
+      height: 46px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6));
+    }
+
+    .kv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      background: linear-gradient(90deg, rgba(255, 101, 163, 0.25), rgba(255, 207, 51, 0.25));
+      border: 1px solid rgba(255, 207, 51, 0.5);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand-gold);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 15px rgba(224, 36, 125, 0.3);
+    }
+
+    /* Hero Stage */
+    .kv-hero-stage {
+      position: relative;
+      width: 270px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 14px;
+    }
+
+    .kv-halo-glow {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224, 36, 125, 0.6) 0%, rgba(255, 207, 51, 0.3) 50%, transparent 75%);
+      filter: blur(14px);
+      z-index: 1;
+    }
+
+    .kv-product-wrap {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kv-product-img {
+      width: 145px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 20px rgba(224, 36, 125, 0.45));
+    }
+
+    .kv-bottle-wrap {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 5;
+    }
+
+    .kv-bottle-img {
+      width: 76px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 15px rgba(255, 101, 163, 0.5));
+    }
+
+    /* Floating Accents around Hero */
+    .kv-float-flower, .kv-float-leaf {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+    }
+
+    .kv-flower-1 { top: 10px; left: 15px; width: 44px; }
+    .kv-flower-2 { bottom: 25px; left: 25px; width: 36px; }
+    .kv-leaf-1 { top: 20px; right: 25px; width: 28px; }
+    .kv-leaf-2 { bottom: 15px; right: 80px; width: 26px; }
+
+    /* Headline Copy */
+    .kv-copy-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .kv-headline-img {
+      max-width: 220px;
+      height: auto;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+    }
+
+    .kv-tagline {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.5;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* Replay CTA Button */
+    .kv-btn-primary {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 14px 34px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff65a3 0%, #e0247d 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(224, 36, 125, 0.5), 0 0 20px rgba(255, 101, 163, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .kv-btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    /* Flash Effect for Snapshot */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Flash Effect -->
+  <div id="flash-overlay"></div>
+
+  <!-- Boot / Onboarding Screen -->
+  <div id="boot">
+    <div class="boot-card">
+      <img src="./Creative-300x250.png" alt="Chaka Fine Perfume" class="hero-banner-img">
+      <div class="boot-badge">🌸 Chaka Washing Powder</div>
+      <h1>Fine Floral Perfume</h1>
+      <p>Stand in front of the camera and sway to bloom your glowing floral fragrance aura!</p>
+      <div id="boot-status">Initializing AI Vision Model…</div>
+      <button id="start-btn" class="primary-btn" type="button">
+        <span>✨ Start Fragrance Mirror</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main AR Stage -->
+  <div id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="canvas"></canvas>
+
+    <!-- Top Bar Navigation -->
+    <div id="top-bar">
+      <div class="brand-logo-wrap">
+        <img src="./Chaka-Logo.png" alt="Chaka Logo">
+        <span class="tagline">Fine Perfume</span>
+      </div>
+      <div class="header-actions">
+        <button id="camera-toggle-btn" class="icon-btn" title="Switch Camera" aria-label="Switch Camera">🔄</button>
+      </div>
+    </div>
+
+    <!-- HUD Fragrance Bloom Progress (Bottom-Right) -->
+    <div id="hud">
+      <div class="meter-card">
+        <div class="meter-header">
+          <span class="meter-title">🌸 Fragrance Aura Bloom</span>
+          <span id="meter-val" class="meter-percent">0%</span>
+        </div>
+        <div class="meter-track">
+          <div id="meter-bar" class="meter-fill"></div>
+        </div>
+        <div id="hud-status" class="meter-hint">Looking for your body…</div>
+      </div>
+    </div>
+
+    <!-- Animated Perfume Spray Dispenser (GSAP Controlled) -->
+    <div id="perfume-dispenser">
+      <img src="./perfume-Bottle.png" alt="Perfume Mist">
+    </div>
+  </div>
+
+  <!-- Animated Key Visual (KV) Screen -->
+  <div id="kv-screen">
+    <div class="kv-backdrop" style="background-image: url('./Background.png');"></div>
+    <div class="kv-ambient-glow"></div>
+    <canvas id="kv-canvas"></canvas>
+
+    <div class="kv-container">
+      <!-- Top Branding -->
+      <div class="kv-header">
+        <img src="./Chaka-Logo.png" alt="Chaka Logo" class="kv-logo">
+        <div class="kv-badge">✨ 100% Fine Perfume Fresh ✨</div>
+      </div>
+
+      <!-- Hero Visuals: Product + Perfume Bottle + Floral Accents -->
+      <div class="kv-hero-stage">
+        <div class="kv-halo-glow"></div>
+        <img src="./Flower.png" class="kv-float-flower kv-flower-1" alt="Flower">
+        <img src="./Flower.png" class="kv-float-flower kv-flower-2" alt="Flower">
+        <img src="./Leaf-1.png" class="kv-float-leaf kv-leaf-1" alt="Leaf">
+        <img src="./Leaf-2.png" class="kv-float-leaf kv-leaf-2" alt="Leaf">
+
+        <div class="kv-product-wrap">
+          <img src="./Product.png" alt="Chaka Washing Powder" class="kv-product-img">
+        </div>
+
+        <div class="kv-bottle-wrap">
+          <img src="./perfume-Bottle.png" alt="Fine Perfume" class="kv-bottle-img">
+        </div>
+      </div>
+
+      <!-- Headline & Tagline -->
+      <div class="kv-copy-wrap">
+        <img src="./Fine-Perfume-Text.png" alt="Fine Perfume" class="kv-headline-img">
+        <p class="kv-tagline">Clothes infused with the luxury of fine French floral fragrance that lasts all day.</p>
+      </div>
+
+      <!-- Action Button -->
+      <div class="kv-actions">
+        <button id="kv-replay-btn" class="kv-btn-primary" type="button">
+          <span>🌸 Experience Again</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MediaPipe Tasks Vision Bundle -->
+  <script type="module">
+    import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/vision_bundle.mjs";
+
+    // Landmark IDs
+    const POSE = { NOSE: 0, L_SH: 11, R_SH: 12, L_ELBOW: 13, R_ELBOW: 14, L_WRIST: 15, R_WRIST: 16, L_HIP: 23, R_HIP: 24 };
+    const VIS_MIN = 0.3;
+    const SMOOTH = 0.22;
+
+    // Assets to Load
+    const ASSETS = {
+      flower: './Flower.png',
+      leaf1: './Leaf-1.png',
+      leaf2: './Leaf-2.png',
+      bottle: './perfume-Bottle.png',
+      product: './Product.png',
+      logo: './Chaka-Logo.png',
+      fineText: './Fine-Perfume-Text.png',
+      text: './Text.png'
+    };
+
+    const loadedImages = {};
+    let imagesReady = false;
+
+    function preloadImages() {
+      const keys = Object.keys(ASSETS);
+      let loaded = 0;
+      return new Promise((resolve) => {
+        keys.forEach((key) => {
+          const img = new Image();
+          img.src = ASSETS[key];
+          img.onload = () => {
+            loadedImages[key] = img;
+            loaded++;
+            if (loaded === keys.length) {
+              imagesReady = true;
+              resolve();
+            }
+          };
+          img.onerror = () => {
+            console.warn(`Failed loading image: ${ASSETS[key]}`);
+            loaded++;
+            if (loaded === keys.length) {
+              imagesReady = true;
+              resolve();
+            }
+          };
+        });
+      });
+    }
+
+    // DOM Elements
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const boot = document.getElementById("boot");
+    const bootStatus = document.getElementById("boot-status");
+    const startBtn = document.getElementById("start-btn");
+    const stage = document.getElementById("stage");
+    const topBar = document.getElementById("top-bar");
+    const hud = document.getElementById("hud");
+    const hudStatus = document.getElementById("hud-status");
+    const meterVal = document.getElementById("meter-val");
+    const meterBar = document.getElementById("meter-bar");
+    const cameraToggleBtn = document.getElementById("camera-toggle-btn");
+    const flashOverlay = document.getElementById("flash-overlay");
+    const perfumeDispenser = document.getElementById("perfume-dispenser");
+
+    // Key Visual (KV) DOM Elements
+    const kvScreen = document.getElementById("kv-screen");
+    const kvCanvas = document.getElementById("kv-canvas");
+    const kvReplayBtn = document.getElementById("kv-replay-btn");
+
+    // State
+    let poseLandmarker, running = false, lastVideoTime = -1;
+    let isFrontCamera = true;
+    let time = 0;
+    let videoLayout = { x: 0, y: 0, w: 0, h: 0 };
+
+    // Experience Progress State
+    let fragranceProgress = 0; // 0 to 100
+    let hasSprayedIntro = false;
+    let isCompleted = false;
+    let lastShoulderPos = null;
+    let motionAccumulator = 0;
+
+    // Tracked Pose Data
+    const tracked = {
+      landmarks: null,
+      halo: { cx: 0, cy: 0, rx: 0, ry: 0, angle: 0, valid: false },
+      strength: 0,
+      chest: { x: 0, y: 0 },
+      velocity: 0
+    };
+
+    // 3D Helical Garland & Leaf Strands
+    let helixElements = [];
+    let trailingPetals = [];
+    let mistParticles = [];
+    let burstSparkles = [];
+
+    // Math Helpers
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function mid(a, b) { return { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 }; }
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+    function vis(lm) { return lm && (lm.visibility ?? 1) >= VIS_MIN; }
+
+    function init3DHelicalGarland() {
+      helixElements = [];
+
+      // Balanced leaves and flowers wrapping from collar/neck down across the chest
+      const count1 = 16;
+      for (let i = 0; i < count1; i++) {
+        const u = i / count1;
+        helixElements.push({
+          strand: 1,
+          u: u,
+          baseAngle: u * Math.PI * 2.8,
+          scale: 0.9 + (i % 3) * 0.15,
+          isFlower: i % 3 === 0, // 1 flower every 2 leaves
+          leafType: (i % 2 === 0) ? 'leaf1' : 'leaf2',
+          seed: i * 1.618
+        });
+      }
+
+      const count2 = 14;
+      for (let i = 0; i < count2; i++) {
+        const u = i / count2;
+        helixElements.push({
+          strand: 2,
+          u: u,
+          baseAngle: Math.PI + u * Math.PI * 2.6,
+          scale: 0.85 + (i % 2) * 0.2,
+          isFlower: i % 4 === 1,
+          leafType: (i % 2 === 0) ? 'leaf2' : 'leaf1',
+          seed: (i + 12) * 1.414
+        });
+      }
+    }
+
+    // Video Screen Geometry (Fit/Cover)
+    function videoRect(w, h) {
+      const vw = video.videoWidth || 640;
+      const vh = video.videoHeight || 480;
+      const scale = Math.max(w / vw, h / vh);
+      const dw = vw * scale;
+      const dh = vh * scale;
+      return { x: (w - dw) * 0.5, y: (h - dh) * 0.5, w: dw, h: dh, vw, vh };
+    }
+
+    function normToScreen(nx, ny, layout) {
+      const screenX = isFrontCamera
+        ? layout.x + (1 - nx) * layout.w
+        : layout.x + nx * layout.w;
+      const screenY = layout.y + ny * layout.h;
+      return { x: screenX, y: screenY };
+    }
+
+    // Pose Detection Processing
+    function processPose(landmarksList, layout) {
+      if (!landmarksList || landmarksList.length === 0) {
+        tracked.landmarks = null;
+        tracked.halo.valid = false;
+        return;
+      }
+
+      // Pick the primary person with highest visibility
+      const lm = landmarksList[0];
+      const ls = lm[POSE.L_SH], rs = lm[POSE.R_SH];
+      const nose = lm[POSE.NOSE];
+      const lh = lm[POSE.L_HIP], rh = lm[POSE.R_HIP];
+
+      if (!vis(ls) && !vis(rs)) {
+        tracked.halo.valid = false;
+        return;
+      }
+
+      tracked.landmarks = lm;
+
+      const pLeftSh = normToScreen(ls.x, ls.y, layout);
+      const pRightSh = normToScreen(rs.x, rs.y, layout);
+
+      const shouldersCenter = mid(pLeftSh, pRightSh);
+      const shoulderWidth = dist(pLeftSh, pRightSh);
+
+      let torsoH = shoulderWidth * 1.2;
+      if (vis(lh) && vis(rh)) {
+        const pLeftHip = normToScreen(lh.x, lh.y, layout);
+        const pRightHip = normToScreen(rh.x, rh.y, layout);
+        const hipsCenter = mid(pLeftHip, pRightHip);
+        torsoH = Math.max(dist(shouldersCenter, hipsCenter), shoulderWidth * 0.8);
+      }
+
+      // Position anchor on the upper chest (from collarbones down)
+      const chestCenterY = shouldersCenter.y + shoulderWidth * 0.26;
+
+      const targetHalo = {
+        cx: shouldersCenter.x,
+        cy: chestCenterY,
+        rx: Math.max(shoulderWidth * 0.72, 80),
+        ry: Math.max(torsoH * 0.55, 75),
+        angle: Math.atan2(pRightSh.y - pLeftSh.y, pRightSh.x - pLeftSh.x),
+        valid: true
+      };
+
+      // Smooth Halo interpolation
+      if (!tracked.halo.valid) {
+        Object.assign(tracked.halo, targetHalo);
+      } else {
+        tracked.halo.cx = lerp(tracked.halo.cx, targetHalo.cx, SMOOTH);
+        tracked.halo.cy = lerp(tracked.halo.cy, targetHalo.cy, SMOOTH);
+        tracked.halo.rx = lerp(tracked.halo.rx, targetHalo.rx, SMOOTH);
+        tracked.halo.ry = lerp(tracked.halo.ry, targetHalo.ry, SMOOTH);
+        
+        let deltaAngle = targetHalo.angle - tracked.halo.angle;
+        while (deltaAngle > Math.PI) deltaAngle -= Math.PI * 2;
+        while (deltaAngle < -Math.PI) deltaAngle += Math.PI * 2;
+        tracked.halo.angle = lerp(tracked.halo.angle, tracked.halo.angle + deltaAngle, SMOOTH);
+        tracked.halo.valid = true;
+      }
+
+      tracked.chest = { x: tracked.halo.cx, y: tracked.halo.cy };
+
+      // Calculate normalized motion velocity (immune to mobile device jitter and screen resolution differences)
+      if (lastShoulderPos) {
+        const d = dist(shouldersCenter, lastShoulderPos);
+        const normMotion = Math.max(0, (d - 1.2) / Math.max(shoulderWidth, 60));
+        tracked.velocity = lerp(tracked.velocity, normMotion, 0.25);
+
+        if (d > 2.8) {
+          spawnMotionPetals(tracked.halo, d);
+          motionAccumulator += normMotion * 1.5;
+        }
+      }
+      lastShoulderPos = shouldersCenter;
+    }
+
+    // Trigger Perfume Bottle Spray Intro via GSAP
+    function triggerPerfumeMistIntro() {
+      if (hasSprayedIntro) return;
+      hasSprayedIntro = true;
+
+      // Position dispenser near user's upper right shoulder
+      const startX = tracked.halo.cx + tracked.halo.rx * 0.9;
+      const startY = tracked.halo.cy - tracked.halo.ry * 0.5;
+
+      gsap.set(perfumeDispenser, {
+        left: startX,
+        top: startY,
+        scale: 0,
+        rotation: -25,
+        opacity: 0
+      });
+
+      const tl = gsap.timeline();
+      tl.to(perfumeDispenser, {
+        scale: 0.85,
+        opacity: 1,
+        duration: 0.6,
+        ease: "back.out(1.7)"
+      })
+      .to(perfumeDispenser, {
+        rotation: -45,
+        scale: 0.95,
+        duration: 0.35,
+        ease: "power2.inOut",
+        onStart: () => {
+          emitMistSpray(startX, startY, 35);
+        }
+      })
+      .to(perfumeDispenser, {
+        rotation: -20,
+        scale: 0.8,
+        duration: 0.2
+      })
+      .to(perfumeDispenser, {
+        rotation: -45,
+        scale: 0.95,
+        duration: 0.25,
+        onStart: () => {
+          emitMistSpray(startX, startY, 30);
+        }
+      })
+      .to(perfumeDispenser, {
+        scale: 0,
+        opacity: 0,
+        y: -30,
+        duration: 0.5,
+        delay: 0.3,
+        ease: "power2.in"
+      });
+    }
+
+    // Emit Mist Spray Particles
+    function emitMistSpray(originX, originY, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.PI * 0.65 + (Math.random() - 0.5) * 0.75;
+        const speed = 3 + Math.random() * 6;
+        mistParticles.push({
+          x: originX - 20,
+          y: originY + 10,
+          vx: -Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3 + Math.random() * 5,
+          alpha: 0.85,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.02,
+          color: Math.random() > 0.4 ? '#ff65a3' : '#ffcf33'
+        });
+      }
+    }
+
+    // Spawn Dynamic Trailing Petals & Leaves during movement (small, drifting downward over chest)
+    function spawnMotionPetals(halo, motionIntensity) {
+      const spawnCount = Math.min(Math.floor(motionIntensity * 0.3), 2);
+      for (let i = 0; i < spawnCount; i++) {
+        const randAngle = Math.random() * Math.PI * 2;
+        const pt = getHaloPoint(halo, randAngle, 0.85 + Math.random() * 0.2);
+        const isLeaf = Math.random() > 0.4;
+        trailingPetals.push({
+          x: pt.x + (Math.random() - 0.5) * 16,
+          y: Math.max(pt.y, halo.cy - halo.ry * 0.3) + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 2,
+          vy: 0.8 + Math.random() * 1.5, // drifts downward across clothes
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.05,
+          size: isLeaf ? (12 + Math.random() * 8) : (16 + Math.random() * 8), // small & delicate
+          alpha: 0.85,
+          type: isLeaf ? (Math.random() > 0.5 ? 'leaf1' : 'leaf2') : 'flower',
+          decay: 0.015 + Math.random() * 0.01
+        });
+      }
+    }
+
+    // Grand Finale Bloom & Animated Key Visual Transition
+    function triggerGrandBloom() {
+      if (isCompleted) return;
+      isCompleted = true;
+
+      // 1. Turn off camera and release hardware immediately
+      if (video.srcObject) {
+        const tracks = video.srcObject.getTracks();
+        tracks.forEach(track => track.stop());
+        video.srcObject = null;
+      }
+      running = false;
+
+      // 2. Soft flash transition
+      flashOverlay.style.opacity = '1';
+      setTimeout(() => { flashOverlay.style.opacity = '0'; }, 280);
+
+      // 3. Hide HUD and Top Bar
+      hud.style.opacity = '0';
+      topBar.style.opacity = '0';
+
+      // 4. Show Animated Key Visual (KV) Screen
+      setTimeout(() => {
+        showAnimatedKV();
+      }, 200);
+    }
+
+    // Ambient Petals Canvas on Key Visual Screen
+    let kvCanvasEl, kvCtx;
+    let kvPetals = [];
+    let kvAnimRunning = false;
+
+    function initKVPetals() {
+      kvCanvasEl = document.getElementById("kv-canvas");
+      kvCtx = kvCanvasEl.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      kvCanvasEl.width = Math.floor(window.innerWidth * dpr);
+      kvCanvasEl.height = Math.floor(window.innerHeight * dpr);
+      kvCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      kvPetals = [];
+      const count = 32;
+      for (let i = 0; i < count; i++) {
+        const isLeaf = Math.random() > 0.45;
+        kvPetals.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: -0.6 + Math.random() * 1.2,
+          vy: 0.7 + Math.random() * 1.4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.03,
+          size: isLeaf ? (16 + Math.random() * 14) : (24 + Math.random() * 18),
+          type: isLeaf ? (Math.random() > 0.5 ? 'leaf1' : 'leaf2') : 'flower',
+          alpha: 0.5 + Math.random() * 0.45,
+          swaySpeed: 1.2 + Math.random() * 2,
+          swayOffset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function renderKVPetals() {
+      if (!kvAnimRunning || !kvScreen.classList.contains("visible")) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      kvCtx.clearRect(0, 0, w, h);
+
+      const flowerImg = loadedImages.flower;
+      const leaf1Img = loadedImages.leaf1;
+      const leaf2Img = loadedImages.leaf2;
+
+      kvPetals.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(time * p.swaySpeed + p.swayOffset) * 0.6;
+        p.rot += p.vrot;
+
+        if (p.y > h + 40) {
+          p.y = -30;
+          p.x = Math.random() * w;
+        }
+        if (p.x < -30) p.x = w + 20;
+        if (p.x > w + 30) p.x = -20;
+
+        kvCtx.save();
+        kvCtx.translate(p.x, p.y);
+        kvCtx.rotate(p.rot);
+        kvCtx.globalAlpha = p.alpha;
+
+        const img = p.type === 'leaf1' ? leaf1Img : (p.type === 'leaf2' ? leaf2Img : flowerImg);
+        if (img && img.complete && img.naturalWidth > 0) {
+          const sz = p.size;
+          const sh = sz * (img.height / img.width);
+          kvCtx.drawImage(img, -sz * 0.5, -sh * 0.5, sz, sh);
+        }
+        kvCtx.restore();
+      });
+
+      requestAnimationFrame(renderKVPetals);
+    }
+
+    // Show High-Production Animated Key Visual Showcase (GSAP)
+    function showAnimatedKV() {
+      kvScreen.classList.add("visible");
+      kvAnimRunning = true;
+      initKVPetals();
+      renderKVPetals();
+
+      // GSAP Production Choreography
+      const tl = gsap.timeline();
+
+      tl.fromTo(".kv-backdrop", 
+        { scale: 1.15, opacity: 0 },
+        { scale: 1.05, opacity: 1, duration: 1.2, ease: "power2.out" }
+      )
+      .fromTo(".kv-logo", 
+        { y: -45, opacity: 0, scale: 0.8 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "elastic.out(1, 0.75)" },
+        "-=0.8"
+      )
+      .fromTo(".kv-badge", 
+        { scale: 0.6, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" },
+        "-=0.4"
+      )
+      .fromTo(".kv-halo-glow", 
+        { scale: 0.3, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.8, ease: "power2.out" },
+        "-=0.5"
+      )
+      .fromTo(".kv-product-wrap", 
+        { y: 60, opacity: 0, scale: 0.7 },
+        { y: 0, opacity: 1, scale: 1, duration: 1, ease: "elastic.out(1, 0.75)" },
+        "-=0.6"
+      )
+      .fromTo(".kv-bottle-wrap", 
+        { x: 50, y: 30, opacity: 0, rotation: 20 },
+        { x: 0, y: 0, opacity: 1, rotation: -6, duration: 0.8, ease: "back.out(1.5)" },
+        "-=0.6"
+      )
+      .fromTo([".kv-float-flower", ".kv-float-leaf"], 
+        { scale: 0, opacity: 0, rotation: -40 },
+        { scale: 1, opacity: 1, rotation: 0, duration: 0.7, stagger: 0.1, ease: "back.out(2)" },
+        "-=0.5"
+      )
+      .fromTo(".kv-headline-img", 
+        { y: 20, opacity: 0, scale: 0.9 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "power2.out" },
+        "-=0.4"
+      )
+      .fromTo(".kv-tagline", 
+        { y: 15, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" },
+        "-=0.3"
+      )
+      .fromTo(".kv-btn-primary", 
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(2)" },
+        "-=0.2"
+      );
+
+      // Continuous ambient levitation loops
+      gsap.to(".kv-product-img", {
+        y: -10,
+        rotation: 1.5,
+        duration: 2.6,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      gsap.to(".kv-bottle-img", {
+        y: -8,
+        rotation: -2,
+        duration: 3,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: 0.2
+      });
+
+      gsap.to(".kv-flower-1", { y: -6, rotation: 8, duration: 2.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      gsap.to(".kv-flower-2", { y: 6, rotation: -10, duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 0.3 });
+      gsap.to(".kv-leaf-1", { y: -8, rotation: -6, duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 0.1 });
+      gsap.to(".kv-leaf-2", { y: 7, rotation: 8, duration: 2.4, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 0.4 });
+    }
+
+    function getHaloPoint(h, angle, radiusMul = 1.0) {
+      const ex = Math.cos(angle) * h.rx * radiusMul;
+      const ey = Math.sin(angle) * h.ry * radiusMul;
+      const c = Math.cos(h.angle), s = Math.sin(h.angle);
+      return {
+        x: h.cx + ex * c - ey * s,
+        y: h.cy + ex * s + ey * c
+      };
+    }
+
+    // Render Canvas Loop
+    function drawVideoFeed() {
+      const { x, y, w, h } = videoLayout;
+      ctx.save();
+      if (isFrontCamera) {
+        ctx.translate(w + x * 2, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, x, y, w, h);
+      ctx.restore();
+    }
+
+    // Draw 3D Winding Floral & Leaf Aura Wrapping Around Body from Neck Down Across Chest
+    function drawFloralHalo() {
+      if (!tracked.halo.valid || tracked.strength < 0.05) return;
+
+      const h = tracked.halo;
+      const alpha = tracked.strength;
+      const spin = time * 0.65;
+      const cosTilt = Math.cos(h.angle);
+      const sinTilt = Math.sin(h.angle);
+      const torsoHeight = h.ry * 1.5;
+
+      const flowerImg = loadedImages.flower;
+      const leaf1Img = loadedImages.leaf1;
+      const leaf2Img = loadedImages.leaf2;
+
+      // 1. Compute 3D Positions for All Leaf and Flower Elements (from neck/collar down across chest)
+      const computedItems = [];
+
+      helixElements.forEach((el) => {
+        const currentAngle = el.baseAngle + spin + Math.sin(time * 1.8 + el.seed) * 0.08;
+        // Radius expands naturally around shoulders & chest
+        const radX = h.rx * (0.9 + 0.28 * Math.sin(el.u * Math.PI));
+        const radZ = h.rx * 0.8;
+
+        const xLocal = Math.cos(currentAngle) * radX;
+        // Vertical placement: spans from upper collarbone down to mid-torso
+        const yLocal = (el.u - 0.5) * torsoHeight + Math.sin(currentAngle * 2) * (h.ry * 0.08);
+        const zLocal = Math.sin(currentAngle) * radZ; // > 0 is in FRONT, < 0 is BEHIND
+
+        // Screen Coordinates with shoulder tilt
+        const screenX = h.cx + xLocal * cosTilt - yLocal * sinTilt;
+        const screenY = h.cy + xLocal * sinTilt + yLocal * cosTilt;
+
+        const normZ = zLocal / radZ; // [-1, 1]
+        // 3D perspective scale: 0.8x when behind, 1.2x when in front
+        const depthScale = 0.8 + 0.4 * ((normZ + 1) * 0.5);
+        // Depth opacity
+        const depthAlpha = (normZ > 0) ? (0.92 + 0.08 * normZ) : (0.45 + 0.45 * (normZ + 1));
+
+        computedItems.push({
+          el,
+          screenX,
+          screenY,
+          zLocal,
+          normZ,
+          depthScale,
+          depthAlpha: depthAlpha * alpha,
+          rot: currentAngle + h.angle + (el.isFlower ? 0 : Math.PI / 3) + Math.sin(time * 2 + el.seed) * 0.15
+        });
+      });
+
+      // Sort elements by Z depth (Back elements first, Front elements on top)
+      computedItems.sort((a, b) => a.zLocal - b.zLocal);
+
+      ctx.save();
+
+      // 2. Render 3D Depth Sorted Leaves and Accent Flowers (Visible, Crisp, High-Res)
+      computedItems.forEach(item => {
+        const { el, screenX, screenY, normZ, depthScale, depthAlpha, rot } = item;
+
+        ctx.save();
+        ctx.translate(screenX, screenY);
+        ctx.rotate(rot);
+        ctx.globalAlpha = Math.max(depthAlpha, 0.05);
+
+        if (el.isFlower) {
+          // Clearly visible flower blossom (~36px - 44px)
+          const flowerSize = Math.round(36 * el.scale * depthScale);
+
+          if (normZ > 0.2) {
+            ctx.shadowColor = "rgba(255, 101, 163, 0.55)";
+            ctx.shadowBlur = 10 * normZ;
+          }
+
+          if (flowerImg && flowerImg.complete && flowerImg.naturalWidth > 0) {
+            ctx.drawImage(flowerImg, -flowerSize * 0.5, -flowerSize * 0.5, flowerSize, flowerSize);
+          } else {
+            ctx.fillStyle = "#ff65a3";
+            for (let p = 0; p < 5; p++) {
+              const pa = (p / 5) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.ellipse(Math.cos(pa) * flowerSize * 0.35, Math.sin(pa) * flowerSize * 0.35, flowerSize * 0.28, flowerSize * 0.18, pa, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = "#ffcf33";
+            ctx.beginPath();
+            ctx.arc(0, 0, flowerSize * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Clearly visible, high-res leaves (Leaf-1: ~28x44px, Leaf-2: ~32x33px)
+          const isL1 = (el.leafType === 'leaf1');
+          const lw = Math.round((isL1 ? 28 : 32) * el.scale * depthScale);
+          const lh = Math.round((isL1 ? 44 : 33) * el.scale * depthScale);
+          const leafImg = isL1 ? leaf1Img : leaf2Img;
+
+          if (normZ > 0.2) {
+            ctx.shadowColor = "rgba(60, 220, 100, 0.45)";
+            ctx.shadowBlur = 8 * normZ;
+          }
+
+          if (leafImg && leafImg.complete && leafImg.naturalWidth > 0) {
+            ctx.drawImage(leafImg, -lw * 0.5, -lh * 0.5, lw, lh);
+          } else {
+            ctx.fillStyle = isL1 ? "#4caf50" : "#66bb6a";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, lw * 0.45, lh * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // Draw Trailing Petals & Mist Particles
+    function drawParticles() {
+      // 1. Mist Particles
+      for (let i = mistParticles.length - 1; i >= 0; i--) {
+        const p = mistParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.life -= p.decay;
+        p.size *= 0.98;
+
+        if (p.life <= 0 || p.size < 0.5) {
+          mistParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.life * p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Trailing Motion Petals & Leaves
+      const flowerImg = loadedImages.flower;
+      const leaf1Img = loadedImages.leaf1;
+      const leaf2Img = loadedImages.leaf2;
+
+      for (let i = trailingPetals.length - 1; i >= 0; i--) {
+        const p = trailingPetals[i];
+        p.x += p.vx + Math.sin(time * 3 + p.rot) * 0.6;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          trailingPetals.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.alpha;
+
+        const img = p.type === 'leaf1' ? leaf1Img : (p.type === 'leaf2' ? leaf2Img : flowerImg);
+        if (img && img.complete && img.naturalWidth > 0) {
+          const w = p.size;
+          const h = w * (img.height / img.width);
+          ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
+        }
+        ctx.restore();
+      }
+
+      // 3. Burst Climax Particles
+      for (let i = burstSparkles.length - 1; i >= 0; i--) {
+        const p = burstSparkles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.vy += 0.1;
+        p.rot += p.vrot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          burstSparkles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.alpha;
+
+        if (p.type === 'sparkle') {
+          ctx.fillStyle = '#ffcf33';
+          ctx.shadowColor = '#ff65a3';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const img = p.type === 'leaf1' ? leaf1Img : flowerImg;
+          if (img && img.complete && img.naturalWidth > 0) {
+            const w = p.size;
+            const h = w * (img.height / img.width);
+            ctx.drawImage(img, -w * 0.5, -h * 0.5, w, h);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Update Experience Progress & UI (Fast & Responsive)
+    function updateProgress() {
+      if (!running || isCompleted) return;
+
+      if (tracked.halo.valid) {
+        tracked.strength = lerp(tracked.strength, 1, 0.1);
+
+        // Trigger perfume mist on first lock
+        if (!hasSprayedIntro) {
+          triggerPerfumeMistIntro();
+        }
+
+        // Fast & snappy progression (~2.5 to 3.0 seconds to 100%)
+        const motionBonus = Math.min(tracked.velocity * 8.0, 0.65);
+        const growth = 0.35 + motionBonus;
+        fragranceProgress = Math.min(fragranceProgress + growth, 100);
+
+        hudStatus.textContent = fragranceProgress < 40 
+          ? "🌸 Sway your shoulders to bloom!" 
+          : (fragranceProgress < 80 ? "✨ Fragrance radiating… Almost there!" : "🌺 Blooming!");
+      } else {
+        tracked.strength = lerp(tracked.strength, 0, 0.1);
+        hudStatus.textContent = "Stand back so your shoulders are visible";
+      }
+
+      // Update UI bar
+      const pct = Math.floor(fragranceProgress);
+      meterVal.textContent = `${pct}%`;
+      meterBar.style.width = `${pct}%`;
+
+      if (fragranceProgress >= 100) {
+        triggerGrandBloom();
+      }
+    }
+
+    // Main Animation Loop
+    function render() {
+      if (!running) return;
+
+      const w = innerWidth;
+      const h = innerHeight;
+      videoLayout = videoRect(w, h);
+      time += 0.016;
+
+      // Pose detection when a new video frame arrives
+      if (video.readyState >= 2 && poseLandmarker && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const results = poseLandmarker.detectForVideo(video, performance.now());
+        const list = results.landmarks ?? [];
+        processPose(list, videoLayout);
+        updateProgress();
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      drawVideoFeed();
+      drawFloralHalo();
+      drawParticles();
+
+      requestAnimationFrame(render);
+    }
+
+    // Camera Stream Management with Front & Back Switching (Wide Field of View, No Digital Zoom)
+    async function setupCamera(facingMode = "user") {
+      if (video.srcObject) {
+        const tracks = video.srcObject.getTracks();
+        tracks.forEach(track => track.stop());
+        video.srcObject = null;
+      }
+
+      video.setAttribute("playsinline", "true");
+      video.setAttribute("webkit-playsinline", "true");
+
+      const constraints = {
+        video: {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 1280, min: 640 },
+          height: { ideal: 720, min: 480 }
+        },
+        audio: false
+      };
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facingMode },
+            audio: false
+          });
+        } catch (e2) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
+      }
+
+      video.srcObject = stream;
+      isFrontCamera = (facingMode === "user");
+
+      return new Promise((resolve) => {
+        video.onloadedmetadata = () => {
+          video.play();
+          resolve();
+        };
+      });
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (kvCanvasEl && kvCtx) {
+        kvCanvasEl.width = Math.floor(window.innerWidth * dpr);
+        kvCanvasEl.height = Math.floor(window.innerHeight * dpr);
+        kvCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    // Initialize MediaPipe Vision & Assets
+    async function init() {
+      bootStatus.textContent = "Loading AI models & assets…";
+      await preloadImages();
+
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm"
+      );
+
+      poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+          delegate: "GPU"
+        },
+        runningMode: "VIDEO",
+        numPoses: 1
+      });
+
+      init3DHelicalGarland();
+      bootStatus.textContent = "Ready to bloom!";
+      startBtn.classList.add("ready");
+    }
+
+    // Event Handlers
+    startBtn.onclick = async () => {
+      startBtn.disabled = true;
+      bootStatus.textContent = "Accessing camera…";
+      try {
+        await setupCamera(isFrontCamera ? "user" : "environment");
+        resize();
+        running = true;
+        render();
+
+        boot.classList.add("hidden");
+        hud.style.opacity = "1";
+        topBar.style.opacity = "1";
+      } catch (err) {
+        bootStatus.textContent = `Camera error: ${err.message}`;
+        startBtn.disabled = false;
+      }
+    };
+
+    cameraToggleBtn.onclick = async () => {
+      try {
+        await setupCamera(isFrontCamera ? "environment" : "user");
+        resize();
+      } catch (e) {
+        console.warn("Could not switch camera", e);
+      }
+    };
+
+    // Replay Button from Key Visual Screen
+    kvReplayBtn.onclick = async () => {
+      kvAnimRunning = false;
+      kvScreen.classList.remove("visible");
+
+      fragranceProgress = 0;
+      isCompleted = false;
+      hasSprayedIntro = false;
+      trailingPetals = [];
+      mistParticles = [];
+      burstSparkles = [];
+
+      meterVal.textContent = "0%";
+      meterBar.style.width = "0%";
+      hud.style.opacity = "1";
+      topBar.style.opacity = "1";
+
+      try {
+        await setupCamera(isFrontCamera ? "user" : "environment");
+        resize();
+        running = true;
+        render();
+        triggerPerfumeMistIntro();
+      } catch (e) {
+        console.warn("Re-starting camera failed", e);
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    init().catch(err => {
+      bootStatus.textContent = `Initialization error: ${err.message}`;
+    });
+  </script>
+</body>
+</html>
