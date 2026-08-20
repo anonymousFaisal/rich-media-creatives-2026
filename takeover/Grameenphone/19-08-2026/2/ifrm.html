@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Grameenphone Takeover Ad</title>
+  
+  <style>
+    /* ==========================================================
+       RESET & BASE INFRASTRUCTURE
+       ========================================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .takeover-canvas {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Asset Layering */
+    .ad-asset {
+      position: absolute;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* Responsive Mode Switches */
+    .desktop-view {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .mobile-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-view { display: none !important; }
+      .mobile-view { display: block !important; }
+    }
+
+    /* ==========================================================
+       SOUND TOGGLE BUTTON (BOTTOM RIGHT)
+       ========================================================== */
+    .sound-toggle-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+      transition: transform 0.2s ease, background 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+
+    .sound-toggle-btn:hover {
+      transform: scale(1.08);
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .sound-toggle-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    @media (max-width: 768px) {
+      .sound-toggle-btn {
+        bottom: 80px !important; /* Adjust this value to move the button up or down on phones */
+        right: 18px !important;
+      }
+    }
+
+    /* ==========================================================
+       DESKTOP VIEWPORT STYLES (.desk-*)
+       ========================================================== */
+    .desk-bg {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+    }
+
+    .desk-text1-wrapper {
+      position: absolute;
+      top: 17%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(480px, 44vw, 650px);
+      height: 160px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .desk-text-1 {
+      position: absolute;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+    }
+
+    .desk-text2-wrapper {
+      position: absolute;
+      top: 50.5%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(480px, 46vw, 770px);
+      aspect-ratio: 770 / 179;
+      max-height: 170px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .desk-text-2 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 8;
+      will-change: -webkit-mask-image, mask-image, clip-path;
+    }
+
+    .desk-cyclist-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .desk-cyclist {
+      position: absolute;
+      top: 50.5%;
+      left: 2%;
+      width: clamp(120px, 11vw, 175px);
+      height: auto;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.25));
+      will-change: left;
+    }
+
+    .desk-slider-container {
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(460px, 50vw, 780px);
+      height: 52px;
+      z-index: 30;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .desk-slider-container:active {
+      cursor: grabbing;
+    }
+
+    .desk-track-border {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 38px;
+      object-fit: fill;
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .desk-track-white-wrap {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 38px;
+      overflow: hidden;
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 2;
+      clip-path: inset(0 100% 0 0);
+      -webkit-clip-path: inset(0 100% 0 0);
+    }
+
+    .desk-track-white {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .desk-track-blue-wrap {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 38px;
+      overflow: hidden;
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 3;
+      clip-path: inset(0 100% 0 0);
+      -webkit-clip-path: inset(0 100% 0 0);
+    }
+
+    .desk-track-blue {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .desk-slider-label {
+      position: absolute;
+      top: calc(50% + 26px);
+      left: 50%;
+      transform: translateX(-50%);
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0.95;
+      z-index: 4;
+    }
+
+    .desk-slider-ball {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+      cursor: grab;
+      filter: drop-shadow(0 4px 8px rgba(0, 80, 160, 0.35));
+      pointer-events: none;
+      z-index: 5;
+      will-change: transform;
+    }
+
+    .desk-hand-hint {
+      position: absolute;
+      top: 30%;
+      left: -8px;
+      width: 36px;
+      height: auto;
+      pointer-events: none;
+      z-index: 35;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .desk-cta-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(135deg, #0077ff 0%, #00d2ff 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: clamp(16px, 1.4vw, 22px);
+      padding: 12px 38px;
+      border-radius: 40px;
+      box-shadow: 0 8px 24px rgba(0, 130, 255, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: auto;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .desk-cta-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      transition: transform 0.3s ease;
+    }
+    .desk-cta-btn:hover svg {
+      transform: translateX(4px);
+    }
+
+    /* ==========================================================
+       MOBILE VIEWPORT STYLES (.mob-*)
+       ========================================================= */
+    .mob-bg {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+    }
+
+    .mob-text1-wrapper {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(280px, 88vw, 380px);
+      height: 140px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .mob-text-1 {
+      position: absolute;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+    }
+
+    .mob-text2-wrapper {
+      position: absolute;
+      top: 58.5%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(290px, 92vw, 400px);
+      aspect-ratio: 770 / 179;
+      max-height: 140px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .mob-text-2 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 8;
+      will-change: -webkit-mask-image, mask-image, clip-path;
+    }
+
+    .mob-cyclist-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .mob-cyclist {
+      position: absolute;
+      top: 58.5%;
+      left: 2%;
+      width: clamp(90px, 28vw, 130px);
+      height: auto;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
+      will-change: left;
+    }
+
+    .mob-slider-container {
+      position: absolute;
+      bottom: 13%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(280px, 88vw, 370px);
+      height: 48px;
+      z-index: 30;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .mob-track-border {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 26px;
+      object-fit: fill;
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .mob-track-white-wrap {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 26px;
+      overflow: hidden;
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 2;
+      clip-path: inset(0 100% 0 0);
+      -webkit-clip-path: inset(0 100% 0 0);
+    }
+
+    .mob-track-white {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .mob-track-blue-wrap {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 26px;
+      overflow: hidden;
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 3;
+      clip-path: inset(0 100% 0 0);
+      -webkit-clip-path: inset(0 100% 0 0);
+    }
+
+    .mob-track-blue {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+
+    .mob-slider-label {
+      position: absolute;
+      top: calc(50% + 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      height: 18px;
+      width: auto;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0.95;
+      z-index: 4;
+    }
+
+    .mob-slider-ball {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0, 80, 160, 0.35));
+      pointer-events: none;
+      z-index: 5;
+      will-change: transform;
+    }
+
+    .mob-hand-hint {
+      position: absolute;
+      top: 25%;
+      left: -6px;
+      width: 28px;
+      height: auto;
+      pointer-events: none;
+      z-index: 35;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+    }
+
+    .mob-cta-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(135deg, #0077ff 0%, #00d2ff 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 10px 28px;
+      border-radius: 30px;
+      box-shadow: 0 6px 20px rgba(0, 130, 255, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: auto;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mob-cta-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+  </style>
+
+  <!-- GSAP 3.12 Core -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+  <div class="takeover-canvas" id="takeoverCanvas">
+    
+    <!-- Sound Toggle Button (Starts Muted) -->
+    <button class="sound-toggle-btn" id="soundToggleBtn" title="Toggle Sound" aria-label="Toggle Sound">
+      <!-- Muted Icon (Initial) -->
+      <svg id="soundIconOff" viewBox="0 0 24 24">
+        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+      </svg>
+      <!-- Unmuted Icon -->
+      <svg id="soundIconOn" viewBox="0 0 24 24" style="display: none;">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+    </button>
+
+    <!-- ========================================================
+         DESKTOP CREATIVE
+         ======================================================== -->
+    <div class="desktop-view" id="desktopView">
+      <img src="desktop_bg.png" class="ad-asset desk-bg" id="deskBg" alt="Desktop Background" />
+      
+      <!-- Text 1: Initial question teaser at top -->
+      <div class="desk-text1-wrapper" id="deskText1Wrapper">
+        <img src="text_1.png" class="ad-asset desk-text-1" id="deskText1" alt="Campaign Message 1" />
+      </div>
+
+      <!-- Text 2: Punchline text appearing behind the cyclist on the road -->
+      <div class="desk-text2-wrapper" id="deskText2Wrapper">
+        <img src="text_2.png" class="ad-asset desk-text-2" id="deskText2" alt="Campaign Message 2" />
+      </div>
+
+      <!-- Cyclist Layer (z-index: 10, in front of text 2) -->
+      <div class="desk-cyclist-track">
+        <img src="cycle_rider.png" class="ad-asset desk-cyclist" id="deskCyclist" alt="Grameenphone Cyclist" />
+      </div>
+
+      <!-- Slider & Interactive Control -->
+      <div class="desk-slider-container" id="deskSliderContainer">
+        <!-- 1. Base track border/frame -->
+        <img src="sliderbar_border.png" class="ad-asset desk-track-border" id="deskTrackBorder" alt="Slider Track Border" />
+
+        <!-- 2. Preload/Buffer white bar (fills rapidly forward like YouTube video preloading) -->
+        <div class="desk-track-white-wrap" id="deskTrackWhiteWrap">
+          <img src="sliderbar_white.png" class="desk-track-white" alt="Slider Preload Buffer" />
+        </div>
+
+        <!-- 3. Dragged/Played blue bar (fills as user drags) -->
+        <div class="desk-track-blue-wrap" id="deskTrackBlueWrap">
+          <img src="sliderbar_blue.png" class="desk-track-blue" alt="Slider Blue Fill" />
+        </div>
+
+        <!-- 4. Text label, draggable thumb knob & hand hint -->
+        <img src="slider-text.png" class="ad-asset desk-slider-label" id="deskSliderLabel" alt="Slide Track Text" />
+        <img src="slider_ball.png" class="ad-asset desk-slider-ball" id="deskSliderBall" alt="Slider Ball" />
+        <img src="hand.png" class="ad-asset desk-hand-hint" id="deskHandHint" alt="Swipe Guide" />
+
+        <!-- Final CTA Button -->
+        <div class="desk-cta-btn" id="deskCtaBtn">
+          <span>বিস্তারিত দেখুন</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         MOBILE CREATIVE
+         ======================================================== -->
+    <div class="mobile-view" id="mobileView">
+      <img src="mobile_bg.png" class="ad-asset mob-bg" id="mobBg" alt="Mobile Background" />
+      
+      <!-- Text 1: Initial question teaser at top -->
+      <div class="mob-text1-wrapper" id="mobText1Wrapper">
+        <img src="text_1.png" class="ad-asset mob-text-1" id="mobText1" alt="Campaign Message 1" />
+      </div>
+
+      <!-- Text 2: Punchline text appearing behind the cyclist on the road -->
+      <div class="mob-text2-wrapper" id="mobText2Wrapper">
+        <img src="text_2.png" class="ad-asset mob-text-2" id="mobText2" alt="Campaign Message 2" />
+      </div>
+
+      <!-- Cyclist Layer (z-index: 10, in front of text 2) -->
+      <div class="mob-cyclist-track">
+        <img src="cycle_rider.png" class="ad-asset mob-cyclist" id="mobCyclist" alt="Grameenphone Cyclist" />
+      </div>
+
+      <!-- Slider & Interactive Control -->
+      <div class="mob-slider-container" id="mobSliderContainer">
+        <!-- 1. Base track border/frame -->
+        <img src="sliderbar_border.png" class="ad-asset mob-track-border" id="mobTrackBorder" alt="Slider Track Border" />
+
+        <!-- 2. Preload/Buffer white bar (fills rapidly forward like YouTube video preloading) -->
+        <div class="mob-track-white-wrap" id="mobTrackWhiteWrap">
+          <img src="sliderbar_white.png" class="mob-track-white" alt="Slider Preload Buffer" />
+        </div>
+
+        <!-- 3. Dragged/Played blue bar (fills as user drags) -->
+        <div class="mob-track-blue-wrap" id="mobTrackBlueWrap">
+          <img src="sliderbar_blue.png" class="mob-track-blue" alt="Slider Blue Fill" />
+        </div>
+
+        <!-- 4. Text label, draggable thumb knob & hand hint -->
+        <img src="slider-text.png" class="ad-asset mob-slider-label" id="mobSliderLabel" alt="Slide Track Text" />
+        <img src="slider_ball.png" class="ad-asset mob-slider-ball" id="mobSliderBall" alt="Slider Ball" />
+        <img src="hand.png" class="ad-asset mob-hand-hint" id="mobHandHint" alt="Swipe Guide" />
+
+        <!-- Final CTA Button -->
+        <div class="mob-cta-btn" id="mobCtaBtn">
+          <span>বিস্তারিত দেখুন</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================================
+       GSAP ANIMATION & INTERACTION LOGIC
+       ========================================================== -->
+  <script>
+    const CLICK_URL = "https://www.grameenphone.com/";
+    let isCompleted = false;
+    let userInteracted = false;
+    let isMuted = true;
+    let manuallyMuted = false; // Tracks if the user explicitly clicked mute
+
+    // Audio Instance
+    const adAudio = new Audio("audio.mp3");
+    adAudio.preload = "auto";
+    adAudio.muted = false;
+
+    // Elements
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIconOn = document.getElementById("soundIconOn");
+    const soundIconOff = document.getElementById("soundIconOff");
+
+    // Play Audio on interaction ONLY if user hasn't manually muted
+    function playAudioOnInteraction() {
+      if (manuallyMuted) return; // User explicitly muted - do not unmute on drag!
+      if (userInteracted && !adAudio.paused) return;
+      userInteracted = true;
+      isMuted = false;
+      adAudio.muted = false;
+      soundIconOn.style.display = "block";
+      soundIconOff.style.display = "none";
+      adAudio.currentTime = 0;
+      adAudio.play().catch(() => {});
+    }
+
+    // Mute / Unmute Toggle Button Handler
+    soundToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isMuted) {
+        // User clicked unmute: reset manual mute lock, play audio & show unmuted icon
+        isMuted = false;
+        manuallyMuted = false;
+        userInteracted = true;
+        adAudio.muted = false;
+        soundIconOn.style.display = "block";
+        soundIconOff.style.display = "none";
+        adAudio.play().catch(() => {});
+      } else {
+        // User clicked mute manually: lock mute state so drag interaction won't re-enable it
+        isMuted = true;
+        manuallyMuted = true;
+        adAudio.pause();
+        soundIconOn.style.display = "none";
+        soundIconOff.style.display = "block";
+      }
+    });
+
+    // Only CTA button click opens destination URL
+    document.getElementById("deskCtaBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.open(CLICK_URL, "_blank");
+    });
+    document.getElementById("mobCtaBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.open(CLICK_URL, "_blank");
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initTakeover();
+    });
+
+    function initTakeover() {
+      const isMobile = window.innerWidth <= 768;
+
+      if (isMobile) {
+        setupMobileAnimation();
+      } else {
+        setupDesktopAnimation();
+      }
+
+      let lastWidth = window.innerWidth;
+      window.addEventListener("resize", () => {
+        if (Math.abs(window.innerWidth - lastWidth) > 100) {
+          lastWidth = window.innerWidth;
+          location.reload();
+        }
+      });
+    }
+
+    /* ==========================================================
+       DESKTOP ANIMATION CONTROLLER
+       ========================================================== */
+    function setupDesktopAnimation() {
+      const bg = document.getElementById("deskBg");
+      const text1Wrapper = document.getElementById("deskText1Wrapper");
+      const text2Wrapper = document.getElementById("deskText2Wrapper");
+      const text1 = document.getElementById("deskText1"); // Initial teaser text
+      const text2 = document.getElementById("deskText2"); // Punchline text
+      const cyclist = document.getElementById("deskCyclist");
+      const sliderContainer = document.getElementById("deskSliderContainer");
+      const trackBorder = document.getElementById("deskTrackBorder");
+      const whiteWrap = document.getElementById("deskTrackWhiteWrap");
+      const blueWrap = document.getElementById("deskTrackBlueWrap");
+      const sliderLabel = document.getElementById("deskSliderLabel");
+      const ball = document.getElementById("deskSliderBall");
+      const handHint = document.getElementById("deskHandHint");
+      const ctaBtn = document.getElementById("deskCtaBtn");
+
+      let autoPlayTimer = null;
+      let autoPlayTween = null;
+      let bufferTween = null;
+      let dragBufferTween = null;
+      const bufferObj = { p: 0 };
+      const bufferSteps = [0.30, 0.60, 0.85, 1.0];
+
+      let isDragging = false;
+      let startClientX = 0;
+      let startProgressX = 0;
+      let currentX = 0;
+      let trackWidth = 0;
+      let trackStartX = 0;
+      let trackEndX = 0;
+      let travelSpan = 0;
+      let maxDrag = 0;
+
+      function updateSliderBounds() {
+        trackWidth = sliderContainer.offsetWidth;
+        trackStartX = trackWidth * (24 / 1002);
+        trackEndX = trackWidth * (978 / 1002);
+        travelSpan = trackEndX - trackStartX;
+        maxDrag = travelSpan;
+      }
+      updateSliderBounds();
+
+      // Initial GSAP setup
+      gsap.set([bg, text1Wrapper, text1, text2Wrapper, text2, cyclist, trackBorder, whiteWrap, blueWrap, sliderLabel, ball, handHint], { visibility: "visible" });
+      gsap.set(ball, { xPercent: -88.33, yPercent: -50, x: trackStartX });
+      gsap.set(handHint, { opacity: 0, x: 0, scale: 0.9 });
+      gsap.set(text1Wrapper, { opacity: 1 });
+      gsap.set(text2, { opacity: 1 });
+      gsap.set(ctaBtn, { visibility: "visible", opacity: 0, scale: 0 });
+
+      // Initial text2 mask state (hidden before cyclist passes)
+      const initialMaskDesk = "linear-gradient(to right, transparent 0%, transparent 100%)";
+      text2.style.webkitMaskImage = initialMaskDesk;
+      text2.style.maskImage = initialMaskDesk;
+      text2.style.clipPath = "none";
+      text2.style.webkitClipPath = "none";
+      whiteWrap.style.clipPath = "inset(0 100% 0 0)";
+      whiteWrap.style.webkitClipPath = "inset(0 100% 0 0)";
+      blueWrap.style.clipPath = "inset(0 100% 0 0)";
+      blueWrap.style.webkitClipPath = "inset(0 100% 0 0)";
+
+      function updateWhiteBufferReveal() {
+        const currentDragRatio = maxDrag ? (currentX / maxDrag) : 0;
+        const effectiveBuffer = Math.min(1, Math.max(bufferObj.p, currentDragRatio));
+        const whiteRevealWidth = trackStartX + effectiveBuffer * travelSpan;
+        const whiteRevealRight = Math.max(0, trackWidth - whiteRevealWidth);
+        whiteWrap.style.clipPath = `inset(0 ${whiteRevealRight}px 0 0)`;
+        whiteWrap.style.webkitClipPath = `inset(0 ${whiteRevealRight}px 0 0)`;
+      }
+
+      function startWhiteBufferAnimation() {
+        if (bufferTween) bufferTween.kill();
+        bufferObj.p = 0;
+        updateWhiteBufferReveal();
+
+        // Only buffer initial 30% teaser on entrance so user experiences chunk loading when interacting
+        bufferTween = gsap.to(bufferObj, {
+          p: 0.30,
+          duration: 0.45,
+          ease: "power2.out",
+          onUpdate: updateWhiteBufferReveal
+        });
+      }
+
+      function syncBufferWithDrag(progress) {
+        if (bufferObj.p >= 1.0) return;
+
+        // Snaps buffer chunks ahead of the drag cursor (+18% to +25% ahead)
+        const lead = progress + 0.18;
+        let target = bufferObj.p;
+        for (const s of bufferSteps) {
+          if (s >= lead) {
+            target = Math.max(target, s);
+            break;
+          }
+        }
+        if (lead > 0.85) target = 1.0;
+
+        if (target > bufferObj.p) {
+          if (bufferTween) bufferTween.kill(); // Kill idle timeline
+          if (dragBufferTween) dragBufferTween.kill();
+          dragBufferTween = gsap.to(bufferObj, {
+            p: target,
+            duration: 0.24,
+            ease: "power2.out",
+            onUpdate: updateWhiteBufferReveal
+          });
+        }
+      }
+
+      function updateDesktopTextReveal() {
+        if (isCompleted) {
+          text2.style.webkitMaskImage = "none";
+          text2.style.maskImage = "none";
+          return;
+        }
+        const text2Rect = text2Wrapper.getBoundingClientRect();
+        const cyclistRect = cyclist.getBoundingClientRect();
+        if (!text2Rect.width) return;
+
+        const textWidth = text2Rect.width;
+        const cyclistCutX = cyclistRect.left + cyclistRect.width * 0.42;
+        const currentCutPx = cyclistCutX - text2Rect.left;
+        const featherPx = 44;
+        const startFadePx = currentCutPx - featherPx;
+
+        if (currentCutPx <= 0) {
+          const emptyMask = "linear-gradient(to right, transparent 0%, transparent 100%)";
+          text2.style.webkitMaskImage = emptyMask;
+          text2.style.maskImage = emptyMask;
+        } else if (startFadePx >= textWidth) {
+          // Fully revealed naturally via solid mask (seamless with zero pop/cut)
+          const fullMask = "linear-gradient(to right, #000 0%, #000 100%)";
+          text2.style.webkitMaskImage = fullMask;
+          text2.style.maskImage = fullMask;
+        } else {
+          // Continuous feathered gradient dissolve trailing behind cyclist
+          const startPx = Math.max(0, startFadePx);
+          const endPx = Math.min(textWidth + featherPx, currentCutPx);
+          const maskVal = `linear-gradient(to right, #000 0px, #000 ${startPx.toFixed(1)}px, rgba(0,0,0,0) ${endPx.toFixed(1)}px, rgba(0,0,0,0) 100%)`;
+          text2.style.webkitMaskImage = maskVal;
+          text2.style.maskImage = maskVal;
+        }
+      }
+
+      // Entrance Timeline
+      const introTl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+      introTl
+        .from(bg, { opacity: 0, duration: 0.8 })
+        .from(text1Wrapper, { opacity: 0, y: -25, scale: 0.92, duration: 0.9, ease: "back.out(1.4)" }, "-=0.4")
+        .from(cyclist, { opacity: 0, x: -80, duration: 1.0, ease: "power2.out", onUpdate: updateDesktopTextReveal }, "-=0.5")
+        .from([trackBorder, whiteWrap, blueWrap, sliderLabel, ball], { opacity: 0, y: 30, stagger: 0.08, duration: 0.7 }, "-=0.4")
+        .add(() => {
+          updateDesktopTextReveal();
+          startWhiteBufferAnimation();
+          startHandSwipeLoop();
+          startAutoPlayTimer();
+        }, "-=0.2");
+
+      let handTl = null;
+      let labelPulse = null;
+
+      function startHandSwipeLoop() {
+        if (handTl) handTl.kill();
+        handTl = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+        handTl
+          .set(handHint, { x: 0, opacity: 0, scale: 0.9 })
+          .to(handHint, { opacity: 1, scale: 1, duration: 0.25, ease: "power1.out" })
+          .to(handHint, { x: 95, duration: 1.1, ease: "power2.inOut" })
+          .to(handHint, { opacity: 0, scale: 0.92, duration: 0.22, ease: "power1.in" }, "-=0.15");
+      }
+
+      labelPulse = gsap.to(sliderLabel, {
+        opacity: 0.65,
+        duration: 1.2,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut"
+      });
+
+      // Auto-play fallback after 3s of inactivity (no audio)
+      function startAutoPlayTimer() {
+        autoPlayTimer = setTimeout(() => {
+          if (userInteracted || isCompleted) return;
+          if (handTl) handTl.kill();
+          if (labelPulse) labelPulse.kill();
+          gsap.to(handHint, { opacity: 0, duration: 0.2 });
+
+          // 1. White buffer chunk timeline kicks off and races ahead in chunks
+          if (bufferTween) bufferTween.kill();
+          if (dragBufferTween) dragBufferTween.kill();
+          
+          bufferTween = gsap.timeline({
+            onUpdate: updateWhiteBufferReveal
+          });
+          bufferTween
+            .to(bufferObj, { p: 0.60, duration: 0.28, ease: "power2.out" })
+            .to(bufferObj, { p: 0.85, duration: 0.30, ease: "power2.out" }, "+=0.18")
+            .to(bufferObj, { p: 1.00, duration: 0.25, ease: "power2.out" }, "+=0.18");
+
+          // 2. Ball / Scrubber glides smoothly behind the white buffer
+          const autoObj = { p: currentX / maxDrag };
+          autoPlayTween = gsap.to(autoObj, {
+            p: 1,
+            duration: 1.9,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              currentX = autoObj.p * maxDrag;
+              applyProgress(autoObj.p, true);
+            },
+            onComplete: () => {
+              finishTakeoverDesktop();
+            }
+          });
+        }, 3000);
+      }
+
+      window.addEventListener("resize", () => {
+        updateSliderBounds();
+        updateDesktopTextReveal();
+        updateWhiteBufferReveal();
+      });
+
+      function applyProgress(progress, smoothMotion = true) {
+        // 1. Ball Position (strictly locked within the active track end caps)
+        const ballPos = trackStartX + progress * travelSpan;
+        gsap.set(ball, { x: ballPos, xPercent: -88.33, yPercent: -50 });
+
+        // 2. Dragged blue bar fills up to the ball
+        const blueRevealRight = Math.max(0, trackWidth - ballPos);
+        blueWrap.style.clipPath = `inset(0 ${blueRevealRight}px 0 0)`;
+        blueWrap.style.webkitClipPath = `inset(0 ${blueRevealRight}px 0 0)`;
+
+        // 3. Dynamic Hybrid Buffer sync (when user manually drags)
+        if (isDragging) {
+          syncBufferWithDrag(progress);
+        }
+        updateWhiteBufferReveal();
+
+        // 4. Slider text fade
+        const labelOpacity = Math.max(0, 1 - (progress / 0.25));
+        gsap.set(sliderLabel, { opacity: labelOpacity });
+
+        // 5. First text normal fade out
+        const text1Opacity = Math.max(0, 1 - (progress / 0.18));
+        gsap.set(text1Wrapper, { opacity: text1Opacity });
+
+        // 6. Cyclist Road Glide & Text 2 Reveal Behind Cycle
+        const startLeft = 2;
+        const endLeft = 88;
+        const targetLeft = startLeft + progress * (endLeft - startLeft);
+        
+        gsap.to(cyclist, {
+          left: `${targetLeft}%`,
+          duration: smoothMotion ? 0.38 : 0.16,
+          ease: "power1.out",
+          overwrite: "auto",
+          onUpdate: updateDesktopTextReveal
+        });
+      }
+
+      function onPointerDown(e) {
+        if (isCompleted) return;
+        clearTimeout(autoPlayTimer);
+        if (autoPlayTween) autoPlayTween.kill();
+        if (bufferTween) bufferTween.kill();
+        playAudioOnInteraction();
+
+        isDragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        startClientX = clientX;
+        startProgressX = currentX;
+        
+        if (handTl) handTl.kill();
+        if (labelPulse) labelPulse.kill();
+        gsap.to(handHint, { opacity: 0, duration: 0.2 });
+
+        window.addEventListener("mousemove", onPointerMove);
+        window.addEventListener("touchmove", onPointerMove, { passive: false });
+        window.addEventListener("mouseup", onPointerUp);
+        window.addEventListener("touchend", onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging || isCompleted) return;
+        if (e.cancelable) e.preventDefault();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const deltaX = clientX - startClientX;
+        currentX = Math.max(0, Math.min(startProgressX + deltaX, maxDrag));
+        const progress = currentX / maxDrag;
+
+        applyProgress(progress, true);
+
+        if (progress >= 0.96) {
+          finishTakeoverDesktop();
+        }
+      }
+
+      function onPointerUp() {
+        if (!isDragging || isCompleted) return;
+        isDragging = false;
+
+        window.removeEventListener("mousemove", onPointerMove);
+        window.removeEventListener("touchmove", onPointerMove);
+        window.removeEventListener("mouseup", onPointerUp);
+        window.removeEventListener("touchend", onPointerUp);
+
+        const progress = currentX / maxDrag;
+
+        // If >= halfway (0.5), automatically complete forward
+        if (progress >= 0.5) {
+          const forwardObj = { p: progress };
+          gsap.to(forwardObj, {
+            p: 1,
+            duration: 0.55 * (1 - progress),
+            ease: "power2.out",
+            onUpdate: () => {
+              currentX = forwardObj.p * maxDrag;
+              applyProgress(forwardObj.p, true);
+            },
+            onComplete: () => {
+              finishTakeoverDesktop();
+            }
+          });
+        }
+      }
+
+      sliderContainer.addEventListener("mousedown", onPointerDown);
+      sliderContainer.addEventListener("touchstart", onPointerDown, { passive: false });
+
+      function finishTakeoverDesktop() {
+        if (isCompleted) return;
+        isCompleted = true;
+        isDragging = false;
+        clearTimeout(autoPlayTimer);
+        if (autoPlayTween) autoPlayTween.kill();
+        if (bufferTween) bufferTween.kill();
+        if (dragBufferTween) dragBufferTween.kill();
+        bufferObj.p = 1.0;
+
+        applyProgress(1, true);
+
+        if (handTl) handTl.kill();
+        if (labelPulse) labelPulse.kill();
+        gsap.set([sliderLabel, handHint, text1Wrapper], { display: "none", opacity: 0 });
+
+        text2.style.webkitMaskImage = "none";
+        text2.style.maskImage = "none";
+        text2.style.clipPath = "none";
+        text2.style.webkitClipPath = "none";
+        whiteWrap.style.clipPath = "none";
+        whiteWrap.style.webkitClipPath = "none";
+        blueWrap.style.clipPath = "none";
+        blueWrap.style.webkitClipPath = "none";
+
+        const finishTl = gsap.timeline();
+        finishTl
+          .to([trackBorder, whiteWrap, blueWrap, ball], {
+            opacity: 0,
+            scale: 0.8,
+            duration: 0.4,
+            ease: "power2.in"
+          })
+          .to(ctaBtn, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            ease: "back.out(1.6)"
+          }, "-=0.1")
+          .to(ctaBtn, {
+            scale: 1.06,
+            duration: 0.8,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut"
+          });
+      }
+    }
+
+    /* ==========================================================
+       MOBILE ANIMATION CONTROLLER
+       ========================================================== */
+    function setupMobileAnimation() {
+      const bg = document.getElementById("mobBg");
+      const text1Wrapper = document.getElementById("mobText1Wrapper");
+      const text2Wrapper = document.getElementById("mobText2Wrapper");
+      const text1 = document.getElementById("mobText1"); // Initial teaser text
+      const text2 = document.getElementById("mobText2"); // Punchline text
+      const cyclist = document.getElementById("mobCyclist");
+      const sliderContainer = document.getElementById("mobSliderContainer");
+      const trackBorder = document.getElementById("mobTrackBorder");
+      const whiteWrap = document.getElementById("mobTrackWhiteWrap");
+      const blueWrap = document.getElementById("mobTrackBlueWrap");
+      const sliderLabel = document.getElementById("mobSliderLabel");
+      const ball = document.getElementById("mobSliderBall");
+      const handHint = document.getElementById("mobHandHint");
+      const ctaBtn = document.getElementById("mobCtaBtn");
+
+      let autoPlayTimerMob = null;
+      let autoPlayTweenMob = null;
+      let bufferTweenMob = null;
+      let dragBufferTweenMob = null;
+      const bufferObjMob = { p: 0 };
+      const bufferStepsMob = [0.30, 0.60, 0.85, 1.0];
+
+      let isDragging = false;
+      let startClientX = 0;
+      let startProgressX = 0;
+      let currentX = 0;
+      let trackWidth = 0;
+      let trackStartX = 0;
+      let trackEndX = 0;
+      let travelSpan = 0;
+      let maxDrag = 0;
+
+      function updateSliderBounds() {
+        trackWidth = sliderContainer.offsetWidth;
+        trackStartX = trackWidth * (24 / 1002);
+        trackEndX = trackWidth * (978 / 1002);
+        travelSpan = trackEndX - trackStartX;
+        maxDrag = travelSpan;
+      }
+      updateSliderBounds();
+
+      // Initial GSAP setup
+      gsap.set([bg, text1Wrapper, text1, text2Wrapper, text2, cyclist, trackBorder, whiteWrap, blueWrap, sliderLabel, ball, handHint], { visibility: "visible" });
+      gsap.set(ball, { xPercent: -88.33, yPercent: -50, x: trackStartX });
+      gsap.set(handHint, { opacity: 0, x: 0, scale: 0.9 });
+      gsap.set(text1Wrapper, { opacity: 1 });
+      gsap.set(text2, { opacity: 1 });
+      gsap.set(ctaBtn, { visibility: "visible", opacity: 0, scale: 0 });
+
+      // Initial text2 mask state (hidden before cyclist passes)
+      const initialMaskMob = "linear-gradient(to right, transparent 0%, transparent 100%)";
+      text2.style.webkitMaskImage = initialMaskMob;
+      text2.style.maskImage = initialMaskMob;
+      text2.style.clipPath = "none";
+      text2.style.webkitClipPath = "none";
+      whiteWrap.style.clipPath = "inset(0 100% 0 0)";
+      whiteWrap.style.webkitClipPath = "inset(0 100% 0 0)";
+      blueWrap.style.clipPath = "inset(0 100% 0 0)";
+      blueWrap.style.webkitClipPath = "inset(0 100% 0 0)";
+
+      function updateWhiteBufferRevealMobile() {
+        const currentDragRatio = maxDrag ? (currentX / maxDrag) : 0;
+        const effectiveBuffer = Math.min(1, Math.max(bufferObjMob.p, currentDragRatio));
+        const whiteRevealWidth = trackStartX + effectiveBuffer * travelSpan;
+        const whiteRevealRight = Math.max(0, trackWidth - whiteRevealWidth);
+        whiteWrap.style.clipPath = `inset(0 ${whiteRevealRight}px 0 0)`;
+        whiteWrap.style.webkitClipPath = `inset(0 ${whiteRevealRight}px 0 0)`;
+      }
+
+      function startWhiteBufferAnimationMobile() {
+        if (bufferTweenMob) bufferTweenMob.kill();
+        bufferObjMob.p = 0;
+        updateWhiteBufferRevealMobile();
+
+        // Only buffer initial 30% teaser on entrance so user experiences chunk loading when interacting
+        bufferTweenMob = gsap.to(bufferObjMob, {
+          p: 0.30,
+          duration: 0.45,
+          ease: "power2.out",
+          onUpdate: updateWhiteBufferRevealMobile
+        });
+      }
+
+      function syncBufferWithDragMobile(progress) {
+        if (bufferObjMob.p >= 1.0) return;
+
+        // Snaps buffer chunks ahead of the drag cursor (+18% to +25% ahead)
+        const lead = progress + 0.18;
+        let target = bufferObjMob.p;
+        for (const s of bufferStepsMob) {
+          if (s >= lead) {
+            target = Math.max(target, s);
+            break;
+          }
+        }
+        if (lead > 0.85) target = 1.0;
+
+        if (target > bufferObjMob.p) {
+          if (bufferTweenMob) bufferTweenMob.kill(); // Kill idle timeline
+          if (dragBufferTweenMob) dragBufferTweenMob.kill();
+          dragBufferTweenMob = gsap.to(bufferObjMob, {
+            p: target,
+            duration: 0.24,
+            ease: "power2.out",
+            onUpdate: updateWhiteBufferRevealMobile
+          });
+        }
+      }
+
+      function updateMobileTextReveal() {
+        if (isCompleted) {
+          text2.style.webkitMaskImage = "none";
+          text2.style.maskImage = "none";
+          return;
+        }
+        const text2Rect = text2Wrapper.getBoundingClientRect();
+        const cyclistRect = cyclist.getBoundingClientRect();
+        if (!text2Rect.width) return;
+
+        const textWidth = text2Rect.width;
+        const cyclistCutX = cyclistRect.left + cyclistRect.width * 0.42;
+        const currentCutPx = cyclistCutX - text2Rect.left;
+        const featherPx = 36;
+        const startFadePx = currentCutPx - featherPx;
+
+        if (currentCutPx <= 0) {
+          const emptyMask = "linear-gradient(to right, transparent 0%, transparent 100%)";
+          text2.style.webkitMaskImage = emptyMask;
+          text2.style.maskImage = emptyMask;
+        } else if (startFadePx >= textWidth) {
+          // Fully revealed naturally via solid mask (seamless with zero pop/cut)
+          const fullMask = "linear-gradient(to right, #000 0%, #000 100%)";
+          text2.style.webkitMaskImage = fullMask;
+          text2.style.maskImage = fullMask;
+        } else {
+          // Continuous feathered gradient dissolve trailing behind cyclist
+          const startPx = Math.max(0, startFadePx);
+          const endPx = Math.min(textWidth + featherPx, currentCutPx);
+          const maskVal = `linear-gradient(to right, #000 0px, #000 ${startPx.toFixed(1)}px, rgba(0,0,0,0) ${endPx.toFixed(1)}px, rgba(0,0,0,0) 100%)`;
+          text2.style.webkitMaskImage = maskVal;
+          text2.style.maskImage = maskVal;
+        }
+      }
+
+      // Entrance Timeline
+      const introTl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+      introTl
+        .from(bg, { opacity: 0, duration: 0.8 })
+        .from(text1Wrapper, { opacity: 0, y: -20, scale: 0.92, duration: 0.8, ease: "back.out(1.4)" }, "-=0.4")
+        .from(cyclist, { opacity: 0, x: -60, duration: 0.9, ease: "power2.out", onUpdate: updateMobileTextReveal }, "-=0.5")
+        .from([trackBorder, whiteWrap, blueWrap, sliderLabel, ball], { opacity: 0, y: 25, stagger: 0.08, duration: 0.6 }, "-=0.4")
+        .add(() => {
+          updateMobileTextReveal();
+          startWhiteBufferAnimationMobile();
+          startHandSwipeLoopMobile();
+          startAutoPlayTimerMobile();
+        }, "-=0.2");
+
+      let handTlMob = null;
+      let labelPulseMob = null;
+
+      function startHandSwipeLoopMobile() {
+        if (handTlMob) handTlMob.kill();
+        handTlMob = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+        handTlMob
+          .set(handHint, { x: 0, opacity: 0, scale: 0.9 })
+          .to(handHint, { opacity: 1, scale: 1, duration: 0.25, ease: "power1.out" })
+          .to(handHint, { x: 75, duration: 1.05, ease: "power2.inOut" })
+          .to(handHint, { opacity: 0, scale: 0.92, duration: 0.22, ease: "power1.in" }, "-=0.15");
+      }
+
+      labelPulseMob = gsap.to(sliderLabel, {
+        opacity: 0.65,
+        duration: 1.1,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut"
+      });
+
+      // Auto-play fallback after 3s of inactivity (no audio)
+      function startAutoPlayTimerMobile() {
+        autoPlayTimerMob = setTimeout(() => {
+          if (userInteracted || isCompleted) return;
+          if (handTlMob) handTlMob.kill();
+          if (labelPulseMob) labelPulseMob.kill();
+          gsap.to(handHint, { opacity: 0, duration: 0.2 });
+
+          // 1. White buffer chunk timeline kicks off and races ahead in chunks
+          if (bufferTweenMob) bufferTweenMob.kill();
+          if (dragBufferTweenMob) dragBufferTweenMob.kill();
+          
+          bufferTweenMob = gsap.timeline({
+            onUpdate: updateWhiteBufferRevealMobile
+          });
+          bufferTweenMob
+            .to(bufferObjMob, { p: 0.60, duration: 0.28, ease: "power2.out" })
+            .to(bufferObjMob, { p: 0.85, duration: 0.30, ease: "power2.out" }, "+=0.18")
+            .to(bufferObjMob, { p: 1.00, duration: 0.25, ease: "power2.out" }, "+=0.18");
+
+          // 2. Ball / Scrubber glides smoothly behind the white buffer
+          const autoObj = { p: currentX / maxDrag };
+          autoPlayTweenMob = gsap.to(autoObj, {
+            p: 1,
+            duration: 1.9,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              currentX = autoObj.p * maxDrag;
+              applyProgress(autoObj.p, true);
+            },
+            onComplete: () => {
+              finishTakeoverMobile();
+            }
+          });
+        }, 3000);
+      }
+
+      window.addEventListener("resize", () => {
+        updateSliderBounds();
+        updateMobileTextReveal();
+        updateWhiteBufferRevealMobile();
+      });
+
+      function applyProgress(progress, smoothMotion = true) {
+        // 1. Ball Position (strictly locked within the active track end caps)
+        const ballPos = trackStartX + progress * travelSpan;
+        gsap.set(ball, { x: ballPos, xPercent: -88.33, yPercent: -50 });
+
+        // 2. Dragged blue bar fills up to the ball
+        const blueRevealRight = Math.max(0, trackWidth - ballPos);
+        blueWrap.style.clipPath = `inset(0 ${blueRevealRight}px 0 0)`;
+        blueWrap.style.webkitClipPath = `inset(0 ${blueRevealRight}px 0 0)`;
+
+        // 3. Dynamic Hybrid Buffer sync (when user manually drags)
+        if (isDragging) {
+          syncBufferWithDragMobile(progress);
+        }
+        updateWhiteBufferRevealMobile();
+
+        // 4. Slider text fade
+        const labelOpacity = Math.max(0, 1 - (progress / 0.25));
+        gsap.set(sliderLabel, { opacity: labelOpacity });
+
+        // 5. First text normal fade out
+        const text1Opacity = Math.max(0, 1 - (progress / 0.18));
+        gsap.set(text1Wrapper, { opacity: text1Opacity });
+
+        // 6. Mobile Cyclist Glide & Text 2 Reveal Behind Cycle
+        const startLeft = 2;
+        const endLeft = 88;
+        const targetLeft = startLeft + progress * (endLeft - startLeft);
+        
+        gsap.to(cyclist, {
+          left: `${targetLeft}%`,
+          duration: smoothMotion ? 0.38 : 0.16,
+          ease: "power1.out",
+          overwrite: "auto",
+          onUpdate: updateMobileTextReveal
+        });
+      }
+
+      function onPointerDown(e) {
+        if (isCompleted) return;
+        clearTimeout(autoPlayTimerMob);
+        if (autoPlayTweenMob) autoPlayTweenMob.kill();
+        if (bufferTweenMob) bufferTweenMob.kill();
+        playAudioOnInteraction();
+
+        isDragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        startClientX = clientX;
+        startProgressX = currentX;
+
+        if (handTlMob) handTlMob.kill();
+        if (labelPulseMob) labelPulseMob.kill();
+        gsap.to(handHint, { opacity: 0, duration: 0.2 });
+
+        window.addEventListener("mousemove", onPointerMove);
+        window.addEventListener("touchmove", onPointerMove, { passive: false });
+        window.addEventListener("mouseup", onPointerUp);
+        window.addEventListener("touchend", onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging || isCompleted) return;
+        if (e.cancelable) e.preventDefault();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const deltaX = clientX - startClientX;
+        currentX = Math.max(0, Math.min(startProgressX + deltaX, maxDrag));
+        const progress = currentX / maxDrag;
+
+        applyProgress(progress, true);
+
+        if (progress >= 0.96) {
+          finishTakeoverMobile();
+        }
+      }
+
+      function onPointerUp() {
+        if (!isDragging || isCompleted) return;
+        isDragging = false;
+
+        window.removeEventListener("mousemove", onPointerMove);
+        window.removeEventListener("touchmove", onPointerMove);
+        window.removeEventListener("mouseup", onPointerUp);
+        window.removeEventListener("touchend", onPointerUp);
+
+        const progress = currentX / maxDrag;
+
+        // If >= halfway (0.5), automatically complete forward
+        if (progress >= 0.5) {
+          const forwardObj = { p: progress };
+          gsap.to(forwardObj, {
+            p: 1,
+            duration: 0.55 * (1 - progress),
+            ease: "power2.out",
+            onUpdate: () => {
+              currentX = forwardObj.p * maxDrag;
+              applyProgress(forwardObj.p, true);
+            },
+            onComplete: () => {
+              finishTakeoverMobile();
+            }
+          });
+        }
+      }
+
+      sliderContainer.addEventListener("mousedown", onPointerDown);
+      sliderContainer.addEventListener("touchstart", onPointerDown, { passive: false });
+
+      function finishTakeoverMobile() {
+        if (isCompleted) return;
+        isCompleted = true;
+        isDragging = false;
+        clearTimeout(autoPlayTimerMob);
+        if (autoPlayTweenMob) autoPlayTweenMob.kill();
+        if (bufferTweenMob) bufferTweenMob.kill();
+        if (dragBufferTweenMob) dragBufferTweenMob.kill();
+        bufferObjMob.p = 1.0;
+
+        applyProgress(1, true);
+
+        if (handTlMob) handTlMob.kill();
+        if (labelPulseMob) labelPulseMob.kill();
+        gsap.set([sliderLabel, handHint, text1Wrapper], { display: "none", opacity: 0 });
+
+        text2.style.webkitMaskImage = "none";
+        text2.style.maskImage = "none";
+        text2.style.clipPath = "none";
+        text2.style.webkitClipPath = "none";
+        whiteWrap.style.clipPath = "none";
+        whiteWrap.style.webkitClipPath = "none";
+        blueWrap.style.clipPath = "none";
+        blueWrap.style.webkitClipPath = "none";
+
+        const finishTl = gsap.timeline();
+        finishTl
+          .to([trackBorder, whiteWrap, blueWrap, ball], {
+            opacity: 0,
+            scale: 0.8,
+            duration: 0.4,
+            ease: "power2.in"
+          })
+          .to(ctaBtn, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            ease: "back.out(1.6)"
+          }, "-=0.1")
+          .to(ctaBtn, {
+            scale: 1.06,
+            duration: 0.8,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut"
+          });
+      }
+    }
+  </script>
+</body>
+</html>
