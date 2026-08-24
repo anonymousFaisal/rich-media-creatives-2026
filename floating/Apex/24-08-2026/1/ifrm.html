@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apex - Newspaper Glide Experience</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px; /* Minimal, subtle outer padding maximizing screen size */
+      }
+
+      /* 3D Mobile Device Container */
+      .phone-wrapper {
+        position: relative;
+        width: 290px;
+        height: 590px;
+        transform: translateX(330px); /* Initial state for slide-in reveal */
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Outer Phone Chassis with Metallic Chamfers & Side Buttons */
+      .phone-chassis {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 32px;
+        background: linear-gradient(145deg, #2c2d30 0%, #151618 50%, #0d0e10 100%);
+        padding: 5px;
+        box-shadow: 
+          0 10px 24px rgba(0, 0, 0, 0.4),
+          0 3px 8px rgba(0, 0, 0, 0.25),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+          inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      }
+
+      /* Physical Hardware Side Buttons */
+      .phone-btn-power {
+        position: absolute;
+        right: -3px;
+        top: 110px;
+        width: 3px;
+        height: 46px;
+        background: linear-gradient(to right, #1e1f22, #3a3b40);
+        border-radius: 0 2px 2px 0;
+      }
+
+      .phone-btn-vol-up {
+        position: absolute;
+        left: -3px;
+        top: 95px;
+        width: 3px;
+        height: 36px;
+        background: linear-gradient(to left, #1e1f22, #3a3b40);
+        border-radius: 2px 0 0 2px;
+      }
+
+      .phone-btn-vol-down {
+        position: absolute;
+        left: -3px;
+        top: 142px;
+        width: 3px;
+        height: 36px;
+        background: linear-gradient(to left, #1e1f22, #3a3b40);
+        border-radius: 2px 0 0 2px;
+      }
+
+      /* Inner Display Screen with Real Bezel */
+      .screen-viewport {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 27px;
+        background: #000;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.9);
+        touch-action: none;
+        cursor: default;
+      }
+
+      /* Top Mobile Status Bar */
+      .status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 24px;
+        z-index: 55;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        pointer-events: none;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #1a1a1a;
+      }
+
+      .status-time {
+        letter-spacing: -0.2px;
+      }
+
+      .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 8.5px;
+      }
+
+      /* Dynamic Island Pill */
+      .dynamic-island {
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 56px;
+        height: 12px;
+        background: #000000;
+        border-radius: 12px;
+        z-index: 60;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 7px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+
+      .island-camera-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #0b1d30;
+        border: 0.5px solid rgba(255, 255, 255, 0.15);
+      }
+
+      /* Bottom Home Bar Pill */
+      .home-bar {
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 72px;
+        height: 3px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 2px;
+        z-index: 55;
+        pointer-events: none;
+      }
+
+      /* Subtle Screen Glass Reflection Glare */
+      .screen-glare {
+        position: absolute;
+        top: -20%;
+        left: -40%;
+        width: 80%;
+        height: 140%;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(255, 255, 255, 0.03) 40%,
+          transparent 60%
+        );
+        transform: rotate(15deg);
+        pointer-events: none;
+        z-index: 45;
+      }
+
+      /* Interactive Grab Zone at Top-Right Corner & Edge */
+      .page-grab-zone {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 140px;
+        height: 220px;
+        z-index: 35;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .page-grab-zone:active {
+        cursor: grabbing;
+      }
+
+      /* Base Newspaper & KV Layers */
+      .page-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        will-change: clip-path;
+      }
+
+      .layer-kv {
+        z-index: 1;
+        background-image: url("./KV.png");
+      }
+
+      .layer-news-4 {
+        z-index: 4;
+        background-image: url("./news_4.png");
+      }
+
+      .layer-news-3 {
+        z-index: 5;
+        background-image: url("./news_3.png");
+      }
+
+      .layer-news-2 {
+        z-index: 6;
+        background-image: url("./news_2.png");
+      }
+
+      .layer-news-1 {
+        z-index: 7;
+        background-image: url("./news_1.png");
+      }
+
+      /* Physical Spine Shadow on Left Edge */
+      .spine-fold-line {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 16px;
+        background: linear-gradient(to right, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.06) 40%, transparent 100%);
+        z-index: 22;
+        pointer-events: none;
+      }
+
+      /* Animated Hand Guide */
+      .hand-drag-hint {
+        position: absolute;
+        top: 36px;
+        right: 28px;
+        z-index: 36;
+        pointer-events: none;
+        color: #ffffff;
+        font-size: 24px;
+        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.75));
+        animation: swipeGesture 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes swipeGesture {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.95;
+        }
+        70% {
+          transform: translate(-42px, 55px) rotate(-18deg);
+          opacity: 0.95;
+        }
+        100% {
+          transform: translate(-60px, 75px) rotate(-24deg);
+          opacity: 0;
+        }
+      }
+
+      /* SVG Curl Flap & Shadows */
+      .peel-svg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      /* Final KV Interactive Overlay */
+      .kv-interactive-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 15;
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 18px 14px 24px 14px;
+        opacity: 0;
+        visibility: hidden;
+        background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.75) 100%);
+        transition: opacity 0.4s ease;
+      }
+
+      .kv-sheen-sweep {
+        position: absolute;
+        top: -60%;
+        left: -120%;
+        width: 80%;
+        height: 220%;
+        background: linear-gradient(
+          60deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        transform: rotate(25deg);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .kv-cta-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: relative;
+        z-index: 5;
+      }
+
+      .kv-cta-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: 100%;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #b8001f 0%, #e63946 50%, #ff5964 100%);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 30px;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(230, 57, 70, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2);
+        transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        text-decoration: none;
+      }
+
+      .kv-cta-btn:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 12px 28px rgba(230, 57, 70, 0.65);
+        background: linear-gradient(135deg, #cf0025 0%, #ff3b4a 50%, #ff6b75 100%);
+      }
+
+      .kv-cta-btn:active {
+        transform: translateY(1px);
+      }
+
+      .kv-cta-btn i {
+        transition: transform 0.25s ease;
+      }
+
+      .kv-cta-btn:hover i {
+        transform: translateX(4px);
+      }
+
+      .kv-click-link {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 3D Mobile Phone Chassis Device Container -->
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <div class="phone-chassis">
+        <!-- Inner Display Screen -->
+        <div class="screen-viewport" id="screenViewport">
+          <!-- Top Status Bar -->
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <i class="fa-solid fa-signal"></i>
+              <i class="fa-solid fa-wifi"></i>
+              <i class="fa-solid fa-battery-full"></i>
+            </div>
+          </div>
+
+          <!-- Dynamic Island Notch -->
+          <div class="dynamic-island">
+            <div class="island-camera-dot"></div>
+          </div>
+
+          <!-- Glass Reflection Glare -->
+          <div class="screen-glare"></div>
+
+          <!-- Bottom Home Indicator -->
+          <div class="home-bar"></div>
+
+          <!-- Interactive Grab Zone (Top-right corner) -->
+          <div class="page-grab-zone" id="pageGrabZone"></div>
+
+          <!-- Spine Fold Shadow on the Left -->
+          <div class="spine-fold-line"></div>
+
+          <!-- Animated Hand Swipe Hint -->
+          <div class="hand-drag-hint" id="handHint">
+            <i class="fa-solid fa-hand-pointer"></i>
+          </div>
+
+          <!-- NEWSPAPER & KV LAYERS -->
+          <div class="page-layer layer-kv" id="layerKv"></div>
+          <div class="page-layer layer-news-4" id="layerNews4"></div>
+          <div class="page-layer layer-news-3" id="layerNews3"></div>
+          <div class="page-layer layer-news-2" id="layerNews2"></div>
+          <div class="page-layer layer-news-1" id="layerNews1"></div>
+
+          <!-- FINAL APEX KV INTERACTIVE OVERLAY -->
+          <div class="kv-interactive-overlay" id="kvOverlay">
+            <a href="https://apexfootwearltd.com" target="_blank" class="kv-click-link" aria-label="Visit Apex"></a>
+            <div class="kv-sheen-sweep" id="kvSheen"></div>
+            <div class="kv-cta-container">
+              <a href="https://apexfootwearltd.com" target="_blank" class="kv-cta-btn" id="kvCtaBtn">
+                <span>Explore Apex Collection</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- PEEL / PAGE TURN SVG OVERLAY & CURL FLAP -->
+          <svg class="peel-svg-layer" id="peelSvg" viewBox="0 0 280 580">
+            <defs>
+              <filter id="curlDropShadow" x="-50%" y="-50%" width="200%" height="200%">
+                <feDropShadow
+                  dx="-4"
+                  dy="5"
+                  stdDeviation="6"
+                  flood-color="#1a140b"
+                  flood-opacity="0.4"
+                />
+              </filter>
+
+              <linearGradient id="newsPaperBackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#faf5ea" />
+                <stop offset="30%" stop-color="#eee6d3" />
+                <stop offset="70%" stop-color="#dfd5be" />
+                <stop offset="100%" stop-color="#c8bea6" />
+              </linearGradient>
+
+              <linearGradient id="foldHighlightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+                <stop offset="50%" stop-color="rgba(255,255,255,0.7)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </linearGradient>
+            </defs>
+
+            <path id="curlFlap" fill="url(#newsPaperBackGrad)" filter="url(#curlDropShadow)" />
+            <path
+              id="foldCreaseLine"
+              stroke="url(#foldHighlightGrad)"
+              stroke-width="1.8"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- GSAP NEWSPAPER PAGE TURN ENGINE -->
+    <script>
+      (function () {
+        const phoneWrapper = document.getElementById("phoneWrapper");
+        const screenViewport = document.getElementById("screenViewport");
+        const W = 280;
+        const H = 580;
+
+        // Rectangle polygon of the display screen
+        const rectPoly = [
+          { x: 0, y: 0 },
+          { x: W, y: 0 },
+          { x: W, y: H },
+          { x: 0, y: H },
+        ];
+
+        // Active pages in order
+        const pages = [
+          document.getElementById("layerNews1"),
+          document.getElementById("layerNews2"),
+          document.getElementById("layerNews3"),
+          document.getElementById("layerNews4"),
+        ];
+
+        const pageGrabZone = document.getElementById("pageGrabZone");
+        const peelSvg = document.getElementById("peelSvg");
+        const curlFlap = document.getElementById("curlFlap");
+        const foldCreaseLine = document.getElementById("foldCreaseLine");
+        const handHint = document.getElementById("handHint");
+        const kvOverlay = document.getElementById("kvOverlay");
+        const kvSheen = document.getElementById("kvSheen");
+        const kvCtaBtn = document.getElementById("kvCtaBtn");
+
+        // Anchor at top-right corner of the display
+        const corner0 = { x: W, y: 0 };
+        const teaserPos = { x: W - 44, y: 46 };
+        const cornerPos = { x: teaserPos.x, y: teaserPos.y };
+
+        let currentPageIdx = 0;
+        let isPeeled = false;
+        let isDragging = false;
+        let autoPlayTimer = null;
+        let idlePulseTween = null;
+
+        let grabOffsetX = 0;
+        let grabOffsetY = 0;
+        let lastClientX = 0;
+        let lastClientY = 0;
+        let velocityX = 0;
+        let velocityY = 0;
+        let lastTime = 0;
+
+        // Sutherland-Hodgman Polygon Clipper
+        function clipPolygon(poly, M, dir, keepPositive) {
+          const out = [];
+          for (let i = 0; i < poly.length; i++) {
+            const p1 = poly[i];
+            const p2 = poly[(i + 1) % poly.length];
+            const f1 = (p1.x - M.x) * dir.x + (p1.y - M.y) * dir.y;
+            const f2 = (p2.x - M.x) * dir.x + (p2.y - M.y) * dir.y;
+
+            if (keepPositive ? f1 >= 0 : f1 <= 0) out.push(p1);
+            if ((f1 > 0 && f2 < 0) || (f1 < 0 && f2 > 0)) {
+              const t = f1 / (f1 - f2);
+              out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+            }
+          }
+          return out;
+        }
+
+        // Geometric reflection across fold line M
+        function reflectPoint(p, M, dir, len) {
+          const dist = ((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / len;
+          return {
+            x: p.x - 2 * dist * (dir.x / len),
+            y: p.y - 2 * dist * (dir.y / len),
+          };
+        }
+
+        // Render page turn with left spine permanently intact
+        function renderPeel(cx, cy) {
+          if (currentPageIdx >= pages.length) return;
+          const activePage = pages[currentPageIdx];
+          if (!activePage) return;
+
+          const dx = cx - corner0.x;
+          const dy = cy - corner0.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 3) {
+            activePage.style.clipPath = "none";
+            curlFlap.setAttribute("d", "");
+            foldCreaseLine.setAttribute("d", "");
+            return;
+          }
+
+          const M = { x: (corner0.x + cx) / 2, y: (corner0.y + cy) / 2 };
+          const dir = { x: dx, y: dy };
+
+          // Unpeeled portion: Remains attached to left spine (x=0)
+          const unpeeledPoly = clipPolygon(rectPoly, M, dir, true);
+          if (unpeeledPoly.length >= 3) {
+            activePage.style.clipPath =
+              "polygon(" +
+              unpeeledPoly.map((p) => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`).join(", ") +
+              ")";
+          } else {
+            activePage.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+          }
+
+          // Peeled / Turned flap: Curled over to the left side
+          const peeledPoly = clipPolygon(rectPoly, M, dir, false);
+          if (peeledPoly.length >= 3) {
+            const flapPoly = peeledPoly.map((p) => reflectPoint(p, M, dir, dist));
+            let flapD = `M ${flapPoly[0].x.toFixed(1)} ${flapPoly[0].y.toFixed(1)}`;
+            for (let i = 1; i < flapPoly.length; i++) {
+              flapD += ` L ${flapPoly[i].x.toFixed(1)} ${flapPoly[i].y.toFixed(1)}`;
+            }
+            flapD += " Z";
+            curlFlap.setAttribute("d", flapD);
+
+            const foldIntersections = [];
+            for (let i = 0; i < peeledPoly.length; i++) {
+              const p = peeledPoly[i];
+              const f = Math.abs((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / dist;
+              if (f < 1.2) foldIntersections.push(p);
+            }
+
+            if (foldIntersections.length >= 2) {
+              const p1 = foldIntersections[0];
+              const p2 = foldIntersections[foldIntersections.length - 1];
+
+              foldCreaseLine.setAttribute(
+                "d",
+                `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+              );
+            }
+          } else {
+            curlFlap.setAttribute("d", "");
+            foldCreaseLine.setAttribute("d", "");
+          }
+        }
+
+        function clearPeelOverlay() {
+          curlFlap.setAttribute("d", "");
+          foldCreaseLine.setAttribute("d", "");
+        }
+
+        // Gentle breathing dog-ear corner animation
+        function startIdlePulse() {
+          if (idlePulseTween) idlePulseTween.kill();
+          cornerPos.x = teaserPos.x;
+          cornerPos.y = teaserPos.y;
+
+          idlePulseTween = gsap.to(cornerPos, {
+            x: W - 54,
+            y: 56,
+            duration: 1.2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+          });
+        }
+
+        function stopIdlePulse() {
+          if (idlePulseTween) {
+            idlePulseTween.kill();
+            idlePulseTween = null;
+          }
+        }
+
+        // 2-Second Autoplay per page
+        function startPageTimer() {
+          if (currentPageIdx >= pages.length) return;
+          cancelPageTimer();
+
+          autoPlayTimer = setTimeout(() => {
+            finishPageTurn(0.95);
+          }, 2000);
+        }
+
+        function cancelPageTimer() {
+          if (autoPlayTimer) {
+            clearTimeout(autoPlayTimer);
+            autoPlayTimer = null;
+          }
+        }
+
+        // Complete the page turn smoothly across the entire screen
+        function finishPageTurn(velocityDuration) {
+          if (isPeeled || currentPageIdx >= pages.length) return;
+          isPeeled = true;
+
+          stopIdlePulse();
+          cancelPageTimer();
+
+          if (handHint) gsap.to(handHint, { opacity: 0, duration: 0.2 });
+
+          const duration = velocityDuration || 0.95;
+          const turningPage = pages[currentPageIdx];
+
+          // Sweeps smoothly across past left spine
+          gsap.to(cornerPos, {
+            x: -380,
+            y: 0,
+            duration: duration,
+            ease: "power2.inOut",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+            onComplete: () => {
+              if (turningPage) {
+                turningPage.style.display = "none";
+              }
+              clearPeelOverlay();
+
+              currentPageIdx++;
+              isPeeled = false;
+
+              if (currentPageIdx < pages.length) {
+                // Prepare next page
+                cornerPos.x = teaserPos.x;
+                cornerPos.y = teaserPos.y;
+
+                if (handHint) gsap.to(handHint, { opacity: 0.95, duration: 0.3 });
+
+                startIdlePulse();
+                startPageTimer();
+              } else {
+                // All 4 pages turned -> Reveal KV
+                triggerFinalKvReveal();
+              }
+            },
+          });
+        }
+
+        // Final Apex KV Reveal
+        function triggerFinalKvReveal() {
+          isPeeled = false;
+          pageGrabZone.style.display = "none";
+          peelSvg.style.display = "none";
+          if (handHint) handHint.style.display = "none";
+
+          // Reveal KV interactive overlay
+          kvOverlay.style.visibility = "visible";
+          kvOverlay.style.opacity = "1";
+
+          const tl = gsap.timeline();
+          tl.fromTo(
+            kvCtaBtn,
+            { y: 30, opacity: 0, scale: 0.9 },
+            { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.8)" },
+            0.15
+          ).fromTo(
+            kvSheen,
+            { left: "-120%" },
+            { left: "220%", duration: 1.5, ease: "power2.inOut" },
+            0.3
+          );
+
+          gsap.to(kvCtaBtn, {
+            boxShadow: "0 12px 32px rgba(230, 57, 70, 0.75)",
+            repeat: -1,
+            yoyo: true,
+            duration: 1.3,
+            ease: "sine.inOut",
+            delay: 1.5,
+          });
+        }
+
+        // Pointer / Touch Dragging mapped to screen viewport
+        function getScreenPos(e) {
+          const rect = screenViewport.getBoundingClientRect();
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function onPointerStart(e) {
+          if (isPeeled || currentPageIdx >= pages.length) return;
+
+          const pos = getScreenPos(e);
+
+          const dx = pos.x - cornerPos.x;
+          const dy = pos.y - cornerPos.y;
+          const distToCorner = Math.sqrt(dx * dx + dy * dy);
+
+          const isNearCorner = distToCorner < 120;
+          const isTopRightZone = pos.x > 130 && pos.y < 230;
+
+          if (!isNearCorner && !isTopRightZone) {
+            return;
+          }
+
+          try {
+            screenViewport.setPointerCapture(e.pointerId);
+          } catch (err) {}
+
+          isDragging = true;
+          stopIdlePulse();
+          cancelPageTimer();
+          if (handHint) gsap.to(handHint, { opacity: 0, duration: 0.15 });
+
+          lastClientX = pos.x;
+          lastClientY = pos.y;
+          lastTime = Date.now();
+
+          grabOffsetX = cornerPos.x - pos.x;
+          grabOffsetY = cornerPos.y - pos.y;
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging || isPeeled || currentPageIdx >= pages.length) return;
+          const pos = getScreenPos(e);
+
+          const now = Date.now();
+          const dt = now - lastTime || 16;
+          velocityX = (pos.x - lastClientX) / dt;
+          velocityY = (pos.y - lastClientY) / dt;
+          lastClientX = pos.x;
+          lastClientY = pos.y;
+          lastTime = now;
+
+          cornerPos.x = pos.x + grabOffsetX;
+          cornerPos.y = pos.y + grabOffsetY;
+          renderPeel(cornerPos.x, cornerPos.y);
+        }
+
+        function onPointerEnd(e) {
+          if (!isDragging || isPeeled || currentPageIdx >= pages.length) return;
+          isDragging = false;
+          try {
+            screenViewport.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+
+          const dx = cornerPos.x - corner0.x;
+          const dy = cornerPos.y - corner0.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          const isFlingLeft = velocityX < -0.45;
+          const isFar = dist > 130 || cornerPos.x < 140;
+
+          if (isFar || isFlingLeft) {
+            finishPageTurn(0.8);
+          } else {
+            // Spring back & resume timer
+            gsap.to(cornerPos, {
+              x: teaserPos.x,
+              y: teaserPos.y,
+              duration: 0.45,
+              ease: "back.out(1.4)",
+              onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+              onComplete: () => {
+                if (handHint) gsap.to(handHint, { opacity: 0.95, duration: 0.25 });
+                startIdlePulse();
+                startPageTimer();
+              },
+            });
+          }
+        }
+
+        screenViewport.addEventListener("pointerdown", onPointerStart);
+        screenViewport.addEventListener("pointermove", onPointerMove);
+        screenViewport.addEventListener("pointerup", onPointerEnd);
+        screenViewport.addEventListener("pointercancel", onPointerEnd);
+
+        // Entrance Reveal: Smooth slide-in from right to left
+        gsap.to(phoneWrapper, {
+          x: 0,
+          opacity: 1,
+          duration: 0.85,
+          ease: "power3.out",
+          delay: 0.1,
+          onComplete: () => {
+            renderPeel(cornerPos.x, cornerPos.y);
+            startIdlePulse();
+            startPageTimer();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
