@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Bellissimo Ice Cream</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Montserrat:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+        color: #ffffff;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+      }
+
+      /* 3D Mobile Device Container */
+      .phone-wrapper {
+        position: relative;
+        width: 290px;
+        height: 590px;
+        transform: translateX(330px); /* Initial state for slide-in reveal */
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Outer Phone Chassis with Metallic Chamfers & Side Buttons */
+      .phone-chassis {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 32px;
+        background: linear-gradient(145deg, #2c2d30 0%, #151618 50%, #0d0e10 100%);
+        padding: 5px;
+        box-shadow: 
+          0 10px 24px rgba(0, 0, 0, 0.4),
+          0 3px 8px rgba(0, 0, 0, 0.25),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+          inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      }
+
+      /* Physical Hardware Side Buttons */
+      .phone-btn-power {
+        position: absolute;
+        right: -3px;
+        top: 110px;
+        width: 3px;
+        height: 46px;
+        background: linear-gradient(to right, #1e1f22, #3a3b40);
+        border-radius: 0 2px 2px 0;
+      }
+
+      .phone-btn-vol-up {
+        position: absolute;
+        left: -3px;
+        top: 95px;
+        width: 3px;
+        height: 36px;
+        background: linear-gradient(to left, #1e1f22, #3a3b40);
+        border-radius: 2px 0 0 2px;
+      }
+
+      .phone-btn-vol-down {
+        position: absolute;
+        left: -3px;
+        top: 142px;
+        width: 3px;
+        height: 36px;
+        background: linear-gradient(to left, #1e1f22, #3a3b40);
+        border-radius: 2px 0 0 2px;
+      }
+
+      /* Inner Display Screen with Real Bezel */
+      .screen-viewport {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 27px;
+        background: #1a080e;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.9);
+      }
+
+      /* Top Mobile Status Bar */
+      .status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 24px;
+        z-index: 55;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        pointer-events: none;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      }
+
+      .status-time {
+        letter-spacing: -0.2px;
+      }
+
+      .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 8.5px;
+      }
+
+      /* Dynamic Island Pill */
+      .dynamic-island {
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 56px;
+        height: 12px;
+        background: #000000;
+        border-radius: 12px;
+        z-index: 60;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 7px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+
+      .island-camera-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #0b1d30;
+        border: 0.5px solid rgba(255, 255, 255, 0.15);
+      }
+
+      /* Bottom Home Bar Pill */
+      .home-bar {
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 72px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 2px;
+        z-index: 55;
+        pointer-events: none;
+      }
+
+      /* Subtle Screen Glass Reflection Glare */
+      .screen-glare {
+        position: absolute;
+        top: -20%;
+        left: -40%;
+        width: 80%;
+        height: 140%;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(255, 255, 255, 0.03) 40%,
+          transparent 60%
+        );
+        transform: rotate(15deg);
+        pointer-events: none;
+        z-index: 45;
+      }
+
+      /* Background Layer (Asset: ./bg.png) */
+      .bg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('./bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: 1;
+      }
+
+      /* Ambient Gold Sparkles Canvas */
+      #ambientGoldCanvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0.8;
+      }
+
+      /* Dynamic Luxury Gold Backlight Aura (Warm Champagne Halo behind Hero Ice Cream) */
+      .flavor-aura-glow {
+        position: absolute;
+        top: 52%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(1);
+        width: 220px;
+        height: 270px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(255, 200, 50, 0.45) 0%, rgba(212, 160, 30, 0.25) 40%, rgba(138, 80, 10, 0.08) 65%, transparent 75%);
+        filter: blur(24px);
+        mix-blend-mode: screen;
+        pointer-events: none;
+        z-index: 5;
+        opacity: 0.85;
+        will-change: transform, opacity;
+      }
+
+      /* Top Centered Logo (Asset: ./logo.png) */
+      .logo-container {
+        position: absolute;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .logo-container img {
+        height: 34px;
+        max-width: 125px;
+        width: auto;
+        display: block;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+      }
+
+      .logo-placeholder {
+        padding: 5px 14px;
+        border: 1px solid rgba(255, 215, 0, 0.5);
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.5);
+        color: #ffd700;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      /* Top Question Text */
+      .question-container {
+        position: absolute;
+        top: 68px;
+        left: 0;
+        width: 100%;
+        padding: 0 12px;
+        text-align: center;
+        z-index: 20;
+      }
+
+      .question-text {
+        font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+        font-size: 21px;
+        font-weight: 600;
+        color: #ffffff;
+        line-height: 1.2;
+        letter-spacing: 0.3px;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+      }
+
+      .question-text em {
+        font-style: italic;
+        color: #ffd700;
+        font-weight: 600;
+      }
+
+      /* 3D Carousel Stage */
+      .carousel-container {
+        position: absolute;
+        top: 125px;
+        left: 0;
+        width: 100%;
+        height: 390px;
+        perspective: 950px;
+        perspective-origin: 50% 50%;
+        z-index: 10;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+
+      .carousel-container:active {
+        cursor: grabbing;
+      }
+
+      .carousel-rotator {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      /* Ice Cream Item */
+      .carousel-item {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 150px;
+        height: 270px;
+        margin-left: -75px;
+        margin-top: -135px;
+        transform-style: preserve-3d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        will-change: transform, opacity, filter;
+      }
+
+      .product-img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.6));
+        display: block;
+        pointer-events: none;
+      }
+
+      /* Placeholder Graphic (shown if image missing) */
+      .product-placeholder {
+        width: 110px;
+        height: 230px;
+        border-radius: 16px;
+        border: 2px dashed rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #ffffff;
+        text-align: center;
+        padding: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+
+      .placeholder-number {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ffd700;
+      }
+
+      .placeholder-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.85;
+      }
+
+      /* Center Zoom / Pulse Container */
+      .center-zoom-wrapper {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        will-change: transform;
+      }
+
+      /* ================= CLEAN SLIDER TAB DOCK ================= */
+      .bottom-slider-dock {
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 25;
+        pointer-events: auto;
+      }
+
+      .slider-tabs-track {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: 20px;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 215, 0, 0.25);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      }
+
+      .tab-item {
+        width: 12px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.3);
+        cursor: pointer;
+        transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .tab-item.active {
+        width: 24px;
+        background: linear-gradient(90deg, #ffd700 0%, #ffb300 100%);
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.85);
+      }
+
+      /* ================= FINAL KV SCREEN ================= */
+      .final-kv-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 50;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        background-image: url('./final_kv.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        overflow: hidden;
+        will-change: transform, opacity;
+      }
+
+      .final-kv-layer.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      /* Luxury light sheen sweeping across Final KV */
+      .kv-sheen {
+        position: absolute;
+        top: -50%;
+        left: -120%;
+        width: 80%;
+        height: 200%;
+        background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        transform: rotate(25deg);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .kv-cta-wrap {
+        position: absolute;
+        bottom: 24px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        z-index: 10;
+        pointer-events: auto;
+      }
+
+      .kv-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 26px;
+        background: linear-gradient(135deg, #ffd700 0%, #d4af37 50%, #aa7c11 100%);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 25px;
+        color: #1a060b;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        cursor: pointer;
+      }
+
+      .kv-cta-btn:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 10px 25px rgba(212, 175, 55, 0.75);
+      }
+
+      .kv-cta-btn:active {
+        transform: translateY(1px);
+      }
+
+      .kv-click-link {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        cursor: pointer;
+      }
+
+      /* Flash Burst overlay during transition */
+      .flash-transition {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle, #fffbe6 0%, rgba(255, 215, 0, 0.6) 40%, transparent 80%);
+        z-index: 60;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 3D Mobile Phone Chassis Device Container -->
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <div class="phone-chassis">
+        <!-- Inner Display Screen -->
+        <div class="screen-viewport" id="screenViewport">
+          
+          <!-- Top Status Bar -->
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <i class="fa-solid fa-signal"></i>
+              <i class="fa-solid fa-wifi"></i>
+              <i class="fa-solid fa-battery-full"></i>
+            </div>
+          </div>
+
+          <!-- Dynamic Island Notch -->
+          <div class="dynamic-island">
+            <div class="island-camera-dot"></div>
+          </div>
+
+          <!-- Glass Reflection Glare -->
+          <div class="screen-glare"></div>
+
+          <!-- Bottom Home Indicator -->
+          <div class="home-bar"></div>
+
+          <!-- Background Layer (Asset: ./bg.png) -->
+          <div class="bg-layer"></div>
+
+          <!-- Ambient Luxury Gold Sparkles Canvas -->
+          <canvas id="ambientGoldCanvas" width="280" height="580"></canvas>
+
+          <!-- Dynamic Flavor Backlight Aura -->
+          <div class="flavor-aura-glow" id="flavorAuraGlow"></div>
+
+          <!-- Top Centered Logo (Asset: ./logo.png) -->
+          <div class="logo-container" id="logoContainer">
+            <img
+              src="./logo.png"
+              alt="Bellissimo"
+              onerror="this.style.display='none'; document.getElementById('logoPlaceholder').style.display='block';"
+            />
+            <div id="logoPlaceholder" class="logo-placeholder" style="display: none;">
+              BELLISSIMO
+            </div>
+          </div>
+
+          <!-- Top Question -->
+          <div class="question-container" id="questionContainer">
+            <h1 class="question-text">Which creation are you choosing for your <em>loved ones</em>?</h1>
+          </div>
+
+          <!-- 3D Rotating Carousel -->
+          <div class="carousel-container" id="carouselContainer">
+            <div class="carousel-rotator" id="carouselRotator">
+              
+              <!-- Item 1 (Asset: ./1.png) -->
+              <div class="carousel-item" data-index="0" id="item0">
+                <div class="center-zoom-wrapper">
+                  <img
+                    src="./1.png"
+                    alt="Ice Cream 1"
+                    class="product-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="product-placeholder" style="display: none;">
+                    <div class="placeholder-number">1</div>
+                    <div class="placeholder-label">1.png</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item 2 (Asset: ./2.png) -->
+              <div class="carousel-item" data-index="1" id="item1">
+                <div class="center-zoom-wrapper">
+                  <img
+                    src="./2.png"
+                    alt="Ice Cream 2"
+                    class="product-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="product-placeholder" style="display: none;">
+                    <div class="placeholder-number">2</div>
+                    <div class="placeholder-label">2.png</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item 3 (Asset: ./3.png) -->
+              <div class="carousel-item" data-index="2" id="item2">
+                <div class="center-zoom-wrapper">
+                  <img
+                    src="./3.png"
+                    alt="Ice Cream 3"
+                    class="product-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="product-placeholder" style="display: none;">
+                    <div class="placeholder-number">3</div>
+                    <div class="placeholder-label">3.png</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item 4 (Asset: ./4.png) -->
+              <div class="carousel-item" data-index="3" id="item3">
+                <div class="center-zoom-wrapper">
+                  <img
+                    src="./4.png"
+                    alt="Ice Cream 4"
+                    class="product-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="product-placeholder" style="display: none;">
+                    <div class="placeholder-number">4</div>
+                    <div class="placeholder-label">4.png</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item 5 (Asset: ./5.png) -->
+              <div class="carousel-item" data-index="4" id="item4">
+                <div class="center-zoom-wrapper">
+                  <img
+                    src="./5.png"
+                    alt="Ice Cream 5"
+                    class="product-img"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="product-placeholder" style="display: none;">
+                    <div class="placeholder-number">5</div>
+                    <div class="placeholder-label">5.png</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Clean Slider Tab Dock -->
+          <div class="bottom-slider-dock" id="sliderDock">
+            <div class="slider-tabs-track" id="sliderTabsTrack">
+              <div class="tab-item active" data-index="0"></div>
+              <div class="tab-item" data-index="1"></div>
+              <div class="tab-item" data-index="2"></div>
+              <div class="tab-item" data-index="3"></div>
+              <div class="tab-item" data-index="4"></div>
+            </div>
+          </div>
+
+          <!-- Flash overlay for smooth transition -->
+          <div class="flash-transition" id="flashTransition"></div>
+
+          <!-- Final KV Layer (Asset: ./final_kv.png) -->
+          <div class="final-kv-layer" id="finalKvLayer">
+            <div class="kv-sheen" id="kvSheen"></div>
+            <div class="kv-cta-wrap">
+              <a href="https://www.facebook.com/bellissimobd" target="_blank" class="kv-cta-btn" id="kvCtaBtn">
+                <span>Explore Now</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+            </div>
+            <a href="https://www.facebook.com/bellissimobd" target="_blank" class="kv-click-link" aria-label="Explore Bellissimo"></a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Carousel, Physics & Animation Engine -->
+    <script>
+      (function () {
+        const phoneWrapper = document.getElementById("phoneWrapper");
+        const itemCount = 5;
+        const angleStep = 360 / itemCount; // 72 degrees
+        const radius = 210; // Spacious 3D depth radius
+
+        const carouselContainer = document.getElementById("carouselContainer");
+        const items = document.querySelectorAll(".carousel-item");
+        const tabItems = document.querySelectorAll(".tab-item");
+        const finalKvLayer = document.getElementById("finalKvLayer");
+        const flashTransition = document.getElementById("flashTransition");
+        const logoContainer = document.getElementById("logoContainer");
+        const questionContainer = document.getElementById("questionContainer");
+        const sliderDock = document.getElementById("sliderDock");
+        const kvSheen = document.getElementById("kvSheen");
+        const flavorAuraGlow = document.getElementById("flavorAuraGlow");
+
+        let currentRotation = 0;
+        let activeIndex = 0;
+        let isDragging = false;
+        let startX = 0;
+        let lastX = 0;
+        let velocity = 0;
+        let autoCycleTimeline = null;
+        let isTransitioning = false;
+
+        // Render 3D Cylinder with Wide Gap Spacing and Depth Blur
+        function updateCarousel(rot) {
+          let normalized = ((-rot % 360) + 360) % 360;
+          let newIndex = Math.round(normalized / angleStep) % itemCount;
+          
+          if (newIndex !== activeIndex) {
+            activeIndex = newIndex;
+            updateTabs(activeIndex);
+          }
+
+          items.forEach((item, i) => {
+            let itemBaseAngle = i * angleStep;
+            let itemCurrentAngle = (itemBaseAngle + rot) % 360;
+            if (itemCurrentAngle < -180) itemCurrentAngle += 360;
+            if (itemCurrentAngle > 180) itemCurrentAngle -= 360;
+
+            let rad = (itemCurrentAngle * Math.PI) / 180;
+            let cos = Math.cos(rad); // 1 (front) to -1 (back)
+            let sin = Math.sin(rad); // -1 (left) to 1 (right)
+
+            // Wide horizontal gap spread across and slightly past screen edges
+            let x = sin * 165;
+            let z = cos * radius - radius;
+
+            // Depth calculation
+            let depthFactor = (cos + 1) / 2; // 0 to 1
+            let scale = 0.52 + depthFactor * 0.54; // 0.52 (back) -> 1.06 (front)
+            let opacity = 0.25 + depthFactor * 0.75; // 0.25 -> 1.0
+            let blur = (1 - depthFactor) * 4.2; // 4.2px blur at back -> 0px at front
+            let zIndex = Math.round(depthFactor * 100);
+
+            // Upright flat position with no tilt
+            item.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+            item.style.opacity = opacity.toFixed(2);
+            item.style.filter = `blur(${blur.toFixed(1)}px)`;
+            item.style.zIndex = zIndex;
+          });
+        }
+
+        // Update active tab indicator
+        function updateTabs(idx) {
+          tabItems.forEach((tab, i) => {
+            if (i === idx) {
+              tab.classList.add("active");
+            } else {
+              tab.classList.remove("active");
+            }
+          });
+        }
+
+        // Reset all zoom wrappers to neutral 1.0 scale
+        function resetAllWrappers() {
+          items.forEach((item) => {
+            const wrapper = item.querySelector('.center-zoom-wrapper');
+            if (wrapper) {
+              gsap.killTweensOf(wrapper);
+              gsap.set(wrapper, { scale: 1 });
+            }
+          });
+        }
+
+        // Step 1: Middle item gets closer to screen (zooms in), then returns to normal
+        // Step 2: Smoothly rotates forward to the next item
+        // Step 3: Repeats on the new middle item
+        function playMiddleZoomCycle() {
+          if (isDragging || isTransitioning) return;
+          stopAutoCycle();
+          resetAllWrappers();
+
+          const currentMiddleItem = items[activeIndex];
+          const currentWrapper = currentMiddleItem ? currentMiddleItem.querySelector('.center-zoom-wrapper') : null;
+
+          if (!currentWrapper) return;
+
+          autoCycleTimeline = gsap.timeline({
+            onComplete: () => {
+              if (isDragging || isTransitioning) return;
+              // Smoothly rotate forward to next item
+              rotateToNextItem();
+            }
+          });
+
+          // Middle item & aura gently zoom in and return to normal
+          autoCycleTimeline
+            .to(currentWrapper, {
+              scale: 1.18,
+              duration: 0.85,
+              ease: "sine.inOut"
+            })
+            .to(flavorAuraGlow, {
+              scale: 1.25,
+              opacity: 1,
+              duration: 0.85,
+              ease: "sine.inOut"
+            }, "<")
+            .to(currentWrapper, {
+              scale: 1.0,
+              duration: 0.75,
+              ease: "sine.inOut"
+            }, "+=0.15")
+            .to(flavorAuraGlow, {
+              scale: 1.0,
+              opacity: 0.85,
+              duration: 0.75,
+              ease: "sine.inOut"
+            }, "<");
+        }
+
+        // Always rotate in consistent forward direction
+        function rotateToNextItem(duration = 1.1) {
+          if (isDragging || isTransitioning) return;
+
+          let finalRot = currentRotation - angleStep;
+
+          gsap.to({ rot: currentRotation }, {
+            rot: finalRot,
+            duration: duration,
+            ease: "power2.inOut",
+            onUpdate: function () {
+              currentRotation = this.targets()[0].rot;
+              updateCarousel(currentRotation);
+            },
+            onComplete: function () {
+              currentRotation = finalRot;
+              updateCarousel(currentRotation);
+              // Pause slightly before zooming the new middle item
+              gsap.delayedCall(0.2, () => {
+                if (!isDragging && !isTransitioning) {
+                  playMiddleZoomCycle();
+                }
+              });
+            }
+          });
+        }
+
+        // Rotate smoothly to specific index (manual user click / snap)
+        function rotateToIndex(index, duration = 0.8) {
+          stopAutoCycle();
+          resetAllWrappers();
+
+          let targetAngle = -index * angleStep;
+          let diff = (targetAngle - (currentRotation % 360)) % 360;
+          if (diff > 180) diff -= 360;
+          if (diff < -180) diff += 360;
+
+          let finalRot = currentRotation + diff;
+
+          gsap.to({ rot: currentRotation }, {
+            rot: finalRot,
+            duration: duration,
+            ease: "power2.out",
+            onUpdate: function () {
+              currentRotation = this.targets()[0].rot;
+              updateCarousel(currentRotation);
+            },
+            onComplete: function () {
+              currentRotation = finalRot;
+              updateCarousel(currentRotation);
+              // Start zoom cycle on newly active middle item
+              playMiddleZoomCycle();
+            }
+          });
+        }
+
+        function stopAutoCycle() {
+          if (autoCycleTimeline) {
+            autoCycleTimeline.kill();
+            autoCycleTimeline = null;
+          }
+          gsap.killTweensOf(playMiddleZoomCycle);
+        }
+
+        // Drag & Touch controls
+        function onPointerDown(e) {
+          if (isTransitioning) return;
+          isDragging = true;
+          stopAutoCycle();
+          resetAllWrappers();
+          startX = e.clientX || (e.touches && e.touches[0].clientX);
+          lastX = startX;
+          velocity = 0;
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging || isTransitioning) return;
+          let currentX = e.clientX || (e.touches && e.touches[0].clientX);
+          let deltaX = currentX - lastX;
+          lastX = currentX;
+
+          velocity = deltaX * 0.55;
+          currentRotation += velocity;
+          updateCarousel(currentRotation);
+        }
+
+        function onPointerUp() {
+          if (!isDragging) return;
+          isDragging = false;
+
+          let projected = currentRotation + velocity * 3;
+          let normalized = ((-projected % 360) + 360) % 360;
+          let snapIdx = Math.round(normalized / angleStep) % itemCount;
+
+          rotateToIndex(snapIdx, 0.5);
+        }
+
+        carouselContainer.addEventListener("mousedown", onPointerDown);
+        window.addEventListener("mousemove", onPointerMove);
+        window.addEventListener("mouseup", onPointerUp);
+
+        carouselContainer.addEventListener("touchstart", onPointerDown, { passive: true });
+        window.addEventListener("touchmove", onPointerMove, { passive: true });
+        window.addEventListener("touchend", onPointerUp);
+
+        // Tab click interactions
+        tabItems.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            let idx = parseInt(tab.getAttribute("data-index"), 10);
+            rotateToIndex(idx);
+          });
+        });
+
+        // Click / Tap on Ice Cream Items
+        items.forEach((item) => {
+          item.addEventListener("click", () => {
+            let idx = parseInt(item.getAttribute("data-index"), 10);
+            if (idx === activeIndex) {
+              // Clicked center active item -> Trigger smooth transition to final KV
+              selectIceCream(activeIndex);
+            } else {
+              // Clicked side item -> rotate to it
+              rotateToIndex(idx);
+            }
+          });
+        });
+
+        // Smooth direct transition to Final KV
+        function selectIceCream(index) {
+          if (isTransitioning) return;
+          isTransitioning = true;
+          stopAutoCycle();
+          resetAllWrappers();
+
+          const selectedItem = document.getElementById(`item${index}`);
+
+          const tl = gsap.timeline();
+
+          // 1. Selected product zooms in smoothly
+          tl.to(selectedItem, {
+            scale: 1.45,
+            duration: 0.45,
+            ease: "power2.out"
+          })
+          // 2. Background UI fades smoothly
+          .to([logoContainer, questionContainer, sliderDock, carouselContainer, flavorAuraGlow], {
+            opacity: 0,
+            duration: 0.35,
+            ease: "power2.inOut"
+          }, "-=0.35")
+          // 3. Warm radiant flash
+          .to(flashTransition, {
+            opacity: 0.65,
+            duration: 0.25,
+            ease: "power1.inOut"
+          }, "-=0.2")
+          // 4. Reveal Final KV
+          .call(() => {
+            finalKvLayer.classList.add("active");
+            gsap.set(finalKvLayer, { scale: 1.06, opacity: 0 });
+          })
+          .to(flashTransition, {
+            opacity: 0,
+            duration: 0.45,
+            ease: "power1.out"
+          })
+          // 5. Final KV settles into frame
+          .to(finalKvLayer, {
+            scale: 1.0,
+            opacity: 1,
+            duration: 0.7,
+            ease: "power2.out"
+          }, "-=0.35")
+          // 6. Pop in CTA Button with fluid bounce
+          .fromTo("#kvCtaBtn", {
+            y: 30,
+            opacity: 0,
+            scale: 0.9
+          }, {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.65,
+            ease: "back.out(1.8)"
+          }, "-=0.3")
+          // 7. Luxury sheen sweep
+          .fromTo(kvSheen, {
+            left: "-120%"
+          }, {
+            left: "220%",
+            duration: 1.4,
+            ease: "power2.inOut"
+          }, "-=0.4");
+        }
+
+        // 60fps Lightweight Ambient Gold Sparkles Canvas
+        function initGoldSparkles() {
+          const canvas = document.getElementById("ambientGoldCanvas");
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          const w = (canvas.width = 280);
+          const h = (canvas.height = 580);
+
+          const particles = [];
+          const count = 22; // Minimal count for ultra-light CPU usage
+
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: Math.random() * 1.8 + 0.6,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: -Math.random() * 0.45 - 0.15, // Gentle upward drift
+              alpha: Math.random() * 0.6 + 0.2,
+              color: Math.random() > 0.35 ? "#ffd700" : "#fff2b2"
+            });
+          }
+
+          function render() {
+            if (isTransitioning) return; // Stop drawing canvas once on final KV to save 100% resources
+            ctx.clearRect(0, 0, w, h);
+
+            for (let i = 0; i < count; i++) {
+              const p = particles[i];
+              p.x += p.vx + (velocity * 0.05); // Reacts to swipe velocity
+              p.y += p.vy;
+
+              if (p.y < -5) {
+                p.y = h + 5;
+                p.x = Math.random() * w;
+              }
+              if (p.x < -5) p.x = w + 5;
+              if (p.x > w + 5) p.x = -5;
+
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = p.color;
+              ctx.globalAlpha = p.alpha;
+              ctx.shadowBlur = 6;
+              ctx.shadowColor = p.color;
+              ctx.fill();
+            }
+
+            requestAnimationFrame(render);
+          }
+
+          render();
+        }
+
+        // Initialize Everything
+        function init() {
+          initGoldSparkles();
+          updateCarousel(0);
+          updateTabs(0);
+          playMiddleZoomCycle();
+
+          // Entrance Reveal: Smooth slide-in from right to left
+          gsap.to(phoneWrapper, {
+            x: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: "power3.out",
+            delay: 0.1
+          });
+        }
+
+        init();
+      })();
+    </script>
+  </body>
+</html>
