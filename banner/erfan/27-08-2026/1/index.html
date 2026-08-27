@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <!-- # BANNER SIZE: 300x250 -->
+    <title>Erfan Banner - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        background-color: #000000;
+        cursor: pointer;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      /* --- Video Player Styling --- */
+      #banner-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        z-index: 1;
+        display: block;
+      }
+
+      /* --- Key Visual End Frame Layer --- */
+      #kv {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        z-index: 2;
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Full Video Layer -->
+      <video
+        id="banner-video"
+        src="video.mp4"
+        playsinline
+        webkit-playsinline
+        muted
+        autoplay
+        preload="auto"
+      ></video>
+
+      <!-- Key Visual End Frame -->
+      <img src="kv.png" id="kv" alt="Erfan Key Visual" />
+    </div>
+
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      /**
+       * # SIZE: 300x250
+       * # TYPE: Full Video Banner with KV End Frame
+       */
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const video = document.getElementById("banner-video");
+        const kv = document.getElementById("kv");
+
+        let isEnded = false;
+
+        function showEndKV() {
+          if (isEnded) return;
+          isEnded = true;
+
+          // Smoothly reveal high-resolution KV
+          gsap.to(kv, {
+            opacity: 1,
+            duration: 0.45,
+            ease: "power2.out",
+            onComplete: () => {
+              // Pause video once KV is fully visible to save system resources
+              video.pause();
+            }
+          });
+        }
+
+        // Trigger transition slightly before or right at end of video
+        video.addEventListener("timeupdate", () => {
+          if (video.duration && video.currentTime >= video.duration - 0.25) {
+            showEndKV();
+          }
+        });
+
+        video.addEventListener("ended", () => {
+          showEndKV();
+        });
+
+        // Ensure autoplay starts reliably
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            // If autoplay was restricted, ensure first interaction plays it
+            banner.addEventListener("mouseenter", () => {
+              if (!isEnded && video.paused) {
+                video.play();
+              }
+            }, { once: true });
+          });
+        }
+
+        // Banner clickthrough handler
+        banner.addEventListener("click", () => {
+          console.log("Banner clicked");
+          // Window open / ClickTag logic here
+        });
+      });
+    </script>
+  </body>
+</html>
