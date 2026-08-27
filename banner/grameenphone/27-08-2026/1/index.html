@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <!-- # BANNER SIZE: 300x250 -->
+    <!-- # CAMPAIGN: Grameenphone VoLTE Device Compatibility -->
+    <!-- # TYPE: Hybrid (Adaptive Combobox Device Selector + Dynamic Video KV) -->
+    <title>Grameenphone VoLTE Compatibility - 300x250</title>
+    <style>
+      /* --- Reset & Base --- */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        background: #001738;
+        color: #ffffff;
+      }
+
+      /* --- Background Visuals --- */
+      .bg-gradient {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 85% 15%, rgba(0, 163, 224, 0.25) 0%, transparent 60%),
+                    radial-gradient(circle at 15% 85%, rgba(0, 114, 188, 0.3) 0%, transparent 60%),
+                    linear-gradient(150deg, #01142f 0%, #00224d 50%, #01142f 100%);
+        z-index: 0;
+      }
+
+      .bg-glow-orb {
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 180, 255, 0.22) 0%, transparent 70%);
+        filter: blur(10px);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .orb-1 { top: -25px; right: -25px; }
+      .orb-2 { bottom: -35px; left: -25px; }
+
+      /* --- Header --- */
+      .header-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        z-index: 30;
+        background: linear-gradient(180deg, rgba(1, 20, 47, 0.95) 0%, rgba(1, 20, 47, 0.8) 100%);
+      }
+
+      .logo-img {
+        height: 20px;
+        width: auto;
+        object-fit: contain;
+      }
+
+      .network-badge {
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        background: rgba(0, 163, 224, 0.18);
+        color: #00d2ff;
+        border: 1px solid rgba(0, 210, 255, 0.35);
+        padding: 2px 7px;
+        border-radius: 10px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      /* --- Screen Containers --- */
+      .screen {
+        position: absolute;
+        top: 38px;
+        left: 0;
+        width: 300px;
+        height: 212px;
+        padding: 10px 14px;
+        z-index: 5;
+        visibility: hidden;
+      }
+
+      .screen.active {
+        visibility: visible;
+      }
+
+      /* --- Screen 1: Smooth Positioned Layout --- */
+      .selection-canvas {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      .screen-title {
+        position: absolute;
+        top: 10px;
+        left: 0;
+        width: 100%;
+        font-size: 15px;
+        font-weight: 800;
+        text-align: center;
+        line-height: 1.25;
+        background: linear-gradient(90deg, #ffffff 0%, #b8e6ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 0.2px;
+        z-index: 5;
+      }
+
+      .screen-sub {
+        font-size: 10px;
+        color: #8bb3db;
+        font-weight: 400;
+        display: block;
+        margin-top: 2px;
+        -webkit-text-fill-color: #8bb3db;
+      }
+
+      /* Combobox Floating Container */
+      .combobox-container {
+        position: absolute;
+        top: 60px;
+        left: 0;
+        width: 100%;
+        z-index: 20;
+      }
+
+      .combobox-input-wrapper {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+      }
+
+      .combobox-input {
+        width: 100%;
+        height: 38px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1.5px solid rgba(0, 163, 224, 0.45);
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 54px 0 32px;
+        outline: none;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        user-select: text;
+        -webkit-user-select: text;
+        transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .combobox-input::placeholder {
+        color: #8bb3db;
+        font-weight: 400;
+      }
+
+      .combobox-input:focus, .combobox-input.open {
+        border-color: #00d2ff;
+        background: rgba(0, 163, 224, 0.16);
+        box-shadow: 0 0 14px rgba(0, 210, 255, 0.35);
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 10px;
+        width: 14px;
+        height: 14px;
+        fill: #00d2ff;
+        pointer-events: none;
+      }
+
+      .input-actions {
+        position: absolute;
+        right: 4px;
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+
+      .btn-clear-input {
+        width: 22px;
+        height: 22px;
+        background: rgba(255, 255, 255, 0.12);
+        border: none;
+        border-radius: 50%;
+        color: #b0d4f1;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        margin-right: 2px;
+      }
+
+      .btn-clear-input.visible {
+        display: flex;
+      }
+
+      .dropdown-toggle-btn {
+        height: 100%;
+        width: 26px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00d2ff;
+      }
+
+      .dropdown-toggle-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+        transition: transform 0.3s ease;
+      }
+
+      .combobox-input.open ~ .input-actions .dropdown-toggle-btn svg {
+        transform: rotate(180deg);
+      }
+
+      /* Combobox Dropdown List */
+      .combobox-list {
+        position: relative;
+        width: 100%;
+        height: 0;
+        opacity: 0;
+        margin-top: 6px;
+        overflow: hidden;
+        background: #021a3a;
+        border: 1.5px solid #00a3e0;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        list-style: none;
+        z-index: 25;
+        scrollbar-width: thin;
+        scrollbar-color: #00a3e0 #01142b;
+        pointer-events: none;
+      }
+
+      .combobox-list::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .combobox-list::-webkit-scrollbar-track {
+        background: #01142b;
+        border-radius: 4px;
+      }
+
+      .combobox-list::-webkit-scrollbar-thumb {
+        background: #00a3e0;
+        border-radius: 4px;
+      }
+
+      .combobox-option {
+        padding: 8px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #e2f1ff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .combobox-option:last-child {
+        border-bottom: none;
+      }
+
+      .combobox-option:hover, .combobox-option.highlighted {
+        background: rgba(0, 163, 224, 0.35);
+        color: #ffffff;
+      }
+
+      .combobox-option .tag {
+        font-size: 8px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+
+      .tag-supported { background: rgba(61, 220, 132, 0.22); color: #3ddc84; border: 1px solid rgba(61, 220, 132, 0.4); }
+      .tag-ineligible { background: rgba(255, 75, 75, 0.22); color: #ff8c8c; border: 1px solid rgba(255, 75, 75, 0.4); }
+
+      .combobox-empty {
+        padding: 14px;
+        font-size: 11px;
+        color: #8bb3db;
+        text-align: center;
+      }
+
+      /* Primary Button */
+      .btn-primary {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        width: 100%;
+        height: 38px;
+        background: linear-gradient(90deg, #0072bc 0%, #00a3e0 50%, #00c3ff 100%);
+        border: none;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 4px 14px rgba(0, 114, 188, 0.45);
+        overflow: hidden;
+        z-index: 10;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(0, 163, 224, 0.6);
+      }
+
+      .shimmer-sweep {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: skewX(-20deg);
+      }
+
+      /* --- Screen 2: Dynamic VoLTE Video KV Display --- */
+      .kv-screen-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: space-between;
+      }
+
+      .video-kv-card {
+        position: relative;
+        width: 100%;
+        height: 135px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 163, 224, 0.4);
+        background: #011227;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      }
+
+      .kv-real-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: none;
+      }
+
+      .kv-placeholder-view {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 8px;
+      }
+
+      /* Themes */
+      .theme-android .kv-placeholder-view {
+        background: radial-gradient(circle at 50% 40%, rgba(61, 220, 132, 0.22) 0%, #01152d 100%);
+      }
+
+      .theme-ios .kv-placeholder-view {
+        background: radial-gradient(circle at 50% 40%, rgba(0, 163, 224, 0.25) 0%, #01152d 100%);
+      }
+
+      .theme-ineligible .kv-placeholder-view {
+        background: radial-gradient(circle at 50% 40%, rgba(255, 107, 107, 0.22) 0%, #01152d 100%);
+      }
+
+      .kv-model-badge {
+        position: absolute;
+        top: 6px;
+        left: 8px;
+        font-size: 8px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 4px;
+        z-index: 2;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        max-width: 170px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .badge-android { background: rgba(61, 220, 132, 0.2); color: #3ddc84; border: 1px solid rgba(61, 220, 132, 0.5); }
+      .badge-ios { background: rgba(0, 163, 224, 0.2); color: #5ac8fa; border: 1px solid rgba(90, 200, 250, 0.5); }
+      .badge-ineligible { background: rgba(255, 75, 75, 0.2); color: #ff7b7b; border: 1px solid rgba(255, 75, 75, 0.5); }
+
+      .kv-live-tag {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 8px;
+        color: #a0c4e8;
+        background: rgba(0, 0, 0, 0.45);
+        padding: 2px 6px;
+        border-radius: 10px;
+        z-index: 2;
+      }
+
+      .live-dot {
+        width: 5px;
+        height: 5px;
+        background-color: #00d2ff;
+        border-radius: 50%;
+      }
+
+      .kv-icon-graphic {
+        width: 36px;
+        height: 36px;
+        margin-bottom: 3px;
+        filter: drop-shadow(0 2px 8px rgba(0, 163, 224, 0.5));
+      }
+
+      .kv-headline-text {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.25;
+        padding: 0 4px;
+      }
+
+      .kv-sub-text {
+        font-size: 9.5px;
+        color: #8bb3db;
+        margin-top: 2px;
+      }
+
+      /* KV Action Area */
+      .kv-action-row {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .btn-reset {
+        height: 36px;
+        width: 36px;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+
+      .btn-reset:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .btn-reset svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+      }
+
+      .btn-action-claim {
+        position: relative;
+        flex: 1;
+        height: 36px;
+        font-size: 12px;
+        bottom: auto;
+        left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Ambient Visuals -->
+      <div class="bg-gradient"></div>
+      <div class="bg-glow-orb orb-1" id="orb1"></div>
+      <div class="bg-glow-orb orb-2" id="orb2"></div>
+
+      <!-- Top Header -->
+      <div class="header-bar">
+        <img src="logo.png" class="logo-img" alt="Grameenphone" id="gpLogo" onerror="this.style.display='none';" />
+        <div class="network-badge">GP VoLTE • HD Voice</div>
+      </div>
+
+      <!-- Screen 1: Model Combobox Search/Select -->
+      <div class="screen active" id="screenSelect">
+        <div class="selection-canvas" id="selectionCanvas">
+          <div class="screen-title" id="screenTitle">
+            Check If Your Device is Supported
+            <span class="screen-sub">Experience HD Voice Calling with GP VoLTE</span>
+          </div>
+
+          <!-- Combobox -->
+          <div class="combobox-container" id="comboboxContainer">
+            <div class="combobox-input-wrapper">
+              <svg class="search-icon" viewBox="0 0 24 24">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+              </svg>
+              <input
+                type="text"
+                class="combobox-input"
+                id="modelInput"
+                placeholder="Search or select phone model..."
+                autocomplete="off"
+              />
+              <div class="input-actions">
+                <button class="btn-clear-input" id="btnClearInput" type="button" title="Clear">✕</button>
+                <button class="dropdown-toggle-btn" id="btnToggleDropdown" type="button" aria-label="Toggle options">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M7 10l5 5 5-5z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dropdown Options List -->
+            <ul class="combobox-list" id="comboboxList">
+              <!-- Dynamically populated via JS -->
+            </ul>
+          </div>
+
+          <button class="btn-primary" id="btnCheck">
+            <span>Check VoLTE Support</span>
+            <svg style="width:14px; height:14px; fill:currentColor" viewBox="0 0 24 24">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="shimmer-sweep" id="shimmer1"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 2: Dynamic VoLTE Video KV Result -->
+      <div class="screen" id="screenResult">
+        <div class="kv-screen-content">
+          <!-- Video Card -->
+          <div class="video-kv-card" id="kvCard">
+            <div class="kv-model-badge" id="kvBadge">iPhone 15 Pro</div>
+            <div class="kv-live-tag">
+              <div class="live-dot" id="liveDot"></div>
+              <span>VoLTE KV</span>
+            </div>
+
+            <!-- Real Video Element -->
+            <video id="kvRealVideo" class="kv-real-video" muted playsinline loop>
+              <source id="videoSource" src="" type="video/mp4" />
+            </video>
+
+            <!-- Fallback Placeholder KV View -->
+            <div class="kv-placeholder-view" id="kvPlaceholderView">
+              <div id="kvGraphicWrap">
+                <svg id="kvIcon" class="kv-icon-graphic" viewBox="0 0 24 24">
+                  <!-- Injected via JS -->
+                </svg>
+              </div>
+              <div class="kv-headline-text" id="kvTitle">VoLTE Supported on Your Device!</div>
+              <div class="kv-sub-text" id="kvSubtitle">Enjoy Crystal Clear HD Calls with GP</div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Row -->
+          <div class="kv-action-row">
+            <button class="btn-reset" id="btnReset" title="Check Another Device">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+              </svg>
+            </button>
+            <button class="btn-primary btn-action-claim" id="btnClaim">
+              <span id="claimBtnText">How to Enable VoLTE</span>
+              <svg style="width:13px; height:13px; fill:currentColor" viewBox="0 0 24 24">
+                <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="shimmer-sweep" id="shimmer2"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GSAP 3 Core Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      /**
+       * Grameenphone VoLTE Device Compatibility Banner
+       */
+      var clickTag = "https://www.grameenphone.com/volte";
+
+      // Device Models Database for VoLTE
+      const DEVICE_DATABASE = [
+        // Apple iOS VoLTE Supported Models
+        { name: "iPhone 15 Pro / Pro Max", os: "ios", supported: true, video: "./ios.mp4" },
+        { name: "iPhone 15 / 15 Plus", os: "ios", supported: true, video: "./ios.mp4" },
+        { name: "iPhone 14 / 14 Pro", os: "ios", supported: true, video: "./ios.mp4" },
+        { name: "iPhone 13 / 13 Pro", os: "ios", supported: true, video: "./ios.mp4" },
+        { name: "iPhone 12 / 11 Series", os: "ios", supported: true, video: "./ios.mp4" },
+        { name: "iPhone SE (2nd & 3rd Gen)", os: "ios", supported: true, video: "./ios.mp4" },
+
+        // Android VoLTE Supported Models
+        { name: "Samsung Galaxy S24 Ultra", os: "android", supported: true, video: "./android.mp4" },
+        { name: "Samsung Galaxy S23 / S22", os: "android", supported: true, video: "./android.mp4" },
+        { name: "Samsung Galaxy A54 / A34", os: "android", supported: true, video: "./android.mp4" },
+        { name: "Xiaomi 13 / 14 Series", os: "android", supported: true, video: "./android.mp4" },
+        { name: "Redmi Note 13 / 12 Pro", os: "android", supported: true, video: "./android.mp4" },
+        { name: "Google Pixel 8 / 7 Pro", os: "android", supported: true, video: "./android.mp4" },
+        { name: "Vivo V29 / V27 Series", os: "android", supported: true, video: "./android.mp4" },
+        { name: "OnePlus 12 / 11 Series", os: "android", supported: true, video: "./android.mp4" },
+
+        // Ineligible / Non-VoLTE Models
+        { name: "Symphony B12 (Feature Phone)", os: "ineligible", supported: false, video: "" },
+        { name: "Nokia 3310 (2G/3G Only)", os: "ineligible", supported: false, video: "" },
+        { name: "Walton Primo F8 (Legacy 3G)", os: "ineligible", supported: false, video: "" },
+        { name: "iPhone 6 (Legacy Device)", os: "ineligible", supported: false, video: "" }
+      ];
+
+      // SVGs tailored for VoLTE / HD Calling
+      const ICONS = {
+        ios: '<path fill="#5ac8fa" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.92-2.87-.92.04-2.06.62-2.73 1.39-.56.63-1.07 1.7-0.93 2.76 1.05.08 2.11-.53 2.74-1.28z"/>',
+        android: '<path fill="#3ddc84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.68-.05-.85.26l-1.88 3.24c-1.34-.59-2.84-.95-4.45-.95-1.61 0-3.11.36-4.45.95L5.67 5.71c-.17-.31-.56-.41-.85-.26-.3.16-.42.54-.26.85l1.84 3.18C3.88 11.02 2 13.79 2 17h20c0-3.21-1.88-5.98-4.4-7.52zM7 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm10 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>',
+        ineligible: '<path fill="#ff7b7b" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>'
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const screenSelect = document.getElementById("screenSelect");
+        const screenResult = document.getElementById("screenResult");
+        const screenTitle = document.getElementById("screenTitle");
+        const comboboxContainer = document.getElementById("comboboxContainer");
+        const modelInput = document.getElementById("modelInput");
+        const btnToggleDropdown = document.getElementById("btnToggleDropdown");
+        const btnClearInput = document.getElementById("btnClearInput");
+        const comboboxList = document.getElementById("comboboxList");
+        const btnCheck = document.getElementById("btnCheck");
+        const btnReset = document.getElementById("btnReset");
+        const btnClaim = document.getElementById("btnClaim");
+
+        // KV Elements
+        const kvCard = document.getElementById("kvCard");
+        const kvBadge = document.getElementById("kvBadge");
+        const kvIcon = document.getElementById("kvIcon");
+        const kvTitle = document.getElementById("kvTitle");
+        const kvSubtitle = document.getElementById("kvSubtitle");
+        const claimBtnText = document.getElementById("claimBtnText");
+        const kvRealVideo = document.getElementById("kvRealVideo");
+        const videoSource = document.getElementById("videoSource");
+
+        let selectedModelObj = null;
+        let isSearchMode = false;
+
+        // Populate Combobox Options with VoLTE tags
+        function renderComboboxItems(filterText = "") {
+          comboboxList.innerHTML = "";
+          const query = filterText.toLowerCase().trim();
+
+          const filtered = DEVICE_DATABASE.filter(d => 
+            d.name.toLowerCase().includes(query) || d.os.toLowerCase().includes(query)
+          );
+
+          if (filtered.length === 0) {
+            const emptyLi = document.createElement("li");
+            emptyLi.className = "combobox-empty";
+            emptyLi.textContent = "No matching phone model found";
+            comboboxList.appendChild(emptyLi);
+            return;
+          }
+
+          filtered.forEach(item => {
+            const li = document.createElement("li");
+            li.className = "combobox-option";
+            
+            let tagClass = "tag-supported";
+            let tagLabel = "VoLTE Ready";
+            if (!item.supported) {
+              tagClass = "tag-ineligible";
+              tagLabel = "Not Supported";
+            }
+
+            li.innerHTML = `
+              <span>${item.name}</span>
+              <span class="tag ${tagClass}">${tagLabel}</span>
+            `;
+
+            li.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectModel(item);
+            });
+
+            comboboxList.appendChild(li);
+          });
+        }
+
+        // Smooth GSAP Dropdown Open
+        function openDropdown() {
+          if (isSearchMode) return;
+          isSearchMode = true;
+
+          renderComboboxItems(modelInput.value);
+          modelInput.classList.add("open");
+          if (modelInput.value.trim().length > 0) {
+            btnClearInput.classList.add("visible");
+          }
+
+          const expandTl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+          expandTl
+            .to(screenTitle, { y: -12, opacity: 0, duration: 0.25 })
+            .to(btnCheck, { y: 15, opacity: 0, duration: 0.25, pointerEvents: "none" }, "<")
+            .to(comboboxContainer, { top: "4px", duration: 0.35, ease: "power2.inOut" }, "-=0.15")
+            .set(comboboxList, { overflowY: "hidden", pointerEvents: "auto" }, "<")
+            .fromTo(
+              comboboxList,
+              { height: 0, opacity: 0 },
+              {
+                height: 148,
+                opacity: 1,
+                duration: 0.35,
+                ease: "power2.out",
+                onComplete: () => {
+                  comboboxList.style.overflowY = "auto";
+                }
+              },
+              "-=0.2"
+            );
+        }
+
+        // Smooth GSAP Dropdown Close
+        function closeDropdown() {
+          if (!isSearchMode) return;
+          isSearchMode = false;
+
+          modelInput.classList.remove("open");
+
+          const collapseTl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+
+          collapseTl
+            .set(comboboxList, { overflowY: "hidden", pointerEvents: "none" })
+            .to(comboboxList, { height: 0, opacity: 0, duration: 0.25, ease: "power2.in" })
+            .to(comboboxContainer, { top: "60px", duration: 0.3 }, "-=0.1")
+            .to(screenTitle, { y: 0, opacity: 1, duration: 0.25 }, "-=0.1")
+            .to(btnCheck, { y: 0, opacity: 1, duration: 0.25, pointerEvents: "auto" }, "<");
+        }
+
+        function selectModel(modelObj) {
+          selectedModelObj = modelObj;
+          modelInput.value = modelObj.name;
+          btnClearInput.classList.add("visible");
+          showResultScreen(modelObj);
+        }
+
+        // Combobox Event Listeners
+        modelInput.addEventListener("focus", openDropdown);
+        modelInput.addEventListener("input", (e) => {
+          if (!isSearchMode) openDropdown();
+          if (e.target.value.trim().length > 0) {
+            btnClearInput.classList.add("visible");
+          } else {
+            btnClearInput.classList.remove("visible");
+          }
+          renderComboboxItems(e.target.value);
+        });
+
+        btnClearInput.addEventListener("click", (e) => {
+          e.stopPropagation();
+          modelInput.value = "";
+          selectedModelObj = null;
+          btnClearInput.classList.remove("visible");
+          modelInput.focus();
+          renderComboboxItems("");
+        });
+
+        btnToggleDropdown.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isSearchMode) {
+            closeDropdown();
+          } else {
+            modelInput.focus();
+            openDropdown();
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest("#comboboxContainer")) {
+            closeDropdown();
+          }
+        });
+
+        // Submit & Check VoLTE Support
+        function handleCheck() {
+          const val = modelInput.value.trim().toLowerCase();
+          if (!val) {
+            // Shake combobox
+            gsap.timeline()
+              .to(comboboxContainer, { x: -6, duration: 0.06 })
+              .to(comboboxContainer, { x: 6, duration: 0.06 })
+              .to(comboboxContainer, { x: -4, duration: 0.06 })
+              .to(comboboxContainer, { x: 4, duration: 0.06 })
+              .to(comboboxContainer, { x: 0, duration: 0.06 });
+            return;
+          }
+
+          // Match model
+          if (!selectedModelObj || selectedModelObj.name.toLowerCase() !== val) {
+            const match = DEVICE_DATABASE.find(d => d.name.toLowerCase().includes(val));
+            if (match) {
+              selectedModelObj = match;
+            } else if (val.includes("iphone") || val.includes("apple") || val.includes("ios")) {
+              selectedModelObj = { name: modelInput.value, os: "ios", supported: true, video: "./ios.mp4" };
+            } else if (val.includes("samsung") || val.includes("pixel") || val.includes("xiaomi") || val.includes("android")) {
+              selectedModelObj = { name: modelInput.value, os: "android", supported: true, video: "./android.mp4" };
+            } else {
+              selectedModelObj = { name: modelInput.value, os: "ineligible", supported: false, video: "" };
+            }
+          }
+
+          showResultScreen(selectedModelObj);
+        }
+
+        btnCheck.addEventListener("click", handleCheck);
+
+        // Result Screen Renderer for VoLTE
+        function showResultScreen(model) {
+          // Reset theme classes
+          kvCard.className = "video-kv-card theme-" + model.os;
+          kvBadge.className = "kv-model-badge badge-" + model.os;
+
+          if (model.os === "ios") {
+            kvBadge.textContent = model.name + " • VoLTE Ready";
+            kvIcon.innerHTML = ICONS.ios;
+            kvTitle.textContent = "Your iPhone Supports GP VoLTE!";
+            kvSubtitle.textContent = "Experience Crystal Clear HD Voice & Fast Connect";
+            claimBtnText.textContent = "How to Enable VoLTE";
+          } else if (model.os === "android") {
+            kvBadge.textContent = model.name + " • VoLTE Ready";
+            kvIcon.innerHTML = ICONS.android;
+            kvTitle.textContent = "Your Android Supports GP VoLTE!";
+            kvSubtitle.textContent = "Experience Crystal Clear HD Voice & Fast Connect";
+            claimBtnText.textContent = "How to Enable VoLTE";
+          } else {
+            kvBadge.textContent = model.name + " • Not Supported";
+            kvIcon.innerHTML = ICONS.ineligible;
+            kvTitle.textContent = "VoLTE Not Supported on This Device";
+            kvSubtitle.textContent = "Upgrade to a 4G VoLTE Smartphone to enjoy HD Voice";
+            claimBtnText.textContent = "Get a VoLTE Phone";
+          }
+
+          // Try Video Playback if MP4 is dropped in
+          if (model.video) {
+            videoSource.src = model.video;
+            kvRealVideo.load();
+            kvRealVideo.play()
+              .then(() => {
+                kvRealVideo.style.display = "block";
+              })
+              .catch(() => {
+                kvRealVideo.style.display = "none";
+              });
+          } else {
+            kvRealVideo.style.display = "none";
+          }
+
+          // Screen Transition Animation
+          const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+
+          tl.to("#screenSelect", {
+            y: -15,
+            opacity: 0,
+            duration: 0.3,
+            onComplete: () => {
+              screenSelect.classList.remove("active");
+              screenResult.classList.add("active");
+              // Reset combobox position state in background for when returning
+              isSearchMode = false;
+              modelInput.classList.remove("open");
+              gsap.set(comboboxList, { height: 0, opacity: 0, pointerEvents: "none" });
+              gsap.set(comboboxContainer, { top: "60px" });
+              gsap.set(screenTitle, { y: 0, opacity: 1 });
+              gsap.set(btnCheck, { y: 0, opacity: 1, pointerEvents: "auto" });
+            }
+          })
+          .fromTo(
+            "#screenResult",
+            { y: 15, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.35 }
+          )
+          .fromTo(
+            "#kvCard",
+            { scale: 0.94, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.4)" },
+            "-=0.2"
+          )
+          .fromTo(
+            "#kvGraphicWrap",
+            { scale: 0, rotation: -10 },
+            { scale: 1, rotation: 0, duration: 0.45, ease: "elastic.out(1, 0.5)" },
+            "-=0.2"
+          )
+          .fromTo(
+            [".btn-reset", "#btnClaim"],
+            { scale: 0.9, opacity: 0 },
+            { scale: 1, opacity: 1, stagger: 0.08, duration: 0.3, ease: "back.out(1.5)" },
+            "-=0.15"
+          );
+        }
+
+        // Reset Button
+        btnReset.addEventListener("click", () => {
+          if (kvRealVideo) kvRealVideo.pause();
+
+          const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+          tl.to("#screenResult", {
+            y: 15,
+            opacity: 0,
+            duration: 0.3,
+            onComplete: () => {
+              screenResult.classList.remove("active");
+              screenSelect.classList.add("active");
+            }
+          })
+          .fromTo(
+            "#screenSelect",
+            { y: -15, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.35 }
+          );
+        });
+
+        // CTA Handler
+        btnClaim.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.open(clickTag, "_blank");
+        });
+
+        // Background animations
+        gsap.to("#orb1", { x: -25, y: 15, duration: 3.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to("#orb2", { x: 20, y: -15, duration: 4, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to("#liveDot", { opacity: 0.3, scale: 0.7, duration: 0.8, repeat: -1, yoyo: true, ease: "power1.inOut" });
+
+        function startShimmer(id) {
+          gsap.fromTo(id, { left: "-100%" }, { left: "200%", duration: 1.8, repeat: -1, repeatDelay: 2.5, ease: "power2.inOut" });
+        }
+        startShimmer("#shimmer1");
+        startShimmer("#shimmer2");
+
+        // Entrance animation
+        const introTl = gsap.timeline({ defaults: { ease: "power2.out" } });
+        introTl
+          .from("#gpLogo", { y: -15, opacity: 0, duration: 0.5 })
+          .from(screenTitle, { y: 10, opacity: 0, duration: 0.4 }, "-=0.2")
+          .from(comboboxContainer, { scale: 0.95, opacity: 0, duration: 0.45, ease: "back.out(1.5)" }, "-=0.2")
+          .from(btnCheck, { y: 12, opacity: 0, duration: 0.4, ease: "back.out(1.4)" }, "-=0.1");
+
+        // Initial render
+        renderComboboxItems();
+      });
+    </script>
+  </body>
+</html>

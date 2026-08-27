@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <!-- # BANNER SIZE: 300x250 -->
+    <!-- # CAMPAIGN: Grameenphone VoLTE Frequency Line -->
+    <title>Banner Ad - 300x250</title>
+    <style>
+      :root {
+        --navy: #062136;
+        --navy2: #0C3350;
+        --deep: #0A3050;
+        --blue: #00A2E1;
+        --cyan: #5EE7F5;
+        --grey: #5B7186;
+        --mute: #8FA8BC;
+        --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+      }
+
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff; /* Default clean white background */
+        font-family: var(--font);
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        font-family: var(--font);
+        color: #ffffff;
+        background: radial-gradient(120% 85% at 50% 42%, var(--navy2) 0%, var(--navy) 72%);
+      }
+
+      /* ---------- header copy ---------- */
+      #label {
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--mute);
+        transition: color 0.4s;
+      }
+
+      #head {
+        position: absolute;
+        top: 36px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        transition: opacity 0.3s;
+      }
+
+      .healed #label {
+        color: var(--cyan);
+      }
+
+      /* ---------- the frequency line ---------- */
+      #wave {
+        position: absolute;
+        top: 82px;
+        left: 0;
+        width: 300px;
+        height: 96px;
+        display: block;
+      }
+
+      #line {
+        fill: none;
+        stroke: var(--grey);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: stroke 0.5s;
+      }
+
+      #glow {
+        fill: none;
+        stroke: var(--cyan);
+        stroke-width: 8;
+        stroke-linecap: round;
+        opacity: 0;
+        filter: blur(6px);
+        transition: opacity 0.6s;
+      }
+
+      .healed #line {
+        stroke: url(#grad);
+      }
+
+      .healed #glow {
+        opacity: 0.55;
+      }
+
+      /* the break in the line — this is the drop target */
+      #gap {
+        position: absolute;
+        top: 104px;
+        left: 126px;
+        width: 48px;
+        height: 52px;
+        border: 1.5px dashed rgba(255, 255, 255, 0.32);
+        border-radius: 10px;
+        background: radial-gradient(60% 60% at 50% 50%, rgba(6, 33, 54, 0.95), rgba(6, 33, 54, 0.6));
+        transition: opacity 0.35s, transform 0.35s, border-color 0.25s, background 0.25s;
+      }
+
+      #gap.hot {
+        border-color: var(--cyan);
+        transform: scale(1.12);
+        background: radial-gradient(60% 60% at 50% 50%, rgba(0, 162, 225, 0.28), rgba(6, 33, 54, 0.7));
+      }
+
+      #gap:after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1px;
+        height: 22px;
+        margin: -11px 0 0 -0.5px;
+        background: rgba(255, 255, 255, 0.28);
+      }
+
+      .healed #gap {
+        opacity: 0;
+        transform: scale(1.5);
+      }
+
+      /* ---------- draggable chip ---------- */
+      #chip {
+        position: absolute;
+        left: 110px;
+        top: 196px;
+        width: 80px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(150deg, var(--cyan), var(--blue));
+        color: #04283f;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        border-radius: 99px;
+        cursor: grab;
+        touch-action: none;
+        box-shadow: 0 6px 16px rgba(0, 162, 225, 0.4);
+        z-index: 5;
+      }
+
+      #chip.grab {
+        cursor: grabbing;
+        transform: scale(1.06);
+      }
+
+      #chip.nudge {
+        animation: nudge 1.6s ease-in-out infinite;
+      }
+
+      @keyframes nudge {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        45% {
+          transform: translateY(-7px);
+        }
+      }
+
+      .healed #chip {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+      }
+
+      #hint {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 8px;
+        text-align: center;
+        font-size: 9px;
+        color: var(--mute);
+        letter-spacing: 0.06em;
+        transition: opacity 0.3s;
+      }
+
+      .healed #hint {
+        opacity: 0;
+      }
+
+      /* ---------- HD badge on success ---------- */
+      #hd {
+        position: absolute;
+        top: 96px;
+        left: 50%;
+        margin-left: -24px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: var(--navy);
+        border: 1px solid rgba(94, 231, 245, 0.5);
+        color: var(--cyan);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        opacity: 0;
+        transform: scale(0.4);
+        pointer-events: none;
+      }
+
+      .healed #hd {
+        animation: stamp 0.5s 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+      }
+
+      @keyframes stamp {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* ---------- endframe ---------- */
+      #end {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 78px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition: opacity 0.45s, transform 0.45s;
+      }
+
+      #end.on {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+
+      #cta {
+        background: var(--blue);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 10px 20px;
+        border-radius: 99px;
+        cursor: pointer;
+        animation: pulse 2.4s 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          box-shadow: 0 0 0 0 rgba(0, 162, 225, 0.55);
+        }
+        55% {
+          box-shadow: 0 0 0 10px rgba(0, 162, 225, 0);
+        }
+      }
+
+      #logo {
+        position: absolute;
+        top: 12px;
+        left: 14px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #fff;
+        opacity: 0.9;
+      }
+
+      #logo b {
+        color: var(--blue);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #chip, #gap, #hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <div id="logo">grameen<b>phone</b></div>
+
+      <div id="label">Standard voice</div>
+      <div id="head">The line keeps<br />breaking up.</div>
+
+      <svg id="wave" viewBox="0 0 300 96" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#00A2E1" />
+            <stop offset="50%" stop-color="#5EE7F5" />
+            <stop offset="100%" stop-color="#00A2E1" />
+          </linearGradient>
+        </defs>
+        <path id="glow" d=""></path>
+        <path id="line" d=""></path>
+      </svg>
+
+      <div id="gap"></div>
+      <div id="hd">HD</div>
+
+      <div id="chip">VoLTE</div>
+      <div id="hint">Drag VoLTE onto the line</div>
+
+      <div id="end">
+        <div id="cta">Check your handset</div>
+      </div>
+    </div>
+
+    <!-- Load GSAP library from CDN by default for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      var clickTag = "https://www.grameenphone.com/volte";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        var banner = document.getElementById("banner"),
+          line = document.getElementById("line"),
+          glow = document.getElementById("glow"),
+          chip = document.getElementById("chip"),
+          gap = document.getElementById("gap"),
+          head = document.getElementById("head"),
+          label = document.getElementById("label"),
+          end = document.getElementById("end"),
+          cta = document.getElementById("cta");
+
+        // ---- geometry ----
+        var N = 61,
+          X0 = 16,
+          SPAN = 268,
+          MID = 48;
+        var xs = [],
+          jag = [],
+          heal = [],
+          phase = 0,
+          healing = false,
+          healed = false;
+        var GAP_A = 26,
+          GAP_B = 34; // index range of the break
+        var DROP_X = X0 + 30 * (SPAN / (N - 1)); // centre of the break
+
+        function noise(i) {
+          var s = Math.sin(i * 127.1) * 43758.5453;
+          return s - Math.floor(s);
+        }
+
+        for (var i = 0; i < N; i++) {
+          xs[i] = X0 + i * (SPAN / (N - 1));
+          var a = 24 * (0.35 + noise(i) * 0.65);
+          jag[i] = (noise(i * 3.7) > 0.5 ? -1 : 1) * a;
+          heal[i] = 0; // 0 = broken, 1 = smooth
+        }
+
+        function draw(t) {
+          var d = "",
+            d2 = "";
+          for (var i = 0; i < N; i++) {
+            var broken = jag[i] * (0.72 + 0.28 * Math.sin(t * 0.012 + i * 1.9)); // live jitter
+            var smooth =
+              22 * Math.sin((i / (N - 1)) * Math.PI * 3.2 + phase) * Math.sin((i / (N - 1)) * Math.PI); // enveloped sine
+            var k = heal[i];
+            var y = MID + broken * (1 - k) + smooth * k;
+
+            // the break: collapse the segment to nothing while unhealed
+            if (i >= GAP_A && i <= GAP_B) y = MID + (y - MID) * k;
+
+            var seg = (i === 0 ? "M" : "L") + xs[i].toFixed(1) + " " + y.toFixed(1);
+            // leave a real hole in the stroke until it heals
+            if (i > GAP_A && i < GAP_B && k < 0.35) {
+              d += " M" + xs[i].toFixed(1) + " " + y.toFixed(1);
+            } else d += " " + seg;
+            d2 += " " + seg;
+          }
+          line.setAttribute("d", d.trim());
+          glow.setAttribute("d", d2.trim());
+        }
+
+        // ---- animation loop ----
+        var t0 = performance.now(),
+          healStart = 0;
+        function frame(now) {
+          var t = now - t0;
+          if (healing) {
+            var el = now - healStart;
+            for (var i = 0; i < N; i++) {
+              var dist = Math.abs(xs[i] - DROP_X) / SPAN; // heals outward from the drop
+              var p = (el - dist * 620) / 520;
+              heal[i] = Math.max(0, Math.min(1, p));
+              heal[i] = heal[i] < 0.5 ? 2 * heal[i] * heal[i] : 1 - Math.pow(-2 * heal[i] + 2, 2) / 2;
+            }
+            if (el > 1400) {
+              healing = false;
+            }
+          }
+          if (healed || healing) phase += 0.045;
+          draw(t);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        // ---- the interaction ----
+        var dragging = false,
+          ox = 0,
+          oy = 0,
+          startL = 110,
+          startT = 196;
+
+        function pointIsOnLine(cx, cy) {
+          // generous target: anywhere across the wave band counts
+          var r = banner.getBoundingClientRect();
+          var x = cx - r.left,
+            y = cy - r.top;
+          return y > 88 && y < 182 && x > 20 && x < 280;
+        }
+
+        chip.addEventListener("pointerdown", function (e) {
+          if (healed) return;
+          dragging = true;
+          chip.classList.add("grab");
+          chip.classList.remove("nudge");
+          chip.setPointerCapture(e.pointerId);
+          var r = chip.getBoundingClientRect();
+          ox = e.clientX - r.left;
+          oy = e.clientY - r.top;
+          track("drag_start");
+          e.preventDefault();
+        });
+
+        chip.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          var r = banner.getBoundingClientRect();
+          chip.style.left = e.clientX - r.left - ox + "px";
+          chip.style.top = e.clientY - r.top - oy + "px";
+          gap.classList.toggle("hot", pointIsOnLine(e.clientX, e.clientY));
+        });
+
+        chip.addEventListener("pointerup", function (e) {
+          if (!dragging) return;
+          dragging = false;
+          chip.classList.remove("grab");
+          gap.classList.remove("hot");
+          if (pointIsOnLine(e.clientX, e.clientY)) {
+            resolve("drop");
+          } else {
+            chip.style.left = startL + "px";
+            chip.style.top = startT + "px";
+          } // springs home
+        });
+
+        // Click on CTA button opens LP
+        cta.addEventListener("click", go);
+        function go() {
+          track("click");
+          window.open(window.clickTag, "_blank");
+        }
+
+        // ---- resolve ----
+        function resolve(how) {
+          if (healed) return;
+          healed = true;
+          healing = true;
+          healStart = performance.now();
+          banner.classList.add("healed");
+          label.textContent = "VoLTE HD calling";
+          head.style.opacity = 0;
+          setTimeout(function () {
+            head.innerHTML = "Every word.<br>First time.";
+            head.style.opacity = 1;
+          }, 320);
+          setTimeout(function () {
+            end.classList.add("on");
+          }, 1500);
+          track("resolve_" + how);
+        }
+
+        // ---- nudges, then auto-resolve so the message always lands ----
+        setTimeout(function () {
+          if (!healed) chip.classList.add("nudge");
+        }, 3500);
+        setTimeout(function () {
+          if (!healed) resolve("auto");
+        }, 12000);
+
+        // ---- interaction tracking hook ----
+        function track(name) {
+          if (window.Enabler && window.Enabler.counter) {
+            try {
+              window.Enabler.counter(name);
+            } catch (e) {}
+          }
+          if (window.parent !== window) {
+            try {
+              window.parent.postMessage({ ad: "gp_volte_drag", ev: name }, "*");
+            } catch (e) {}
+          }
+        }
+
+        // reduced motion
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          for (var j = 0; j < N; j++) heal[j] = 1;
+          resolve("reduced_motion");
+        }
+      });
+    </script>
+  </body>
+</html>

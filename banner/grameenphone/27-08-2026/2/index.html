@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <!-- # BANNER SIZE: 300x250 -->
+    <!-- # CAMPAIGN: Grameenphone VoLTE Interactive Call Module -->
+    <!-- # TYPE: High-Contrast Visual Call Simulation -->
+    <title>Grameenphone VoLTE - 300x250</title>
+    <style>
+      /* --- Reset & Base --- */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        background: #001228;
+        color: #ffffff;
+      }
+
+      /* Ambient Subtle Lighting */
+      .bg-gradient {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 10%, rgba(0, 163, 224, 0.3) 0%, transparent 65%),
+                    linear-gradient(180deg, #01142f 0%, #000c1e 100%);
+        z-index: 0;
+      }
+
+      /* --- Top Status Bar --- */
+      .call-status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        z-index: 20;
+        background: rgba(1, 18, 40, 0.75);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .logo-img {
+        height: 17px;
+        width: auto;
+        object-fit: contain;
+      }
+
+      .network-status {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 10px;
+        background: rgba(255, 75, 75, 0.15);
+        border: 1px solid rgba(255, 75, 75, 0.35);
+        font-size: 8.5px;
+        font-weight: 700;
+        color: #ff8c8c;
+        transition: all 0.3s ease;
+      }
+
+      .status-pill.volte-active {
+        background: rgba(0, 210, 255, 0.2);
+        border-color: rgba(0, 210, 255, 0.55);
+        color: #00d2ff;
+        box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+      }
+
+      .live-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #ff7b7b;
+      }
+
+      .status-pill.volte-active .live-dot {
+        background: #00d2ff;
+        box-shadow: 0 0 6px #00d2ff;
+      }
+
+      /* --- Screens Container --- */
+      .screen {
+        position: absolute;
+        top: 30px;
+        left: 0;
+        width: 300px;
+        height: 220px;
+        padding: 8px 14px 10px;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        visibility: hidden;
+      }
+
+      .screen.active {
+        visibility: visible;
+      }
+
+      /* ========================================================
+         SCREEN 1: INCOMING CALL
+         ======================================================== */
+      .incoming-profile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-top: 6px;
+      }
+
+      .avatar-wrapper {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 6px;
+      }
+
+      .ring-pulse {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 1.5px solid #00d2ff;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .avatar-circle {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0072bc 0%, #00a3e0 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 114, 188, 0.4);
+        z-index: 2;
+      }
+
+      .avatar-circle svg {
+        width: 22px;
+        height: 22px;
+        fill: #ffffff;
+      }
+
+      .caller-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.2px;
+      }
+
+      .incoming-subtitle {
+        font-size: 10px;
+        color: #8bb3db;
+        margin-top: 2px;
+      }
+
+      .incoming-actions {
+        display: flex;
+        justify-content: center;
+        gap: 52px;
+        width: 100%;
+        margin-bottom: 8px;
+      }
+
+      .call-btn-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .btn-dial {
+        position: relative;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .btn-dial:hover {
+        transform: scale(1.08);
+      }
+
+      .btn-dial svg {
+        width: 22px;
+        height: 22px;
+        fill: #ffffff;
+      }
+
+      /* Normal vibrant red styling, but non-clickable */
+      .btn-decline-static {
+        background: #e53935;
+        box-shadow: 0 4px 14px rgba(229, 57, 53, 0.4);
+        pointer-events: none;
+        cursor: default;
+      }
+
+      .btn-accept {
+        background: #00c853;
+        box-shadow: 0 4px 16px rgba(0, 200, 83, 0.5);
+      }
+
+      .btn-label {
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #8bb3db;
+      }
+
+      /* ========================================================
+         SCREEN 2: CONNECTED CALL WITH STANDOUT VOLTE PROMPT
+         ======================================================== */
+      .active-call-top {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        text-align: center;
+      }
+
+      .incall-timer-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 2px;
+      }
+
+      .incall-quality-tag {
+        font-size: 9px;
+        color: #ff8c8c;
+        font-weight: 600;
+        transition: color 0.3s ease;
+      }
+
+      .incall-quality-tag.volte {
+        color: #00d2ff;
+      }
+
+      /* Equalizer Waveform */
+      .waveform-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3.5px;
+        height: 22px;
+        width: 160px;
+        margin: 4px 0 8px;
+      }
+
+      .wave-bar {
+        width: 3.5px;
+        height: 5px;
+        border-radius: 2px;
+        background: #ff5252;
+        transition: background 0.3s ease;
+      }
+
+      .wave-bar.volte-bar {
+        background: linear-gradient(180deg, #00d2ff 0%, #0072bc 100%);
+        box-shadow: 0 0 6px rgba(0, 210, 255, 0.7);
+      }
+
+      /* --- HIGH VISIBILITY VOLTE PROMPT / BANNER --- */
+      .volte-prompt-container {
+        width: 100%;
+        margin-bottom: 6px;
+      }
+
+      .btn-volte-prominent {
+        position: relative;
+        width: 100%;
+        height: 38px;
+        background: linear-gradient(90deg, #0072bc 0%, #00a3e0 50%, #00d2ff 100%);
+        border: 1.5px solid #00ffff;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 0 16px rgba(0, 210, 255, 0.6);
+        overflow: hidden;
+        animation: volteStandoutPulse 1.3s infinite alternate ease-in-out;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .btn-volte-prominent:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 24px rgba(0, 255, 255, 0.9);
+      }
+
+      @keyframes volteStandoutPulse {
+        0% {
+          box-shadow: 0 0 8px rgba(0, 163, 224, 0.5);
+          border-color: rgba(0, 210, 255, 0.6);
+        }
+        100% {
+          box-shadow: 0 0 22px rgba(0, 225, 255, 0.95), 0 0 6px #ffffff;
+          border-color: #ffffff;
+        }
+      }
+
+      .shimmer-sweep {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        transform: skewX(-20deg);
+      }
+
+      /* VoLTE Activated Banner (Replaces prompt once clicked) */
+      .volte-enabled-banner {
+        display: none;
+        width: 100%;
+        height: 38px;
+        background: rgba(0, 163, 224, 0.16);
+        border: 1px solid rgba(0, 210, 255, 0.5);
+        border-radius: 8px;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #00d2ff;
+        font-size: 11.5px;
+        font-weight: 700;
+        box-shadow: 0 0 12px rgba(0, 210, 255, 0.25);
+      }
+
+      .volte-enabled-banner.visible {
+        display: flex;
+      }
+
+      /* Bottom Dialer Action Bar (Mute & End Call) */
+      .dialer-actions-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 48px;
+        width: 100%;
+        margin-bottom: 2px;
+      }
+
+      .action-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .btn-round-action {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-round-action:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .btn-round-action svg {
+        width: 17px;
+        height: 17px;
+        fill: currentColor;
+      }
+
+      .btn-round-action.active-state {
+        background: rgba(255, 75, 75, 0.25);
+        border-color: rgba(255, 75, 75, 0.6);
+        color: #ff7b7b;
+      }
+
+      .btn-end-call {
+        background: #e53935;
+        border: none;
+        box-shadow: 0 4px 12px rgba(229, 57, 53, 0.4);
+        transition: opacity 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      }
+
+      .btn-end-call:hover {
+        background: #d32f2f;
+      }
+
+      /* Subtly dimmed & unclickable in Part 1 */
+      .btn-end-call.dimmed-pre-volte {
+        opacity: 0.55;
+        pointer-events: none;
+        cursor: not-allowed;
+        box-shadow: 0 2px 6px rgba(229, 57, 53, 0.2);
+      }
+
+      .btn-end-call svg {
+        fill: #ffffff;
+      }
+
+      .action-label-small {
+        font-size: 9px;
+        font-weight: 600;
+        color: #8bb3db;
+        transition: opacity 0.3s ease;
+      }
+
+      .action-label-small.dimmed-label {
+        opacity: 0.6;
+      }
+
+      /* ========================================================
+         SCREEN 3: CALL ENDED / MINIMAL CTA
+         ======================================================== */
+      .ended-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+        padding: 6px 4px 2px;
+      }
+
+      .ended-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(0, 210, 255, 0.15);
+        border: 1px solid rgba(0, 210, 255, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 4px;
+      }
+
+      .ended-icon svg {
+        width: 22px;
+        height: 22px;
+        fill: #00d2ff;
+      }
+
+      .ended-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.25;
+        margin-top: 4px;
+      }
+
+      .ended-desc {
+        font-size: 10px;
+        color: #8bb3db;
+        margin-top: 2px;
+      }
+
+      .btn-cta-volte {
+        position: relative;
+        width: 100%;
+        height: 38px;
+        background: linear-gradient(90deg, #0072bc 0%, #00a3e0 50%, #00d2ff 100%);
+        border: none;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 4px 14px rgba(0, 163, 224, 0.45);
+        overflow: hidden;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .btn-cta-volte:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(0, 210, 255, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Ambient Visuals -->
+      <div class="bg-gradient"></div>
+
+      <!-- Top Header / Status Bar -->
+      <div class="call-status-bar">
+        <img src="logo.png" class="logo-img" alt="Grameenphone" id="gpLogo" onerror="this.style.display='none';" />
+        <div class="network-status">
+          <div class="status-pill" id="statusPill">
+            <div class="live-dot"></div>
+            <span id="networkText">Standard Call</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 1: Incoming Call Module -->
+      <div class="screen active" id="screenIncoming">
+        <div class="incoming-profile">
+          <div class="avatar-wrapper">
+            <div class="ring-pulse" id="ringPulse1"></div>
+            <div class="ring-pulse" id="ringPulse2"></div>
+            <div class="avatar-circle">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="caller-name">Grameenphone</div>
+          <div class="incoming-subtitle">Incoming Voice Call...</div>
+        </div>
+
+        <div class="incoming-actions">
+          <div class="call-btn-col">
+            <button class="btn-dial btn-decline-static" id="btnDecline" title="Decline" aria-label="Decline">
+              <svg viewBox="0 0 24 24" style="transform: rotate(135deg);">
+                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+              </svg>
+            </button>
+            <span class="btn-label">Decline</span>
+          </div>
+
+          <div class="call-btn-col">
+            <button class="btn-dial btn-accept" id="btnAccept" title="Answer" aria-label="Answer">
+              <svg viewBox="0 0 24 24">
+                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+              </svg>
+            </button>
+            <span class="btn-label" style="color:#00e676;">Answer</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 2: Active Connected In-Call Module -->
+      <div class="screen" id="screenActive">
+        <div class="active-call-top">
+          <div class="incall-timer-row">
+            <span id="callDuration">00:00</span>
+            <span>•</span>
+            <span class="incall-quality-tag" id="qualityTag">Distorted Audio</span>
+          </div>
+
+          <!-- Audio Equalizer -->
+          <div class="waveform-container" id="waveform">
+            <!-- 18 Wave bars -->
+          </div>
+        </div>
+
+        <!-- Standout Prominent VoLTE Switch Prompt -->
+        <div class="volte-prompt-container">
+          <button class="btn-volte-prominent" id="btnVoLTE">
+            <svg style="width:15px; height:15px; fill:#00ffff" viewBox="0 0 24 24">
+              <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+            </svg>
+            <span>Switch to GP VoLTE (Clear Audio)</span>
+            <div class="shimmer-sweep" id="shimmerVoLTE"></div>
+          </button>
+
+          <!-- Activated Indicator Banner (after switch) -->
+          <div class="volte-enabled-banner" id="volteEnabledBanner">
+            <svg style="width:14px; height:14px; fill:#00d2ff" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>VoLTE HD Voice Enabled</span>
+          </div>
+        </div>
+
+        <!-- Bottom Dialer Controls (Mute & End Call) -->
+        <div class="dialer-actions-row">
+          <!-- Mute -->
+          <div class="action-item">
+            <button class="btn-round-action" id="btnMute" title="Mute Microphone" aria-label="Mute">
+              <svg id="iconMic" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+            <span class="action-label-small" id="muteLabel">Mute</span>
+          </div>
+
+          <!-- End Call (Subtly dimmed until VoLTE is pressed) -->
+          <div class="action-item">
+            <button class="btn-round-action btn-end-call dimmed-pre-volte" id="btnEnd" title="End Call" aria-label="End Call">
+              <svg viewBox="0 0 24 24" style="transform: rotate(135deg);">
+                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+              </svg>
+            </button>
+            <span class="action-label-small dimmed-label" id="endLabel" style="color:#ff7b7b;">End</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 3: Call Ended / Minimal CTA -->
+      <div class="screen" id="screenEnded">
+        <div class="ended-container">
+          <div class="ended-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="ended-title">Experience Crystal Clear HD Voice</div>
+            <div class="ended-desc">Switch to GP VoLTE for noise-free calling</div>
+          </div>
+
+          <button class="btn-cta-volte" id="btnCtaVolte">
+            <span>Enable GP VoLTE</span>
+            <svg style="width:13px; height:13px; fill:currentColor" viewBox="0 0 24 24">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="shimmer-sweep" id="shimmerCta"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Audio Element -->
+      <audio id="demoAudio" preload="auto">
+        <source src="audio.mp4" type="audio/mp4" />
+      </audio>
+    </div>
+
+    <!-- GSAP 3 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      /**
+       * Grameenphone VoLTE Interactive Call Module Banner
+       */
+      var clickTag = "https://www.grameenphone.com/volte";
+
+      const SVG_MIC_ON = '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>';
+      const SVG_MIC_MUTED = '<path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17L11.5 7.69V5c0-1.66 1.34-3 3-3s3 1.34 3 3v5.17l-2.52 1zm-1.07 4.79L4.27 6.32 3 7.59l4.58 4.58C7.22 12.7 7 13.33 7 14h2c0-.36.08-.7.21-1.01l2.58 2.58C11.54 15.82 11.28 16 11 16c-2.76 0-5-2.24-5-5H4c0 3.53 2.61 6.43 6 6.92V21h4v-3.08c1.09-.16 2.09-.58 2.94-1.2l2.79 2.79 1.27-1.27-7.09-7.28z"/>';
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const demoAudio = document.getElementById("demoAudio");
+
+        // Screens
+        const screenIncoming = document.getElementById("screenIncoming");
+        const screenActive = document.getElementById("screenActive");
+        const screenEnded = document.getElementById("screenEnded");
+
+        // Status Bar Elements
+        const statusPill = document.getElementById("statusPill");
+        const networkText = document.getElementById("networkText");
+
+        // Screen 1 Elements
+        const ringPulse1 = document.getElementById("ringPulse1");
+        const ringPulse2 = document.getElementById("ringPulse2");
+        const btnAccept = document.getElementById("btnAccept");
+
+        // Screen 2 Elements
+        const callDuration = document.getElementById("callDuration");
+        const qualityTag = document.getElementById("qualityTag");
+        const waveform = document.getElementById("waveform");
+        const btnVoLTE = document.getElementById("btnVoLTE");
+        const volteEnabledBanner = document.getElementById("volteEnabledBanner");
+        const btnMute = document.getElementById("btnMute");
+        const iconMic = document.getElementById("iconMic");
+        const muteLabel = document.getElementById("muteLabel");
+        const btnEnd = document.getElementById("btnEnd");
+        const endLabel = document.getElementById("endLabel");
+
+        // Screen 3 Elements
+        const btnCtaVolte = document.getElementById("btnCtaVolte");
+
+        // State Variables
+        const NUM_BARS = 18;
+        const waveBars = [];
+        let timerInterval = null;
+        let elapsed = 0;
+        let isVoLTEOn = false;
+        let isMuted = false;
+        let visualizerFrame = null;
+        let incomingTl = null;
+        let currentScreen = "incoming";
+
+        // ClickTag
+        btnCtaVolte.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.open(clickTag, "_blank");
+        });
+
+        // Setup Waveform bars
+        for (let i = 0; i < NUM_BARS; i++) {
+          const bar = document.createElement("div");
+          bar.className = "wave-bar";
+          waveform.appendChild(bar);
+          waveBars.push(bar);
+        }
+
+        // Shimmer Animations
+        ["#shimmerVoLTE", "#shimmerCta"].forEach((id) => {
+          const el = document.querySelector(id);
+          if (el) {
+            gsap.to(el, {
+              left: "150%",
+              duration: 2.2,
+              repeat: -1,
+              repeatDelay: 1.0,
+              ease: "power2.inOut"
+            });
+          }
+        });
+
+        // Incoming Call Ring Pulse
+        function startIncomingPulse() {
+          currentScreen = "incoming";
+          if (incomingTl) incomingTl.kill();
+          incomingTl = gsap.timeline({ repeat: -1 });
+
+          incomingTl
+            .fromTo(ringPulse1, { scale: 0.8, opacity: 0.8 }, { scale: 1.8, opacity: 0, duration: 1.5, ease: "power2.out" }, 0)
+            .fromTo(ringPulse2, { scale: 0.8, opacity: 0.8 }, { scale: 2.2, opacity: 0, duration: 1.5, ease: "power2.out" }, 0.4);
+        }
+
+        startIncomingPulse();
+
+        // Switch Screen helper
+        function switchScreen(target) {
+          [screenIncoming, screenActive, screenEnded].forEach((s) => s.classList.remove("active"));
+          target.classList.add("active");
+          gsap.fromTo(target, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+        }
+
+        // Timer
+        function startCallTimer() {
+          elapsed = 0;
+          updateTimerText();
+          clearInterval(timerInterval);
+          timerInterval = setInterval(() => {
+            elapsed++;
+            updateTimerText();
+          }, 1000);
+        }
+
+        function updateTimerText() {
+          const m = String(Math.floor(elapsed / 60)).padStart(2, "0");
+          const s = String(elapsed % 60).padStart(2, "0");
+          callDuration.textContent = `${m}:${s}`;
+        }
+
+        // Waveform Animation Loop
+        function renderWaveform() {
+          if (currentScreen !== "active") return;
+
+          waveBars.forEach((bar, i) => {
+            let h = 4;
+            if (!demoAudio.paused && !isMuted) {
+              if (isVoLTEOn) {
+                // Smooth HD Voice wave
+                const t = Date.now() * 0.008;
+                const sinVal = Math.sin(t + i * 0.4) * 0.5 + 0.5;
+                h = 5 + sinVal * 16;
+              } else {
+                // Distorted chaotic jitter
+                if (Math.random() > 0.35) {
+                  h = 4 + Math.random() * 18;
+                } else {
+                  h = 3 + Math.random() * 8;
+                }
+              }
+            }
+            gsap.to(bar, {
+              height: `${Math.max(3, Math.min(22, h))}px`,
+              duration: isVoLTEOn ? 0.08 : 0.05,
+              ease: isVoLTEOn ? "sine.out" : "none"
+            });
+          });
+
+          visualizerFrame = requestAnimationFrame(renderWaveform);
+        }
+
+        // Answer Call
+        btnAccept.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (incomingTl) incomingTl.kill();
+
+          currentScreen = "active";
+          isVoLTEOn = false;
+          isMuted = false;
+          demoAudio.muted = false;
+          switchScreen(screenActive);
+
+          // Reset UI
+          statusPill.className = "status-pill";
+          networkText.textContent = "Standard Call";
+          qualityTag.className = "incall-quality-tag";
+          qualityTag.textContent = "Distorted Audio";
+          
+          btnVoLTE.style.display = "flex";
+          volteEnabledBanner.classList.remove("visible");
+
+          // Set End button to subtly dimmed state in 1st part
+          btnEnd.classList.add("dimmed-pre-volte");
+          endLabel.classList.add("dimmed-label");
+
+          waveBars.forEach((b) => b.classList.remove("volte-bar"));
+
+          // Play Audio from 0s
+          demoAudio.currentTime = 0;
+          demoAudio.play().catch((err) => console.log(err));
+
+          startCallTimer();
+          cancelAnimationFrame(visualizerFrame);
+          renderWaveform();
+        });
+
+        // Timeupdate handler: hold at ~8.9s if user hasn't clicked VoLTE yet
+        demoAudio.addEventListener("timeupdate", () => {
+          if (!isVoLTEOn && demoAudio.currentTime >= 8.9) {
+            demoAudio.pause();
+            demoAudio.currentTime = 8.9;
+            qualityTag.textContent = "Tap VoLTE to Continue with Clear Voice ➔";
+            qualityTag.style.color = "#00d2ff";
+          }
+        });
+
+        // Audio ended (automatic call completion after 2nd part)
+        demoAudio.addEventListener("ended", () => {
+          endCallScreen();
+        });
+
+        // VoLTE Standout Button Click (Enables 2nd Part & Illuminates End Call Button)
+        btnVoLTE.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isVoLTEOn) return;
+
+          isVoLTEOn = true;
+
+          // Header Status
+          statusPill.className = "status-pill volte-active";
+          networkText.textContent = "VoLTE HD";
+
+          // Quality tag
+          qualityTag.className = "incall-quality-tag volte";
+          qualityTag.textContent = "GP VoLTE HD Voice";
+
+          // Equalizer color
+          waveBars.forEach((b) => b.classList.add("volte-bar"));
+
+          // Fully activate and illuminate the End Call Button
+          btnEnd.classList.remove("dimmed-pre-volte");
+          endLabel.classList.remove("dimmed-label");
+          gsap.fromTo(btnEnd, { scale: 0.92 }, { scale: 1, duration: 0.3, ease: "back.out(1.5)" });
+
+          // Hide prominent prompt and show active badge
+          gsap.to(btnVoLTE, {
+            opacity: 0,
+            scale: 0.95,
+            duration: 0.2,
+            onComplete: () => {
+              btnVoLTE.style.display = "none";
+              volteEnabledBanner.classList.add("visible");
+              gsap.fromTo(volteEnabledBanner, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(1.5)" });
+            }
+          });
+
+          // Jump directly to 9.0s for clear voice
+          demoAudio.currentTime = 9.0;
+          demoAudio.play().catch((err) => console.log(err));
+        });
+
+        // Mute Toggle
+        btnMute.addEventListener("click", (e) => {
+          e.stopPropagation();
+          isMuted = !isMuted;
+          demoAudio.muted = isMuted;
+
+          if (isMuted) {
+            btnMute.classList.add("active-state");
+            iconMic.innerHTML = SVG_MIC_MUTED;
+            muteLabel.textContent = "Unmute";
+            muteLabel.style.color = "#ff7b7b";
+          } else {
+            btnMute.classList.remove("active-state");
+            iconMic.innerHTML = SVG_MIC_ON;
+            muteLabel.textContent = "Mute";
+            muteLabel.style.color = "#8bb3db";
+          }
+        });
+
+        // End Call Button (Active in 2nd part after VoLTE is pressed)
+        btnEnd.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!isVoLTEOn) return;
+          demoAudio.pause();
+          endCallScreen();
+        });
+
+        function endCallScreen() {
+          currentScreen = "ended";
+          clearInterval(timerInterval);
+          cancelAnimationFrame(visualizerFrame);
+          switchScreen(screenEnded);
+        }
+      });
+    </script>
+  </body>
+</html>
