@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="author" content="Reachable Ads" />
+    <title>Foodela Takeover</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #000;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+      }
+
+      .container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Fixed Top-Left Logo (Visible in Scene 1; hidden in Final KV) */
+      #main-logo {
+        position: fixed;
+        top: 3vh;
+        left: 3vw;
+        width: clamp(105px, 12vw, 160px);
+        height: auto;
+        z-index: 9999;
+        pointer-events: none;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+      }
+
+      /* Scene 1: Main Kitchen Shelf Scene (100% Full Viewport Fill) */
+      #scene-main {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10;
+        transform-origin: 50% 78%;
+        overflow: hidden;
+      }
+
+      .bg-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        display: block;
+        pointer-events: none;
+      }
+
+      /* Rice Shelf Shadow */
+      #rice-shadow {
+        position: absolute;
+        top: 36.2%;
+        left: 45.8%;
+        width: 9.0%;
+        height: 1.6%;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          rgba(35, 15, 5, 0.75) 0%,
+          rgba(35, 15, 5, 0) 72%
+        );
+        filter: blur(2px);
+        pointer-events: none;
+        z-index: 12;
+      }
+
+      /* Rice Product on Shelf */
+      #rice-pack {
+        position: absolute;
+        top: 8.6%;
+        left: 45.21%;
+        width: 10.1%;
+        height: 28.37%;
+        object-fit: contain;
+        z-index: 35;
+        cursor: pointer;
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+        transform-origin: center center;
+      }
+
+      /* Plate & Biriyani Container (Slides from Side) */
+      #plate-biriyani-wrap {
+        position: absolute;
+        top: 66.38%;
+        left: 32.17%;
+        width: 35.65%;
+        height: 33.83%;
+        z-index: 20;
+        cursor: pointer;
+        transform-origin: center 60%;
+        visibility: hidden;
+      }
+
+      /* Plate Shadow */
+      #plate-shadow {
+        position: absolute;
+        bottom: 2%;
+        left: 4%;
+        width: 92%;
+        height: 18%;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          rgba(20, 10, 5, 0.75) 0%,
+          rgba(20, 10, 5, 0.35) 45%,
+          transparent 75%
+        );
+        filter: blur(4px);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      #plate-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      #biriyani-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        z-index: 3;
+        opacity: 0;
+        pointer-events: none;
+        transform-origin: center 65%;
+      }
+
+      /* GPU Layer Promotion & Hardware Acceleration */
+      #scene-main,
+      #scene-kv,
+      #rice-pack,
+      #plate-biriyani-wrap,
+      #biriyani-img,
+      #plate-img,
+      #vortex-spiral,
+      .culinary-shockwave,
+      #culinary-glow,
+      #anamorphic-flare,
+      #kv-bloom-wash,
+      #kv-transition-portal {
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        transform: translateZ(0);
+      }
+
+      /* =========================================
+         CULINARY VORTEX & ENERGY SWIRL FX
+         ========================================= */
+      #vortex-spiral {
+        position: absolute;
+        top: 48%;
+        left: 50%;
+        width: 440px;
+        height: 440px;
+        transform: translate(-50%, -50%) scale(0.1);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 25;
+        filter: drop-shadow(0 0 10px rgba(255, 215, 80, 0.75));
+      }
+
+      .culinary-shockwave {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 160px;
+        height: 75px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 215, 80, 0.95);
+        box-shadow: 0 0 22px rgba(255, 175, 35, 0.9),
+          inset 0 0 12px rgba(255, 225, 90, 0.75);
+        transform: translate(-50%, -50%) scale(0.1);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 26;
+      }
+
+      /* Warm Golden Culinary Glow */
+      #culinary-glow {
+        position: absolute;
+        top: 46%;
+        left: 50%;
+        width: 380px;
+        height: 220px;
+        transform: translate(-50%, -50%) scale(0.2);
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          rgba(255, 220, 110, 0.95) 0%,
+          rgba(255, 170, 40, 0.75) 35%,
+          rgba(220, 110, 15, 0.4) 65%,
+          transparent 80%
+        );
+        filter: blur(12px);
+        opacity: 0;
+        z-index: 24;
+        pointer-events: none;
+      }
+
+      /* Dynamic Sparks & Aroma Canvas */
+      #flash-canvas {
+        position: absolute;
+        top: -240px;
+        left: -160px;
+        width: calc(100% + 320px);
+        height: calc(100% + 460px);
+        pointer-events: none;
+        z-index: 35;
+      }
+
+      /* Rising Steam Clouds */
+      #steam-wrap {
+        position: absolute;
+        top: -22%;
+        left: 12%;
+        width: 76%;
+        height: 75%;
+        pointer-events: none;
+        z-index: 6;
+        opacity: 0;
+      }
+
+      .steam-puff {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.5) 0%,
+          rgba(255, 255, 255, 0.24) 40%,
+          transparent 72%
+        );
+        filter: blur(14px);
+      }
+
+      /* =========================================
+         SLEEK WHITE TAP GUIDE (NO TEXT)
+         ========================================= */
+      #hand-guide-wrap {
+        position: absolute;
+        top: 25%;
+        left: 50%;
+        transform: translate(-30%, -40%);
+        z-index: 30;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .pulse-ring {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(255, 255, 255, 0.95);
+        background: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 0 16px rgba(255, 255, 255, 0.85);
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .hand-icon-box {
+        width: 64px;
+        height: 64px;
+        transform-origin: 15% 15%;
+        filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.75))
+          drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+      }
+
+      .hand-icon-box svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .hand-icon-box svg path {
+        fill: #ffffff;
+      }
+
+      /* =========================================
+         CINEMATIC TRANSITION FX TO FINAL KV
+         ========================================= */
+      /* Horizontal Anamorphic Golden Light Streak */
+      #anamorphic-flare {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 100vw;
+        height: 6px;
+        transform: translateY(-50%) scaleY(0);
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 190, 50, 0.35) 25%,
+          rgba(255, 235, 170, 0.75) 50%,
+          rgba(255, 190, 50, 0.35) 75%,
+          transparent 100%
+        );
+        box-shadow: 0 0 20px 4px rgba(255, 195, 60, 0.5);
+        opacity: 0;
+        z-index: 46;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+
+      /* Fullscreen Golden Bloom Glow (Toned down) */
+      #kv-bloom-wash {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: radial-gradient(
+          circle at 50% 70%,
+          rgba(255, 220, 140, 0.6) 0%,
+          rgba(235, 175, 55, 0.4) 40%,
+          rgba(190, 100, 15, 0.2) 70%,
+          transparent 85%
+        );
+        opacity: 0;
+        z-index: 44;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+
+      /* Warm Ambient Golden Iris Portal (Soft & Toned Down) */
+      #kv-transition-portal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 260vmax;
+        height: 260vmax;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 225, 145, 0.75) 0%,
+          rgba(235, 170, 60, 0.55) 25%,
+          rgba(195, 110, 20, 0.35) 50%,
+          rgba(140, 60, 5, 0.15) 68%,
+          transparent 75%
+        );
+        transform: translate(-50%, -50%) scale(0.001);
+        z-index: 45;
+        opacity: 0;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+
+      /* =========================================
+         SCENE 2: FINAL KEY VISUAL (FULL BLEED FILL)
+         ========================================= */
+      #scene-kv {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 50;
+        opacity: 0;
+        visibility: hidden;
+        overflow: hidden;
+      }
+
+      .kv-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      #kv-particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 2;
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container" id="ad-container">
+      <!-- Fixed Top-Left Logo (Only in Scene 1; hidden in Scene 2) -->
+      <img id="main-logo" src="logo.png" alt="Foodela" />
+
+      <!-- Cinematic Transition Elements -->
+      <div id="anamorphic-flare"></div>
+      <div id="kv-bloom-wash"></div>
+      <div id="kv-transition-portal"></div>
+
+      <!-- Scene 1: Kitchen Counter & Shelf Experience -->
+      <div id="scene-main">
+        <!-- Background Shelf Image (100% fill) -->
+        <img class="bg-img" src="bg.png" alt="" />
+
+        <!-- Rice Product sitting naturally in the middle shelf empty slot -->
+        <div id="rice-shadow"></div>
+        <img
+          id="rice-pack"
+          src="rice.png"
+          alt="Foodela Chinigura Aromatic Rice"
+        />
+
+        <!-- Plate & Biriyani Interactive Dish (Slides in from Side) -->
+        <div id="plate-biriyani-wrap">
+          <div id="plate-shadow"></div>
+          <img id="plate-img" src="plate.png" alt="Empty Plate" />
+          <img id="biriyani-img" src="biriyani.png" alt="Foodela Biriyani" />
+
+          <!-- Warm Culinary Swirl FX Layering -->
+          <div id="culinary-glow"></div>
+          <div class="culinary-shockwave" id="shockwave-1"></div>
+          <div class="culinary-shockwave" id="shockwave-2"></div>
+
+          <!-- Concentric Golden Vortex Spiral -->
+          <svg id="vortex-spiral" viewBox="0 0 400 400">
+            <defs>
+              <radialGradient id="vortex-grad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="35%" stop-color="#ffd54f" stop-opacity="0.95" />
+                <stop offset="70%" stop-color="#ff9800" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#e65100" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <g>
+              <circle
+                cx="200"
+                cy="200"
+                r="165"
+                stroke="url(#vortex-grad)"
+                stroke-width="5"
+                fill="none"
+                stroke-dasharray="25 20 60 15"
+              />
+              <circle
+                cx="200"
+                cy="200"
+                r="125"
+                stroke="#ffe082"
+                stroke-width="4.5"
+                fill="none"
+                stroke-dasharray="40 25 70 20"
+              />
+              <circle
+                cx="200"
+                cy="200"
+                r="85"
+                stroke="#fff8e1"
+                stroke-width="4"
+                fill="none"
+                stroke-dasharray="30 15 50 10"
+              />
+              <circle
+                cx="200"
+                cy="200"
+                r="45"
+                stroke="#ffffff"
+                stroke-width="3.5"
+                fill="none"
+                stroke-dasharray="15 10 25 10"
+              />
+              <!-- Swirl curved ribs -->
+              <path
+                d="M 200,45 A 155,155 0 0,1 355,200 A 155,155 0 0,1 200,355 A 155,155 0 0,1 45,200"
+                stroke="#ffd54f"
+                stroke-width="2.5"
+                fill="none"
+                stroke-dasharray="80 50"
+                opacity="0.85"
+              />
+            </g>
+          </svg>
+
+          <!-- Steam Puffs -->
+          <div id="steam-wrap">
+            <div
+              class="steam-puff"
+              style="top: 20%; left: 18%; width: 30%; height: 38%;"
+            ></div>
+            <div
+              class="steam-puff"
+              style="top: 5%; left: 38%; width: 36%; height: 48%;"
+            ></div>
+            <div
+              class="steam-puff"
+              style="top: 15%; left: 56%; width: 32%; height: 42%;"
+            ></div>
+          </div>
+
+          <!-- Dynamic Sparks & Floating Aroma Canvas -->
+          <canvas id="flash-canvas"></canvas>
+
+          <!-- Modern High-Contrast White Tap Guide (No text) -->
+          <div id="hand-guide-wrap">
+            <div class="pulse-ring" id="ring-1"></div>
+            <div class="pulse-ring" id="ring-2"></div>
+            <div class="hand-icon-box" id="hand-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                width="64px"
+                height="64px"
+              >
+                <path
+                  d="M48.294,26.119c-3.184-0.565-3.855,2.001-3.855,2.001s0.126-3.404-3.276-4.154c-2.987-0.659-3.98,2.318-3.98,2.318 s0.205-3.681-3.206-3.861c-3.131-0.165-3.501,2.845-3.501,2.845c-0.066-0.481-1.906-16.398-1.995-16.999 c-0.242-1.62-1.767-2.334-2.716-2.349c-1.225-0.019-2.573,1.235-2.554,2.616c0.004,0.339-0.039,20.824-0.057,29.256 C22.123,35.478,20.121,32.04,17,31c-3-1-5,1-5,1c6,11,9.017,21.024,18,25l-0.13-0.368c0.089,0.059,0.17,0.12,0.261,0.178 l17.704-3.404c0,0,1.626-3.228,2.482-7.616c0.871-4.467,1.087-9.023,1.036-11.186C51.273,31.264,50.976,26.595,48.294,26.119z"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 2: Final Key Visual Screen (100% Fill, No Extra Logo) -->
+      <div id="scene-kv">
+        <img
+          class="kv-img"
+          src="kv.png"
+          alt="Foodela Chinigura Aromatic Rice"
+        />
+        <canvas id="kv-particles"></canvas>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Dynamic Sparks & Aroma Particle System (Scene 1)
+       */
+      const fCanvas = document.getElementById("flash-canvas");
+      const fCtx = fCanvas.getContext("2d");
+      let sparks = [];
+      let isSparksActive = false;
+      let aromaEmitterInterval = null;
+
+      function resizeCanvas() {
+        fCanvas.width = fCanvas.offsetWidth;
+        fCanvas.height = fCanvas.offsetHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      // 1. Initial burst during the vortex dive
+      function emitVortexSparks(count) {
+        resizeCanvas();
+        isSparksActive = true;
+        const centerX = fCanvas.width / 2;
+        const centerY = fCanvas.height * 0.54;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 8 + 3;
+          sparks.push({
+            x: centerX,
+            y: centerY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed * 0.6 - 1.5,
+            size: Math.random() * 4.5 + 2.5,
+            alpha: 1,
+            decay: Math.random() * 0.02 + 0.015,
+            color:
+              Math.random() > 0.4
+                ? "rgba(255, 225, 90, "
+                : Math.random() > 0.5
+                ? "rgba(255, 165, 30, "
+                : "rgba(255, 250, 210, ",
+            rotation: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.25,
+            isAroma: false,
+          });
+        }
+        renderSparks();
+      }
+
+      // 2. Active stream of golden aroma particles rising after Biriyani reveal
+      function startBiriyaniAromaParticles() {
+        resizeCanvas();
+        isSparksActive = true;
+        const centerX = fCanvas.width / 2;
+        const centerY = fCanvas.height * 0.56;
+
+        aromaEmitterInterval = setInterval(() => {
+          // Emit 3-4 golden aroma sparks per tick across the dish
+          for (let i = 0; i < 3; i++) {
+            const spreadX = (Math.random() - 0.5) * (fCanvas.width * 0.55);
+            const spreadY = (Math.random() - 0.5) * 35;
+            sparks.push({
+              x: centerX + spreadX,
+              y: centerY + spreadY,
+              vx: (Math.random() - 0.5) * 0.9,
+              vy: -Math.random() * 2.0 - 1.0, // Float upward
+              size: Math.random() * 3.5 + 2,
+              alpha: Math.random() * 0.7 + 0.3,
+              decay: Math.random() * 0.012 + 0.008,
+              color:
+                Math.random() > 0.4
+                  ? "rgba(255, 220, 95, "
+                  : Math.random() > 0.5
+                  ? "rgba(255, 185, 45, "
+                  : "rgba(255, 245, 180, ",
+              rotation: Math.random() * Math.PI,
+              vRot: (Math.random() - 0.5) * 0.15,
+              isAroma: true,
+            });
+          }
+        }, 75);
+
+        renderSparks();
+      }
+
+      function stopBiriyaniAromaParticles() {
+        if (aromaEmitterInterval) {
+          clearInterval(aromaEmitterInterval);
+          aromaEmitterInterval = null;
+        }
+      }
+
+      function renderSparks() {
+        if (!isSparksActive && sparks.length === 0) return;
+        fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          if (!s.isAroma) {
+            s.vy += 0.15; // Gravity for burst sparks
+          } else {
+            s.vx += (Math.random() - 0.5) * 0.08; // Gentle sway for aroma
+          }
+          s.alpha -= s.decay;
+          s.rotation += s.vRot;
+
+          if (s.alpha <= 0 || s.y < 20) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          fCtx.save();
+          fCtx.translate(s.x, s.y);
+          fCtx.rotate(s.rotation);
+          fCtx.fillStyle = s.color + s.alpha + ")";
+
+          // Diamond sparkle
+          fCtx.beginPath();
+          const sz = s.size;
+          fCtx.moveTo(0, -sz * 1.4);
+          fCtx.lineTo(sz * 0.5, 0);
+          fCtx.lineTo(0, sz * 1.4);
+          fCtx.lineTo(-sz * 0.5, 0);
+          fCtx.closePath();
+          fCtx.fill();
+          fCtx.restore();
+        }
+
+        if (sparks.length > 0 || aromaEmitterInterval) {
+          requestAnimationFrame(renderSparks);
+        } else {
+          isSparksActive = false;
+        }
+      }
+
+      /**
+       * Enhanced Multi-Layer KV Bokeh & Ambient Particles (Scene 2)
+       * Optimized with pre-rendered offscreen bokeh sprite for smooth 60fps
+       */
+      const kvCanvas = document.getElementById("kv-particles");
+      const kvCtx = kvCanvas.getContext("2d");
+      let kvParticles = [];
+      let bokehSprite = null;
+
+      function createBokehSprite() {
+        if (bokehSprite) return;
+        bokehSprite = document.createElement("canvas");
+        bokehSprite.width = 64;
+        bokehSprite.height = 64;
+        const bCtx = bokehSprite.getContext("2d");
+        const grad = bCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, "rgba(255, 235, 140, 1)");
+        grad.addColorStop(0.35, "rgba(255, 195, 65, 0.75)");
+        grad.addColorStop(0.7, "rgba(230, 140, 25, 0.25)");
+        grad.addColorStop(1, "rgba(200, 100, 10, 0)");
+        bCtx.fillStyle = grad;
+        bCtx.beginPath();
+        bCtx.arc(32, 32, 32, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+
+      function initKvParticles() {
+        createBokehSprite();
+        kvCanvas.width = window.innerWidth;
+        kvCanvas.height = window.innerHeight;
+        kvParticles = [];
+
+        // 1. Tier 1: Large Soft-Focus Foreground Bokeh Orbs (15 particles)
+        for (let i = 0; i < 15; i++) {
+          kvParticles.push({
+            type: "bokeh",
+            x: Math.random() * kvCanvas.width,
+            y: Math.random() * kvCanvas.height,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -Math.random() * 0.35 - 0.15,
+            radius: Math.random() * 10 + 8,
+            alpha: Math.random() * 0.35 + 0.15,
+            pulseSpeed: Math.random() * 0.015 + 0.008,
+            pulseVal: Math.random() * Math.PI,
+          });
+        }
+
+        // 2. Tier 2: Glowing Floating Midground Embers (50 particles)
+        for (let i = 0; i < 50; i++) {
+          kvParticles.push({
+            type: "ember",
+            x: Math.random() * kvCanvas.width,
+            y: Math.random() * kvCanvas.height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: -Math.random() * 0.7 - 0.3,
+            radius: Math.random() * 3.5 + 2.0,
+            alpha: Math.random() * 0.65 + 0.25,
+            pulseSpeed: Math.random() * 0.025 + 0.015,
+            pulseVal: Math.random() * Math.PI,
+            color:
+              Math.random() > 0.4
+                ? "rgba(255, 225, 120, "
+                : Math.random() > 0.5
+                ? "rgba(255, 190, 55, "
+                : "rgba(255, 245, 190, ",
+          });
+        }
+
+        // 3. Tier 3: Twinkling Shimmering Diamond Stars (25 particles)
+        for (let i = 0; i < 25; i++) {
+          kvParticles.push({
+            type: "star",
+            x: Math.random() * kvCanvas.width,
+            y: Math.random() * kvCanvas.height,
+            vx: (Math.random() - 0.5) * 0.2,
+            vy: -Math.random() * 0.4 - 0.15,
+            radius: Math.random() * 3 + 2,
+            alpha: Math.random() * 0.75 + 0.25,
+            pulseSpeed: Math.random() * 0.035 + 0.02,
+            pulseVal: Math.random() * Math.PI,
+            rotation: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.05,
+            color: "rgba(255, 245, 200, ",
+          });
+        }
+      }
+
+      function updateKvParticles() {
+        kvCtx.clearRect(0, 0, kvCanvas.width, kvCanvas.height);
+
+        for (let i = 0; i < kvParticles.length; i++) {
+          const p = kvParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.pulseVal += p.pulseSpeed;
+
+          // Wrap edges
+          if (p.y < -30) p.y = kvCanvas.height + 25;
+          if (p.x < -30) p.x = kvCanvas.width + 25;
+          if (p.x > kvCanvas.width + 30) p.x = -25;
+
+          const currentAlpha =
+            p.alpha * (0.65 + 0.35 * Math.sin(p.pulseVal));
+
+          if (p.type === "bokeh") {
+            // GPU blit from pre-rendered sprite
+            kvCtx.globalAlpha = currentAlpha;
+            const d = p.radius * 2;
+            kvCtx.drawImage(bokehSprite, p.x - p.radius, p.y - p.radius, d, d);
+            kvCtx.globalAlpha = 1.0;
+          } else if (p.type === "ember") {
+            // Glowing round ember
+            kvCtx.fillStyle = p.color + currentAlpha + ")";
+            kvCtx.beginPath();
+            kvCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            kvCtx.fill();
+          } else if (p.type === "star") {
+            // Twinkling diamond star
+            p.rotation += p.vRot;
+            kvCtx.save();
+            kvCtx.translate(p.x, p.y);
+            kvCtx.rotate(p.rotation);
+            kvCtx.fillStyle = p.color + currentAlpha + ")";
+            kvCtx.beginPath();
+            const sz = p.radius;
+            kvCtx.moveTo(0, -sz * 1.5);
+            kvCtx.lineTo(sz * 0.45, 0);
+            kvCtx.lineTo(0, sz * 1.5);
+            kvCtx.lineTo(-sz * 0.45, 0);
+            kvCtx.closePath();
+            kvCtx.fill();
+            kvCtx.restore();
+          }
+        }
+        requestAnimationFrame(updateKvParticles);
+      }
+
+      window.addEventListener("resize", () => {
+        if (kvCanvas.width !== window.innerWidth) {
+          kvCanvas.width = window.innerWidth;
+          kvCanvas.height = window.innerHeight;
+        }
+      });
+
+      /**
+       * Core Animation Flow
+       */
+      const plateWrap = document.getElementById("plate-biriyani-wrap");
+      const ricePack = document.getElementById("rice-pack");
+      const riceShadow = document.getElementById("rice-shadow");
+      const mainLogo = document.getElementById("main-logo");
+
+      let hasInteracted = false;
+      let autoTriggerTimer = null;
+      let handTimeline = null;
+
+      function startTakeover() {
+        // 1. Logo reveals at top-left
+        gsap.from(mainLogo, {
+          opacity: 0,
+          y: -25,
+          duration: 0.8,
+          ease: "power2.out",
+        });
+
+        // 2. Rice product and shelf shadow are revealed together with background!
+        gsap.set([ricePack, riceShadow], {
+          opacity: 1,
+          visibility: "visible",
+        });
+
+        // 3. Plate SLIDES IN FROM THE SIDE onto the wooden table counter
+        gsap.set(plateWrap, {
+          visibility: "visible",
+          x: window.innerWidth * 0.85,
+          opacity: 1,
+        });
+        gsap.to(plateWrap, {
+          x: 0,
+          duration: 1.25,
+          ease: "power3.out",
+          delay: 0.35,
+          onComplete: () => {
+            showHandGuide();
+          },
+        });
+      }
+
+      /**
+       * Sleek High-Contrast Tap Guide
+       */
+      function showHandGuide() {
+        if (hasInteracted) return;
+
+        // Reveal Hand Guide
+        gsap.to("#hand-guide-wrap", {
+          opacity: 1,
+          duration: 0.4,
+          ease: "power2.out",
+        });
+
+        // Looping Tactile Tap + Double Pulse Rings
+        handTimeline = gsap.timeline({ repeat: -1 });
+        handTimeline
+          // Finger presses down
+          .to("#hand-icon", {
+            scale: 0.84,
+            rotation: -8,
+            y: 7,
+            duration: 0.3,
+            ease: "power2.in",
+          })
+          // Double radar pulse rings expand on tap
+          .fromTo(
+            "#ring-1",
+            { scale: 0.2, opacity: 1 },
+            { scale: 2.5, opacity: 0, duration: 0.75, ease: "power1.out" },
+            "<"
+          )
+          .fromTo(
+            "#ring-2",
+            { scale: 0.2, opacity: 0.8 },
+            { scale: 3.2, opacity: 0, duration: 0.9, ease: "power1.out" },
+            "<+0.12"
+          )
+          // Finger releases up with a natural spring
+          .to("#hand-icon", {
+            scale: 1,
+            rotation: 0,
+            y: 0,
+            duration: 0.4,
+            ease: "back.out(2)",
+          })
+          .to({}, { duration: 0.45 }); // Rest pause between taps
+
+        // Auto trigger interaction after 3 seconds if user doesn't click
+        autoTriggerTimer = setTimeout(() => {
+          if (!hasInteracted) {
+            handleInteraction();
+          }
+        }, 3000);
+
+        // Click / Tap Listeners
+        plateWrap.addEventListener("click", handleInteraction);
+        ricePack.addEventListener("click", handleInteraction);
+        document.getElementById("scene-main").addEventListener("click", handleInteraction);
+      }
+
+      /**
+       * Magical Spiral Dive & Biriyani Emergence
+       */
+      function handleInteraction(e) {
+        if (hasInteracted) return;
+        hasInteracted = true;
+
+        if (autoTriggerTimer) clearTimeout(autoTriggerTimer);
+
+        // Clean up listeners
+        plateWrap.removeEventListener("click", handleInteraction);
+        ricePack.removeEventListener("click", handleInteraction);
+        document.getElementById("scene-main").removeEventListener("click", handleInteraction);
+
+        // 1. Instantly dismiss hand guide
+        if (handTimeline) handTimeline.kill();
+        gsap.to("#hand-guide-wrap", {
+          opacity: 0,
+          scale: 0.6,
+          duration: 0.22,
+          ease: "power2.in",
+        });
+
+        // 2. Playful Jump, Fall & Squish animation!
+        const tl = gsap.timeline();
+
+        // Calculate dynamic landing coordinates so base of rice pack lands precisely inside the plate basin
+        const rectRice = ricePack.getBoundingClientRect();
+        const rectPlate = plateWrap.getBoundingClientRect();
+
+        // Horizontal alignment: center of rice to center of plate
+        const targetX = (rectPlate.left + rectPlate.width * 0.5) - (rectRice.left + rectRice.width * 0.5);
+
+        // Vertical landing: base of the rice pack lands right on the plate basin floor
+        const riceBottom = rectRice.top + rectRice.height;
+        const plateBasin = rectPlate.top + rectPlate.height * 0.56;
+        const targetY = plateBasin - riceBottom;
+
+        // A. Anticipation Squish on the shelf
+        tl.set(ricePack, { zIndex: 35, transformOrigin: "50% 100%" })
+          .to(
+            riceShadow,
+            { scaleX: 1.25, opacity: 0.95, duration: 0.22, ease: "power1.in" },
+            0
+          )
+          .to(
+            ricePack,
+            {
+              scaleX: 1.2,
+              scaleY: 0.8,
+              y: 0,
+              duration: 0.22,
+              ease: "power1.in",
+            },
+            0
+          )
+          // B. High Arc Jump: Smooth Continuous Ballistic Flight with Forward 3D Scale-Up
+          .to(riceShadow, { opacity: 0, scale: 0.2, duration: 0.3, ease: "power1.out" });
+
+        const flightStart = tl.duration(); // 0.22s
+
+        // 1. Horizontal Motion (continuous uninterrupted progress to plate)
+        tl.to(
+          ricePack,
+          {
+            x: targetX,
+            duration: 0.82,
+            ease: "power1.inOut",
+          },
+          flightStart
+        );
+
+        // 2. 3D Perspective Scale-Up (leaping forward from background shelf into foreground plate)
+        tl.to(
+          ricePack,
+          {
+            scaleX: 1.45,
+            scaleY: 1.45,
+            duration: 0.82,
+            ease: "power1.inOut",
+          },
+          flightStart
+        );
+
+        // 3. Playful Flight Rotation (tilt forward during ascent, upright for landing)
+        tl.to(
+          ricePack,
+          {
+            rotation: 12,
+            duration: 0.38,
+            ease: "power2.out",
+          },
+          flightStart
+        ).to(
+          ricePack,
+          {
+            rotation: 0,
+            duration: 0.44,
+            ease: "power2.in",
+          },
+          flightStart + 0.38
+        );
+
+        // 4. Parabolic Vertical Arc (Upward leap directly into accelerating gravity plunge to targetY)
+        tl.to(
+          ricePack,
+          {
+            y: -130,
+            duration: 0.38,
+            ease: "power2.out",
+          },
+          flightStart
+        ).to(
+          ricePack,
+          {
+            y: targetY,
+            duration: 0.44,
+            ease: "power2.in",
+          },
+          flightStart + 0.38
+        );
+
+        // 5. IMPACT & SQUISH directly on the plate basin! (No overshoot)
+        tl.to(
+          ricePack,
+          {
+            scaleX: 1.85,
+            scaleY: 0.55,
+            y: targetY,
+            duration: 0.11,
+            ease: "power3.out",
+            onStart: () => {
+              // Tactile plate impact thump for physical weight
+              gsap.fromTo(plateWrap, { y: 4 }, { y: 0, duration: 0.35, ease: "elastic.out(1.2, 0.4)" });
+              // Golden culinary swirl & shockwaves burst from the impact squish!
+              triggerCulinaryVortex();
+            },
+          },
+          flightStart + 0.82
+        );
+
+        // 6. Packet dissolves smoothly into the golden burst as Biriyani blooms!
+        tl.to(
+          ricePack,
+          {
+            scaleX: 0.45,
+            scaleY: 0.3,
+            y: targetY - 10,
+            opacity: 0,
+            duration: 0.2,
+            ease: "power2.in",
+          },
+          flightStart + 0.92
+        )
+          // Biriyani emerges smoothly inside the dish without distorting the plate!
+          .add(() => {
+            triggerBiriyaniEmergence();
+          }, flightStart + 0.88)
+          // Showcase the steaming biriyani with active rising aroma particles for 2.0s
+          .to({}, { duration: 2.0 })
+          // Soft, Warm Golden Ambient Transition to Final KV (Toned down)
+          .add(() => {
+            triggerCinematicKvTransition();
+          });
+      }
+
+      /**
+       * Unique Culinary Vortex Effect
+       */
+      function triggerCulinaryVortex() {
+        // Concentric Golden Vortex Spiral spinning and expanding
+        gsap.fromTo(
+          "#vortex-spiral",
+          { scale: 0.15, rotation: 0, opacity: 1 },
+          {
+            scale: 1.35,
+            rotation: 720,
+            opacity: 0,
+            duration: 0.8,
+            ease: "power2.out",
+          }
+        );
+
+        // Amber Culinary Glow expanding at dish center
+        gsap.timeline().fromTo(
+          "#culinary-glow",
+          { scale: 0.2, opacity: 0.95 },
+          { scale: 1.3, opacity: 0, duration: 0.75, ease: "power2.out" }
+        );
+
+        // Double Amber Shockwave Rings pulsing across the rim
+        gsap.fromTo(
+          "#shockwave-1",
+          { scale: 0.1, opacity: 1 },
+          { scale: 2.2, opacity: 0, duration: 0.6, ease: "power2.out" }
+        );
+        gsap.fromTo(
+          "#shockwave-2",
+          { scale: 0.1, opacity: 0.85 },
+          { scale: 2.8, opacity: 0, duration: 0.75, delay: 0.08, ease: "power2.out" }
+        );
+
+        // Golden burst sparks emitting along the vortex
+        emitVortexSparks(60);
+      }
+
+      /**
+       * Biriyani Emergence, Steam Bloom & Active Rising Aroma Particles
+       */
+      function triggerBiriyaniEmergence() {
+        // Cross-fade empty plate out smoothly
+        gsap.to("#plate-img", { opacity: 0, duration: 0.35, ease: "power2.out" });
+
+        // Biriyani appears smoothly inside the dish with warm golden luster (no rubber distortion)
+        gsap.fromTo(
+          "#biriyani-img",
+          {
+            opacity: 0,
+            scale: 0.92,
+            filter: "brightness(1.25) saturate(1.15)",
+          },
+          {
+            opacity: 1,
+            scale: 1,
+            filter: "brightness(1) saturate(1)",
+            duration: 0.55,
+            ease: "power2.out",
+          }
+        );
+
+        // Aromatic steam rises gracefully from the hot biriyani
+        gsap.to("#steam-wrap", { opacity: 1, duration: 0.35 });
+        gsap.to(".steam-puff", {
+          y: -70,
+          opacity: 0,
+          scale: 1.8,
+          duration: 2.0,
+          stagger: 0.25,
+          repeat: 1,
+          ease: "sine.out",
+        });
+
+        // Start active rising golden aroma particles from the biriyani!
+        startBiriyaniAromaParticles();
+      }
+
+      /**
+       * Cinematic Lens Sweep & Iris Warp Transition to Final KV
+       */
+      function triggerCinematicKvTransition() {
+        stopBiriyaniAromaParticles();
+
+        const sceneKv = document.getElementById("scene-kv");
+        const portal = document.getElementById("kv-transition-portal");
+        const anamorphicFlare = document.getElementById("anamorphic-flare");
+        const bloomWash = document.getElementById("kv-bloom-wash");
+
+        // 1. Hide the fixed logo so final KV's native logo takes over seamlessly
+        gsap.to(mainLogo, { opacity: 0, duration: 0.4, ease: "power2.out" });
+
+        // 2. Camera push-in into the delicious biriyani dish
+        gsap.to("#scene-main", {
+          scale: 1.3,
+          duration: 1.25,
+          ease: "power2.inOut",
+        });
+
+        // 3. Subtle Anamorphic Golden Light Streak sweeps softly across the horizon
+        gsap.timeline()
+          .fromTo(
+            anamorphicFlare,
+            { opacity: 0, scaleY: 0 },
+            { opacity: 0.45, scaleY: 1, duration: 0.35, ease: "power2.out" }
+          )
+          .to(anamorphicFlare, {
+            opacity: 0,
+            scaleY: 1.6,
+            duration: 0.45,
+            ease: "power2.in",
+          });
+
+        // 4. Soft Golden Warm Bloom Wash (Toned down)
+        gsap.timeline()
+          .fromTo(
+            bloomWash,
+            { opacity: 0 },
+            { opacity: 0.38, duration: 0.5, ease: "power2.inOut" }
+          )
+          .to(bloomWash, {
+            opacity: 0,
+            duration: 0.6,
+            delay: 0.2,
+            ease: "power2.out",
+          });
+
+        // 5. Soft Warm Amber Iris Portal (Toned down from harsh glare)
+        const tlPortal = gsap.timeline();
+        tlPortal
+          .fromTo(
+            portal,
+            { scale: 0.001, opacity: 0.5 },
+            { scale: 1.35, opacity: 0.5, duration: 0.85, ease: "power3.in" }
+          )
+          .add(() => {
+            // Unveil final KV behind the golden blast
+            gsap.set(sceneKv, { visibility: "visible" });
+            initKvParticles();
+            updateKvParticles();
+
+            // Settle KV from slight camera push into natural position
+            gsap.fromTo(
+              sceneKv,
+              { opacity: 0, scale: 1.08 },
+              { opacity: 1, scale: 1, duration: 0.95, ease: "power2.out" }
+            );
+          })
+          // Portal dissolves to reveal the crystal clear final KV
+          .to(portal, {
+            opacity: 0,
+            duration: 0.65,
+            ease: "power2.out",
+            onComplete: () => {
+              gsap.killTweensOf([
+                "#plate-biriyani-wrap",
+                "#rice-pack",
+                "#biriyani-img",
+                ".steam-puff",
+                "#vortex-spiral",
+                "#culinary-glow",
+                "#shockwave-1",
+                "#shockwave-2",
+              ]);
+              gsap.set("#scene-main", { display: "none" });
+              isSparksActive = false;
+              sparks = [];
+              fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+            },
+          });
+      }
+
+      // Initialize on load
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startTakeover);
+      } else {
+        startTakeover();
+      }
+    </script>
+  </body>
+</html>
