@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <meta name="viewport" content="width=300,height=250,initial-scale=1" />
+    <meta name="author" content="Nahid Hasan" />
+    <title>Foodela 300x250</title>
+    <script type="text/javascript">
+      var clickTag = "https://www.facebook.com/share/1BCCiML79g/?mibextid=wwXIfr";
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 300px;
+        height: 250px;
+        overflow: hidden;
+      }
+      a#gdn-link {
+        display: block;
+        width: 300px;
+        height: 250px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .container {
+        position: relative;
+        width: 300px;
+        height: 250px;
+        overflow: hidden;
+      }
+      .banner-media {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        border: 0;
+        display: block;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      #gif-media {
+        display: none;
+      }
+      .hand {
+        position: absolute;
+        bottom: 10px;
+        left: 80px;
+        width: 60px;
+        cursor: pointer;
+        display: block;
+        z-index: 10;
+        pointer-events: none;
+        animation: pulse 0.5s linear infinite alternate;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        100% {
+          transform: scale(1.2);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a id="gdn-link" href="javascript:void(window.open(clickTag))">
+      <div class="container">
+        <img id="starter-media" src="first_frame.png" alt="Foodela" class="banner-media" />
+        <img id="gif-media" src="" alt="Foodela" class="banner-media" />
+        <img src="hand.png" alt="hand" class="hand" />
+      </div>
+    </a>
+
+    <script type="text/javascript">
+      // Preload GIF in cache so it starts immediately on click without delay
+      const preloadedGif = new Image();
+      preloadedGif.src = "video.gif";
+
+      const container = document.querySelector(".container");
+      const starterMedia = document.getElementById("starter-media");
+      const gifMedia = document.getElementById("gif-media");
+      const hand = document.querySelector(".hand");
+
+      let isPlaying = false;
+
+      function handleFirstClick(e) {
+        if (!isPlaying) {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          isPlaying = true;
+          hand.style.display = "none";
+          starterMedia.style.display = "none";
+          gifMedia.src = "video.gif";
+          gifMedia.style.display = "block";
+        }
+      }
+
+      container.addEventListener("click", handleFirstClick);
+    </script>
+  </body>
+</html>
