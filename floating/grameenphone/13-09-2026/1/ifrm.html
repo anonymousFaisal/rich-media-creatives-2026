@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Grameenphone - AI in MyGP</title>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      :root {
+        --gp-blue: #00A3E0;
+        --gp-blue-glow: rgba(0, 163, 224, 0.5);
+        --font-main: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Outfit', sans-serif;
+        --font-bn: 'Hind Siliguri', sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: var(--font-main);
+        color: #ffffff;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+      }
+
+      /* 3D Mobile Device Container */
+      .phone-wrapper {
+        position: relative;
+        width: 290px;
+        height: 590px;
+        transform: translateX(330px);
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Metallic Chassis */
+      .phone-chassis {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 34px;
+        background: linear-gradient(145deg, #2a2d34 0%, #15181e 50%, #0a0d12 100%);
+        padding: 5px;
+        box-shadow: 
+          0 16px 36px rgba(0, 0, 0, 0.55),
+          0 4px 12px rgba(0, 0, 0, 0.35),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+          inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+      }
+
+      /* Hardware Buttons */
+      .phone-btn-power {
+        position: absolute;
+        right: -3px;
+        top: 110px;
+        width: 3px;
+        height: 48px;
+        background: linear-gradient(to right, #1a1c22, #3c404a);
+        border-radius: 0 2px 2px 0;
+      }
+
+      .phone-btn-vol-up {
+        position: absolute;
+        left: -3px;
+        top: 95px;
+        width: 3px;
+        height: 38px;
+        background: linear-gradient(to left, #1a1c22, #3c404a);
+        border-radius: 2px 0 0 2px;
+      }
+
+      .phone-btn-vol-down {
+        position: absolute;
+        left: -3px;
+        top: 144px;
+        width: 3px;
+        height: 38px;
+        background: linear-gradient(to left, #1a1c22, #3c404a);
+        border-radius: 2px 0 0 2px;
+      }
+
+      /* Screen Viewport */
+      .screen-viewport {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 29px;
+        background: #060b13;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+        cursor: pointer;
+      }
+
+      /* Top Mobile Status Bar */
+      .status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 26px;
+        z-index: 70;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        pointer-events: none;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+
+      .status-time { letter-spacing: -0.2px; }
+      .status-icons { display: flex; align-items: center; gap: 6px; font-size: 9px; }
+
+      /* Dynamic Island Pill */
+      .dynamic-island {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 14px;
+        background: #000000;
+        border-radius: 14px;
+        z-index: 75;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 8px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      }
+
+      .island-camera-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background: #081524;
+        border: 0.5px solid rgba(255, 255, 255, 0.2);
+      }
+
+      /* Home Indicator Bar */
+      .home-bar {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 74px;
+        height: 3.5px;
+        background: rgba(255, 255, 255, 0.65);
+        border-radius: 2px;
+        z-index: 70;
+        pointer-events: none;
+      }
+
+      /* Subtle Screen Glass Glare */
+      .screen-glare {
+        position: absolute;
+        top: -20%;
+        left: -40%;
+        width: 80%;
+        height: 140%;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(255, 255, 255, 0.02) 35%,
+          transparent 60%
+        );
+        transform: rotate(15deg);
+        pointer-events: none;
+        z-index: 68;
+      }
+
+      /* Wallpaper Background */
+      .bg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('./assets/bg.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: 1;
+      }
+
+      .bg-overlay {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 30%, rgba(0, 163, 224, 0.08) 0%, rgba(2, 6, 15, 0.55) 85%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* ================= 1. HOMESCREEN ================= */
+      .homescreen-stage {
+        position: absolute;
+        inset: 0;
+        padding-top: 36px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: filter 0.4s ease, opacity 0.4s ease, transform 0.4s ease;
+      }
+
+      .homescreen-stage.blurred {
+        filter: blur(10px);
+        opacity: 0.88;
+        transform: scale(0.98);
+      }
+
+      /* Lock/Homescreen Clock */
+      .homescreen-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 10px;
+        margin-bottom: 24px;
+      }
+
+      .homescreen-clock {
+        font-size: 46px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        line-height: 1;
+        color: #ffffff;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+      }
+
+      .homescreen-date {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.85);
+        margin-top: 5px;
+        letter-spacing: 0.2px;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+      }
+
+      /* Realistic Apps Grid */
+      .apps-grid {
+        width: 100%;
+        padding: 0 16px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        column-gap: 12px;
+        row-gap: 18px;
+        justify-items: center;
+      }
+
+      .app-icon-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .app-tile {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .app-name {
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #ffffff;
+        text-align: center;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        letter-spacing: -0.1px;
+      }
+
+      /* System App Icons */
+      .app-photos { background: linear-gradient(135deg, #ff7e5f, #feb47b); color: white; font-size: 19px; }
+      .app-safari { background: linear-gradient(135deg, #00c6ff, #0072ff); color: white; font-size: 20px; }
+      .app-maps { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; font-size: 19px; }
+      .app-notes { background: linear-gradient(135deg, #fceabb, #f8b500); color: #333; font-size: 18px; }
+      .app-camera { background: linear-gradient(135deg, #434343, #000000); color: white; font-size: 19px; }
+      .app-settings { background: linear-gradient(135deg, #8e9eab, #eef2f3); color: #333; font-size: 19px; }
+      .app-calendar { background: #ffffff; color: #ff3b30; font-size: 18px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+      /* The Exact AI Folder Drawer Icon */
+      .ai-folder-item {
+        position: relative;
+        cursor: pointer;
+      }
+
+      .ai-folder-tile {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 4px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 3px;
+        align-items: center;
+        justify-items: center;
+        box-shadow: 
+          0 8px 20px rgba(0, 0, 0, 0.4),
+          0 0 12px rgba(0, 163, 224, 0.4);
+        position: relative;
+        transform-origin: center center;
+        will-change: transform;
+      }
+
+      .folder-mini-icon {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .folder-mini-icon img {
+        width: 12px;
+        height: 12px;
+        object-fit: contain;
+      }
+
+      /* MyGP Homescreen Replacement Tile */
+      .homescreen-mygp-replacement {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%) scale(0);
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 
+          0 8px 20px rgba(0, 0, 0, 0.4),
+          0 0 12px rgba(0, 163, 224, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+        will-change: transform, opacity;
+      }
+
+      .homescreen-mygp-replacement img {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+      }
+
+      /* Finger Tap Indicator / Ripple */
+      .touch-ripple {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.4);
+        pointer-events: none;
+        opacity: 0;
+        z-index: 20;
+      }
+
+      /* Bottom Phone Dock */
+      .homescreen-dock {
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 250px;
+        height: 64px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 0 10px;
+        z-index: 12;
+      }
+
+      .dock-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        color: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .dock-phone { background: linear-gradient(135deg, #2fe062, #1bb548); }
+      .dock-messages { background: linear-gradient(135deg, #38ef7d, #11998e); }
+      .dock-mail { background: linear-gradient(135deg, #00A3E0, #0066c0); }
+      .dock-music { background: linear-gradient(135deg, #fa709a, #fee140); }
+
+      /* ================= 2. REALISTIC OPEN FOLDER ================= */
+      .folder-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 30;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .folder-backdrop.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .expanded-folder-view {
+        position: absolute;
+        top: 46%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.2);
+        width: 254px;
+        min-height: 260px;
+        border-radius: 28px;
+        padding: 22px 14px;
+        z-index: 35;
+        opacity: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transform-origin: center center;
+        will-change: transform, opacity;
+      }
+
+      .folder-glass-bg {
+        position: absolute;
+        inset: 0;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+        pointer-events: none;
+        z-index: 1;
+        will-change: opacity;
+      }
+
+      .expanded-folder-view.active {
+        pointer-events: auto;
+      }
+
+      .folder-header-title {
+        position: relative;
+        z-index: 2;
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.2px;
+        margin-bottom: 18px;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      }
+
+      /* 5 AI Apps inside folder */
+      .ai-apps-grid {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 12px;
+        justify-content: center;
+      }
+
+      /* Animated Flying Card Wrapper */
+      .ai-app-unit {
+        width: 62px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        position: relative;
+        will-change: transform, opacity;
+      }
+
+      .ai-app-icon-squircle {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .ai-app-icon-squircle img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+      }
+
+      .app-unit-gemini .ai-app-icon-squircle {
+        background: linear-gradient(135deg, #181926 0%, #241e3d 100%);
+      }
+      .app-unit-gemini .ai-app-icon-squircle img { width: 34px; height: 34px; }
+      .app-unit-claude .ai-app-icon-squircle { background: #FAF7F2; }
+      .app-unit-grok .ai-app-icon-squircle { background: #000000; }
+      .app-unit-grok .ai-app-icon-squircle img { filter: invert(1); width: 30px; height: 30px; }
+
+      .ai-app-unit-name {
+        font-size: 10px;
+        font-weight: 600;
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        transition: opacity 0.2s;
+      }
+
+      /* ================= 3. SPIRAL CONVERGENCE & CENTER MYGP LOGO ================= */
+      .fusion-center-stage {
+        position: absolute;
+        top: 46%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 240px;
+        height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 45;
+        pointer-events: none;
+      }
+
+
+
+      /* Center MyGP Logo */
+      .center-mygp-logo-wrap {
+        position: relative;
+        width: 82px;
+        height: 82px;
+        border-radius: 22px;
+        background: #ffffff;
+        box-shadow: 
+          0 12px 30px rgba(0, 0, 0, 0.55),
+          0 0 25px rgba(0, 163, 224, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(0);
+        opacity: 0;
+        z-index: 5;
+        will-change: transform, opacity;
+      }
+
+      .center-mygp-logo-wrap img {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+      }
+
+      /* ================= 4. FINAL KV SCREEN ================= */
+      .final-kv-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 55;
+        opacity: 0;
+        pointer-events: none;
+        background-color: #030814;
+        background-image: url('./assets/KV.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        overflow: hidden;
+        will-change: transform, opacity;
+      }
+
+      .final-kv-layer.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Subtle sheen sweep across KV */
+      .kv-sheen {
+        position: absolute;
+        top: -50%;
+        left: -120%;
+        width: 80%;
+        height: 200%;
+        background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: rotate(25deg);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+
+
+      /* Full banner click area */
+      .kv-full-click {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        display: block;
+        text-decoration: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 3D Mobile Phone Chassis -->
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <div class="phone-chassis">
+        <!-- Inner Screen Viewport -->
+        <div class="screen-viewport" id="screenViewport">
+          
+          <!-- Top Status Bar -->
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <i class="fa-solid fa-signal"></i>
+              <span style="font-size: 8px; font-weight: 800; margin-right: 2px;">5G</span>
+              <i class="fa-solid fa-wifi"></i>
+              <i class="fa-solid fa-battery-full"></i>
+            </div>
+          </div>
+
+          <!-- Dynamic Island Notch -->
+          <div class="dynamic-island">
+            <div class="island-camera-dot"></div>
+          </div>
+
+          <!-- Glass Glare -->
+          <div class="screen-glare"></div>
+
+          <!-- Bottom Home Indicator -->
+          <div class="home-bar"></div>
+
+          <!-- Background Wallpaper -->
+          <div class="bg-layer"></div>
+          <div class="bg-overlay"></div>
+
+          <!-- ================= 1. REAL HOMESCREEN ================= -->
+          <div class="homescreen-stage" id="homescreenStage">
+            
+            <div class="homescreen-header">
+              <div class="homescreen-clock">09:41</div>
+              <div class="homescreen-date">Sunday, September 13</div>
+            </div>
+
+            <!-- Apps Grid -->
+            <div class="apps-grid">
+              
+              <div class="app-icon-item">
+                <div class="app-tile app-photos"><i class="fa-regular fa-image"></i></div>
+                <span class="app-name">Photos</span>
+              </div>
+
+              <div class="app-icon-item">
+                <div class="app-tile app-safari"><i class="fa-solid fa-compass"></i></div>
+                <span class="app-name">Safari</span>
+              </div>
+
+              <div class="app-icon-item">
+                <div class="app-tile app-maps"><i class="fa-solid fa-map-location-dot"></i></div>
+                <span class="app-name">Maps</span>
+              </div>
+
+              <div class="app-icon-item">
+                <div class="app-tile app-notes"><i class="fa-solid fa-note-sticky"></i></div>
+                <span class="app-name">Notes</span>
+              </div>
+
+              <div class="app-icon-item">
+                <div class="app-tile app-camera"><i class="fa-solid fa-camera"></i></div>
+                <span class="app-name">Camera</span>
+              </div>
+
+              <div class="app-icon-item">
+                <div class="app-tile app-calendar">
+                  <span style="font-size: 8px; text-transform: uppercase;">Sun</span>
+                  <span style="font-size: 16px; line-height: 1;">13</span>
+                </div>
+                <span class="app-name">Calendar</span>
+              </div>
+
+              <div class="app-icon-item">
+                <div class="app-tile app-settings"><i class="fa-solid fa-gear"></i></div>
+                <span class="app-name">Settings</span>
+              </div>
+
+              <!-- EXACT AI DRAWER / FOLDER ICON -->
+              <div class="app-icon-item ai-folder-item" id="aiFolderIcon">
+                <div class="touch-ripple" id="touchRipple"></div>
+                <div class="ai-folder-tile" id="aiFolderTile">
+                  <div class="folder-mini-icon"><img src="./assets/chatgpt.png" alt="ChatGPT" /></div>
+                  <div class="folder-mini-icon" style="background:#181926;"><img src="./assets/gemini.png" alt="Gemini" /></div>
+                  <div class="folder-mini-icon" style="background:#FAF7F2;"><img src="./assets/claude.png" alt="Claude" /></div>
+                  <div class="folder-mini-icon"><img src="./assets/deepseek.png" alt="DeepSeek" /></div>
+                </div>
+                <div class="homescreen-mygp-replacement" id="homescreenMygpReplacement">
+                  <img src="./assets/mygp.png" alt="MyGP" />
+                </div>
+                <span class="app-name" id="aiFolderLabel" style="font-weight: 700; color: #38bdf8;">AI</span>
+              </div>
+
+            </div>
+
+            <!-- Bottom Dock -->
+            <div class="homescreen-dock">
+              <div class="dock-icon dock-phone"><i class="fa-solid fa-phone"></i></div>
+              <div class="dock-icon dock-messages"><i class="fa-solid fa-message"></i></div>
+              <div class="dock-icon dock-mail"><i class="fa-solid fa-envelope"></i></div>
+              <div class="dock-icon dock-music"><i class="fa-solid fa-music"></i></div>
+            </div>
+
+          </div>
+
+          <!-- ================= 2. REALISTIC EXPANDED FOLDER ================= -->
+          <div class="folder-backdrop" id="folderBackdrop"></div>
+
+          <div class="expanded-folder-view" id="expandedFolderView">
+            <div class="folder-glass-bg" id="folderGlassBg"></div>
+            <div class="folder-header-title">AI</div>
+
+            <div class="ai-apps-grid" id="aiAppsGrid">
+              
+              <!-- 1. ChatGPT -->
+              <div class="ai-app-unit app-unit-chatgpt" id="unitChatGPT">
+                <div class="ai-app-icon-squircle">
+                  <img src="./assets/chatgpt.png" alt="ChatGPT" />
+                </div>
+                <span class="ai-app-unit-name">ChatGPT</span>
+              </div>
+
+              <!-- 2. Gemini -->
+              <div class="ai-app-unit app-unit-gemini" id="unitGemini">
+                <div class="ai-app-icon-squircle">
+                  <img src="./assets/gemini.png" alt="Gemini" />
+                </div>
+                <span class="ai-app-unit-name">Gemini</span>
+              </div>
+
+              <!-- 3. Claude -->
+              <div class="ai-app-unit app-unit-claude" id="unitClaude">
+                <div class="ai-app-icon-squircle">
+                  <img src="./assets/claude.png" alt="Claude" />
+                </div>
+                <span class="ai-app-unit-name">Claude</span>
+              </div>
+
+              <!-- 4. DeepSeek -->
+              <div class="ai-app-unit app-unit-deepseek" id="unitDeepSeek">
+                <div class="ai-app-icon-squircle">
+                  <img src="./assets/deepseek.png" alt="DeepSeek" />
+                </div>
+                <span class="ai-app-unit-name">DeepSeek</span>
+              </div>
+
+              <!-- 5. Grok -->
+              <div class="ai-app-unit app-unit-grok" id="unitGrok">
+                <div class="ai-app-icon-squircle">
+                  <img src="./assets/grok.png" alt="Grok" />
+                </div>
+                <span class="ai-app-unit-name">Grok</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ================= 3. SPIRAL CONVERGENCE & CENTER MYGP LOGO ================= -->
+          <div class="fusion-center-stage" id="fusionCenterStage">
+            <div class="center-mygp-logo-wrap" id="centerMygpLogo">
+              <img src="./assets/mygp.png" alt="MyGP" />
+            </div>
+          </div>
+
+          <!-- ================= 4. FINAL KV LAYER ================= -->
+          <div class="final-kv-layer" id="finalKvLayer">
+            <!-- Subtle luxury light sheen sweep -->
+            <div class="kv-sheen" id="kvSheen"></div>
+
+            <!-- Full area click to MyGP campaign -->
+            <a href="https://mygp.grameenphone.com" target="_blank" class="kv-full-click" aria-label="Visit MyGP"></a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- GSAP Master Animation Controller -->
+    <script>
+      (function () {
+        // Elements
+        const phoneWrapper = document.getElementById("phoneWrapper");
+        const screenViewport = document.getElementById("screenViewport");
+        const homescreenStage = document.getElementById("homescreenStage");
+        const aiFolderTile = document.getElementById("aiFolderTile");
+        const homescreenMygpReplacement = document.getElementById("homescreenMygpReplacement");
+        const aiFolderLabel = document.getElementById("aiFolderLabel");
+        const touchRipple = document.getElementById("touchRipple");
+        const folderBackdrop = document.getElementById("folderBackdrop");
+        const expandedFolderView = document.getElementById("expandedFolderView");
+        const folderGlassBg = document.getElementById("folderGlassBg");
+        
+        const unitChatGPT = document.getElementById("unitChatGPT");
+        const unitGemini = document.getElementById("unitGemini");
+        const unitClaude = document.getElementById("unitClaude");
+        const unitDeepSeek = document.getElementById("unitDeepSeek");
+        const unitGrok = document.getElementById("unitGrok");
+        const allAppUnits = [unitChatGPT, unitGemini, unitClaude, unitDeepSeek, unitGrok];
+
+        const centerMygpLogo = document.getElementById("centerMygpLogo");
+        const allAppUnitNames = document.querySelectorAll(".ai-app-unit-name");
+
+        const finalKvLayer = document.getElementById("finalKvLayer");
+
+        let masterTimeline = null;
+        let autoOpenDrawerTimer = null;
+        let autoMixTimer = null;
+        let appState = "IDLE"; // 'SLIDING' | 'HOMESCREEN' | 'OPENING_DRAWER' | 'INSIDE_DRAWER' | 'ORBITING' | 'MYGP' | 'KV'
+
+        // Main Lifecycle Flow
+        function runMainSequence() {
+          appState = "SLIDING";
+          clearTimeout(autoOpenDrawerTimer);
+          clearTimeout(autoMixTimer);
+
+          if (masterTimeline) masterTimeline.kill();
+          gsap.killTweensOf("*");
+
+          // Reset initial homescreen states
+          gsap.set(phoneWrapper, { x: 330, opacity: 0 });
+          gsap.set(homescreenStage, { filter: "blur(0px)", opacity: 1, scale: 1 });
+          gsap.set(aiFolderTile, { opacity: 1, scale: 1 });
+          gsap.set(homescreenMygpReplacement, { opacity: 0, scale: 0 });
+          if (aiFolderLabel) aiFolderLabel.textContent = "AI";
+          gsap.set(touchRipple, { scale: 0, opacity: 0 });
+
+          // Reset folder states
+          gsap.set(folderBackdrop, { opacity: 0 });
+          gsap.set(expandedFolderView, { scale: 0.2, opacity: 0 });
+          gsap.set(folderGlassBg, { opacity: 1, scale: 1 });
+          folderBackdrop.classList.remove("active");
+          expandedFolderView.classList.remove("active");
+
+          gsap.set(".folder-header-title", { opacity: 1 });
+          gsap.set(allAppUnitNames, { opacity: 1 });
+
+          allAppUnits.forEach(unit => {
+            gsap.set(unit, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
+          });
+
+          // Reset center fusion states
+          gsap.set(centerMygpLogo, { scale: 0, opacity: 0, rotation: 0, x: 0, y: 0 });
+
+          // Reset final KV
+          finalKvLayer.classList.remove("active");
+          gsap.set(finalKvLayer, { opacity: 0, scale: 1.04 });
+
+          // 1. Phone slides into view smoothly
+          gsap.to(phoneWrapper, {
+            x: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: "power3.out",
+            delay: 0.1,
+            onComplete: () => {
+              appState = "HOMESCREEN";
+              // Automatically enter the drawer after arriving on homescreen
+              autoOpenDrawerTimer = setTimeout(pressAndOpenFolder, 450);
+            }
+          });
+        }
+
+        // Exact Drawer Icon Press & Zoom Open
+        function pressAndOpenFolder() {
+          if (appState !== "HOMESCREEN") return;
+          appState = "OPENING_DRAWER";
+          clearTimeout(autoOpenDrawerTimer);
+
+          // Realistic finger press on the exact folder icon
+          const pressTl = gsap.timeline({
+            onComplete: () => {
+              // NOW WE HAVE ENTERED THE DRAWER!
+              appState = "INSIDE_DRAWER";
+              // Wait 2.6s then spiral orbit mixes automatically (or user clicks earlier inside drawer)
+              autoMixTimer = setTimeout(triggerSpiralOrbitAndMix, 2600);
+            }
+          });
+
+          pressTl
+            .to(aiFolderTile, {
+              scale: 0.86,
+              duration: 0.18,
+              ease: "power2.in"
+            })
+            .fromTo(touchRipple,
+              { scale: 0.2, opacity: 0.8 },
+              { scale: 1.6, opacity: 0, duration: 0.45, ease: "power2.out" },
+              "<"
+            )
+            .to(aiFolderTile, {
+              scale: 1.0,
+              duration: 0.2,
+              ease: "back.out(2)"
+            })
+            // Exact folder grows big right from its spot
+            .call(() => {
+              homescreenStage.classList.add("blurred");
+              folderBackdrop.classList.add("active");
+              expandedFolderView.classList.add("active");
+            })
+            .to(folderBackdrop, {
+              opacity: 1,
+              duration: 0.35,
+              ease: "power2.out"
+            }, "-=0.1")
+            .fromTo(expandedFolderView,
+              { scale: 0.2, opacity: 0 },
+              { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.5)" },
+              "-=0.3"
+            )
+            .fromTo(allAppUnits,
+              { scale: 0.6, opacity: 0, y: 12 },
+              { scale: 1, opacity: 1, y: 0, stagger: 0.05, duration: 0.35, ease: "back.out(1.8)" },
+              "-=0.25"
+            );
+        }
+
+        // MULTI-ELLIPTICAL SPIRAL ORBIT & HOMESCREEN REPLACEMENT
+        function triggerSpiralOrbitAndMix() {
+          if (appState !== "INSIDE_DRAWER") return;
+          appState = "ORBITING";
+          clearTimeout(autoMixTimer);
+
+          masterTimeline = gsap.timeline();
+
+          // 1. Dissolve folder header title & unit labels (folder glassmorphism container stays visible!)
+          masterTimeline
+            .to(".folder-header-title", { opacity: 0, duration: 0.22, ease: "power2.out" })
+            .to(allAppUnitNames, { opacity: 0, duration: 0.22, ease: "power2.out" }, "<");
+
+          // 2. Measure folder center and each unit's resting offset
+          const fRect = expandedFolderView.getBoundingClientRect();
+          const fcx = fRect.left + fRect.width / 2;
+          const fcy = fRect.top + fRect.height / 2;
+
+          const units = [unitChatGPT, unitGemini, unitClaude, unitDeepSeek, unitGrok];
+          const appData = units.map((unit, idx) => {
+            const uRect = unit.getBoundingClientRect();
+            const ucx = uRect.left + uRect.width / 2;
+            const ucy = uRect.top + uRect.height / 2;
+            const dx = ucx - fcx;
+            const dy = ucy - fcy;
+            const dist = Math.hypot(dx, dy) || 45;
+            const angle = Math.atan2(dy, dx);
+            return {
+              unit,
+              dx,
+              dy,
+              initDist: dist,
+              baseAngle: angle,
+              idx
+            };
+          });
+
+          // 5 Distinct Elliptical Orbits with larger, widely scattered axes & 3D tilts!
+          const orbitProfiles = [
+            { a: 142, b: 86,  tilt: -0.28, revs: 2.2 }, // ChatGPT (wide inclined scatter ellipse)
+            { a: 95,  b: 152, tilt:  0.38, revs: 2.4 }, // Gemini (tall steep scatter ellipse)
+            { a: 138, b: 98,  tilt: -0.58, revs: 2.1 }, // Claude (diagonal oval scatter)
+            { a: 100, b: 146, tilt:  0.82, revs: 2.3 }, // DeepSeek (steep vertical loop scatter)
+            { a: 128, b: 108, tilt:  0.15, revs: 2.1 }  // Grok (balanced eccentric scatter)
+          ];
+
+          // 3. CONTINUOUS, UNIFIED SPIRAL ORBIT (SEAMLESS DEPARTURE -> EXPANSIVE SCATTER -> INWARD VORTEX SUCTION)
+          const spiralObj = { progress: 0 };
+
+          masterTimeline.to(spiralObj, {
+            progress: 1,
+            duration: 1.85,
+            ease: "sine.inOut",
+            onUpdate: () => {
+              const p = spiralObj.progress;
+
+              // Smooth continuous radial envelope:
+              // Expands outwards (scatter) peaking around p ~ 0.35, then contracts smoothly to 0 at p=1
+              const scatterEnvelope = Math.sin(Math.PI * Math.pow(p, 0.72));
+              const suctionDecay = 1 - Math.pow(p, 1.7);
+              const currentRScale = scatterEnvelope * suctionDecay;
+
+              // Continuous, strictly accelerating rotation progression (starts at 0 velocity, never pauses!)
+              const rotProg = Math.pow(p, 1.4);
+
+              // Scale: expands slightly during scatter, then shrinks as it gets sucked into the vortex center
+              const scaleVal = Math.max(0.12, 1 + 0.16 * scatterEnvelope - 0.95 * Math.pow(p, 2.2));
+              // Opacity: stays 1 until final center convergence
+              const opacityVal = p > 0.88 ? Math.max(0, (1 - p) / 0.12) : 1;
+
+              // Smooth blend from exact initial layout positions (0 at p=0 with 0 derivative)
+              const w = p < 0.35 ? Math.pow(p / 0.35, 1.8) : 1;
+              const initDecay = 1 - Math.pow(p, 1.6);
+
+              appData.forEach((item, i) => {
+                const prof = orbitProfiles[i];
+                const angle = item.baseAngle + 2 * Math.PI * prof.revs * rotProg;
+
+                // Elliptical coordinate in rotated frame
+                const xLocal = prof.a * currentRScale * Math.cos(angle);
+                const yLocal = prof.b * currentRScale * Math.sin(angle);
+                const cosT = Math.cos(prof.tilt);
+                const sinT = Math.sin(prof.tilt);
+                const orbX = xLocal * cosT - yLocal * sinT;
+                const orbY = xLocal * sinT + yLocal * cosT;
+
+                // Seamless blend: at p=0, targetX = item.dx, targetY = item.dy exactly!
+                const startX = item.dx * initDecay;
+                const startY = item.dy * initDecay;
+                const targetX = startX * (1 - w) + orbX * w;
+                const targetY = startY * (1 - w) + orbY * w;
+
+                // Relative translation from resting spot (strictly 0 at p=0!)
+                const tx = targetX - item.dx;
+                const ty = targetY - item.dy;
+
+                // Natural banking tilt along velocity arc (0 at start!)
+                const bankingTilt = Math.sin(angle + prof.tilt) * 16 * Math.min(1, p / 0.25) * (1 - p * 0.55);
+
+                gsap.set(item.unit, {
+                  x: tx,
+                  y: ty,
+                  rotation: bankingTilt,
+                  scale: scaleVal,
+                  opacity: opacityVal
+                });
+              });
+            }
+          }, "spiralStart");
+
+          // 4. CENTER FUSION INTO THE SINGLE MYGP APP
+          // 4. CENTER FUSION INTO THE SINGLE MYGP APP
+          masterTimeline
+            .add("fusionBlast", "-=0.03")
+            .call(() => {
+              appState = "MYGP";
+            })
+            .set(units, { opacity: 0 })
+            .to(screenViewport, {
+              x: "+=2",
+              y: "-=1.5",
+              duration: 0.04,
+              yoyo: true,
+              repeat: 3
+            }, "fusionBlast")
+
+            // MyGP app emerges cleanly in the center of the glassmorphism folder!
+            .fromTo(centerMygpLogo,
+              { scale: 0, opacity: 0, rotation: -30, x: 0, y: 0 },
+              { scale: 1.15, opacity: 1, rotation: 0, duration: 0.42, ease: "back.out(2)" },
+              "fusionBlast"
+            )
+            .to(centerMygpLogo, {
+              scale: 1.0,
+              duration: 0.22,
+              ease: "power2.out"
+            });
+
+          // 5. MYGP REPLACES THE PREVIOUS AI DRAWER FOLDER IN ITS HOMESCREEN PLACE
+          masterTimeline
+            .add("replaceSlot", "+=0.35")
+            // Folder glass and backdrop dissolve away now that MyGP is done and moving to slot!
+            .to(folderGlassBg, {
+              opacity: 0,
+              scale: 0.9,
+              duration: 0.35,
+              ease: "power2.inOut"
+            }, "replaceSlot")
+            .to(folderBackdrop, {
+              opacity: 0,
+              duration: 0.35,
+              ease: "power2.inOut"
+            }, "replaceSlot")
+            .to(expandedFolderView, {
+              opacity: 0,
+              duration: 0.35,
+              ease: "power2.inOut"
+            }, "replaceSlot")
+            // Unblur homescreen back to crystal clarity!
+            .to(homescreenStage, {
+              filter: "blur(0px)",
+              opacity: 1,
+              scale: 1,
+              duration: 0.38,
+              ease: "power2.out"
+            }, "replaceSlot")
+            // Fly MyGP from screen center directly into the exact homescreen AI folder slot!
+            .call(() => {
+              const fSlotRect = aiFolderTile.getBoundingClientRect();
+              const slotCx = fSlotRect.left + fSlotRect.width / 2;
+              const slotCy = fSlotRect.top + fSlotRect.height / 2;
+              const deltaX = slotCx - fcx;
+              const deltaY = slotCy - fcy;
+              const slotScale = 48 / 82; // exactly 48px homescreen app size
+
+              gsap.to(centerMygpLogo, {
+                x: deltaX,
+                y: deltaY,
+                scale: slotScale,
+                duration: 0.45,
+                ease: "power3.inOut",
+                onComplete: () => {
+                  // Settle MyGP permanently into the homescreen grid
+                  gsap.set(centerMygpLogo, { opacity: 0 });
+                  gsap.set(aiFolderTile, { opacity: 0 });
+                  gsap.set(homescreenMygpReplacement, { opacity: 1, scale: 1 });
+                  if (aiFolderLabel) aiFolderLabel.textContent = "MyGP";
+
+                  // Elastic landing settle on the replaced homescreen icon
+                  gsap.fromTo(homescreenMygpReplacement,
+                    { scale: 0.8 },
+                    { scale: 1.0, duration: 0.25, ease: "back.out(2)" }
+                  );
+                }
+              });
+            }, null, "replaceSlot");
+
+          // 7. Hold on the realistic homescreen with MyGP in place for 1.2s, then show seamless Final KV!
+          masterTimeline
+            .add("kvReveal", "replaceSlot+=1.3")
+            .call(() => {
+              appState = "KV";
+              finalKvLayer.classList.add("active");
+            }, null, "kvReveal")
+            .to(finalKvLayer, {
+              opacity: 1,
+              scale: 1.0,
+              duration: 0.6,
+              ease: "power2.out"
+            }, "kvReveal")
+            // Subtle luxury sheen sweep across Final KV
+            .fromTo("#kvSheen",
+              { left: "-120%" },
+              { left: "220%", duration: 1.6, ease: "power2.inOut", repeat: -1, repeatDelay: 2.2 },
+              "kvReveal+=0.3"
+            );
+        }
+
+        // Tap/Click Listeners
+        screenViewport.addEventListener("click", () => {
+          if (appState === "HOMESCREEN") {
+            // User clicks on homescreen to open/enter drawer
+            pressAndOpenFolder();
+          } else if (appState === "INSIDE_DRAWER") {
+            // Click happens ONLY after entering the drawer first!
+            triggerSpiralOrbitAndMix();
+          }
+        });
+
+        // Expose to window for testing
+        window.openFolder = pressAndOpenFolder;
+        window.triggerMix = triggerSpiralOrbitAndMix;
+        window.triggerSpiral = triggerSpiralOrbitAndMix;
+        window.replay = runMainSequence;
+
+        // Run
+        window.addEventListener("DOMContentLoaded", () => {
+          const urlParams = new URLSearchParams(window.location.search);
+          const state = urlParams.get("state");
+
+          if (state === "folder") {
+            gsap.set(phoneWrapper, { x: 0, opacity: 1 });
+            appState = "HOMESCREEN";
+            pressAndOpenFolder();
+          } else if (state === "spiral") {
+            gsap.set(phoneWrapper, { x: 0, opacity: 1 });
+            appState = "HOMESCREEN";
+            pressAndOpenFolder();
+            setTimeout(() => {
+              appState = "INSIDE_DRAWER";
+              triggerSpiralOrbitAndMix();
+            }, 600);
+          } else if (state === "mygp") {
+            gsap.set(phoneWrapper, { x: 0, opacity: 1 });
+            homescreenStage.classList.add("blurred");
+            gsap.set(centerMygpLogo, { scale: 1, opacity: 1 });
+          } else if (state === "kv") {
+            gsap.set(phoneWrapper, { x: 0, opacity: 1 });
+            finalKvLayer.classList.add("active");
+            gsap.set(finalKvLayer, { opacity: 1, scale: 1 });
+          } else {
+            runMainSequence();
+          }
+        });
+
+      })();
+    </script>
+  </body>
+</html>
