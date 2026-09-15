@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="author" content="Reachable Ads" />
+    <title>BRAC Astha App Takeover</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      .takeover-canvas {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      /* ==================================================
+         FOUC PREVENTION
+         ================================================== */
+      .hand-group,
+      .text-wrapper,
+      .card-item,
+      #kv-scene {
+        visibility: hidden;
+      }
+
+      /* ==================================================
+         DESKTOP & MOBILE SWITCHING
+         ================================================== */
+      .desktop-only {
+        display: block !important;
+      }
+      .mobile-only {
+        display: none !important;
+      }
+
+      @media screen and (max-width: 768px) {
+        .desktop-only {
+          display: none !important;
+        }
+        .mobile-only {
+          display: block !important;
+        }
+      }
+
+      /* ==================================================
+         RESPONSIVE STAGES
+         Submerged below screen bottom to keep arm cuts hidden
+         ================================================== */
+      #desktop-stage {
+        position: absolute;
+        bottom: -55px;
+        left: 50%;
+        transform: translateX(-50%) scale(1.06);
+        aspect-ratio: 1902 / 934;
+        height: min(76vh, calc(100vw * 934 / 1902));
+        width: calc(min(76vh, calc(100vw * 934 / 1902)) * 1902 / 934);
+        transform-origin: 57% 100%;
+        pointer-events: none;
+      }
+
+      #mobile-stage {
+        position: absolute;
+        bottom: -40px;
+        left: 50%;
+        transform: translateX(-50%) scale(1.06);
+        aspect-ratio: 410 / 900;
+        height: min(75vh, calc(100vw * 900 / 410));
+        width: calc(min(75vh, calc(100vw * 900 / 410)) * 410 / 900);
+        transform-origin: 80% 100%;
+        pointer-events: none;
+      }
+
+      /* Hand groups */
+      .hand-group {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        will-change: transform, opacity;
+      }
+
+      /* Desktop Arm Base Center */
+      #desktop-hand1-group {
+        transform-origin: 57% 100%;
+      }
+      /* Phone screen is horizontally shifted to align dead-center */
+      #desktop-handphone-group {
+        transform-origin: 56.7% 100%;
+        left: 7.05%;
+      }
+
+      /* Mobile Arm Base Center */
+      #mobile-hand1-group {
+        transform-origin: 79.6% 100%;
+      }
+      #mobile-handphone-group {
+        transform-origin: 87.6% 100%;
+        left: 1.22%;
+      }
+
+      /* Image Layers */
+      .layer-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+        object-position: bottom center;
+        pointer-events: none;
+      }
+
+      .hand-base {
+        z-index: 10;
+        filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.7));
+      }
+
+      .thumb-layer {
+        z-index: 30;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      }
+
+      .handphone-layer {
+        z-index: 40;
+        filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.75));
+      }
+
+      /* ==================================================
+         ENLARGED CARDS
+         ================================================== */
+      .card-item {
+        position: absolute;
+        transform-origin: 30% 85%;
+        border-radius: 12px;
+        object-fit: contain;
+        filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65));
+        will-change: transform, opacity;
+      }
+
+      /* Desktop Cards inside 1902 x 934 (Enlarged 330 x 513) */
+      #desktop-stage .card-item {
+        left: 39.01%;
+        top: 13.17%;
+        width: 17.35%;
+        height: 54.93%;
+      }
+
+      /* Mobile Cards inside 410 x 900 (Balanced & Centered) */
+      #mobile-stage .card-item {
+        left: 23%;
+        top: 33.5%;
+        width: 51.2%;
+        height: 36.2%;
+      }
+
+      .card-c1 {
+        z-index: 23;
+      }
+      .card-c2 {
+        z-index: 22;
+      }
+      .card-c3 {
+        z-index: 21;
+      }
+
+      /* ==================================================
+         HEADLINE TEXTS
+         ================================================== */
+      .text-wrapper {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 80;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .desktop-only.text-wrapper,
+      #desktop-view .text-wrapper {
+        top: 3vh;
+        width: min(340px, 24vw);
+      }
+
+      .mobile-only.text-wrapper,
+      #mobile-view .text-wrapper {
+        top: 7.5vh;
+        width: min(290px, 78vw);
+      }
+
+      .text-img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.85))
+                drop-shadow(0 3px 8px rgba(0, 0, 0, 0.9));
+      }
+
+      /* ==================================================
+         FINAL KEY VISUAL (KV) - OBJECT-FIT: FILL
+         ================================================== */
+      #kv-scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 100;
+        opacity: 0;
+        visibility: hidden;
+        overflow: hidden;
+        will-change: transform, opacity;
+      }
+
+      .kv-img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: fill;
+        object-position: center;
+      }
+
+      .kv-cta-hotspot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 105;
+      }
+    </style>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="takeover-canvas" id="creative-root" onclick="handleClick()">
+      <!-- =========================================================
+           1. DESKTOP EXPERIENCE
+           ========================================================= -->
+      <div class="desktop-only" id="desktop-view">
+        <!-- Copy Texts -->
+        <div class="text-wrapper" id="desktop-text-1">
+          <img src="./text-1.png" class="text-img" alt="পেমেন্ট নিয়ে চিন্তিত?" />
+        </div>
+        <div class="text-wrapper" id="desktop-text-2">
+          <img src="./text-2.png" class="text-img" alt="এখন সকল পেমেন্ট হবে আস্থা তে" />
+        </div>
+
+        <!-- Dynamic Hand & Cards Stage -->
+        <div id="desktop-stage">
+          <!-- Hand 1 with Cards & Thumb -->
+          <div class="hand-group" id="desktop-hand1-group">
+            <img src="./hand_desktop.png" class="layer-img hand-base" alt="Hand holding cards" />
+            <!-- Cards Layer -->
+            <img src="./card-3.png" class="card-item card-c3" id="desktop-card-3" alt="Fund Transfer" />
+            <img src="./card-2.png" class="card-item card-c2" id="desktop-card-2" alt="Credit Card" />
+            <img src="./card-1.png" class="card-item card-c1" id="desktop-card-1" alt="Utility Bill" />
+            <!-- Thumb Layer (gripping in front) -->
+            <img src="./thumb_desktop.png" class="layer-img thumb-layer" alt="Thumb" />
+          </div>
+
+          <!-- Hand 2 with Phone -->
+          <div class="hand-group" id="desktop-handphone-group">
+            <img src="./handphone_desktop.png" class="layer-img handphone-layer" alt="Hand holding phone" />
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           2. MOBILE EXPERIENCE
+           ========================================================= -->
+      <div class="mobile-only" id="mobile-view">
+        <!-- Copy Texts -->
+        <div class="text-wrapper" id="mobile-text-1">
+          <img src="./text-1.png" class="text-img" alt="পেমেন্ট নিয়ে চিন্তিত?" />
+        </div>
+        <div class="text-wrapper" id="mobile-text-2">
+          <img src="./text-2.png" class="text-img" alt="এখন সকল পেমেন্ট হবে আস্থা তে" />
+        </div>
+
+        <!-- Dynamic Hand & Cards Stage -->
+        <div id="mobile-stage">
+          <!-- Hand 1 with Cards & Thumb -->
+          <div class="hand-group" id="mobile-hand1-group">
+            <img src="./hand_mobile.png" class="layer-img hand-base" alt="Hand holding cards" />
+            <!-- Cards Layer -->
+            <img src="./card-3.png" class="card-item card-c3" id="mobile-card-3" alt="Fund Transfer" />
+            <img src="./card-2.png" class="card-item card-c2" id="mobile-card-2" alt="Credit Card" />
+            <img src="./card-1.png" class="card-item card-c1" id="mobile-card-1" alt="Utility Bill" />
+            <!-- Thumb Layer (gripping in front) -->
+            <img src="./thumb_mobile.png" class="layer-img thumb-layer" alt="Thumb" />
+          </div>
+
+          <!-- Hand 2 with Phone -->
+          <div class="hand-group" id="mobile-handphone-group">
+            <img src="./handphone_mobile.png" class="layer-img handphone-layer" alt="Hand holding phone" />
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           3. FINAL KEY VISUAL (KV) - FULL VIEWPORT FIT (FILL)
+           ========================================================= -->
+      <div id="kv-scene">
+        <img src="./kv_desktop.png" class="kv-img desktop-only" id="kv-desktop-img" alt="BRAC Astha Key Visual" />
+        <img src="./kv_mobile.png" class="kv-img mobile-only" id="kv-mobile-img" alt="BRAC Astha Mobile Key Visual" />
+        <div class="kv-cta-hotspot"></div>
+      </div>
+    </div>
+
+    <!-- GSAP Choreography Logic -->
+    <script>
+      const LANDING_URL = "https://www.bracbank.com/astha/";
+
+      function handleClick() {
+        window.open(LANDING_URL, "_blank");
+      }
+
+      function initAnimation() {
+        const isMobile = window.innerWidth <= 768;
+        const prefix = isMobile ? "#mobile-" : "#desktop-";
+
+        const hand1Group = prefix + "hand1-group";
+        const handphoneGroup = prefix + "handphone-group";
+        const card1 = prefix + "card-1";
+        const card2 = prefix + "card-2";
+        const card3 = prefix + "card-3";
+        const text1 = prefix + "text-1";
+        const text2 = prefix + "text-2";
+        const kvScene = "#kv-scene";
+
+        // Differentiate fan spread: mobile stays gracefully contained within screen bounds
+        const fanAngle = isMobile ? 16 : 24;
+        const fanX = isMobile ? 30 : 44;
+        const fanY = isMobile ? -4 : -7;
+
+        // Arm base transform-origins
+        if (isMobile) {
+          gsap.set(hand1Group, { transformOrigin: "79.6% 100%" });
+          gsap.set(handphoneGroup, { transformOrigin: "87.6% 100%" });
+        } else {
+          gsap.set(hand1Group, { transformOrigin: "57% 100%" });
+          gsap.set(handphoneGroup, { transformOrigin: "56.7% 100%" });
+        }
+
+        // Only make Scene 1 active elements visible; Hand 2 is strictly HIDDEN!
+        gsap.set([hand1Group, ".text-wrapper", card1], {
+          visibility: "visible"
+        });
+
+        // Hand 2 (phone) is strictly HIDDEN during Scene 1
+        gsap.set(handphoneGroup, {
+          visibility: "hidden",
+          opacity: 0,
+          rotation: 85,
+          y: "50%"
+        });
+
+        // Hand 1 starts 100% OFF-SCREEN at 3 o'clock (85deg, y: 50%)
+        gsap.set(hand1Group, {
+          rotation: 85,
+          y: "50%",
+          opacity: 0
+        });
+
+        // Cards 2 and 3 tucked behind Card 1
+        gsap.set([card2, card3], {
+          xPercent: 0,
+          yPercent: 0,
+          rotation: 0,
+          opacity: 0
+        });
+        gsap.set(card1, {
+          xPercent: 0,
+          yPercent: 0,
+          rotation: 0,
+          opacity: 1
+        });
+
+        // Headline Texts
+        gsap.set([text1, text2], {
+          opacity: 0,
+          y: -40,
+          scale: 0.9
+        });
+
+        // Final KV hidden initially
+        gsap.set(kvScene, {
+          opacity: 0,
+          scale: 1.02,
+          visibility: "hidden"
+        });
+
+        // ==========================================
+        // GSAP TIMELINE (1.0s start delay)
+        // ==========================================
+        const tl = gsap.timeline({
+          delay: 1.0,
+          defaults: { ease: "power2.out" }
+        });
+
+        // Hand 1 becomes visible as timeline starts
+        tl.set(hand1Group, { opacity: 1 });
+
+        // 1. Hand 1 rotates COUNTER-CLOCKWISE from 3 o'clock into center (12 o'clock)
+        tl.to(hand1Group, {
+          rotation: 0,
+          y: "0%",
+          duration: 1.05,
+          ease: "power2.out"
+        });
+
+        // 2. Extra-large cards fan out WIDER + Text 1 appears high above
+        tl.set([card2, card3], { visibility: "visible", opacity: 1 }, "-=0.1");
+
+        tl.to(
+          card2,
+          {
+            xPercent: -fanX,
+            yPercent: fanY,
+            rotation: -fanAngle,
+            duration: 0.85,
+            ease: "power2.out"
+          },
+          "<"
+        );
+
+        tl.to(
+          card3,
+          {
+            xPercent: fanX,
+            yPercent: fanY,
+            rotation: fanAngle,
+            duration: 0.85,
+            ease: "power2.out"
+          },
+          "<"
+        );
+
+        tl.to(
+          card1,
+          {
+            yPercent: -6,
+            scale: 1.03,
+            duration: 0.5,
+            ease: "power1.out"
+          },
+          "<"
+        );
+
+        tl.to(
+          text1,
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.65,
+            ease: "back.out(1.5)"
+          },
+          "<+0.1"
+        );
+
+        // 3. Hold cards fanned out steadily (1.8s hold)
+        tl.to({}, { duration: 1.8 });
+
+        // 4. Scene 1 Exit: Cards retract quickly
+        tl.to(
+          [card2, card3],
+          {
+            xPercent: 0,
+            yPercent: 0,
+            rotation: 0,
+            duration: 0.22,
+            ease: "power2.in"
+          }
+        );
+
+        tl.to(
+          card1,
+          {
+            yPercent: 0,
+            scale: 1,
+            duration: 0.22,
+            ease: "power2.in"
+          },
+          "<"
+        );
+
+        // Fast, snappy rotation off-screen towards 9 o'clock (-85deg, y: 50%)
+        tl.to(
+          hand1Group,
+          {
+            rotation: -85,
+            y: "50%",
+            duration: 0.42,
+            ease: "power3.in"
+          },
+          "-=0.05"
+        );
+
+        tl.to(
+          text1,
+          {
+            opacity: 0,
+            y: -30,
+            duration: 0.25,
+            ease: "power2.in"
+          },
+          "<"
+        );
+
+        // Hide Hand 1 once off-screen
+        tl.set(hand1Group, { visibility: "hidden" });
+
+        // 5. Scene 2 Switch: Swiftly sweep Hand 2 in from 3 o'clock
+        tl.set(handphoneGroup, {
+          visibility: "visible",
+          opacity: 1,
+          rotation: 85,
+          y: "50%"
+        }, "-=0.1");
+
+        tl.to(
+          handphoneGroup,
+          {
+            rotation: 0,
+            y: "0%",
+            duration: 0.52,
+            ease: "power3.out"
+          },
+          "<"
+        );
+
+        // Text 2 appears high above the phone
+        tl.to(
+          text2,
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            ease: "back.out(1.5)"
+          },
+          "-=0.25"
+        );
+
+        // 6. Hold Scene 2 steadily for 2.0 seconds
+        tl.to({}, { duration: 2.0 });
+
+        // 7. Final KV reveals
+        tl.set(kvScene, { visibility: "visible" });
+
+        tl.to(
+          kvScene,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 1.0,
+            ease: "power2.inOut"
+          }
+        );
+
+        tl.to(
+          [handphoneGroup, text2],
+          {
+            opacity: 0,
+            duration: 0.5,
+            ease: "power2.out"
+          },
+          "<+0.2"
+        );
+
+        tl.set([handphoneGroup, text2], { visibility: "hidden" });
+      }
+
+      window.onload = initAnimation;
+    </script>
+  </body>
+</html>
