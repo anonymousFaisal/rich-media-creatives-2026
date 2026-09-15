@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>BRAC Bank Astha - Floating Ad</title>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      :root {
+        --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", sans-serif;
+        --font-bn: "Hind Siliguri", sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        height: 600px;
+        width: 300px;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: var(--font-ios);
+        color: #ffffff;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+      }
+
+      /* 3D Mobile Device Container */
+      .phone-wrapper {
+        position: relative;
+        width: 290px;
+        height: 590px;
+        transform: translateX(330px);
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Metallic Chassis */
+      .phone-chassis {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 36px;
+        background: linear-gradient(145deg, #2c3038 0%, #161a22 50%, #0a0d14 100%);
+        padding: 5px;
+        box-shadow: 
+          0 18px 40px rgba(0, 0, 0, 0.7),
+          0 6px 14px rgba(0, 0, 0, 0.45),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+          inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+      }
+
+      /* Hardware Buttons */
+      .phone-btn-power {
+        position: absolute;
+        right: -3.5px;
+        top: 112px;
+        width: 3.5px;
+        height: 48px;
+        background: linear-gradient(to right, #181a20, #383c44);
+        border-radius: 0 2px 2px 0;
+      }
+
+      .phone-btn-vol-up {
+        position: absolute;
+        left: -3.5px;
+        top: 98px;
+        width: 3.5px;
+        height: 38px;
+        background: linear-gradient(to left, #181a20, #383c44);
+        border-radius: 2px 0 0 2px;
+      }
+
+      .phone-btn-vol-down {
+        position: absolute;
+        left: -3.5px;
+        top: 146px;
+        width: 3.5px;
+        height: 38px;
+        background: linear-gradient(to left, #181a20, #383c44);
+        border-radius: 2px 0 0 2px;
+      }
+
+      /* Screen Viewport */
+      .screen-viewport {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 31px;
+        background: #000000;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+        cursor: pointer;
+      }
+
+      /* Authentic iOS Wallpaper with subtle depth blur */
+      .bg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('./assets/bg.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: 1;
+        filter: blur(6px);
+        transform: scale(1.08);
+      }
+
+      .bg-overlay {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 25%, rgba(2, 6, 20, 0.25) 0%, rgba(3, 7, 18, 0.7) 100%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Top Mobile Status Bar */
+      .status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 28px;
+        z-index: 70;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        pointer-events: none;
+        font-family: var(--font-ios);
+        font-size: 11px;
+        font-weight: 600;
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      }
+
+      .status-time {
+        letter-spacing: -0.3px;
+      }
+
+      .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+      }
+
+      /* Dynamic Island Pill */
+      .dynamic-island {
+        position: absolute;
+        top: 7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 62px;
+        height: 15px;
+        background: #000000;
+        border-radius: 15px;
+        z-index: 75;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 8px;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+      }
+
+      .island-camera-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background: #0a1420;
+        border: 0.5px solid rgba(255, 255, 255, 0.2);
+      }
+
+      /* Home Indicator Bar */
+      .home-bar {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 76px;
+        height: 3.5px;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 2px;
+        z-index: 70;
+        pointer-events: none;
+      }
+
+      /* Subtle Screen Glass Glare */
+      .screen-glare {
+        position: absolute;
+        top: -20%;
+        left: -40%;
+        width: 80%;
+        height: 140%;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(255, 255, 255, 0.02) 35%,
+          transparent 60%
+        );
+        transform: rotate(15deg);
+        pointer-events: none;
+        z-index: 68;
+      }
+
+      /* ================= LOCKSCREEN STAGE ================= */
+      .lockscreen-stage {
+        position: absolute;
+        inset: 0;
+        padding-top: 32px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Lock Icon */
+      .lock-icon-wrap {
+        margin-top: 2px;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.85);
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      }
+
+      /* Compact Authentic iOS Clock & Date */
+      .lockscreen-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 2px;
+        margin-bottom: 8px;
+        transition: transform 0.4s ease, opacity 0.4s ease;
+      }
+
+      .lockscreen-date {
+        font-family: var(--font-ios);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+        letter-spacing: -0.1px;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      }
+
+      .lockscreen-clock {
+        font-family: var(--font-ios);
+        font-size: 44px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        line-height: 1;
+        color: #ffffff;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+        margin-top: 2px;
+      }
+
+      /* ================= NOTIFICATION TRAY ================= */
+      .notifications-tray {
+        position: relative;
+        width: 100%;
+        padding: 0 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0; /* Gaps handled via margin-bottom for clean accordion folding */
+        z-index: 25;
+      }
+
+      /* Base Frosted Glass iOS Notification Card */
+      .ios-notif-card {
+        position: relative;
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 16px;
+        background: rgba(36, 42, 54, 0.58);
+        backdrop-filter: blur(28px) saturate(190%) contrast(105%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%) contrast(105%);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 
+          0 4px 14px rgba(0, 0, 0, 0.3),
+          inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow: hidden;
+        margin-bottom: 6px;
+        transform-origin: center center;
+        will-change: transform, opacity, height, padding, margin;
+        opacity: 0;
+        transform: translateY(18px) scale(0.92);
+      }
+
+      /* iOS Notification Header */
+      .ios-notif-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2px;
+      }
+
+      .ios-notif-app-badge {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .ios-app-icon {
+        width: 17px;
+        height: 17px;
+        border-radius: 4.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        color: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+
+      .icon-credit-card {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      }
+
+      .icon-utility {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+      }
+
+      .icon-dps {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+
+      .icon-wallet {
+        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      }
+
+      .ios-app-title {
+        font-family: var(--font-ios);
+        font-size: 9.5px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+        letter-spacing: 0.1px;
+        text-transform: uppercase;
+      }
+
+      .ios-notif-time {
+        font-family: var(--font-ios);
+        font-size: 8.5px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      /* Notification Body */
+      .ios-notif-title {
+        font-family: var(--font-bn);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.25;
+      }
+
+      .ios-notif-body {
+        font-family: var(--font-bn);
+        font-size: 10px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.3;
+      }
+
+      /* ================= ASTHA NOTIFICATION ================= */
+      .ios-astha-card {
+        position: relative;
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 17px;
+        background: linear-gradient(135deg, rgba(0, 70, 140, 0.65) 0%, rgba(12, 28, 52, 0.72) 100%);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border: 1.2px solid rgba(56, 189, 248, 0.45);
+        box-shadow: 
+          0 6px 18px rgba(0, 0, 0, 0.38),
+          0 0 12px rgba(0, 136, 255, 0.25),
+          inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        transform-origin: center center;
+        will-change: transform, opacity, box-shadow, border-color, background;
+        opacity: 0;
+        transform: translateY(20px) scale(0.92);
+        overflow: hidden;
+      }
+
+      /* Large, High-Contrast Astha App Logo */
+      .astha-icon-wrap {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: #ffffff;
+        padding: 2px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 8px rgba(0, 160, 255, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .astha-icon-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      /* Text Box inside Astha Card */
+      .astha-text-box {
+        position: relative;
+        width: 100%;
+        min-height: 25px;
+      }
+
+      /* State 1: "পেমেন্ট নিয়ে চিন্তিত?" */
+      .astha-state-initial {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .astha-state-initial .astha-title-text {
+        font-family: var(--font-bn);
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.2px;
+        line-height: 1.25;
+      }
+
+      /* State 2: "এখন সকল পেমেন্ট হবে ১টি এ্যাপে" */
+      .astha-state-merged {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        opacity: 0;
+        transform: translateY(6px);
+        pointer-events: none;
+      }
+
+      .astha-state-merged .astha-title-text {
+        font-family: var(--font-bn);
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.2px;
+        line-height: 1.25;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Specular Apple Glass Sheen (Option 1) */
+      .astha-specular-sheen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 80px;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.25),
+          rgba(255, 255, 255, 0.55),
+          rgba(255, 255, 255, 0.25),
+          transparent
+        );
+        transform: skewX(-25deg);
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Finger Tap Ripple on Astha Card for App Launch */
+      .notif-touch-ripple {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.45);
+        pointer-events: none;
+        opacity: 0;
+        z-index: 10;
+      }
+
+      /* ================= FINAL KV LAYER ================= */
+      .final-kv-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 55;
+        opacity: 0;
+        pointer-events: none;
+        background-color: #030814;
+        background-image: url('./assets/kv_mobile.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        overflow: hidden;
+        will-change: transform, opacity;
+      }
+
+      .final-kv-layer.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Subtle luxury light sheen sweep across KV */
+      .kv-sheen {
+        position: absolute;
+        top: -50%;
+        left: -120%;
+        width: 80%;
+        height: 200%;
+        background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: rotate(25deg);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Full area click */
+      .kv-full-click {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 5;
+        display: block;
+        text-decoration: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 3D Mobile Phone Chassis -->
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <div class="phone-chassis">
+        <!-- Inner Screen Viewport -->
+        <div class="screen-viewport" id="screenViewport">
+          
+          <!-- Top Status Bar (English) -->
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <i class="fa-solid fa-signal"></i>
+              <span style="font-size: 8px; font-weight: 800; margin-right: 1px;">5G</span>
+              <i class="fa-solid fa-wifi"></i>
+              <i class="fa-solid fa-battery-full"></i>
+            </div>
+          </div>
+
+          <!-- Dynamic Island Notch -->
+          <div class="dynamic-island">
+            <div class="island-camera-dot"></div>
+          </div>
+
+          <!-- Glass Glare -->
+          <div class="screen-glare"></div>
+
+          <!-- Bottom Home Indicator -->
+          <div class="home-bar"></div>
+
+          <!-- Wallpaper & Blur Overlay -->
+          <div class="bg-layer"></div>
+          <div class="bg-overlay"></div>
+
+          <!-- ================= LOCKSCREEN STAGE ================= -->
+          <div class="lockscreen-stage" id="lockscreenStage">
+            
+            <div class="lock-icon-wrap"><i class="fa-solid fa-lock"></i></div>
+
+            <!-- Compact iOS Lock Screen Clock & Date -->
+            <div class="lockscreen-header" id="lockscreenHeader">
+              <div class="lockscreen-date">Monday, September 14</div>
+              <div class="lockscreen-clock">9:41</div>
+            </div>
+
+            <!-- Notifications Tray -->
+            <div class="notifications-tray" id="notificationsTray">
+              
+              <!-- 1. Credit Card Bill Notification -->
+              <div class="ios-notif-card" id="cardCreditCard">
+                <div class="ios-notif-header">
+                  <div class="ios-notif-app-badge">
+                    <div class="ios-app-icon icon-credit-card">
+                      <i class="fa-solid fa-credit-card"></i>
+                    </div>
+                    <span class="ios-app-title">CREDIT CARD</span>
+                  </div>
+                  <span class="ios-notif-time">now</span>
+                </div>
+                <div class="ios-notif-title">ক্রেডিট কার্ড বিল বকেয়া</div>
+                <div class="ios-notif-body">বকেয়া বিল পরিশোধের শেষ তারিখ ঘনিয়ে এসেছে।</div>
+              </div>
+
+              <!-- 2. Utility Bill Notification -->
+              <div class="ios-notif-card" id="cardUtility">
+                <div class="ios-notif-header">
+                  <div class="ios-notif-app-badge">
+                    <div class="ios-app-icon icon-utility">
+                      <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <span class="ios-app-title">DESCO / WASA</span>
+                  </div>
+                  <span class="ios-notif-time">5m ago</span>
+                </div>
+                <div class="ios-notif-title">বিদ্যুৎ ও পানির বিল</div>
+                <div class="ios-notif-body">দেরি ফি এড়াতে চলতি মাসের বিল জমা দিন।</div>
+              </div>
+
+              <!-- 3. DPS / Savings Installment Notification -->
+              <div class="ios-notif-card" id="cardDps">
+                <div class="ios-notif-header">
+                  <div class="ios-notif-app-badge">
+                    <div class="ios-app-icon icon-dps">
+                      <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <span class="ios-app-title">DPS SAVINGS</span>
+                  </div>
+                  <span class="ios-notif-time">15m ago</span>
+                </div>
+                <div class="ios-notif-title">মাসিক ডিপিএস কিস্তি</div>
+                <div class="ios-notif-body">ডিপিএস অ্যাকাউন্টের চলতি কিস্তি জমা দিন।</div>
+              </div>
+
+              <!-- 4. Wallet Transfer Notification -->
+              <div class="ios-notif-card" id="cardWallet">
+                <div class="ios-notif-header">
+                  <div class="ios-notif-app-badge">
+                    <div class="ios-app-icon icon-wallet">
+                      <i class="fa-solid fa-money-bill-transfer"></i>
+                    </div>
+                    <span class="ios-app-title">WALLET TRANSFER</span>
+                  </div>
+                  <span class="ios-notif-time">30m ago</span>
+                </div>
+                <div class="ios-notif-title">ওয়ালেট ফান্ড ট্রান্সফার</div>
+                <div class="ios-notif-body">বিকাশ/নগদ ওয়ালেটে টাকা পাঠানোর রিকোয়েস্ট।</div>
+              </div>
+
+              <!-- 4. Astha Notification (Folds to top upon collapse) -->
+              <div class="ios-astha-card" id="cardAstha">
+                <div class="astha-specular-sheen" id="asthaSheen"></div>
+                <div class="notif-touch-ripple" id="notifTouchRipple"></div>
+                
+                <div class="ios-notif-header">
+                  <div class="ios-notif-app-badge">
+                    <div class="astha-icon-wrap">
+                      <img src="./assets/astha_logo.png" alt="Astha Logo" />
+                    </div>
+                    <span class="ios-app-title" style="color: #38bdf8; font-weight: 700; font-size: 10.5px;">BRAC Bank Astha</span>
+                  </div>
+                  <span class="ios-notif-time" id="asthaTime" style="color: #bae6fd;">now</span>
+                </div>
+
+                <!-- Text Box with smooth morph between State 1 & State 2 -->
+                <div class="astha-text-box">
+                  <!-- State 1: পেমেন্ট নিয়ে চিন্তিত? -->
+                  <div class="astha-state-initial" id="asthaStateInitial">
+                    <span class="astha-title-text">পেমেন্ট নিয়ে চিন্তিত?</span>
+                  </div>
+
+                  <!-- State 2: এখন সকল পেমেন্ট হবে ১টি এ্যাপে -->
+                  <div class="astha-state-merged" id="asthaStateMerged">
+                    <span class="astha-title-text">এখন সকল পেমেন্ট হবে ১টি এ্যাপে</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ================= FINAL KV LAYER ================= -->
+          <div class="final-kv-layer" id="finalKvLayer">
+            <!-- Subtle luxury light sheen sweep across KV -->
+            <div class="kv-sheen" id="kvSheen"></div>
+
+            <!-- Full area click to Astha / BRAC Bank -->
+            <a href="https://www.bracbank.com" target="_blank" class="kv-full-click" aria-label="BRAC Bank Astha"></a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- GSAP Master Animation Controller -->
+    <script>
+      (function () {
+        // Elements
+        const phoneWrapper = document.getElementById("phoneWrapper");
+        const screenViewport = document.getElementById("screenViewport");
+        const lockscreenStage = document.getElementById("lockscreenStage");
+        const lockscreenHeader = document.getElementById("lockscreenHeader");
+        const cardCreditCard = document.getElementById("cardCreditCard");
+        const cardUtility = document.getElementById("cardUtility");
+        const cardDps = document.getElementById("cardDps");
+        const cardWallet = document.getElementById("cardWallet");
+        const cardAstha = document.getElementById("cardAstha");
+        const billCards = [cardCreditCard, cardUtility, cardDps, cardWallet];
+
+        const asthaStateInitial = document.getElementById("asthaStateInitial");
+        const asthaStateMerged = document.getElementById("asthaStateMerged");
+        const asthaSheen = document.getElementById("asthaSheen");
+        const notifTouchRipple = document.getElementById("notifTouchRipple");
+        const finalKvLayer = document.getElementById("finalKvLayer");
+        const kvSheen = document.getElementById("kvSheen");
+
+        let masterTimeline = null;
+        let autoMergeTimer = null;
+        let autoKvTimer = null;
+        let isMerged = false;
+        let isKvShown = false;
+        let canClick = false;
+
+        // Reset and start main sequence
+        function startSequence() {
+          clearTimeout(autoMergeTimer);
+          clearTimeout(autoKvTimer);
+          if (masterTimeline) masterTimeline.kill();
+          gsap.killTweensOf("*");
+
+          isMerged = false;
+          isKvShown = false;
+          canClick = false;
+
+          // Initial Resets
+          finalKvLayer.classList.remove("active");
+          gsap.set(finalKvLayer, { opacity: 0, scale: 1 });
+          if (kvSheen) gsap.set(kvSheen, { x: "-120%" });
+
+          gsap.set(phoneWrapper, { x: 330, opacity: 0 });
+          gsap.set(lockscreenStage, { opacity: 1, scale: 1 });
+          gsap.set(lockscreenHeader, { y: 0, opacity: 1 });
+          gsap.set(notifTouchRipple, { scale: 0, opacity: 0 });
+
+          // Reset Bill Cards to natural layout properties
+          billCards.forEach(card => {
+            gsap.set(card, {
+              clearProps: "height,paddingTop,paddingBottom,marginTop,marginBottom,borderWidth",
+              opacity: 0,
+              y: 18,
+              scale: 0.94,
+              marginBottom: "5px"
+            });
+          });
+
+          // Reset Astha Card
+          gsap.set(cardAstha, {
+            opacity: 0,
+            y: 20,
+            scale: 0.94,
+            background: "linear-gradient(135deg, rgba(0, 70, 140, 0.65) 0%, rgba(12, 28, 52, 0.72) 100%)",
+            borderColor: "rgba(56, 189, 248, 0.45)",
+            boxShadow: "0 6px 18px rgba(0, 0, 0, 0.38), 0 0 12px rgba(0, 136, 255, 0.25)"
+          });
+
+          // Text states inside Astha Card
+          gsap.set(asthaStateInitial, { opacity: 1, y: 0 });
+          gsap.set(asthaStateMerged, { opacity: 0, y: 6 });
+          gsap.set(asthaSheen, { opacity: 0, x: "-120%" });
+
+          masterTimeline = gsap.timeline();
+
+          // 1. Phone slides in smoothly from right
+          masterTimeline.to(phoneWrapper, {
+            x: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: "power3.out",
+            delay: 0.1
+          });
+
+          // 2. Sequential pop of financial notifications with subtle iOS stack scroll
+          // Card 1: Credit Card
+          masterTimeline.to(cardCreditCard, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.35,
+            ease: "back.out(1.4)"
+          }, "+=0.12");
+
+          // Card 2: Utility Bill
+          masterTimeline.to(cardUtility, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.35,
+            ease: "back.out(1.4)"
+          }, "+=0.1");
+
+          // Card 3: DPS Installment (cards 1 & 2 gently tuck up like iOS stack scroll)
+          masterTimeline.to(cardDps, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.35,
+            ease: "back.out(1.4)"
+          }, "+=0.1");
+          masterTimeline.to([cardCreditCard, cardUtility], {
+            y: -4,
+            scale: 0.98,
+            duration: 0.25,
+            ease: "power1.out"
+          }, "<");
+
+          // Card 4: Wallet Transfer (stack tucks slightly further)
+          masterTimeline.to(cardWallet, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.35,
+            ease: "back.out(1.4)"
+          }, "+=0.1");
+          masterTimeline.to([cardCreditCard, cardUtility, cardDps], {
+            y: -7,
+            scale: 0.97,
+            duration: 0.25,
+            ease: "power1.out"
+          }, "<");
+
+          // 3. Astha inquiry notification appears ("পেমেন্ট নিয়ে চিন্তিত?")
+          masterTimeline.to(cardAstha, {
+            opacity: 1,
+            y: 0,
+            scale: 1.02,
+            duration: 0.45,
+            ease: "back.out(1.6)",
+            onComplete: () => {
+              canClick = true; // Enable user click only after the last notification appears
+              // Automatically trigger continuous fluid accordion fold after 2 seconds
+              autoMergeTimer = setTimeout(triggerAccordionCollapse, 2000);
+            }
+          }, "+=0.22");
+        }
+
+        // CONTINUOUS FLUID ACCORDION COLLAPSE OF ALL FINANCIAL CARDS
+        function triggerAccordionCollapse() {
+          if (isMerged || isKvShown) return;
+          isMerged = true;
+          clearTimeout(autoMergeTimer);
+
+          const collapseTl = gsap.timeline({
+            onComplete: () => {
+              // Smooth transition to Final KV placeholder after 2.8s
+              autoKvTimer = setTimeout(showFinalKv, 2800);
+            }
+          });
+
+          // 1. Smoothly fade out the 4 financial cards from bottom to top in fluid succession
+          collapseTl.to([cardWallet, cardDps, cardUtility, cardCreditCard], {
+            opacity: 0,
+            duration: 0.26,
+            stagger: 0.12,
+            ease: "power1.out"
+          }, 0);
+
+          // 2. Continuous fluid accordion collapse of the heights & margins
+          // Overlapping stagger creates one uninterrupted, silky upward glide of the Astha card!
+          collapseTl.to([cardWallet, cardDps, cardUtility, cardCreditCard], {
+            height: 0,
+            paddingTop: 0,
+            paddingBottom: 0,
+            marginBottom: 0,
+            duration: 0.42,
+            stagger: 0.12,
+            ease: "power1.inOut"
+          }, 0.04);
+
+          // 3. Astha card reaches the top and settles smoothly
+          collapseTl.to(cardAstha, {
+            scale: 1.02,
+            duration: 0.3,
+            ease: "power2.out"
+          }, 0.72);
+
+          collapseTl.to(cardAstha, {
+            scale: 1.0,
+            duration: 0.3,
+            ease: "power2.out"
+          }, 1.02);
+
+          // 4. Specular Apple glass sheen sweeps across the card
+          collapseTl.fromTo(asthaSheen,
+            { x: -100 },
+            { x: 320, duration: 0.85, ease: "power2.inOut" },
+            0.78
+          );
+          collapseTl.fromTo(asthaSheen,
+            { opacity: 0 },
+            { opacity: 0.7, duration: 0.38, yoyo: true, repeat: 1, ease: "sine.inOut" },
+            0.78
+          );
+
+          // 5. Astha card illuminates with refined cyan/blue glass glow
+          collapseTl.to(cardAstha, {
+            borderColor: "rgba(56, 189, 248, 0.85)",
+            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(0, 136, 255, 0.4)",
+            background: "linear-gradient(135deg, rgba(0, 75, 150, 0.8) 0%, rgba(8, 28, 56, 0.88) 100%)",
+            duration: 0.55,
+            ease: "power1.inOut"
+          }, 0.78);
+
+          // 6. Silky cross-fade of the copy
+          collapseTl.to(asthaStateInitial, {
+            opacity: 0,
+            y: -6,
+            duration: 0.3,
+            ease: "power2.out"
+          }, 0.78);
+
+          collapseTl.fromTo(asthaStateMerged,
+            { opacity: 0, y: 6 },
+            { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
+            0.92
+          );
+        }
+
+        // CONCEPT 1: TAP TO OPEN & FLUID APP LAUNCH ZOOM TO FINAL KV
+        function showFinalKv() {
+          if (isKvShown) return;
+          isKvShown = true;
+          clearTimeout(autoKvTimer);
+
+          const launchTl = gsap.timeline();
+
+          // 1. Realistic touch press & ripple on Astha notification card
+          launchTl
+            .to(cardAstha, {
+              scale: 0.95,
+              duration: 0.15,
+              ease: "power2.in"
+            })
+            .fromTo(notifTouchRipple,
+              { scale: 0.2, opacity: 0.85 },
+              { scale: 1.8, opacity: 0, duration: 0.42, ease: "power2.out" },
+              "<"
+            )
+            // 2. Fluid Apple App Launch Zoom: notification card expands to fill screen
+            .to(cardAstha, {
+              scale: 2.8,
+              opacity: 0,
+              duration: 0.52,
+              ease: "power3.in"
+            })
+            // 3. Lockscreen blurs and scales back
+            .to(lockscreenStage, {
+              opacity: 0,
+              scale: 0.9,
+              duration: 0.45,
+              ease: "power2.in"
+            }, "<+0.05")
+            // 4. Final KV appears smoothly as the app opens
+            .call(() => {
+              finalKvLayer.classList.add("active");
+            }, null, "<+0.12")
+            .fromTo(finalKvLayer,
+              { opacity: 0, scale: 0.92 },
+              { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" },
+              "<"
+            )
+            // 5. Specular sheen sweeps cleanly across the final KV
+            .fromTo(kvSheen,
+              { x: "-120%" },
+              { x: "280%", duration: 1.25, ease: "power2.inOut" },
+              "+=0.1"
+            );
+        }
+
+        // Viewport click handling:
+        // - Click allowed ONLY after the last notification appears (canClick == true)
+        // - Click before merge -> triggers accordion collapse immediately
+        // - Click after merge -> advances to Final KV
+        screenViewport.addEventListener("click", function () {
+          if (!canClick) return; // Ignore any clicks before the last notification appears!
+
+          if (!isMerged) {
+            triggerAccordionCollapse();
+          } else if (!isKvShown) {
+            showFinalKv();
+          }
+        });
+
+        // Expose replay globally
+        window.replay = startSequence;
+
+        // Start on load
+        window.addEventListener("DOMContentLoaded", startSequence);
+      })();
+    </script>
+  </body>
+</html>
