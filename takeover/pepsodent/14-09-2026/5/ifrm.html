@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="author" content="Reachable Ads" />
+    <title>Pepsodent Takeover Ad</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      .takeover-canvas {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      /* ==================================================
+         FOUC PREVENTION
+         ================================================== */
+      #backdrop-layer,
+      #stage,
+      #cavity-teeth,
+      #clean-teeth,
+      #pepsodent-box,
+      #swipe-trail,
+      .sparkle,
+      #kv-scene {
+        visibility: hidden;
+      }
+
+      /* ==================================================
+         DESKTOP & MOBILE UTILITIES
+         ================================================== */
+      .desktop-only {
+        display: block !important;
+      }
+      .mobile-only {
+        display: none !important;
+      }
+
+      @media screen and (max-width: 768px) {
+        .desktop-only {
+          display: none !important;
+        }
+        .mobile-only {
+          display: block !important;
+        }
+      }
+
+      /* ==================================================
+         ATMOSPHERIC BACKDROP (TRANSPARENT + GENTLE BLUR)
+         ================================================== */
+      #backdrop-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: transparent;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        opacity: 0;
+        z-index: 10;
+        pointer-events: none;
+        will-change: opacity;
+      }
+
+      /* ==================================================
+         CENTER TEETH STAGE
+         ================================================== */
+      #stage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(520px, 46vw);
+        z-index: 20;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      @media screen and (max-width: 768px) {
+        #stage {
+          width: min(320px, 84vw);
+        }
+      }
+
+      .teeth-wrapper {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1042 / 852;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .teeth-img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        height: auto;
+        max-height: 100%;
+        display: block;
+        object-fit: contain;
+        will-change: transform, opacity;
+      }
+
+      #cavity-teeth {
+        z-index: 22;
+        filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.4));
+      }
+
+      #clean-teeth {
+        z-index: 23;
+        opacity: 0;
+        filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.4))
+                drop-shadow(0 0 25px rgba(255, 255, 255, 0.5));
+      }
+
+      /* ==================================================
+         DENTAL SPARKLE PARTICLES
+         ================================================== */
+      .sparkle {
+        position: absolute;
+        width: 52px;
+        height: 52px;
+        pointer-events: none;
+        z-index: 28;
+        opacity: 0;
+        filter: drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #38bdf8);
+        will-change: transform, opacity;
+      }
+
+      @media screen and (max-width: 768px) {
+        .sparkle {
+          width: 38px;
+          height: 38px;
+        }
+      }
+
+      #sparkle-1 {
+        top: 36%;
+        left: 32%;
+      }
+
+      #sparkle-2 {
+        top: 40%;
+        right: 28%;
+      }
+
+      /* ==================================================
+         FINAL KEY VISUAL (KV) - CORNER-TO-CORNER CLIP REVEAL
+         ================================================== */
+      #kv-scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 50;
+        opacity: 1;
+        overflow: hidden;
+        will-change: clip-path;
+      }
+
+      .kv-img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: fill;
+        object-position: center;
+      }
+
+      .kv-cta-hotspot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 55;
+      }
+
+      /* ==================================================
+         SWIPE LAYER: STRAIGHT PACKET (NO ROTATION)
+         ================================================== */
+      #swipe-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        pointer-events: none;
+        overflow: visible;
+      }
+
+      #swipe-trail {
+        position: absolute;
+        width: min(720px, 60vw);
+        height: 130px;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.75) 50%, rgba(56, 189, 248, 0.35) 75%, transparent 100%);
+        filter: blur(14px);
+        transform-origin: center center;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      #pepsodent-box {
+        position: absolute;
+        width: min(700px, 56vw);
+        height: auto;
+        /* Kept horizontally straight without rotation */
+        filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
+        will-change: transform, opacity;
+      }
+
+      @media screen and (max-width: 768px) {
+        #pepsodent-box {
+          width: min(400px, 95vw);
+        }
+        #swipe-trail {
+          width: min(420px, 98vw);
+        }
+      }
+    </style>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="takeover-canvas" id="creative-root" onclick="handleClick()">
+      <!-- Transparent Soft Blur Backdrop -->
+      <div id="backdrop-layer"></div>
+
+      <!-- Center Teeth Stage -->
+      <div id="stage">
+        <div class="teeth-wrapper">
+          <img
+            src="./cavity_teeth.png"
+            id="cavity-teeth"
+            class="teeth-img"
+            alt="Teeth with Cavity"
+          />
+          <img
+            src="./teeth.png"
+            id="clean-teeth"
+            class="teeth-img"
+            alt="Clean White Teeth"
+          />
+          <!-- Sparkle Stars on Clean Teeth -->
+          <svg
+            class="sparkle"
+            id="sparkle-1"
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M50 0 C50 30 70 50 100 50 C70 50 50 70 50 100 C50 70 30 50 0 50 C30 50 50 30 50 0 Z"
+              fill="#FFFFFF"
+            />
+            <circle cx="50" cy="50" r="12" fill="#BAE6FD" />
+          </svg>
+          <svg
+            class="sparkle"
+            id="sparkle-2"
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M50 0 C50 30 70 50 100 50 C70 50 50 70 50 100 C50 70 30 50 0 50 C30 50 50 30 50 0 Z"
+              fill="#FFFFFF"
+            />
+            <circle cx="50" cy="50" r="12" fill="#BAE6FD" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Final Key Visual (KV) Scene (Reveals corner-to-corner) -->
+      <div id="kv-scene">
+        <img
+          src="./kv.png"
+          class="kv-img desktop-only"
+          id="kv-desktop-img"
+          alt="Pepsodent Double Calcium KV Desktop"
+        />
+        <img
+          src="./kv-mobile.png"
+          class="kv-img mobile-only"
+          id="kv-mobile-img"
+          alt="Pepsodent Double Calcium KV Mobile"
+        />
+        <div class="kv-cta-hotspot"></div>
+      </div>
+
+      <!-- Swipe Layer: Pepsodent Tube & Trail (Straight orientation) -->
+      <div id="swipe-layer">
+        <div id="swipe-trail"></div>
+        <img
+          src="./pepsodent.png"
+          id="pepsodent-box"
+          alt="Pepsodent Double Calcium"
+        />
+      </div>
+    </div>
+
+    <!-- GSAP Choreography Logic -->
+    <script>
+      const LANDING_URL = "https://www.pepsodent.com.bd/";
+
+      function handleClick() {
+        window.open(LANDING_URL, "_blank");
+      }
+
+      function initAnimation() {
+        const isMobile = window.innerWidth <= 768;
+
+        const backdrop = "#backdrop-layer";
+        const stage = "#stage";
+        const cavityTeeth = "#cavity-teeth";
+        const cleanTeeth = "#clean-teeth";
+        const pepsodentBox = document.getElementById("pepsodent-box");
+        const swipeTrail = "#swipe-trail";
+        const sparkle1 = "#sparkle-1";
+        const sparkle2 = "#sparkle-2";
+        const kvSceneEl = document.getElementById("kv-scene");
+
+        // Coordinates for Pass 1: Top-Right to Bottom-Left (diagonal trajectory)
+        // Product orientation is horizontally straight (rotation: 0)
+        const p1StartX = window.innerWidth * 0.9;
+        const p1StartY = -window.innerHeight * 0.8;
+        const p1EndX = -window.innerWidth * 0.9;
+        const p1EndY = window.innerHeight * 0.8;
+
+        // Coordinates for Pass 2: Comes back from Bottom-Left to Top-Right
+        const p2StartX = p1EndX;
+        const p2StartY = p1EndY;
+        const p2EndX = p1StartX;
+        const p2EndY = p1StartY;
+
+        // Master Timeline
+        const tl = gsap.timeline();
+
+        // 1. Initial State Setup (FOUC Prevention)
+        tl.set(backdrop, { visibility: "visible", opacity: 0 });
+        tl.set(stage, { visibility: "visible", opacity: 0, scale: 0.85 });
+        tl.set(cavityTeeth, { visibility: "visible", opacity: 1 });
+        tl.set(cleanTeeth, { visibility: "hidden", opacity: 0, scale: 1 });
+        tl.set(pepsodentBox, {
+          visibility: "visible",
+          x: p1StartX,
+          y: p1StartY,
+          rotation: 0, // Horizontally straight
+          opacity: 1
+        });
+        tl.set(swipeTrail, {
+          visibility: "visible",
+          x: p1StartX,
+          y: p1StartY,
+          rotation: 0,
+          opacity: 0
+        });
+        tl.set([sparkle1, sparkle2], { visibility: "hidden", opacity: 0, scale: 0 });
+
+        // Initial state of KV: Hidden at bottom-left corner (0% area)
+        tl.set(kvSceneEl, {
+          visibility: "hidden",
+          opacity: 1,
+          clipPath: "polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%)"
+        });
+
+        // 2. Scene 1: Soft blur backdrop & Cavity Teeth appears in center
+        tl.to(backdrop, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 0);
+        tl.to(
+          stage,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.65,
+            ease: "back.out(1.4)"
+          },
+          0.1
+        );
+
+        // Pause on cavity teeth so the user clearly sees the dental cavity issue
+        const pass1StartTime = 1.25;
+        const pass1Duration = 1.45; // Slower, clearly visible motion
+
+        // 3. Pass 1: Product sweeps diagonally through the teeth (Straight packet)
+        tl.to(
+          swipeTrail,
+          {
+            opacity: 0.65,
+            duration: 0.3,
+            ease: "power1.in"
+          },
+          pass1StartTime
+        );
+
+        tl.to(
+          [pepsodentBox, swipeTrail],
+          {
+            x: p1EndX,
+            y: p1EndY,
+            duration: pass1Duration,
+            ease: "power1.inOut"
+          },
+          pass1StartTime
+        );
+
+        tl.to(
+          swipeTrail,
+          {
+            opacity: 0,
+            duration: 0.3,
+            ease: "power1.out"
+          },
+          pass1StartTime + pass1Duration - 0.3
+        );
+
+        // Teeth switch happens while the mouth is COMPLETELY COVERED by the product itself
+        // (Midpoint of the pass: packet is centered directly over the mouth)
+        const midpointTime = pass1StartTime + (pass1Duration * 0.49);
+
+        tl.add(() => {
+          gsap.set(cavityTeeth, { visibility: "hidden", opacity: 0 });
+          gsap.set(cleanTeeth, { visibility: "visible", opacity: 1 });
+        }, midpointTime);
+
+        // 4. Packet uncovers the teeth -> Clean sparkling smile is revealed!
+        const smileRevealTime = pass1StartTime + pass1Duration;
+        const sparkleTime = smileRevealTime - 0.1;
+
+        tl.set([sparkle1, sparkle2], { visibility: "visible" }, sparkleTime);
+
+        tl.to(
+          sparkle1,
+          {
+            scale: 1.25,
+            rotation: 60,
+            opacity: 1,
+            duration: 0.32,
+            ease: "back.out(2)"
+          },
+          sparkleTime
+        );
+        tl.to(
+          sparkle1,
+          {
+            scale: 0,
+            rotation: 120,
+            opacity: 0,
+            duration: 0.32,
+            ease: "power2.in"
+          },
+          sparkleTime + 0.32
+        );
+
+        tl.to(
+          sparkle2,
+          {
+            scale: 1.15,
+            rotation: -60,
+            opacity: 1,
+            duration: 0.32,
+            ease: "back.out(2)"
+          },
+          sparkleTime + 0.15
+        );
+        tl.to(
+          sparkle2,
+          {
+            scale: 0,
+            rotation: -120,
+            opacity: 0,
+            duration: 0.32,
+            ease: "power2.in"
+          },
+          sparkleTime + 0.47
+        );
+
+        // Hold on the clean smile so it's fully visible and appreciated
+        const pass2StartTime = smileRevealTime + 0.85;
+        const pass2Duration = 1.5; // Slower, smooth and visible clip reveal
+
+        // 5. Pass 2: Product returns from Bottom-Left and sweeps to Top-Right
+        // KV reveals corner-to-corner from bottom-left corner to top-right corner
+        tl.set(pepsodentBox, {
+          x: p2StartX,
+          y: p2StartY,
+          rotation: 0,
+          opacity: 1
+        }, pass2StartTime);
+
+        tl.set(swipeTrail, {
+          x: p2StartX,
+          y: p2StartY,
+          rotation: 0,
+          opacity: 0.6
+        }, pass2StartTime);
+
+        tl.set(kvSceneEl, {
+          visibility: "visible",
+          clipPath: "polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%)"
+        }, pass2StartTime);
+
+        // Corner-to-corner polygon reveal: from bottom-left (0% 100%) to top-right (100% 0%)
+        tl.to(
+          kvSceneEl,
+          {
+            clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+            duration: pass2Duration,
+            ease: "power1.inOut"
+          },
+          pass2StartTime
+        );
+
+        // Product sweeps across corner-to-corner along with the clip reveal
+        tl.to(
+          [pepsodentBox, swipeTrail],
+          {
+            x: p2EndX,
+            y: p2EndY,
+            duration: pass2Duration,
+            ease: "power1.inOut"
+          },
+          pass2StartTime
+        );
+
+        tl.to(
+          swipeTrail,
+          {
+            opacity: 0,
+            duration: 0.3,
+            ease: "power1.out"
+          },
+          pass2StartTime + pass2Duration - 0.3
+        );
+
+        // 6. Complete & cleanup
+        tl.add(() => {
+          kvSceneEl.style.clipPath = "none";
+          gsap.set([stage, backdrop], { visibility: "hidden" });
+        }, pass2StartTime + pass2Duration);
+      }
+
+      window.onload = initAnimation;
+    </script>
+  </body>
+</html>
