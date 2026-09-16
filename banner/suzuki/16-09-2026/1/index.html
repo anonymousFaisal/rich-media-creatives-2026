@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Banner Ad - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #000000;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* --- Asset Styling Standards --- */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        pointer-events: none;
+        display: block;
+      }
+
+      /* --- Z-Index Layer Sandwich --- */
+      #bg {
+        z-index: 1;
+      }
+
+      #copy {
+        z-index: 2;
+        /* Initially masked out with soft gradient */
+        -webkit-mask-image: linear-gradient(90deg, #000 0px, #000 0px, transparent 0px);
+        mask-image: linear-gradient(90deg, #000 0px, #000 0px, transparent 0px);
+      }
+
+      #bike {
+        z-index: 3;
+        transform-origin: 50% 80%;
+      }
+
+      #final-communication {
+        z-index: 4;
+      }
+
+      /* --- Interactive Hand Indicator --- */
+      #hand-guide {
+        position: absolute;
+        left: 28px;
+        top: 130px;
+        z-index: 5;
+        width: 44px;
+        height: 44px;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .touch-ripple {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.45);
+        border: 1.5px solid rgba(255, 255, 255, 0.9);
+        box-sizing: border-box;
+        transform: scale(0.5);
+        opacity: 0.8;
+      }
+
+      #hand-icon {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+        transform-origin: 20% 20%;
+      }
+
+      /* Flash of unstyled content prevention */
+      .invisible {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- 1. Background (with logo included) -->
+      <img src="./bg.png" id="bg" class="asset invisible" alt="Background" />
+
+      <!-- 2. Copy (Layered behind bike, revealed with gradient mask) -->
+      <img src="./copy.png" id="copy" class="asset invisible" alt="Suzuki Copy" />
+
+      <!-- 3. Motorcycle (Foreground hero) -->
+      <img src="./bike.png" id="bike" class="asset invisible" alt="Suzuki Motorcycle" />
+
+      <!-- 4. Final Communication (Revealed after bike stops) -->
+      <img src="./final_communication.png" id="final-communication" class="asset invisible" alt="Suzuki Final Communication" />
+
+      <!-- 5. Hand Tap Guidance -->
+      <div id="hand-guide" class="invisible">
+        <div class="touch-ripple"></div>
+        <img src="./hand.svg" id="hand-icon" alt="Tap to drive" />
+      </div>
+    </div>
+
+    <!-- Load GSAP library from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      /**
+       * # SIZE: 300x250
+       * # TYPE: gsap
+       */
+      var clickTag = "https://www.suzuki.com";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const bike = document.getElementById("bike");
+        const copy = document.getElementById("copy");
+        const finalComm = document.getElementById("final-communication");
+        const bg = document.getElementById("bg");
+        const handGuide = document.getElementById("hand-guide");
+        const handIcon = document.getElementById("hand-icon");
+        const ripple = document.querySelector(".touch-ripple");
+
+        // Reveal DOM elements (prevents FOUC)
+        gsap.set([bg, copy, bike, finalComm, handGuide], { visibility: "visible" });
+        // Initially hide final communication
+        gsap.set(finalComm, { opacity: 0 });
+
+        // Configuration values calibrated for 300x250 canvas
+        const START_BIKE_X = -151; // Bike positioned half outside the left edge (~64.5px outside)
+        const END_BIKE_X = 74;     // Bike stops right before right edge (~290px)
+        
+        let hasTriggered = false;
+        let idleTimer = null;
+        let idleYoyoTween = null;
+        let handTimeline = null;
+
+        // Set initial positions
+        gsap.set(bike, { x: START_BIKE_X, y: 0, rotation: 0 });
+        
+        // Initial soft gradient mask state for copy (hidden)
+        function updateCopyMask(x) {
+          if (x <= 0) {
+            const hiddenGrad = "linear-gradient(90deg, transparent 0px, transparent 100%)";
+            copy.style.webkitMaskImage = hiddenGrad;
+            copy.style.maskImage = hiddenGrad;
+          } else if (x >= 170) {
+            copy.style.webkitMaskImage = "none";
+            copy.style.maskImage = "none";
+          } else {
+            // Soft feathered gradient edge so copy never feels hard-clipped
+            const softStart = Math.max(0, x - 28);
+            const softEnd = x + 12;
+            const grad = `linear-gradient(90deg, #000 0px, #000 ${softStart}px, rgba(0,0,0,0) ${softEnd}px)`;
+            copy.style.webkitMaskImage = grad;
+            copy.style.maskImage = grad;
+          }
+        }
+        updateCopyMask(0);
+
+        // 1. Bike idle yoyo motion at the start of the screen
+        idleYoyoTween = gsap.to(bike, {
+          x: START_BIKE_X + 9,
+          duration: 1.15,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        });
+
+        // 2. Hand guide tap animation loop
+        handTimeline = gsap.timeline({ repeat: -1 });
+        handTimeline
+          .to(handIcon, {
+            scale: 0.88,
+            rotation: -10,
+            duration: 0.38,
+            ease: "power1.inOut"
+          })
+          .to(ripple, {
+            scale: 2.1,
+            opacity: 0,
+            duration: 0.65,
+            ease: "power2.out"
+          }, "<")
+          .to(handIcon, {
+            scale: 1,
+            rotation: 0,
+            duration: 0.4,
+            ease: "power2.out"
+          })
+          .set(ripple, { scale: 0.5, opacity: 0.85 })
+          .to({}, { duration: 0.45 }); // brief rest between taps
+
+        // Main drive animation sequence
+        function triggerDrive() {
+          if (hasTriggered) return;
+          hasTriggered = true;
+
+          if (idleTimer) {
+            clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+
+          // Kill idle and hand animations
+          if (idleYoyoTween) idleYoyoTween.kill();
+          if (handTimeline) handTimeline.kill();
+
+          // Fade out the hand prompt smoothly
+          gsap.to(handGuide, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+
+          // Master drive timeline with high-quality motorcycle dynamics
+          const driveTl = gsap.timeline();
+
+          // Phase 1: Engine rev & initial launch inertia
+          driveTl.to(bike, {
+            rotation: -1.2, // Subtle acceleration rear-squat
+            duration: 0.22,
+            ease: "power1.in"
+          });
+
+          // Phase 2: Smooth acceleration & travel to the right
+          driveTl.to(bike, {
+            x: END_BIKE_X,
+            duration: 1.8,
+            ease: "power2.inOut",
+            onUpdate: function () {
+              // Sync the feathered gradient reveal boundary to follow the bike rear
+              const currentX = gsap.getProperty(bike, "x");
+              // Bike's tail on 300px canvas is around currentX + 86.5px
+              const followRearX = currentX + 86.5;
+              updateCopyMask(followRearX);
+            }
+          }, "<+0.12");
+
+          // Phase 3: Dynamic pitch change and braking settle
+          driveTl.to(bike, {
+            rotation: 0.8, // Subtle front-fork compression on deceleration
+            duration: 0.4,
+            ease: "power1.out"
+          }, "-=0.45")
+          .to(bike, {
+            rotation: 0,
+            duration: 0.35,
+            ease: "power2.out"
+          });
+
+          // Phase 4: Animation completes -> reveal final communications & start destination idle
+          driveTl.call(() => {
+            updateCopyMask(200);
+
+            // Reveal final communication elements smoothly
+            gsap.fromTo(finalComm, 
+              { opacity: 0, y: 6 },
+              { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
+            );
+            
+            // Subtle idle breathing motion once at destination
+            gsap.to(bike, {
+              y: "+=1.2",
+              duration: 1.6,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          });
+        }
+
+        // Automatic trigger after 3 seconds of idle motion
+        idleTimer = setTimeout(() => {
+          triggerDrive();
+        }, 3000);
+
+        // Click handler: first click triggers movement if still idle;
+        // subsequent clicks handle standard CTA navigation.
+        banner.addEventListener("click", () => {
+          if (!hasTriggered) {
+            triggerDrive();
+          } else {
+            window.open(window.clickTag || clickTag, "_blank");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
