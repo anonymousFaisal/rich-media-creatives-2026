@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="author" content="Reachable Ads" />
+    <title>Nagad Desktop Takeover</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      .takeover-canvas {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        cursor: pointer;
+      }
+
+      /* ==================================================
+         FINAL KEY VISUAL (KV) SCENE
+         Positioned behind the stage (z-index: 5)
+         Revealed with gradient clip sweep as hand slides right
+         ================================================== */
+      #kv-scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 5;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: auto;
+        will-change: transform, opacity, -webkit-mask-image, mask-image;
+      }
+
+      .kv-img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: center;
+        pointer-events: none;
+      }
+
+      .kv-hotspot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+      }
+
+      /* ==================================================
+         STAGE MATCHING 1902 x 934 ASSET RATIO
+         Transparent canvas overlaying publisher page (z-index: 10)
+         ================================================== */
+      #stage {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max(100vw, calc(100vh * 1902 / 934));
+        height: max(100vh, calc(100vw * 934 / 1902));
+        aspect-ratio: 1902 / 934;
+        overflow: hidden;
+        z-index: 10;
+        background: transparent;
+        pointer-events: none;
+      }
+
+      /* Image Layers inside stage */
+      .stage-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .layer-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        display: block;
+        pointer-events: none;
+      }
+
+      /* ==================================================
+         FOUC PREVENTION
+         ================================================== */
+      #hand-mobile-unit,
+      #mobile-intro,
+      #mobile-2,
+      #text-asset,
+      #kv-scene {
+        visibility: hidden;
+      }
+
+      /* ==================================================
+         LAYER HIERARCHY
+         1. hand_full: palm & back fingers (z-index: 10)
+         2. mobile-wrapper: falling phone (z-index: 20)
+         3. hand_front: front fingers wrapping phone (z-index: 30)
+         4. text: pops out from mobile (z-index: 40)
+         ================================================== */
+      #hand-mobile-unit {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        transform-origin: 50% 100%;
+        will-change: transform, opacity;
+      }
+
+      #hand-full-layer {
+        z-index: 10;
+      }
+
+      #mobile-wrapper {
+        z-index: 20;
+        will-change: transform;
+      }
+
+      #hand-front-layer {
+        z-index: 30;
+      }
+
+      #text-container {
+        z-index: 40;
+        will-change: transform, opacity;
+      }
+
+      #text-asset {
+        transform-origin: 48.16% 57.33%;
+        will-change: transform, opacity, filter;
+      }
+    </style>
+    <!-- GSAP Library -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <div class="takeover-canvas" onclick="handleClick(event)">
+      <!-- Final Key Visual (KV) Scene - Layered Behind Stage -->
+      <div id="kv-scene">
+        <img src="./kv_desktop.png" alt="Nagad Campaign Key Visual" class="kv-img" />
+        <div class="kv-hotspot"></div>
+      </div>
+
+      <!-- Centered Proportionate Stage (1902x934) - Transparent Overlay -->
+      <div id="stage">
+        <!-- Hand & Mobile Interactive Unit -->
+        <div id="hand-mobile-unit">
+          <!-- Layer 1: Hand Full (Palm & Back Fingers behind the phone) -->
+          <div class="stage-layer" id="hand-full-layer">
+            <img src="./hand_full.png" alt="Hand Base" class="layer-img" />
+          </div>
+
+          <!-- Layer 2: Mobile (Between Palm and Front Fingers) -->
+          <div class="stage-layer" id="mobile-wrapper">
+            <img src="./mobile_intro.png" alt="Mobile Intro" class="layer-img" id="mobile-intro" />
+            <img src="./mobile_2.png" alt="Mobile Active" class="layer-img" id="mobile-2" />
+          </div>
+
+          <!-- Layer 3: Hand Front (Front Fingers & Thumb wrapping the phone) -->
+          <div class="stage-layer" id="hand-front-layer">
+            <img src="./hand_front.png" alt="Hand Fingers" class="layer-img" />
+          </div>
+
+          <!-- Layer 4: Text (Inside mobile unit, pops out from phone screen) -->
+          <div class="stage-layer" id="text-container">
+            <img src="./text.png" alt="Campaign Text" class="layer-img" id="text-asset" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var clickTag = "https://nagad.com.bd/";
+
+      function handleClick(e) {
+        if (e) e.stopPropagation();
+        var targetUrl = window.clickTag || "https://nagad.com.bd/";
+        window.open(targetUrl, "_blank");
+      }
+
+      function initAnimation() {
+        var handUnit = document.getElementById("hand-mobile-unit");
+        var mobileIntro = document.getElementById("mobile-intro");
+        var mobile2 = document.getElementById("mobile-2");
+        var handFront = document.getElementById("hand-front-layer");
+        var handFull = document.getElementById("hand-full-layer");
+        var textAsset = document.getElementById("text-asset");
+        var kvScene = document.getElementById("kv-scene");
+        var stage = document.getElementById("stage");
+        var floatTween = null;
+
+        // Set initial states to avoid FOUC
+        gsap.set(handUnit, {
+          visibility: "visible",
+          y: 520,
+          opacity: 0,
+          transformOrigin: "50% 100%",
+        });
+
+        gsap.set(mobileIntro, {
+          visibility: "visible",
+          y: -1150,
+          opacity: 1,
+        });
+
+        gsap.set(mobile2, {
+          visibility: "visible",
+          opacity: 0,
+        });
+
+        gsap.set([handFront, handFull], {
+          visibility: "visible",
+        });
+
+        // Text initially hidden; will pop up larger from mobile screen after shaking
+        gsap.set(textAsset, {
+          visibility: "visible",
+          opacity: 0,
+          scale: 0.15,
+          transformOrigin: "48.16% 57.33%",
+        });
+
+        gsap.set(kvScene, {
+          visibility: "visible",
+          opacity: 0,
+        });
+
+        // ==============================================
+        // MASTER ANIMATION TIMELINE
+        // ==============================================
+        var tl = gsap.timeline();
+
+        // 1. Phone falls FIRST from top (viewer sees phone falling through upper viewport)
+        tl.to(
+          mobileIntro,
+          {
+            y: 0,
+            duration: 1.05,
+            ease: "power2.in",
+          },
+          0.2
+        )
+
+        // 2. Hand reacts to falling phone: surges up swiftly from below to intercept in mid-air!
+        .to(
+          handUnit,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.58,
+            ease: "power2.out",
+          },
+          0.67
+        )
+
+        // 3. MID-AIR SUDDEN CATCH!
+        // At 1.25s, sharp tactile catch impact & cushion
+        .to(
+          handUnit,
+          {
+            y: 26,
+            duration: 0.08,
+            ease: "power2.out",
+          },
+          1.25
+        )
+        .to(
+          handUnit,
+          {
+            y: -5,
+            duration: 0.12,
+            ease: "power2.out",
+          }
+        )
+        .to(
+          handUnit,
+          {
+            y: 0,
+            duration: 0.12,
+            ease: "power1.inOut",
+          }
+        )
+
+        // 4. Natural, visible, rhythmic shake (proper speed):
+        .to(
+          handUnit,
+          {
+            rotation: -4.8,
+            x: -11,
+            y: -4,
+            duration: 0.13,
+            ease: "sine.inOut",
+          },
+          "+=0.3"
+        )
+        .to(handUnit, {
+          rotation: 5.4,
+          x: 13,
+          y: -6,
+          duration: 0.15,
+          ease: "sine.inOut",
+          onStart: function () {
+            // Screen lights up to mobile_2 (no text yet)
+            gsap.set(mobileIntro, { opacity: 0 });
+            gsap.set(mobile2, { opacity: 1 });
+          },
+        })
+        .to(handUnit, {
+          rotation: -4.2,
+          x: -10,
+          y: -4,
+          duration: 0.14,
+          ease: "sine.inOut",
+        })
+        .to(handUnit, {
+          rotation: 3.2,
+          x: 8,
+          y: -2,
+          duration: 0.13,
+          ease: "sine.inOut",
+        })
+        .to(handUnit, {
+          rotation: -1.5,
+          x: -4,
+          y: -1,
+          duration: 0.11,
+          ease: "sine.inOut",
+        })
+        .to(handUnit, {
+          rotation: 0,
+          x: 0,
+          y: 0,
+          duration: 0.18,
+          ease: "power2.out",
+        })
+
+        // 5. NO DELAY AFTER SHAKE: Text immediately pops up right as the shake finishes!
+        .fromTo(
+          textAsset,
+          {
+            opacity: 0,
+            scale: 0.15,
+            transformOrigin: "48.16% 57.33%",
+            filter: "drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))",
+          },
+          {
+            opacity: 1,
+            scale: 1.18,
+            duration: 0.85,
+            ease: "back.out(1.7)",
+            filter: "drop-shadow(0 20px 42px rgba(0, 0, 0, 0.58))",
+          },
+          "+=0.04"
+        )
+
+        // Gentle floating hover motion while user reads the popped text
+        .add(function () {
+          floatTween = gsap.to(textAsset, {
+            y: -10,
+            duration: 1.4,
+            repeat: 1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+        })
+
+        // 6. FINAL KV TRANSITION (REVERTED TO PREFERRED VERSION):
+        // Popped text fades out as hand winds up to the left side
+        .to(
+          textAsset,
+          {
+            opacity: 0,
+            scale: 0.95,
+            duration: 0.45,
+            ease: "power2.in",
+            onStart: function () {
+              if (floatTween) floatTween.kill();
+            },
+          },
+          "+=2.6"
+        )
+        // Hand with phone moves to the LEFT side in preparation for the sweep
+        .to(
+          handUnit,
+          {
+            x: "-28vw",
+            rotation: -6,
+            duration: 0.75,
+            ease: "power2.inOut",
+          },
+          "<"
+        )
+
+        // Now hand with phone slides to the RIGHT side across the screen,
+        // revealing the KV behind it with a feathered gradient edge clip reveal!
+        .to(
+          handUnit,
+          {
+            x: "72vw",
+            rotation: 7,
+            duration: 1.45,
+            ease: "power1.inOut",
+          },
+          "+=0.08"
+        );
+
+        // Synchronized gradient clip wipe revealing KV behind the hand
+        var wipeObj = { p: -6 };
+        tl.to(
+          wipeObj,
+          {
+            p: 118,
+            duration: 1.45,
+            ease: "power1.inOut",
+            onStart: function () {
+              gsap.set(kvScene, { visibility: "visible", opacity: 1 });
+            },
+            onUpdate: function () {
+              var p = wipeObj.p;
+              var solidEnd = Math.max(0, p - 10);
+              var transStart = Math.min(100, p + 10);
+              var gradient =
+                "linear-gradient(to right, #000 0%, #000 " +
+                solidEnd +
+                "%, transparent " +
+                transStart +
+                "%)";
+              kvScene.style.webkitMaskImage = gradient;
+              kvScene.style.maskImage = gradient;
+            },
+            onComplete: function () {
+              // Lock KV into 100% full reveal
+              kvScene.style.webkitMaskImage = "none";
+              kvScene.style.maskImage = "none";
+              gsap.set(stage, { visibility: "hidden" });
+              try {
+                window.parent.postMessage({ action: "takeover_complete" }, "*");
+              } catch (err) {}
+            },
+          },
+          "<" // lockstep with the hand sliding right
+        );
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initAnimation);
+      } else {
+        initAnimation();
+      }
+    </script>
+  </body>
+</html>
