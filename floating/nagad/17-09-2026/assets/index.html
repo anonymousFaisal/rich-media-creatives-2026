@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Nagad — Interactive UI Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-wrapper">
+    <div class="demo-hint">300×600 Nagad Demo · PIN <strong>1234</strong> on every page</div>
+
+    <div class="phone-frame" id="phone-frame">
+      <div class="splash-overlay" id="splash-overlay">
+        <div class="splash-bg"></div>
+        <div class="splash-center">
+          <img src="download.jpeg" alt="Nagad" class="splash-logo" id="splash-logo">
+          <p class="splash-tagline" id="splash-tagline">Creating Nagad UI…</p>
+        </div>
+        <div class="explode-fragments" id="explode-fragments">
+          <span class="frag f1"></span><span class="frag f2"></span><span class="frag f3"></span>
+          <span class="frag f4"></span><span class="frag f5"></span><span class="frag f6"></span>
+          <span class="frag f7"></span><span class="frag f8"></span>
+        </div>
+        <div class="build-pieces" id="build-pieces">
+          <div class="build-piece bp-status"></div>
+          <div class="build-piece bp-header"></div>
+          <div class="build-piece bp-form"></div>
+          <div class="build-piece bp-icons"></div>
+          <div class="build-piece bp-keypad"></div>
+          <div class="build-piece bp-nav"></div>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span class="status-time">3:43</span>
+        <div class="status-icons">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <span>4G</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <div class="screens" id="screens">
+        <section class="screen" id="screen-login">
+          <div class="login-top">
+            <div class="lang-toggle">
+              <button class="lang-btn" data-lang="bn">বাং</button>
+              <button class="lang-btn active" data-lang="en">ENG</button>
+            </div>
+            <div class="logo-area">
+              <img src="download.jpeg" alt="Nagad" class="nagad-logo-img">
+            </div>
+            <div class="login-form">
+              <div class="field-group">
+                <label>Mobile Number</label>
+                <div class="mobile-display">01745-678901</div>
+              </div>
+              <div class="field-group pin-field">
+                <label>PIN</label>
+                <div class="pin-input-line">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#8B4513"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                  <span class="pin-dots" id="login-pin-dots"></span>
+                  <span class="pin-cursor"></span>
+                </div>
+              </div>
+              <button class="btn-outline" id="btn-login" disabled>LOGIN</button>
+              <a href="#" class="forgot-link">Forgot PIN?</a>
+            </div>
+            <div class="utility-icons">
+              <div class="utility-item"><div class="utility-icon">📍</div><span>Locator</span></div>
+              <div class="utility-item"><div class="utility-icon">%</div><span>Offers</span></div>
+              <div class="utility-item"><div class="utility-icon">?</div><span>Help</span></div>
+            </div>
+          </div>
+          <div class="keypad dark-keypad" data-target="login-pin">
+            <div class="keypad-grid">
+              <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+              <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+              <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+              <button class="key key-action" data-key="del">DEL</button><button class="key" data-key="0">0</button><button class="key key-action" data-key="done">GO</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-home">
+          <div class="home-header">
+            <div class="home-header-bg"></div>
+            <div class="notif-bell">🔔<span class="badge">1</span></div>
+            <img src="download.jpeg" alt="Nagad" class="home-logo-img">
+            <button class="balance-btn" id="balance-btn">
+              <span class="balance-icon">💰</span>
+              <span class="balance-text">Tap for Balance</span>
+            </button>
+          </div>
+          <div class="home-content">
+            <h3 class="section-title">Services</h3>
+            <div class="icon-grid">
+              <button class="grid-item" data-nav="send-recipient"><div class="grid-icon">💸</div><span>Send Money</span></button>
+              <div class="grid-item"><div class="grid-icon">💵</div><span>Cash Out</span></div>
+              <div class="grid-item"><div class="grid-icon">📱</div><span>Recharge</span></div>
+              <div class="grid-item"><div class="grid-icon">➕</div><span>Add Money</span></div>
+              <div class="grid-item"><div class="grid-icon">↗️</div><span>Transfer</span></div>
+              <div class="grid-item"><div class="grid-icon">☂️</div><span>Insurance</span></div>
+              <div class="grid-item"><div class="grid-icon">📋</div><span>More</span></div>
+            </div>
+            <h3 class="section-title">Payments</h3>
+            <div class="icon-grid">
+              <div class="grid-item"><div class="grid-icon">🛒</div><span>Merchant</span></div>
+              <div class="grid-item"><div class="grid-icon">⚡</div><span>Bill Pay</span></div>
+              <div class="grid-item"><div class="grid-icon">🕐</div><span>EMI</span></div>
+              <div class="grid-item"><div class="grid-icon">🎪</div><span>Mela</span></div>
+            </div>
+            <div class="promo-banner">
+              <div class="promo-slide active">🎉 5% cashback on bill pay!</div>
+              <div class="promo-slide">📱 Recharge & Win weekly</div>
+              <div class="promo-dots"><span class="dot active"></span><span class="dot"></span></div>
+            </div>
+          </div>
+          <nav class="bottom-nav">
+            <button class="nav-item active"><img src="download.jpeg" alt="" class="nav-logo-icon"><span>Home</span></button>
+            <button class="nav-item"><span class="nav-icon">☰</span><span>History</span></button>
+            <button class="nav-item"><span class="nav-icon">👥</span><span>People</span></button>
+            <button class="nav-item"><span class="nav-icon">≡</span><span>My Nagad</span></button>
+          </nav>
+        </section>
+
+        <section class="screen" id="screen-send-recipient">
+          <header class="app-header">
+            <button class="back-btn" data-back="home">←</button>
+            <h2>Send Money</h2>
+          </header>
+          <div class="send-body">
+            <div class="recipient-input-group">
+              <label>Recipient</label>
+              <div class="recipient-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#999"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <input type="tel" id="recipient-input" maxlength="11" inputmode="numeric">
+                <button class="recipient-go" id="recipient-go">→</button>
+              </div>
+              <p class="helper-text">11-digit Mobile Number or Virtual Card</p>
+            </div>
+            <div class="contacts-permission" id="contacts-permission">
+              <p>You have not allowed to read contacts by this app.</p>
+              <button class="btn-primary pill" id="go-settings">Go to settings</button>
+            </div>
+            <div class="contacts-list hidden" id="contacts-list">
+              <div class="contact-item" data-number="01744678901">
+                <div class="contact-avatar">A</div>
+                <div class="contact-info"><strong>Abdul Karim</strong><span>01744-678901</span></div>
+              </div>
+              <div class="contact-item" data-number="01798765432">
+                <div class="contact-avatar">R</div>
+                <div class="contact-info"><strong>Rahim Uddin</strong><span>01798-765432</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-send-amount">
+          <header class="app-header">
+            <button class="back-btn" data-back="send-recipient">←</button>
+            <h2>Send Money</h2>
+          </header>
+          <div class="send-body">
+            <div class="recipient-card">
+              <div class="avatar">👤</div>
+              <span id="amount-recipient-display">01744-678901</span>
+            </div>
+            <div class="amount-group">
+              <label>Amount</label>
+              <div class="amount-row">
+                <span class="currency">৳</span>
+                <span class="amount-value" id="amount-display">0</span>
+              </div>
+              <div class="amount-underline"></div>
+              <p class="balance-info">Balance: <strong>2,071.50 Tk.</strong></p>
+            </div>
+            <button class="btn-primary pill wide" id="amount-next" disabled>NEXT</button>
+          </div>
+          <div class="keypad light-keypad" data-target="amount">
+            <div class="keypad-grid light-grid">
+              <button class="key light-key" data-key="1">1</button><button class="key light-key" data-key="2">2</button><button class="key light-key" data-key="3">3</button>
+              <button class="key light-key" data-key="4">4</button><button class="key light-key" data-key="5">5</button><button class="key light-key" data-key="6">6</button>
+              <button class="key light-key" data-key="7">7</button><button class="key light-key" data-key="8">8</button><button class="key light-key" data-key="9">9</button>
+              <button class="key light-key" data-key=",">,</button><button class="key light-key" data-key="0">0</button><button class="key light-key" data-key=".">.</button>
+              <button class="key light-key side-key" data-key="del">⌫</button><button class="key light-key side-key" data-key="done">✓</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-send-details">
+          <header class="app-header">
+            <button class="back-btn" data-back="send-amount">←</button>
+            <h2>Send Money</h2>
+          </header>
+          <div class="send-body">
+            <div class="recipient-card">
+              <div class="avatar">👤</div>
+              <span id="details-recipient-display">01744-678901</span>
+            </div>
+            <div class="summary-card">
+              <div class="summary-col"><strong id="summary-amount">515.00 Tk.</strong><span>AMOUNT</span></div>
+              <div class="summary-divider"></div>
+              <div class="summary-col"><strong id="summary-charge">5 Tk.</strong><span>CHARGE</span></div>
+            </div>
+            <div class="field-group ref-field">
+              <div class="field-header">
+                <label>Reference</label>
+                <span class="char-count"><span id="ref-count">0</span>/25</span>
+              </div>
+              <div class="input-line">
+                <span class="field-icon">💬</span>
+                <input type="text" id="reference-input" maxlength="25">
+              </div>
+            </div>
+            <div class="field-group pin-field">
+              <label>PIN</label>
+              <div class="pin-input-line">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#8B4513"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                <span class="pin-dots" id="details-pin-dots"></span>
+              </div>
+            </div>
+            <button class="btn-primary pill wide" id="details-next" disabled>NEXT</button>
+          </div>
+          <div class="keypad dark-keypad" data-target="details-pin">
+            <div class="keypad-grid">
+              <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+              <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+              <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+              <button class="key key-action" data-key="del">DEL</button><button class="key" data-key="0">0</button><button class="key key-action" data-key="done">GO</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-send-confirm">
+          <header class="app-header">
+            <button class="back-btn" data-back="send-details">←</button>
+            <h2>Send Money</h2>
+          </header>
+          <div class="send-body confirm-body">
+            <div class="recipient-card">
+              <div class="avatar">👤</div>
+              <span id="confirm-recipient-display">01744-678901</span>
+            </div>
+            <div class="summary-grid">
+              <div class="grid-cell"><strong id="confirm-amount">515.00 Tk.</strong><span>AMOUNT</span></div>
+              <div class="grid-cell"><strong id="confirm-charge">5 Tk.</strong><span>CHARGE</span></div>
+              <div class="grid-cell"><strong id="confirm-total">520.00 Tk.</strong><span>TOTAL</span></div>
+              <div class="grid-cell"><strong id="confirm-balance">1,551.50 Tk.</strong><span>NEW BALANCE</span></div>
+            </div>
+            <div class="hold-confirm">
+              <button class="hold-btn" id="hold-btn">
+                <svg class="progress-ring" viewBox="0 0 120 120">
+                  <circle class="progress-bg" cx="60" cy="60" r="52"/>
+                  <circle class="progress-fill" cx="60" cy="60" r="52" id="progress-circle"/>
+                </svg>
+                <div class="hold-logo"><img src="download.jpeg" alt="Nagad"></div>
+              </button>
+              <p class="hold-text">TAP AND HOLD TO CONFIRM</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-send-success">
+          <div class="success-body">
+            <div class="success-icon">
+              <div class="confetti">✨</div>
+              <div class="check-circle">
+                <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#F04E23" stroke-width="3"/><path fill="none" stroke="#F04E23" stroke-width="3" d="M14 27l8 8 16-16"/></svg>
+              </div>
+            </div>
+            <h2 class="success-title">Send Money Successful</h2>
+            <p class="success-recipient" id="success-recipient">01744-678901</p>
+            <div class="receipt-details">
+              <div class="receipt-row"><span class="receipt-label">Transaction ID</span><span class="receipt-value" id="txn-id">74810SEH</span></div>
+              <div class="receipt-row"><span class="receipt-label">Amount</span><span class="receipt-value" id="success-amount">515.00 Tk.</span></div>
+              <div class="receipt-row"><span class="receipt-label">Charge</span><span class="receipt-value" id="success-charge">5 Tk.</span></div>
+              <div class="receipt-row"><span class="receipt-label">Total</span><span class="receipt-value" id="success-total">520.00 Tk.</span></div>
+              <div class="receipt-row"><span class="receipt-label">Time</span><span class="receipt-value" id="success-time"></span></div>
+            </div>
+            <div class="quick-actions">
+              <button class="quick-action">📞 Call</button>
+              <button class="quick-action">✉️ Message</button>
+            </div>
+            <button class="btn-primary pill wide" id="back-home">BACK TO HOME</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="suggestion-bar hidden" id="suggestion-bar">
+        <div class="suggestion-inner">
+          <span class="suggestion-icon">💡</span>
+          <p class="suggestion-text" id="suggestion-text"></p>
+          <button class="use-suggestion-btn" id="use-suggestion">Use</button>
+        </div>
+      </div>
+
+      <div class="android-nav"><span>☰</span><span>◻</span><span>‹</span></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
