@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <!-- # BANNER SIZE: 300x250 -->
+    <!-- # CAMPAIGN: Grameenphone VoLTE Interactive Call Module -->
+    <!-- # TYPE: High-Contrast Visual Call Simulation (Contextual Rider Scenario) -->
+    <title>Grameenphone VoLTE - 300x250</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- Reset & Base --- */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        font-family: "Noto Sans Bengali", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        background: #001024;
+        color: #ffffff;
+        border: 1px solid rgba(0, 163, 224, 0.28);
+      }
+
+      /* Ambient Subtle Lighting */
+      .bg-gradient {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 10%, rgba(0, 163, 224, 0.38) 0%, transparent 68%),
+                    radial-gradient(circle at 85% 85%, rgba(0, 114, 188, 0.28) 0%, transparent 60%),
+                    radial-gradient(circle at 15% 80%, rgba(0, 80, 150, 0.22) 0%, transparent 55%),
+                    linear-gradient(180deg, #01142f 0%, #000c1e 100%);
+        z-index: 0;
+      }
+
+      /* --- Top Elements (Seamlessly integrated into banner) --- */
+      .call-status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px 0;
+        z-index: 25;
+        pointer-events: none;
+      }
+
+      .logo-img {
+        height: 18px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 0 6px rgba(0, 163, 224, 0.4));
+        transform-origin: center center;
+        will-change: transform;
+      }
+
+      .network-status {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2.5px 8.5px;
+        border-radius: 12px;
+        background: rgba(255, 75, 75, 0.16);
+        border: 1px solid rgba(255, 75, 75, 0.42);
+        font-family: "Inter", "Noto Sans Bengali", sans-serif;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        color: #ff8c8c;
+        box-shadow: 0 0 8px rgba(255, 75, 75, 0.15);
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .status-pill.volte-active {
+        background: rgba(0, 210, 255, 0.2);
+        border-color: rgba(0, 210, 255, 0.7);
+        color: #00d2ff;
+        box-shadow: 0 0 14px rgba(0, 210, 255, 0.4);
+      }
+
+      .live-dot {
+        width: 5.5px;
+        height: 5.5px;
+        border-radius: 50%;
+        background: #ff5252;
+        box-shadow: 0 0 5px #ff5252;
+        transition: all 0.3s ease;
+      }
+
+      .status-pill.volte-active .live-dot {
+        background: #00d2ff;
+        box-shadow: 0 0 8px #00d2ff;
+      }
+
+      /* --- Screens Container (Elevated higher to utilize top canvas space) --- */
+      .screen {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        width: 300px;
+        height: 236px;
+        padding: 4px 12px 6px;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        visibility: hidden;
+      }
+
+      .screen.active {
+        visibility: visible;
+      }
+
+      /* ========================================================
+         SCREEN 1: INCOMING CALL
+         ======================================================== */
+      .incoming-profile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-top: 2px;
+      }
+
+      .avatar-wrapper {
+        position: relative;
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 5px;
+      }
+
+      .ring-pulse {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 1.5px solid rgba(0, 210, 255, 0.6);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .avatar-circle {
+        position: relative;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0062a3 0%, #0099e6 60%, #00d2ff 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px rgba(0, 114, 188, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+        z-index: 2;
+      }
+
+      .avatar-circle svg {
+        width: 24px;
+        height: 24px;
+        fill: #ffffff;
+        filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+      }
+
+      .caller-name {
+        font-family: "Noto Sans Bengali", sans-serif;
+        font-size: 17.5px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        margin-top: 1px;
+      }
+
+      .incoming-subtitle {
+        font-family: "Inter", sans-serif;
+        font-size: 9.5px;
+        color: #94b8e0;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .incoming-subtitle .status-badge {
+        background: rgba(0, 163, 224, 0.22);
+        border: 1px solid rgba(0, 210, 255, 0.45);
+        padding: 1.5px 6px;
+        border-radius: 6px;
+        color: #00e5ff;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      /* ========================================================
+         IPHONE STYLE CALLER SCREEN (SCREEN 1)
+         ======================================================== */
+      .ios-caller-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 6px;
+        position: relative;
+        touch-action: none;
+      }
+
+
+
+      /* Iconic iOS "Slide to Answer" Slider Track */
+      .ios-slider-track {
+        position: relative;
+        width: 254px;
+        height: 52px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 26px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      /* Translucent Green Fill expanding as knob slides */
+      .ios-slider-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 0px;
+        background: linear-gradient(90deg, rgba(34, 197, 94, 0.3) 0%, rgba(34, 197, 94, 0.7) 100%);
+        border-radius: 26px;
+        pointer-events: none;
+        transition: width 0.04s linear;
+      }
+
+      /* Shimmering Text "slide to answer" */
+      .ios-shimmer-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 36px;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+
+      .ios-shimmer-text {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: 0.6px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.38) 0%,
+          rgba(255, 255, 255, 0.38) 35%,
+          #ffffff 50%,
+          rgba(255, 255, 255, 0.38) 65%,
+          rgba(255, 255, 255, 0.38) 100%
+        );
+        background-size: 240% 100%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: iosTextShimmer 2.4s infinite linear;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      @keyframes iosTextShimmer {
+        0% { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+      }
+
+      .ios-shimmer-text svg {
+        width: 14px;
+        height: 14px;
+        fill: rgba(255, 255, 255, 0.7);
+        display: inline-block;
+      }
+
+      /* Iconic iOS Slider Knob */
+      .ios-knob-wrapper {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        width: 44px;
+        height: 44px;
+        z-index: 5;
+        touch-action: none;
+      }
+
+      .ios-knob-halo {
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(52, 199, 89, 0.6);
+        opacity: 0;
+        pointer-events: none;
+        animation: iosKnobHaloPulse 2.4s infinite ease-out;
+      }
+
+      @keyframes iosKnobHaloPulse {
+        0% { transform: scale(0.88); opacity: 0.8; }
+        100% { transform: scale(1.35); opacity: 0; }
+      }
+
+      .ios-knob-btn {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        cursor: grab;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), 0 0 10px rgba(52, 199, 89, 0.4), inset 0 2px 2px #ffffff;
+        outline: none;
+        transition: box-shadow 0.2s ease;
+      }
+
+      .ios-knob-btn:active, .ios-knob-btn.dragging {
+        cursor: grabbing;
+        box-shadow: 0 6px 20px rgba(52, 199, 89, 0.8), 0 0 18px #ffffff;
+      }
+
+      .ios-phone-icon {
+        width: 20px;
+        height: 20px;
+        fill: #34c759;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+        pointer-events: none;
+      }
+
+      .ios-sub-hint {
+        font-family: "Noto Sans Bengali", sans-serif;
+        font-size: 8.5px;
+        font-weight: 500;
+        color: #94a3b8;
+        margin-top: 5px;
+        letter-spacing: 0.2px;
+      }
+
+      /* ========================================================
+         SCREEN 2: CONNECTED CALL WITH DYNAMIC AUDIO CUES
+         ======================================================== */
+      .active-call-top {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        text-align: center;
+      }
+
+      .incall-timer-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.6px;
+        margin-top: 1px;
+        margin-bottom: 2px;
+      }
+
+      /* Equalizer Waveform Container */
+      .waveform-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3.5px;
+        height: 36px;
+        width: 190px;
+        margin: 8px 0 12px;
+      }
+
+      .wave-bar {
+        width: 3.5px;
+        height: 4px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #ff6b6b 0%, #e53935 100%);
+        box-shadow: 0 0 6px rgba(229, 57, 53, 0.5);
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .wave-bar.volte-bar {
+        background: linear-gradient(180deg, #00ffff 0%, #00d2ff 50%, #0072bc 100%);
+        box-shadow: 0 0 8px rgba(0, 210, 255, 0.85);
+      }
+
+      .volte-prompt-container {
+        position: relative;
+        width: 100%;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2px;
+      }
+
+      .btn-volte-prominent {
+        position: relative;
+        width: 100%;
+        height: 40px;
+        background: linear-gradient(90deg, #005a9c 0%, #0088cc 45%, #00b4d8 100%);
+        border: 1.5px solid rgba(0, 240, 255, 0.85);
+        border-radius: 10px;
+        color: #ffffff;
+        font-family: "Noto Sans Bengali", sans-serif;
+        font-size: 13.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 22px rgba(0, 180, 216, 0.55), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+        overflow: hidden;
+        animation: volteStandoutPulse 1.4s infinite alternate ease-in-out;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      }
+
+      .btn-volte-prominent:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 6px 26px rgba(0, 255, 255, 0.95);
+      }
+
+      @keyframes volteStandoutPulse {
+        0% {
+          box-shadow: 0 0 12px rgba(0, 163, 224, 0.5);
+          border-color: rgba(0, 210, 255, 0.7);
+        }
+        100% {
+          box-shadow: 0 0 26px rgba(0, 225, 255, 0.95), 0 0 10px #ffffff;
+          border-color: #ffffff;
+        }
+      }
+
+      .shimmer-sweep {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        transform: skewX(-20deg);
+        pointer-events: none;
+      }
+
+      /* VoLTE Activated Banner (Replaces prompt once clicked) */
+      .volte-enabled-banner {
+        display: none;
+        width: 100%;
+        height: 40px;
+        background: rgba(0, 163, 224, 0.16);
+        border: 1.5px solid rgba(0, 210, 255, 0.7);
+        border-radius: 10px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #00d2ff;
+        font-family: "Noto Sans Bengali", "Inter", sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        box-shadow: 0 0 18px rgba(0, 210, 255, 0.4);
+      }
+
+      .volte-enabled-banner.visible {
+        display: flex;
+      }
+
+      /* Animated Hand Pointer Guide (Appears at 10.0s pause) */
+      .hand-guide-wrapper {
+        position: absolute;
+        right: 28px;
+        bottom: -12px;
+        pointer-events: none;
+        z-index: 35;
+        display: none;
+        transform-origin: 25% 25%;
+        filter: drop-shadow(0 0 8px rgba(0, 255, 255, 0.95)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+      }
+
+      .hand-pointer-svg {
+        width: 32px;
+        height: 32px;
+        display: block;
+        transform: rotate(-18deg);
+      }
+
+      /* Bottom Dialer Controls (Mute & End Call) */
+      .dialer-actions-row {
+        display: flex;
+        justify-content: center;
+        gap: 52px;
+        width: 100%;
+        margin-bottom: 6px;
+      }
+
+      .action-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .btn-round-action {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1.5px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(10px);
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 1.5px rgba(255, 255, 255, 0.2);
+        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .btn-round-action:hover {
+        background: rgba(255, 255, 255, 0.16);
+        transform: scale(1.06);
+      }
+
+      .btn-round-action svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+
+      .btn-round-action.active-state {
+        background: rgba(255, 75, 75, 0.22);
+        border-color: rgba(255, 75, 75, 0.6);
+        color: #ff7b7b;
+      }
+
+      .btn-end-call {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #ff4d4d 0%, #e53935 55%, #b71c1c 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 6px 18px rgba(229, 57, 53, 0.45), inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      }
+
+      .btn-end-call:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(229, 57, 53, 0.7);
+      }
+
+      .btn-end-call.pulse-highlight {
+        animation: endCallPulse 0.85s infinite alternate ease-in-out;
+      }
+
+      @keyframes endCallPulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 6px 18px rgba(229, 57, 53, 0.45), 0 0 0 0 rgba(255, 77, 77, 0.6);
+        }
+        100% {
+          transform: scale(1.12);
+          box-shadow: 0 8px 28px rgba(255, 77, 77, 0.9), 0 0 0 10px rgba(255, 77, 77, 0);
+        }
+      }
+
+      .btn-end-call svg {
+        width: 20px;
+        height: 20px;
+        fill: #ffffff;
+      }
+
+      .action-label-small {
+        font-family: "Inter", sans-serif;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #94a3b8;
+        transition: opacity 0.3s ease;
+      }
+
+      .action-label-small.dimmed-label {
+        opacity: 0.5;
+      }
+
+      /* ========================================================
+         SCREEN 3: CALL ENDED / PREMIUM BRAND KEY VISUAL
+         ======================================================== */
+      .ended-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 6px 12px 10px;
+        position: relative;
+        gap: 13px;
+      }
+
+      /* Hero Centered GP Logo Target */
+      .kv-logo-hero-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 120px;
+        height: 64px;
+        margin-top: 2px;
+      }
+
+      .kv-hero-halo {
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 210, 255, 0.55) 0%, rgba(0, 114, 188, 0.2) 48%, transparent 72%);
+        pointer-events: none;
+        animation: haloBreathe 2.8s infinite ease-in-out;
+      }
+
+      @keyframes haloBreathe {
+        0%, 100% { transform: scale(1); opacity: 0.65; }
+        50% { transform: scale(1.22); opacity: 0.95; }
+      }
+
+      .kv-ripple-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 210, 255, 0.32);
+        pointer-events: none;
+      }
+
+      .kv-ripple-ring.ring-1 {
+        width: 78px;
+        height: 78px;
+      }
+
+      .kv-ripple-ring.ring-2 {
+        width: 114px;
+        height: 114px;
+        border-color: rgba(0, 210, 255, 0.16);
+      }
+
+      .kv-logo-placeholder {
+        width: 48px;
+        height: 48px;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Headline Copy */
+      .kv-title {
+        font-family: "Noto Sans Bengali", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.45;
+        text-align: center;
+        max-width: 260px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        padding: 0 4px;
+        margin: 0;
+      }
+
+      .kv-cyan-text {
+        color: #7dd3fc;
+        font-weight: 800;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+      }
+
+      /* Call to Action Button */
+      .btn-cta-volte {
+        position: relative;
+        width: 254px;
+        height: 42px;
+        background: linear-gradient(90deg, #005bb5 0%, #008be3 52%, #00d0ff 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.55);
+        border-radius: 21px;
+        color: #ffffff;
+        font-family: "Noto Sans Bengali", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        box-shadow: 0 4px 20px rgba(0, 163, 224, 0.55), 0 0 14px rgba(0, 210, 255, 0.3), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+        overflow: hidden;
+        transition: box-shadow 0.22s ease;
+      }
+
+      .btn-cta-volte:hover {
+        box-shadow: 0 8px 30px rgba(0, 210, 255, 0.85), inset 0 1.5px 3px rgba(255, 255, 255, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Ambient Visuals -->
+      <div class="bg-gradient"></div>
+
+      <!-- Top Header / Status Bar -->
+      <div class="call-status-bar" id="callStatusBar">
+        <img src="logo.png" class="logo-img" alt="Grameenphone" id="gpLogo" onerror="this.style.display='none';" />
+        <div class="network-status">
+          <div class="status-pill" id="statusPill">
+            <div class="live-dot"></div>
+            <span id="networkText">Regular Call</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 1: Incoming Call Module -->
+      <div class="screen active" id="screenIncoming">
+        <div class="incoming-profile">
+          <div class="avatar-wrapper">
+            <div class="ring-pulse" id="ringPulse1"></div>
+            <div class="ring-pulse" id="ringPulse2"></div>
+            <div class="avatar-circle">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="caller-name">রাইডার</div>
+          <div class="incoming-subtitle">
+            <span class="status-badge">GP Network</span>
+            <span>Incoming Voice Call...</span>
+          </div>
+        </div>
+
+        <!-- iPhone Pure "Slide to Answer" Caller Module -->
+        <div class="ios-caller-container" id="iosCallerContainer">
+
+
+          <!-- The Iconic "slide to answer" Slider Track -->
+          <div class="ios-slider-track" id="iosSliderTrack" role="slider" aria-label="Slide to answer" tabindex="0">
+            <!-- Expanding Green Fill Behind Knob -->
+            <div class="ios-slider-fill" id="iosSliderFill"></div>
+
+            <!-- Famous Apple Shimmering Text -->
+            <div class="ios-shimmer-wrap" id="iosShimmerWrap">
+              <div class="ios-shimmer-text" id="iosShimmerText">
+                <span>slide to answer</span>
+                <svg viewBox="0 0 24 24">
+                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Draggable White Knob Handle -->
+            <div class="ios-knob-wrapper" id="iosKnobWrapper">
+              <div class="ios-knob-halo" id="iosKnobHalo"></div>
+              <button class="ios-knob-btn" id="btnAccept" title="Slide to Answer" aria-label="Slide to Answer">
+                <svg class="ios-phone-icon" viewBox="0 0 24 24">
+                  <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ios-sub-hint">রিসিভ করতে ডানে স্লাইড করুন</div>
+        </div>
+      </div>
+
+      <!-- Screen 2: Active Connected In-Call Module -->
+      <div class="screen" id="screenActive">
+        <div class="active-call-top">
+          <div class="incall-timer-row">
+            <span id="callDuration">00:00</span>
+          </div>
+
+          <!-- Synchronized Audio Equalizer (20 bars) -->
+          <div class="waveform-container" id="waveform">
+            <!-- Generated in JS -->
+          </div>
+        </div>
+
+        <!-- Standout Prominent VoLTE Switch Prompt -->
+        <div class="volte-prompt-container">
+          <button class="btn-volte-prominent" id="btnVoLTE">
+            <svg style="width:15px; height:15px; fill:#00ffff" viewBox="0 0 24 24">
+              <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+            </svg>
+            <span>গ্রামীণফোন VoLTE অন করুন</span>
+            <div class="shimmer-sweep" id="shimmerVoLTE"></div>
+          </button>
+
+          <!-- Activated Indicator Banner (after switch) -->
+          <div class="volte-enabled-banner" id="volteEnabledBanner">
+            <svg style="width:15px; height:15px; fill:#00d2ff" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>VoLTE ON</span>
+          </div>
+
+          <!-- Animated Hand Pointer Guide (Appears at 10.0s pause) -->
+          <div class="hand-guide-wrapper" id="handGuideWrapper">
+            <svg class="hand-pointer-svg" viewBox="0 0 24 24">
+              <path class="hand-ripple" d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74a4.5 4.5 0 0 0-9 0c0 1.56.79 2.93 2 3.74z" fill="#00ffff" opacity="0.75"/>
+              <path class="hand-body" d="M18.84 15.87l-4.54-2.26c-.2-.1-.42-.15-.64-.15H13V7.5c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.44-.72c-.07-.01-.15-.02-.24-.02-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.43 1.06.43h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.44-.27-.83-.68-.99z" fill="#00ffff"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bottom Dialer Controls (Mute & End Call) -->
+        <div class="dialer-actions-row">
+          <!-- Mute -->
+          <div class="action-item">
+            <button class="btn-round-action" id="btnMute" title="Mute Microphone" aria-label="Mute">
+              <svg id="iconMic" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+            <span class="action-label-small" id="muteLabel">Mute</span>
+          </div>
+
+          <!-- End Call -->
+          <div class="action-item">
+            <button class="btn-round-action btn-end-call" id="btnEnd" title="End Call" aria-label="End Call">
+              <svg viewBox="0 0 24 24" style="transform: rotate(135deg);">
+                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+              </svg>
+            </button>
+            <span class="action-label-small" id="endLabel" style="color:#ff7b7b;">End</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen 3: Call Ended / Clean Brand Key Visual -->
+      <div class="screen" id="screenEnded">
+        <div class="ended-container">
+          <!-- Hero Centered Grameenphone Logo Target -->
+          <div class="kv-logo-hero-container" id="kvLogoContainer">
+            <div class="kv-hero-halo" id="kvHeroHalo"></div>
+            <div class="kv-ripple-ring ring-1"></div>
+            <div class="kv-ripple-ring ring-2"></div>
+            <div class="kv-logo-placeholder" id="kvLogoPlaceholder"></div>
+          </div>
+
+          <!-- Headline Copy with glowing cyan HD accent -->
+          <div class="kv-title">
+            ক্রিস্টাল ক্লিয়ার <span class="kv-cyan-text">HD কল</span><br />এক্সপেরিয়েন্স করতে
+          </div>
+
+          <!-- Main Action CTA Button (Clean & Centered) -->
+          <button class="btn-cta-volte" id="btnCtaVolte">
+            <span>অন রাখুন গ্রামীণফোন VoLTE ফিল্টার</span>
+            <div class="shimmer-sweep" id="shimmerCta"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Audio Element -->
+      <audio id="demoAudio" preload="auto">
+        <source src="audio.mp4" type="audio/mp4" />
+        <source src="audio.mp3" type="audio/mpeg" />
+      </audio>
+    </div>
+
+    <!-- GSAP 3 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      /**
+       * Grameenphone VoLTE Interactive Call Module Banner
+       * 10-09-2026 Contextual Rider & Passenger Scenario
+       */
+      var clickTag = "https://www.grameenphone.com/volte";
+
+      // Pre-calculated 50ms audio amplitude envelope (447 samples for 22.4s audio)
+      const AUDIO_ENV = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.06, 0.22, 0.18, 0.22, 0.26, 0.2, 0.32, 0.2, 0.6, 0.36, 0.22, 0.17, 0.1, 0.04, 0.01, 0.0, 0.29, 0.41, 0.2, 0.41, 0.17, 0.16, 0.22, 0.06, 0.05, 0.65, 0.4, 0.23, 0.12, 0.1, 0.09, 0.07, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.04, 0.06, 0.08, 0.04, 0.07, 0.09, 0.11, 0.14, 0.11, 0.06, 0.03, 0.03, 0.03, 0.01, 0.02, 0.02, 0.02, 0.01, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.35, 1.0, 0.44, 0.33, 0.22, 0.19, 0.26, 0.3, 0.45, 0.12, 0.08, 0.06, 0.14, 0.08, 0.05, 0.08, 0.06, 0.05, 0.06, 0.07, 0.11, 0.02, 0.04, 0.07, 0.04, 0.04, 0.09, 0.19, 0.08, 0.03, 0.03, 0.01, 0.01, 0.0, 0.0, 0.0, 0.01, 0.05, 0.08, 0.04, 0.04, 0.04, 0.07, 0.06, 0.15, 0.11, 0.05, 0.03, 0.14, 0.09, 0.04, 0.04, 0.07, 0.07, 0.09, 0.09, 0.06, 0.03, 0.03, 0.03, 0.03, 0.02, 0.02, 0.02, 0.06, 0.03, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.04, 0.04, 0.02, 0.09, 0.07, 0.07, 0.14, 0.06, 0.1, 0.12, 0.07, 0.11, 0.29, 0.19, 0.07, 0.03, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.0, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.02, 0.01, 0.01, 0.01, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.16, 0.18, 0.41, 0.29, 0.64, 0.62, 0.91, 0.35, 0.41, 0.72, 0.18, 0.45, 0.25, 0.09, 0.26, 0.28, 0.17, 0.1, 0.02, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.26, 0.82, 0.28, 0.17, 0.32, 0.13, 0.49, 0.3, 0.13, 0.13, 0.23, 0.21, 0.26, 0.41, 0.49, 0.69, 0.49, 0.15, 0.43, 0.08, 0.33, 0.15, 0.21, 0.05, 0.2, 0.13, 0.01, 0.08, 0.19, 0.09, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.06, 0.46, 0.61, 0.5, 0.21, 0.18, 0.26, 0.27, 0.61, 0.4, 0.21, 0.16, 0.06, 0.04, 0.02, 0.05, 0.18, 0.24, 0.21, 0.21, 0.3, 0.45, 0.49, 0.47, 0.54, 0.29, 0.31, 0.63, 0.16, 0.31, 0.1, 0.23, 0.37, 0.29, 0.58, 0.27, 0.13, 0.13, 0.26, 0.08, 0.27, 0.11, 0.05, 0.02, 0.01, 0.0, 0.0, 0.0, 0.01, 0.15, 0.33, 0.42, 0.44, 0.24, 0.29, 0.3, 0.15, 0.47, 0.26, 0.02, 0.52, 0.58, 0.26, 0.08, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0];
+
+      const SVG_MIC_ON = '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>';
+      const SVG_MIC_MUTED = '<path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17L11.5 7.69V5c0-1.66 1.34-3 3-3s3 1.34 3 3v5.17l-2.52 1zm-1.07 4.79L4.27 6.32 3 7.59l4.58 4.58C7.22 12.7 7 13.33 7 14h2c0-.36.08-.7.21-1.01l2.58 2.58C11.54 15.82 11.28 16 11 16c-2.76 0-5-2.24-5-5H4c0 3.53 2.61 6.43 6 6.92V21h4v-3.08c1.09-.16 2.09-.58 2.94-1.2l2.79 2.79 1.27-1.27-7.09-7.28z"/>';
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const demoAudio = document.getElementById("demoAudio");
+
+        // Screens
+        const screenIncoming = document.getElementById("screenIncoming");
+        const screenActive = document.getElementById("screenActive");
+        const screenEnded = document.getElementById("screenEnded");
+
+        // Status Bar Elements
+        const gpLogo = document.getElementById("gpLogo");
+        const statusPill = document.getElementById("statusPill");
+        const networkText = document.getElementById("networkText");
+
+        // Screen 1 Elements
+        const ringPulse1 = document.getElementById("ringPulse1");
+        const ringPulse2 = document.getElementById("ringPulse2");
+        const btnAccept = document.getElementById("btnAccept");
+        const iosSliderTrack = document.getElementById("iosSliderTrack");
+        const iosSliderFill = document.getElementById("iosSliderFill");
+        const iosShimmerWrap = document.getElementById("iosShimmerWrap");
+        const iosKnobWrapper = document.getElementById("iosKnobWrapper");
+
+        // Screen 2 Elements
+        const callDuration = document.getElementById("callDuration");
+        const waveform = document.getElementById("waveform");
+        const btnVoLTE = document.getElementById("btnVoLTE");
+        const volteEnabledBanner = document.getElementById("volteEnabledBanner");
+        const btnMute = document.getElementById("btnMute");
+        const iconMic = document.getElementById("iconMic");
+        const muteLabel = document.getElementById("muteLabel");
+        const btnEnd = document.getElementById("btnEnd");
+        const endLabel = document.getElementById("endLabel");
+
+        // Screen 3 Elements
+        const btnCtaVolte = document.getElementById("btnCtaVolte");
+
+        // State Variables
+        const NUM_BARS = 20;
+        const waveBars = [];
+        let timerInterval = null;
+        let elapsed = 0;
+        let isVoLTEOn = false;
+        let isMuted = false;
+        let visualizerFrame = null;
+        let incomingTl = null;
+        let currentScreen = "incoming";
+        let volteRevealTimer = null;
+        let isVoLTEPromptRevealed = false;
+        let handPulseTl = null;
+        let isHandShown = false;
+        let postCallEndTimer = null;
+        let isAudioCompleted = false;
+
+        // ClickTag
+        btnCtaVolte.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.open(clickTag, "_blank");
+        });
+
+        // Tactile Hover & Scale Micro-interactions for CTA Button
+        btnCtaVolte.addEventListener("mouseenter", () => {
+          gsap.to(btnCtaVolte, {
+            scale: 1.05,
+            y: -2,
+            duration: 0.22,
+            ease: "power2.out",
+            overwrite: "auto"
+          });
+        });
+
+        btnCtaVolte.addEventListener("mouseleave", () => {
+          gsap.to(btnCtaVolte, {
+            scale: 1.0,
+            y: 0,
+            duration: 0.22,
+            ease: "power2.out",
+            overwrite: "auto"
+          });
+        });
+
+        btnCtaVolte.addEventListener("mousedown", () => {
+          gsap.to(btnCtaVolte, { scale: 0.98, y: 0, duration: 0.1, overwrite: "auto" });
+        });
+
+        btnCtaVolte.addEventListener("mouseup", () => {
+          gsap.to(btnCtaVolte, { scale: 1.05, y: -2, duration: 0.12, overwrite: "auto" });
+        });
+
+        // Tactile Hover for VoLTE Prompt Button
+        btnVoLTE.addEventListener("mouseenter", () => {
+          if (!isVoLTEOn) {
+            gsap.to(btnVoLTE, { scale: 1.03, y: -1.5, duration: 0.2, ease: "power2.out", overwrite: "auto" });
+          }
+        });
+
+        btnVoLTE.addEventListener("mouseleave", () => {
+          if (!isVoLTEOn) {
+            gsap.to(btnVoLTE, { scale: 1.0, y: 0, duration: 0.2, ease: "power2.out", overwrite: "auto" });
+          }
+        });
+
+        // Setup Waveform bars (20 symmetrical bars)
+        for (let i = 0; i < NUM_BARS; i++) {
+          const bar = document.createElement("div");
+          bar.className = "wave-bar";
+          waveform.appendChild(bar);
+          waveBars.push(bar);
+        }
+
+        // Shimmer Animations
+        ["#shimmerVoLTE", "#shimmerCta"].forEach((id) => {
+          const el = document.querySelector(id);
+          if (el) {
+            gsap.to(el, {
+              left: "150%",
+              duration: 2.2,
+              repeat: -1,
+              repeatDelay: 1.0,
+              ease: "power2.inOut"
+            });
+          }
+        });
+
+        // Incoming Call Ring Pulse
+        function startIncomingPulse() {
+          currentScreen = "incoming";
+          if (incomingTl) incomingTl.kill();
+          incomingTl = gsap.timeline({ repeat: -1 });
+
+          incomingTl
+            .fromTo(ringPulse1, { scale: 0.8, opacity: 0.85 }, { scale: 2.1, opacity: 0, duration: 1.6, ease: "power2.out" }, 0)
+            .fromTo(ringPulse2, { scale: 0.8, opacity: 0.85 }, { scale: 2.5, opacity: 0, duration: 1.6, ease: "power2.out" }, 0.45);
+        }
+
+        startIncomingPulse();
+
+        // Switch Screen helper
+        function switchScreen(target) {
+          if (volteRevealTimer) volteRevealTimer.kill();
+          if (target !== screenEnded) {
+            gsap.killTweensOf(gpLogo);
+            gsap.set(gpLogo, {
+              x: 0,
+              y: 0,
+              scale: 1,
+              filter: "drop-shadow(0 0 6px rgba(0, 163, 224, 0.4))"
+            });
+            gsap.to(statusPill, { opacity: 1, duration: 0.25 });
+          }
+          [screenIncoming, screenActive, screenEnded].forEach((s) => s.classList.remove("active"));
+          target.classList.add("active");
+          gsap.fromTo(target, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+        }
+
+        // Timer
+        function startCallTimer() {
+          elapsed = 0;
+          updateTimerText();
+          clearInterval(timerInterval);
+          timerInterval = setInterval(() => {
+            elapsed++;
+            updateTimerText();
+          }, 1000);
+        }
+
+        function updateTimerText() {
+          const m = String(Math.floor(elapsed / 60)).padStart(2, "0");
+          const s = String(elapsed % 60).padStart(2, "0");
+          callDuration.textContent = `${m}:${s}`;
+        }
+
+        // Get Audio Amplitude from pre-calculated envelope
+        function getAudioAmplitude(currentTime) {
+          const idx = Math.floor(currentTime * 20);
+          if (idx < 0 || idx >= AUDIO_ENV.length) return 0;
+          return AUDIO_ENV[idx];
+        }
+
+        // Waveform Animation Loop (Synchronized to Audio Envelope)
+        function renderWaveform() {
+          if (currentScreen !== "active") return;
+
+          const isPlaying = !demoAudio.paused && !isMuted;
+          const curTime = demoAudio.currentTime || 0;
+          const amp = isPlaying ? getAudioAmplitude(curTime) : 0;
+
+
+          waveBars.forEach((bar, i) => {
+            let h = 4;
+            // Symmetrical bell multiplier: center bars are tallest
+            const centerDist = Math.abs(i - (NUM_BARS - 1) / 2) / ((NUM_BARS - 1) / 2);
+            const bell = Math.cos(centerDist * Math.PI * 0.48);
+
+            if (amp > 0.03 && isPlaying) {
+              if (isVoLTEOn) {
+                // Smooth HD Voice wave: fluid harmonic sine wave modulated by vocal amplitude
+                const t = Date.now() * 0.007;
+                const ripple = Math.sin(t + i * 0.35) * 0.3 + 0.7;
+                h = 4 + amp * 25 * bell * ripple;
+              } else {
+                // Muffled Distorted wave: jittery, constrained frequency spikes with erratic stutter
+                const jitter = Math.random() * 0.45 + 0.75;
+                h = 3 + amp * 20 * bell * jitter;
+              }
+            } else if (isVoLTEOn && (isPlaying || postCallEndTimer)) {
+              // Idle gentle breath when silent in HD mode or during 2.5s post-audio wait
+              h = 4 + Math.sin(Date.now() * 0.004 + i * 0.35) * 2;
+            } else {
+              // Flat resting line during silence
+              h = 3.5;
+            }
+
+            const clampedH = Math.max(3.5, Math.min(29, h));
+            gsap.to(bar, {
+              height: `${clampedH}px`,
+              duration: isVoLTEOn ? 0.07 : 0.045,
+              ease: isVoLTEOn ? "sine.out" : "none",
+              overwrite: "auto"
+            });
+          });
+
+          visualizerFrame = requestAnimationFrame(renderWaveform);
+        }
+
+        // Function to reveal "গ্রামীণফোন VoLTE অন করুন" prompt with smooth spring animation
+        function revealVoLTEPrompt() {
+          if (isVoLTEPromptRevealed || isVoLTEOn || currentScreen !== "active") return;
+          isVoLTEPromptRevealed = true;
+          if (volteRevealTimer) volteRevealTimer.kill();
+          btnVoLTE.style.display = "flex";
+          gsap.fromTo(
+            btnVoLTE,
+            { opacity: 0, scale: 0.84, y: 14 },
+            { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "back.out(1.7)" }
+          );
+        }
+
+        // Function to reveal hand prompt at 10.0s pause with angled tap bounce
+        function showHandPrompt() {
+          if (isVoLTEOn || currentScreen !== "active" || isHandShown) return;
+          const handGuide = document.getElementById("handGuideWrapper");
+          if (!handGuide) return;
+          isHandShown = true;
+
+          handGuide.style.display = "block";
+          gsap.fromTo(
+            handGuide,
+            { opacity: 0, scale: 0.5, x: 8, y: 14 },
+            {
+              opacity: 1,
+              scale: 1,
+              x: 0,
+              y: 0,
+              duration: 0.4,
+              ease: "back.out(2)",
+              onComplete: () => {
+                if (isVoLTEOn || !isHandShown) return;
+                if (handPulseTl) handPulseTl.kill();
+                handPulseTl = gsap.timeline({ repeat: -1, yoyo: true });
+                handPulseTl.to(handGuide, {
+                  scale: 0.88,
+                  x: -5,
+                  y: -6,
+                  duration: 0.38,
+                  ease: "power2.inOut"
+                });
+                gsap.to(".hand-ripple", {
+                  scale: 1.35,
+                  opacity: 1,
+                  repeat: -1,
+                  yoyo: true,
+                  transformOrigin: "center center",
+                  duration: 0.38,
+                  ease: "sine.inOut"
+                });
+              }
+            }
+          );
+        }
+
+        function hideHandPrompt() {
+          isHandShown = false;
+          if (handPulseTl) {
+            handPulseTl.kill();
+            handPulseTl = null;
+          }
+          const handGuide = document.getElementById("handGuideWrapper");
+          if (handGuide) {
+            gsap.to(handGuide, {
+              opacity: 0,
+              scale: 0.5,
+              duration: 0.2,
+              onComplete: () => {
+                handGuide.style.display = "none";
+              }
+            });
+          }
+        }
+
+        // Post-call 4.0s wait before auto-ending or user clicking End
+        function handleAudioCompletion() {
+          if (isAudioCompleted || currentScreen !== "active") return;
+          isAudioCompleted = true;
+          demoAudio.pause();
+          btnEnd.classList.add("pulse-highlight");
+
+          if (postCallEndTimer) postCallEndTimer.kill();
+          postCallEndTimer = gsap.delayedCall(4.0, () => {
+            btnEnd.classList.remove("pulse-highlight");
+            endCallScreen();
+          });
+        }
+
+        // ========================================================
+        // IPHONE "SLIDE TO ANSWER" INTERACTION (Screen 1)
+        // ========================================================
+        let isIosDragging = false;
+        let iosStartX = 0;
+        let iosCurrentX = 0;
+        let isCallAnswered = false;
+        const IOS_MAX_TRAVEL = 202; // 254px track - 44px knob - 8px margins
+        const IOS_TRIGGER_THRESHOLD = 80;
+
+        function updateIosSlider(deltaX) {
+          iosCurrentX = Math.max(0, Math.min(IOS_MAX_TRAVEL, deltaX));
+          gsap.set(iosKnobWrapper, { x: iosCurrentX });
+
+          // Expanding green fill behind knob
+          const fillWidth = iosCurrentX > 0 ? iosCurrentX + 28 : 0;
+          gsap.set(iosSliderFill, { width: `${fillWidth}px` });
+
+          // Fade out shimmering text as knob approaches
+          const textOpacity = Math.max(0, 1 - (iosCurrentX / 85));
+          gsap.set(iosShimmerWrap, { opacity: textOpacity });
+        }
+
+        function onIosPointerDown(e) {
+          if (currentScreen !== "incoming" || isCallAnswered) return;
+          isIosDragging = true;
+          iosStartX = e.clientX ?? (e.touches && e.touches[0].clientX) ?? 0;
+          btnAccept.classList.add("dragging");
+          if (btnAccept.setPointerCapture && e.pointerId) {
+            try { btnAccept.setPointerCapture(e.pointerId); } catch(err) {}
+          }
+          window.addEventListener("pointermove", onIosPointerMove);
+          window.addEventListener("pointerup", onIosPointerUp);
+          window.addEventListener("pointercancel", onIosPointerUp);
+        }
+
+        function onIosPointerMove(e) {
+          if (!isIosDragging || isCallAnswered) return;
+          const clientX = e.clientX ?? (e.touches && e.touches[0].clientX) ?? 0;
+          const deltaX = clientX - iosStartX;
+          updateIosSlider(deltaX);
+        }
+
+        function onIosPointerUp(e) {
+          if (!isIosDragging || isCallAnswered) return;
+          isIosDragging = false;
+          btnAccept.classList.remove("dragging");
+
+          window.removeEventListener("pointermove", onIosPointerMove);
+          window.removeEventListener("pointerup", onIosPointerUp);
+          window.removeEventListener("pointercancel", onIosPointerUp);
+
+          if (iosCurrentX >= IOS_TRIGGER_THRESHOLD) {
+            // Dragged past threshold -> Slide to the end & answer
+            triggerIosAnswer();
+          } else if (Math.abs(iosCurrentX) < 6) {
+            // Click / Tap on knob -> Auto slide across & answer
+            triggerIosAnswer();
+          } else {
+            // Spring back to 0
+            gsap.to(iosKnobWrapper, {
+              x: 0,
+              duration: 0.38,
+              ease: "back.out(1.6)",
+              onComplete: () => {
+                iosCurrentX = 0;
+              }
+            });
+            gsap.to(iosSliderFill, { width: "0px", duration: 0.25, ease: "power2.out" });
+            gsap.to(iosShimmerWrap, { opacity: 1, duration: 0.25, ease: "power2.out" });
+          }
+        }
+
+        function triggerIosAnswer() {
+          if (isCallAnswered) return;
+          isCallAnswered = true;
+          if (incomingTl) incomingTl.kill();
+
+          // Smooth automatic slide across the track
+          gsap.to(iosKnobWrapper, {
+            x: IOS_MAX_TRAVEL,
+            duration: 0.3,
+            ease: "power2.inOut"
+          });
+          gsap.to(iosSliderFill, {
+            width: "254px",
+            duration: 0.3,
+            ease: "power2.inOut"
+          });
+          gsap.to(iosShimmerWrap, {
+            opacity: 0,
+            duration: 0.18,
+            ease: "power1.out",
+            onComplete: () => {
+              acceptCallTransition();
+            }
+          });
+        }
+
+        if (btnAccept) {
+          btnAccept.addEventListener("pointerdown", onIosPointerDown);
+
+          // Clicking the knob triggers auto-slide
+          btnAccept.addEventListener("click", (e) => {
+            e.stopPropagation();
+            triggerIosAnswer();
+          });
+
+          // Keyboard support
+          btnAccept.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              triggerIosAnswer();
+            }
+          });
+        }
+
+        // Tapping anywhere on track also triggers slide to answer
+        if (iosSliderTrack) {
+          iosSliderTrack.addEventListener("click", (e) => {
+            e.stopPropagation();
+            triggerIosAnswer();
+          });
+        }
+
+        // Smooth orchestrated cross-fade into Active Call Screen (Zero abrupt cuts)
+        function acceptCallTransition() {
+          if (currentScreen === "active") return;
+          currentScreen = "active";
+          if (volteRevealTimer) volteRevealTimer.kill();
+          if (postCallEndTimer) {
+            postCallEndTimer.kill();
+            postCallEndTimer = null;
+          }
+
+          isVoLTEOn = false;
+          isMuted = false;
+          demoAudio.muted = false;
+          isVoLTEPromptRevealed = false;
+          isAudioCompleted = false;
+          hideHandPrompt();
+          btnEnd.classList.remove("pulse-highlight");
+
+          // Reset UI
+          statusPill.className = "status-pill";
+          networkText.textContent = "Regular Call";
+
+          // Keep VoLTE button initially hidden
+          btnVoLTE.style.display = "none";
+          gsap.set(btnVoLTE, { opacity: 0, scale: 0.84, y: 14 });
+          volteEnabledBanner.classList.remove("visible");
+          waveBars.forEach((b) => b.classList.remove("volte-bar"));
+
+          // Smooth simultaneous Cross-fade: Screen 1 lifts and fades out, Screen 2 enters with upward ease
+          gsap.to(screenIncoming, {
+            opacity: 0,
+            y: -8,
+            duration: 0.32,
+            ease: "power2.inOut",
+            onComplete: () => {
+              screenIncoming.classList.remove("active");
+            }
+          });
+
+          screenActive.classList.add("active");
+          gsap.fromTo(screenActive,
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.42, ease: "power2.out", delay: 0.06 }
+          );
+
+          // Play Audio from 0s
+          demoAudio.currentTime = 0;
+          demoAudio.play().catch((err) => console.log(err));
+
+          startCallTimer();
+          cancelAnimationFrame(visualizerFrame);
+          renderWaveform();
+
+          volteRevealTimer = gsap.delayedCall(5.0, revealVoLTEPrompt);
+        }
+
+        // Timeupdate handler: synchronized reveal, pause at 10.0s, and completion check
+        demoAudio.addEventListener("timeupdate", () => {
+          // Reveals at ~4.8s after user has clearly heard the muffled distorted audio
+          if (!isVoLTEOn && !isVoLTEPromptRevealed && demoAudio.currentTime >= 4.8) {
+            revealVoLTEPrompt();
+          }
+
+          // Hold at 10.0s if user hasn't clicked VoLTE yet and prompt with hand guide
+          if (!isVoLTEOn && demoAudio.currentTime >= 10.0) {
+            demoAudio.pause();
+            demoAudio.currentTime = 10.0;
+            showHandPrompt();
+          }
+
+          // Fallback check for audio completion at ~22.3s
+          if (isVoLTEOn && !isAudioCompleted && demoAudio.currentTime >= 22.3) {
+            handleAudioCompletion();
+          }
+        });
+
+        // Audio ended (triggers 2.5s window before final KV)
+        demoAudio.addEventListener("ended", () => {
+          handleAudioCompletion();
+        });
+
+        // VoLTE Standout Button Click (Jumps to 14.0s for Clear Voice)
+        btnVoLTE.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (volteRevealTimer) volteRevealTimer.kill();
+          hideHandPrompt();
+          if (isVoLTEOn) return;
+
+          isVoLTEOn = true;
+
+          // Header Status
+          statusPill.className = "status-pill volte-active";
+          networkText.textContent = "VoLTE ON";
+
+          // Equalizer color & style
+          waveBars.forEach((b) => b.classList.add("volte-bar"));
+
+          // Hide prominent prompt and show active badge
+          gsap.to(btnVoLTE, {
+            opacity: 0,
+            scale: 0.95,
+            duration: 0.2,
+            onComplete: () => {
+              btnVoLTE.style.display = "none";
+              volteEnabledBanner.classList.add("visible");
+              gsap.fromTo(volteEnabledBanner, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(1.5)" });
+            }
+          });
+
+          // Jump directly to 14.0s for clear voice (Rider 2 clear -> Passenger 2 HD)
+          demoAudio.currentTime = 14.0;
+          demoAudio.play().catch((err) => console.log(err));
+        });
+
+        // Mute Toggle
+        btnMute.addEventListener("click", (e) => {
+          e.stopPropagation();
+          isMuted = !isMuted;
+          demoAudio.muted = isMuted;
+
+          if (isMuted) {
+            btnMute.classList.add("active-state");
+            iconMic.innerHTML = SVG_MIC_MUTED;
+            muteLabel.textContent = "Unmute";
+            muteLabel.style.color = "#ff7b7b";
+          } else {
+            btnMute.classList.remove("active-state");
+            iconMic.innerHTML = SVG_MIC_ON;
+            muteLabel.textContent = "Mute";
+            muteLabel.style.color = "#8bb3db";
+          }
+        });
+
+        // End Call Button (Active & Clickable at all times)
+        btnEnd.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (postCallEndTimer) {
+            postCallEndTimer.kill();
+            postCallEndTimer = null;
+          }
+          btnEnd.classList.remove("pulse-highlight");
+          demoAudio.pause();
+          endCallScreen();
+        });
+
+        function endCallScreen() {
+          currentScreen = "ended";
+          if (volteRevealTimer) volteRevealTimer.kill();
+          if (postCallEndTimer) {
+            postCallEndTimer.kill();
+            postCallEndTimer = null;
+          }
+          btnEnd.classList.remove("pulse-highlight");
+          hideHandPrompt();
+          clearInterval(timerInterval);
+          cancelAnimationFrame(visualizerFrame);
+          demoAudio.pause();
+
+          // 1. Smoothly fade out the status pill in the top right
+          gsap.to(statusPill, { opacity: 0, duration: 0.25 });
+
+          // 2. Hide active call screen
+          gsap.to(screenActive, {
+            opacity: 0,
+            duration: 0.25,
+            onComplete: () => {
+              screenActive.classList.remove("active");
+            }
+          });
+
+          // 3. Make Screen 3 active and visible
+          [screenIncoming, screenActive, screenEnded].forEach((s) => s.classList.remove("active"));
+          screenEnded.classList.add("active");
+          gsap.set(screenEnded, { opacity: 1, y: 0 });
+
+          // Reset gpLogo to base position before measuring delta
+          gsap.set(gpLogo, { x: 0, y: 0, scale: 1 });
+
+          // Dynamic calculation of delta to target placeholder in Screen 3
+          const logoPlaceholder = document.getElementById("kvLogoPlaceholder");
+          const placeholderRect = logoPlaceholder.getBoundingClientRect();
+          const logoRect = gpLogo.getBoundingClientRect();
+
+          const deltaX = (placeholderRect.left + placeholderRect.width / 2) - (logoRect.left + logoRect.width / 2);
+          const deltaY = (placeholderRect.top + placeholderRect.height / 2) - (logoRect.top + logoRect.height / 2);
+          const targetScale = 2.65;
+
+          // Set initial animation properties for KV elements
+          gsap.set(".kv-hero-halo", { scale: 0.25, opacity: 0 });
+          gsap.set(".kv-ripple-ring", { scale: 0.5, opacity: 0 });
+          gsap.set(".kv-title", { y: 14, opacity: 0 });
+          gsap.set(".btn-cta-volte", { y: 18, opacity: 0, scale: 0.94 });
+
+          // Single smooth orchestrated transition timeline
+          const kvTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+          kvTl
+            // Top logo glides smoothly to the middle in a single continuous motion
+            .to(gpLogo, {
+              x: deltaX,
+              y: deltaY,
+              scale: targetScale,
+              duration: 0.85,
+              ease: "power3.inOut",
+              filter: "drop-shadow(0 0 18px rgba(0, 210, 255, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5))"
+            }, 0)
+            // Halo blooms behind the arriving logo
+            .to(".kv-hero-halo", {
+              scale: 1,
+              opacity: 0.85,
+              duration: 0.65,
+              ease: "back.out(1.6)"
+            }, 0.42)
+            // Audio wave ripples pulse outward
+            .to(".kv-ripple-ring", {
+              scale: 1.15,
+              opacity: 0.45,
+              stagger: 0.12,
+              duration: 0.7,
+              ease: "power2.out"
+            }, 0.48)
+            // Headline text slides up cleanly
+            .to(".kv-title", {
+              y: 0,
+              opacity: 1,
+              duration: 0.45
+            }, 0.56)
+            // CTA button bounces in with confidence
+            .to(".btn-cta-volte", {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.48,
+              ease: "back.out(1.5)"
+            }, 0.66)
+            // Shimmer sweep across the CTA
+            .fromTo("#shimmerCta", { left: "-100%" }, { left: "150%", duration: 1.4, ease: "power2.inOut", repeat: -1, repeatDelay: 2.0 }, 1.1);
+        }
+
+        // Preview helper for direct verification
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("preview") === "active") {
+          btnAccept.click();
+        } else if (params.get("preview") === "pause") {
+          btnAccept.click();
+          if (volteRevealTimer) volteRevealTimer.kill();
+          revealVoLTEPrompt();
+          demoAudio.currentTime = 10.0;
+          demoAudio.pause();
+          showHandPrompt();
+        } else if (params.get("preview") === "volte") {
+          btnAccept.click();
+          if (volteRevealTimer) volteRevealTimer.kill();
+          btnVoLTE.style.display = "flex";
+          gsap.set(btnVoLTE, { opacity: 1, scale: 1, y: 0 });
+          btnVoLTE.click();
+        } else if (params.get("preview") === "ended") {
+          btnAccept.click();
+          if (volteRevealTimer) volteRevealTimer.kill();
+          btnVoLTE.style.display = "flex";
+          gsap.set(btnVoLTE, { opacity: 1, scale: 1, y: 0 });
+          btnVoLTE.click();
+          endCallScreen();
+        }
+      });
+    </script>
+  </body>
+</html>
