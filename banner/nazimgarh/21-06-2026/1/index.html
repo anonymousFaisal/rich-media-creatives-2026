@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <title>Nazimgarh Wilderness Resort - 300x250 Banner</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        background-color: #e5f3ea;
+        cursor: pointer;
+      }
+
+      /* Base asset layer */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        pointer-events: none;
+      }
+
+      /* --- SCENE 1: MAP & GPS ROUTE --- */
+      #map-scene {
+        position: absolute;
+        inset: 0;
+        width: 300px;
+        height: 250px;
+        z-index: 1;
+        overflow: hidden;
+        background: #bbf2c8;
+      }
+
+      #map-bg {
+        width: 300px;
+        height: 250px;
+        object-fit: cover;
+        display: block;
+        transform-origin: center center;
+      }
+
+      /* SVG Map Overlay */
+      #route-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 250px;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Route Glow & Track */
+      .route-base {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.7);
+        stroke-width: 6px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .route-glow {
+        fill: none;
+        stroke: #ff2d55;
+        stroke-width: 7px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.35;
+        filter: drop-shadow(0 0 4px #ff2d55);
+      }
+
+      .route-active {
+        fill: none;
+        stroke: #f20606;
+        stroke-width: 3.8px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 2px rgba(242, 6, 6, 0.6));
+      }
+
+      /* Start (Sylhet) and End (Lalakhal) Markers */
+      .marker-pulse {
+        transform-origin: center;
+        animation: pulseRing 1.8s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      @keyframes pulseRing {
+        0% { transform: scale(0.6); opacity: 0.9; }
+        70% { transform: scale(2.2); opacity: 0; }
+        100% { transform: scale(2.4); opacity: 0; }
+      }
+
+      /* Creative Minimalist Route Badge (Tucked neatly in empty Top-Left corner) */
+      #route-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(14, 30, 22, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 20px;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 9px 4px 7px;
+        color: #ffffff;
+      }
+
+      .route-badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #00e676;
+        box-shadow: 0 0 6px #00e676;
+        animation: blinkDot 1.4s infinite ease-in-out;
+        flex-shrink: 0;
+      }
+
+      @keyframes blinkDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.85); }
+      }
+
+      .route-badge-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+      }
+
+      .route-badge-title {
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+
+      .route-badge-route {
+        font-size: 6.5px;
+        color: #a3e9c6;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .route-badge-km {
+        font-size: 8px;
+        font-weight: 800;
+        background: rgba(255, 255, 255, 0.16);
+        padding: 2px 6px;
+        border-radius: 10px;
+        color: #ffe082;
+        margin-left: 2px;
+        white-space: nowrap;
+      }
+
+      /* Destination Tag (Lalakhal) */
+      .dest-pin-box {
+        position: absolute;
+        left: 204px;
+        top: 10px;
+        background: rgba(220, 20, 60, 0.92);
+        color: #ffffff;
+        font-size: 7.5px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        pointer-events: none;
+        z-index: 5;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+      }
+
+      /* --- SCENE 2: KEY VISUAL (KV) --- */
+      #kv-scene {
+        position: absolute;
+        inset: 0;
+        width: 300px;
+        height: 250px;
+        z-index: 30;
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      #kv-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.04);
+        transform-origin: center center;
+      }
+
+      /* KV Gradients for typography legibility */
+      .kv-overlay-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 85px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.3) 60%, transparent 100%);
+        pointer-events: none;
+      }
+
+      .kv-overlay-bottom {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 120px;
+        background: linear-gradient(0deg, rgba(6, 26, 18, 0.92) 0%, rgba(6, 26, 18, 0.65) 60%, transparent 100%);
+        pointer-events: none;
+      }
+
+      /* Top Header Card */
+      .kv-header {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        z-index: 32;
+      }
+
+      .kv-brand-badge {
+        font-size: 7.5px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: #f1ebd8;
+        background: rgba(30, 48, 38, 0.7);
+        padding: 3px 7px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 230, 160, 0.35);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      .kv-rating {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 2px 5px;
+        border-radius: 4px;
+        color: #ffd700;
+        font-size: 7.5px;
+        font-weight: 700;
+      }
+
+      /* Main Titles & CTA Content */
+      .kv-content {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        z-index: 32;
+        color: #ffffff;
+      }
+
+      .kv-title {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        color: #ffffff;
+      }
+
+      .kv-title span {
+        color: #38ef7d;
+      }
+
+      .kv-sub {
+        font-size: 9px;
+        font-weight: 500;
+        color: #d1f2e0;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .kv-pills {
+        display: flex;
+        gap: 4px;
+        margin-top: 5px;
+        margin-bottom: 7px;
+      }
+
+      .kv-pill {
+        font-size: 7.5px;
+        font-weight: 600;
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.16);
+        padding: 2px 6px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(4px);
+      }
+
+      /* CTA Row */
+      .kv-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .cta-btn {
+        flex: 1;
+        height: 28px;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: #0c2b1e;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        box-shadow: 0 4px 12px rgba(56, 239, 125, 0.45);
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cta-btn::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -60%;
+        width: 40%;
+        height: 200%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+        transform: rotate(25deg);
+        animation: shimmer 2.8s infinite;
+      }
+
+      @keyframes shimmer {
+        0% { left: -60%; }
+        25%, 100% { left: 140%; }
+      }
+
+      .cta-btn:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 6px 16px rgba(56, 239, 125, 0.6);
+      }
+
+      .replay-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.2s, transform 0.2s;
+      }
+
+      .replay-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: rotate(-45deg);
+      }
+
+      .replay-btn svg {
+        width: 13px;
+        height: 13px;
+        fill: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- ================= SCENE 1: ROUTE MAP & CAR ================= -->
+      <div id="map-scene">
+        <!-- Static Road Map Background (Sylhet to Lalakhal) -->
+        <img src="map.png" id="map-bg" class="asset" alt="Route Map" />
+
+        <!-- Dynamic Route SVG Overlay -->
+        <svg id="route-svg" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Car Drop Shadow Filter -->
+            <filter id="car-shadow-filter" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="1.8" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.5" />
+            </filter>
+
+            <!-- Car Body Metallic Crimson Gradient -->
+            <linearGradient id="car-body-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff3b30" />
+              <stop offset="35%" stop-color="#e01a1a" />
+              <stop offset="70%" stop-color="#c41212" />
+              <stop offset="100%" stop-color="#8a0808" />
+            </linearGradient>
+
+            <!-- Car Windshield & Glass -->
+            <linearGradient id="car-glass-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1c2b36" />
+              <stop offset="50%" stop-color="#0f1922" />
+              <stop offset="100%" stop-color="#243847" />
+            </linearGradient>
+
+            <!-- Headlight Beam Cone Gradient -->
+            <linearGradient id="beam-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#fff9d6" stop-opacity="0.9" />
+              <stop offset="40%" stop-color="#ffe680" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Invisible Follow Path specifically for smooth car navigation (from Map line_follow.svg) -->
+          <path
+            id="route-follow"
+            d="M32.94,213.6s15.39,3.13,30.78-9.91,6.52-21.13,37.04-21.39,42.52-1.83,47.48-12.78,1.57-17.48,15.91-28.7,14.61-15.39,15.39-30.26,10.17-40.7,29.22-40.17,44.35-36.26,44.35-36.26"
+            fill="none"
+            stroke="none"
+            pointer-events="none"
+          />
+
+          <!-- 1. Visual Base Route Outline (Original map line) -->
+          <path
+            id="route-base"
+            class="route-base"
+            d="M29.45,213.7s7.66-2.64,13.4-2.38,6.2-1.24,7.57-4.43,5.54-3.39,8.41-3.46,3.85,1.24,5.87-2.48,4.89-9.39,4.89-9.39c0,0,17.93-10.24,18.2-10.3s14.61-.46,14.61-.46c0,0,2.35,1.96,2.8,2.09s12.46-.98,12.46-.98l2.67-1.37,12.07,2.74s5.41-3.91,9.2-8.41,6.46-5.93,7.24-6.52.46-6.26,1.96-10.3,7.43-8.48,7.89-8.54,5.93,2.28,5.93,2.28c0,0,6.07-4.17,7.11-6.2s2.87-9.46,4.76-12.59,2.35-12.2,2.67-13.89,2.93-6.13,2.93-6.13c0,0-1.37-6-.39-7.11s9.91-4.24,10.37-4.89,4.37-6.07,5.67-9,3.65-4.17,5.15-5.8,2.67-8.61,2.87-9.91,2.22-1.76,3.72-3.52,2.22-4.3,3.72-5.15,3.33-1.5,3.33-1.5c0,0,1.43,6.65,4.3,5.02s6.07-9.46,6.52-10.43,9.33-5.28,12.26-10.63,2.54-5.48,6.2-8.41,9.26-7.37,9.26-7.37"
+          />
+
+          <!-- 2. Visual Soft Glow behind animated line (Original map line) -->
+          <path
+            id="route-glow"
+            class="route-glow"
+            d="M29.45,213.7s7.66-2.64,13.4-2.38,6.2-1.24,7.57-4.43,5.54-3.39,8.41-3.46,3.85,1.24,5.87-2.48,4.89-9.39,4.89-9.39c0,0,17.93-10.24,18.2-10.3s14.61-.46,14.61-.46c0,0,2.35,1.96,2.8,2.09s12.46-.98,12.46-.98l2.67-1.37,12.07,2.74s5.41-3.91,9.2-8.41,6.46-5.93,7.24-6.52.46-6.26,1.96-10.3,7.43-8.48,7.89-8.54,5.93,2.28,5.93,2.28c0,0,6.07-4.17,7.11-6.2s2.87-9.46,4.76-12.59,2.35-12.2,2.67-13.89,2.93-6.13,2.93-6.13c0,0-1.37-6-.39-7.11s9.91-4.24,10.37-4.89,4.37-6.07,5.67-9,3.65-4.17,5.15-5.8,2.67-8.61,2.87-9.91,2.22-1.76,3.72-3.52,2.22-4.3,3.72-5.15,3.33-1.5,3.33-1.5c0,0,1.43,6.65,4.3,5.02s6.07-9.46,6.52-10.43,9.33-5.28,12.26-10.63,2.54-5.48,6.2-8.41,9.26-7.37,9.26-7.37"
+          />
+
+          <!-- 3. Visual Active Red Progress Route (Original map line) -->
+          <path
+            id="route-active"
+            class="route-active"
+            d="M29.45,213.7s7.66-2.64,13.4-2.38,6.2-1.24,7.57-4.43,5.54-3.39,8.41-3.46,3.85,1.24,5.87-2.48,4.89-9.39,4.89-9.39c0,0,17.93-10.24,18.2-10.3s14.61-.46,14.61-.46c0,0,2.35,1.96,2.8,2.09s12.46-.98,12.46-.98l2.67-1.37,12.07,2.74s5.41-3.91,9.2-8.41,6.46-5.93,7.24-6.52.46-6.26,1.96-10.3,7.43-8.48,7.89-8.54,5.93,2.28,5.93,2.28c0,0,6.07-4.17,7.11-6.2s2.87-9.46,4.76-12.59,2.35-12.2,2.67-13.89,2.93-6.13,2.93-6.13c0,0-1.37-6-.39-7.11s9.91-4.24,10.37-4.89,4.37-6.07,5.67-9,3.65-4.17,5.15-5.8,2.67-8.61,2.87-9.91,2.22-1.76,3.72-3.52,2.22-4.3,3.72-5.15,3.33-1.5,3.33-1.5c0,0,1.43,6.65,4.3,5.02s6.07-9.46,6.52-10.43,9.33-5.28,12.26-10.63,2.54-5.48,6.2-8.41,9.26-7.37,9.26-7.37"
+          />
+
+          <!-- 4. Origin (Sylhet) Pulse Dot (x: 29.45, y: 213.7) -->
+          <g id="origin-marker">
+            <circle cx="29.45" cy="213.7" r="7" fill="#1a73e8" opacity="0.4" class="marker-pulse" />
+            <circle cx="29.45" cy="213.7" r="4.5" fill="#1a73e8" stroke="#ffffff" stroke-width="1.5" />
+          </g>
+
+          <!-- 5. Destination (Lalakhal) Beacon Rings & Flag Pin (x: 255.07, y: 34.28) -->
+          <g id="dest-beacon" transform="translate(255.07, 34.28)">
+            <circle id="beacon-ring-1" cx="0" cy="0" r="10" fill="none" stroke="#f20606" stroke-width="2" opacity="0.8" />
+            <circle id="beacon-ring-2" cx="0" cy="0" r="16" fill="none" stroke="#00e676" stroke-width="1.5" opacity="0.6" />
+            <!-- Pin Head -->
+            <path
+              d="M 0,-15 C -4.5,-15 -8,-11.5 -8,-7 C -8,-2 0,0 0,0 C 0,0 8,-2 8,-7 C 8,-11.5 4.5,-15 0,-15 Z"
+              fill="#f20606"
+              stroke="#ffffff"
+              stroke-width="1.2"
+              filter="drop-shadow(0 2px 3px rgba(0,0,0,0.4))"
+            />
+            <circle cx="0" cy="-7" r="2.6" fill="#ffffff" />
+          </g>
+
+          <!-- 6. HIGH-PRECISION TOP-VIEW GPS CAR (Centered at 0,0; facing +X; scaled 1.75x) -->
+          <g id="car-unit">
+            <g transform="scale(1.75)">
+              <!-- Invisible bounding box stabilizer to keep true center at (0,0) -->
+              <rect x="-30" y="-8" width="60" height="16" fill="none" opacity="0" pointer-events="none" />
+
+              <!-- Forward Headlight Beams -->
+              <polygon points="13,-3.5 30,-7 30,-1.5 13,-2.5" fill="url(#beam-grad)" opacity="0.8" />
+              <polygon points="13,2.5 30,1.5 30,7 13,3.5" fill="url(#beam-grad)" opacity="0.8" />
+
+              <!-- Car shadow and chassis -->
+              <g filter="url(#car-shadow-filter)">
+                <!-- Wheels -->
+                <rect x="-10" y="-7.5" width="5" height="1.8" rx="0.8" fill="#111111" />
+                <rect x="-10" y="5.7" width="5" height="1.8" rx="0.8" fill="#111111" />
+                <rect x="5" y="-7.5" width="5" height="1.8" rx="0.8" fill="#111111" />
+                <rect x="5" y="5.7" width="5" height="1.8" rx="0.8" fill="#111111" />
+
+                <!-- Side Mirrors -->
+                <rect x="3" y="-7.2" width="1.8" height="1.6" rx="0.6" fill="#e01a1a" />
+                <rect x="3" y="5.6" width="1.8" height="1.6" rx="0.6" fill="#e01a1a" />
+
+                <!-- Main Aerodynamic Body -->
+                <path
+                  d="M -13,-4.5 
+                     C -13,-6.2 -11,-6.8 -7,-6.8 
+                     L 5,-6.8 
+                     C 9,-6.8 12,-5.5 13.5,-2.8 
+                     C 14,-1.8 14,1.8 13.5,2.8 
+                     C 12,5.5 9,6.8 5,6.8 
+                     L -7,6.8 
+                     C -11,6.8 -13,6.2 -13,4.5 
+                     Z"
+                  fill="url(#car-body-grad)"
+                  stroke="#ffffff"
+                  stroke-width="0.5"
+                />
+
+                <!-- Windshield (Front) -->
+                <path
+                  d="M 2,-5 
+                     C 4,-5 6,-4 6.8,-2 
+                     C 7.2,-0.8 7.2,0.8 6.8,2 
+                     C 6,4 4,5 2,5 
+                     L 0.8,5 
+                     C 1.8,3 1.8,-3 0.8,-5 
+                     Z"
+                  fill="url(#car-glass-grad)"
+                />
+                <!-- Windshield Reflection Highlight -->
+                <line x1="2" y1="-3.5" x2="5" y2="0" stroke="#ffffff" stroke-width="0.5" stroke-linecap="round" opacity="0.6" />
+
+                <!-- Panoramic Sunroof -->
+                <rect x="-4.5" y="-3.5" width="4.5" height="7" rx="0.8" fill="url(#car-glass-grad)" />
+
+                <!-- Rear Window -->
+                <path
+                  d="M -8.5,-4.2 
+                     C -7,-4.2 -6.2,-3 -6,-1.5 
+                     L -6,1.5 
+                     C -6.2,3 -7,4.2 -8.5,4.2 
+                     L -9.2,3.8 
+                     C -8.5,2 -8.5,-2 -9.2,-3.8 
+                     Z"
+                  fill="url(#car-glass-grad)"
+                />
+
+                <!-- Headlights (Bright White LEDs) -->
+                <polygon points="12.5,-4.8 13.6,-3.4 12.2,-3.2" fill="#fffbe6" />
+                <polygon points="12.5,4.8 13.6,3.4 12.2,3.2" fill="#fffbe6" />
+
+                <!-- Tail Lights (Red) -->
+                <rect x="-13.4" y="-3.8" width="0.8" height="1.8" rx="0.4" fill="#ff7675" />
+                <rect x="-13.4" y="2.0" width="0.8" height="1.8" rx="0.4" fill="#ff7675" />
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Creative Minimalist Route Pill in Top-Left Empty Map Section -->
+        <div id="route-badge">
+          <div class="route-badge-dot"></div>
+          <div class="route-badge-info">
+            <div class="route-badge-title">Nazimgarh Wilderness</div>
+            <div class="route-badge-route">Sylhet ➔ Lalakhal</div>
+          </div>
+          <div class="route-badge-km" id="gps-dist-badge">45 km</div>
+        </div>
+
+        <!-- Destination Tag (Lalakhal) -->
+        <div class="dest-pin-box">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span>Nazimgarh Lalakhal</span>
+        </div>
+      </div>
+
+      <!-- ================= SCENE 2: KEY VISUAL (KV) ================= -->
+      <div id="kv-scene">
+        <!-- Resort Landscape Image -->
+        <img src="kv.png" id="kv-img" alt="Nazimgarh Wilderness Resort Lalakhal" />
+
+        <!-- Atmospheric Gradient Shading -->
+        <div class="kv-overlay-top"></div>
+        <div class="kv-overlay-bottom"></div>
+
+        <!-- Top Header: Brand Badge & Rating -->
+        <div class="kv-header">
+          <div class="kv-brand-badge" id="kv-brand">NAZIMGARH RESORTS</div>
+          <div class="kv-rating" id="kv-stars">
+            <span>★★★★★</span>
+            <span>5.0</span>
+          </div>
+        </div>
+
+        <!-- Main Resort Offer Details & CTA -->
+        <div class="kv-content">
+          <h2 class="kv-title" id="kv-title">Wilderness <span>Resort</span></h2>
+          <p class="kv-sub" id="kv-sub">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#38ef7d"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            <span>Lalakhal, Sylhet • Emerald River Retreat</span>
+          </p>
+
+          <div class="kv-pills" id="kv-pills">
+            <span class="kv-pill">Infinity Pool</span>
+            <span class="kv-pill">Forest Chalets</span>
+            <span class="kv-pill">Scenic Boat Ride</span>
+          </div>
+
+          <div class="kv-actions" id="kv-actions">
+            <button class="cta-btn" id="cta-btn">
+              <span>Book Your Stay</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="replay-btn" id="replay-btn" title="Replay Animation">
+              <svg viewBox="0 0 24 24">
+                <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Load GSAP Core and MotionPathPlugin from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js"></script>
+
+    <script>
+      /**
+       * # SIZE: 300x250
+       * # TYPE: GSAP MotionPath GPS Navigation & KV Banner
+       * # AUTHOR: MD. Nahid Hasan
+       */
+      window.addEventListener("load", () => {
+        // Register GSAP MotionPathPlugin
+        gsap.registerPlugin(MotionPathPlugin);
+
+        const banner = document.getElementById("banner");
+        const mapScene = document.getElementById("map-scene");
+        const kvScene = document.getElementById("kv-scene");
+        const routeActive = document.getElementById("route-active");
+        const routeGlow = document.getElementById("route-glow");
+        const carUnit = document.getElementById("car-unit");
+        const distBadge = document.getElementById("gps-dist-badge");
+        const routeBadge = document.getElementById("route-badge");
+        const replayBtn = document.getElementById("replay-btn");
+        const ctaBtn = document.getElementById("cta-btn");
+
+        // Compute exact SVG route length for stroke-dashoffset animation
+        const totalPathLength = routeActive.getTotalLength();
+
+        let masterTl = null;
+        let beaconLoopTl = null;
+
+        // Destination beacon idle pulse loop
+        function startBeaconLoop() {
+          if (beaconLoopTl) beaconLoopTl.kill();
+          beaconLoopTl = gsap.timeline({ repeat: -1 });
+          beaconLoopTl
+            .fromTo(
+              "#beacon-ring-1",
+              { scale: 0.4, opacity: 0.9, transformOrigin: "0 0" },
+              { scale: 1.8, opacity: 0, duration: 1.4, ease: "power1.out" },
+              0
+            )
+            .fromTo(
+              "#beacon-ring-2",
+              { scale: 0.5, opacity: 0.7, transformOrigin: "0 0" },
+              { scale: 2.2, opacity: 0, duration: 1.8, ease: "power1.out", delay: 0.35 },
+              0
+            );
+        }
+
+        // Initialize & run master animation timeline
+        function playBanner() {
+          if (masterTl) masterTl.kill();
+
+          // Reset initial states
+          gsap.set(mapScene, { opacity: 1, scale: 1, filter: "none" });
+          gsap.set(kvScene, { opacity: 0, pointerEvents: "none" });
+          gsap.set("#kv-img", { scale: 1.05 });
+          gsap.set(routeBadge, { opacity: 1, y: 0 });
+
+          // Position car at exact start of path (progress 0) with origin in the middle
+          gsap.set(carUnit, {
+            motionPath: {
+              path: "#route-follow",
+              align: "#route-follow",
+              autoRotate: true,
+              alignOrigin: [0.5, 0.5],
+              end: 0,
+            },
+          });
+
+          // Reset strokes to hidden (offset by total length)
+          gsap.set([routeActive, routeGlow], {
+            strokeDasharray: totalPathLength,
+            strokeDashoffset: totalPathLength,
+          });
+
+          // Reset HUD text
+          distBadge.textContent = "45 km";
+
+          // Reset KV text elements for entrance
+          gsap.set(["#kv-brand", "#kv-stars", "#kv-title", "#kv-sub", "#kv-pills", "#kv-actions"], {
+            opacity: 0,
+            y: 14,
+          });
+
+          startBeaconLoop();
+
+          masterTl = gsap.timeline();
+
+          // Phase 1: Creative Route Badge slide-in & Start Marker pulse (0.0s - 0.6s)
+          masterTl
+            .from(routeBadge, { y: -30, opacity: 0, duration: 0.6, ease: "power2.out" })
+            .from("#origin-marker", { scale: 0, opacity: 0, duration: 0.45, ease: "back.out(2)" }, "-=0.3");
+
+          // Phase 2: Smooth, Relaxed Scenic Drive along route (0.6s - 6.2s)
+          const driveDuration = 5.6;
+
+          masterTl
+            .to(
+              routeActive,
+              {
+                strokeDashoffset: 0,
+                duration: driveDuration,
+                ease: "power1.inOut",
+                onUpdate: function () {
+                  const progress = this.progress();
+                  const remainingKm = Math.max(0, Math.round(45 * (1 - progress)));
+                  distBadge.textContent = remainingKm + " km";
+                },
+              },
+              "+=0.1"
+            )
+            .to(
+              routeGlow,
+              {
+                strokeDashoffset: 0,
+                duration: driveDuration,
+                ease: "power1.inOut",
+              },
+              "<"
+            )
+            .to(
+              carUnit,
+              {
+                motionPath: {
+                  path: "#route-follow",
+                  align: "#route-follow",
+                  autoRotate: true,
+                  alignOrigin: [0.5, 0.5],
+                },
+                duration: driveDuration,
+                ease: "power1.inOut",
+              },
+              "<"
+            );
+
+          // Phase 3: Arrival at Destination (Lalakhal) (6.3s - 7.0s)
+          masterTl
+            .addLabel("arrival")
+            .to(
+              "#dest-beacon",
+              {
+                scale: 1.35,
+                duration: 0.3,
+                yoyo: true,
+                repeat: 2,
+                ease: "power2.out",
+              },
+              "arrival"
+            )
+            .add(() => {
+              distBadge.textContent = "Arrived!";
+            }, "arrival");
+
+          // Phase 4: Smooth Cinematic Transition to Key Visual (KV) (7.0s - 8.0s)
+          masterTl
+            .to(
+              routeBadge,
+              { opacity: 0, y: -12, duration: 0.45, ease: "power2.in" },
+              "arrival+=0.6"
+            )
+            .to(
+              mapScene,
+              {
+                scale: 1.05,
+                opacity: 0,
+                duration: 0.9,
+                ease: "power2.inOut",
+              },
+              "-=0.2"
+            )
+            .to(
+              kvScene,
+              {
+                opacity: 1,
+                duration: 0.9,
+                ease: "power2.out",
+                onStart: () => {
+                  gsap.set(kvScene, { pointerEvents: "auto" });
+                },
+              },
+              "<"
+            );
+
+          // Phase 5: Key Visual Elements Staggered Entrance (7.8s - 8.8s)
+          masterTl
+            .to("#kv-img", { scale: 1, duration: 2.2, ease: "power1.out" }, "<")
+            .to(
+              ["#kv-brand", "#kv-stars"],
+              { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", stagger: 0.08 },
+              "-=0.5"
+            )
+            .to(
+              "#kv-title",
+              { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.4)" },
+              "-=0.3"
+            )
+            .to(
+              "#kv-sub",
+              { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
+              "-=0.25"
+            )
+            .to(
+              "#kv-pills",
+              { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
+              "-=0.2"
+            )
+            .to(
+              "#kv-actions",
+              { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.4)" },
+              "-=0.2"
+            );
+
+          // Phase 6: Continuous Ambient Floating Loop on KV (Pattern 2 & 6 from .agents)
+          masterTl.addLabel("kvLoop");
+          masterTl.to(
+            "#kv-img",
+            {
+              scale: 1.04,
+              duration: 6,
+              yoyo: true,
+              repeat: -1,
+              ease: "sine.inOut",
+            },
+            "kvLoop"
+          );
+        }
+
+        // Start Banner on load
+        playBanner();
+        window.bannerTl = masterTl;
+
+        // Replay Button Click
+        replayBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          playBanner();
+        });
+
+        // Banner Click Handler (Landing Page)
+        banner.addEventListener("click", () => {
+          console.log("Nazimgarh Banner clicked!");
+          window.open("https://www.nazimgarh.com/wilderness-resort", "_blank");
+        });
+      });
+    </script>
+  </body>
+</html>
