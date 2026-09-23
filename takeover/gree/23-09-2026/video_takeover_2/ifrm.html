@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="Reachable Ads" />
+  <title>GREE - Full Screen Takeover</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .takeover-canvas {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .ad-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .takeover-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: fill;
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      will-change: clip-path, opacity;
+    }
+
+    /* Left-to-Right Reveal Leading Edge Glow Bar */
+    .reveal-sweep-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100vh;
+      background: linear-gradient(
+        180deg,
+        rgba(56, 189, 248, 0) 0%,
+        rgba(56, 189, 248, 0.95) 30%,
+        rgba(255, 255, 255, 1) 50%,
+        rgba(140, 161, 22, 0.95) 70%,
+        rgba(91, 119, 10, 0) 100%
+      );
+      box-shadow: 0 0 20px 4px rgba(255, 255, 255, 0.9), 0 0 45px 12px rgba(56, 189, 248, 0.6);
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Responsive Containers */
+    .desktop-only {
+      display: block;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-only {
+        display: none !important;
+      }
+      .mobile-only {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="takeover-canvas">
+    <a href="https://electromart.store" target="_blank" rel="noopener noreferrer" class="ad-link">
+      <!-- DESKTOP TAKEOVER STAGE -->
+      <div class="video-stage desktop-only">
+        <video id="vid-desktop" class="takeover-video" muted playsinline webkit-playsinline preload="auto">
+          <source src="./desktop.mp4" type="video/mp4" />
+        </video>
+        <div id="sweep-desktop" class="reveal-sweep-line"></div>
+      </div>
+
+      <!-- MOBILE TAKEOVER STAGE -->
+      <div class="video-stage mobile-only">
+        <video id="vid-mobile" class="takeover-video" muted playsinline webkit-playsinline preload="auto">
+          <source src="./mobile.mp4" type="video/mp4" />
+        </video>
+        <div id="sweep-mobile" class="reveal-sweep-line"></div>
+      </div>
+    </a>
+  </div>
+
+  <script>
+    (function () {
+      const isMobile = () => window.innerWidth <= 768;
+      let activeVideo = null;
+      let inactiveVideo = null;
+      let sweepLine = null;
+      let hasStarted = false;
+
+      function setupTakeover() {
+        if (hasStarted) return;
+        hasStarted = true;
+
+        const mobileMode = isMobile();
+        activeVideo = document.getElementById(mobileMode ? "vid-mobile" : "vid-desktop");
+        inactiveVideo = document.getElementById(mobileMode ? "vid-desktop" : "vid-mobile");
+        sweepLine = document.getElementById(mobileMode ? "sweep-mobile" : "sweep-desktop");
+
+        if (inactiveVideo) {
+          inactiveVideo.pause();
+          inactiveVideo.removeAttribute("src");
+          inactiveVideo.load();
+        }
+
+        if (!activeVideo) return;
+
+        // Ensure no loop
+        activeVideo.loop = false;
+
+        // Start playback
+        const playPromise = activeVideo.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function (err) {
+            console.log("Autoplay unmuted notice:", err);
+          });
+        }
+
+        // Initial setup for smooth reveal
+        gsap.set(activeVideo, {
+          visibility: "visible",
+          opacity: 0,
+          clipPath: "inset(0 100% 0 0)"
+        });
+
+        // Smooth reveal timeline with glowing sweep line
+        const revealTl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+
+        revealTl
+          .to(sweepLine, {
+            opacity: 0.9,
+            duration: 0.15,
+            ease: "power1.out"
+          }, 0)
+          .to(sweepLine, {
+            left: "100%",
+            duration: 1.25,
+            ease: "power2.inOut"
+          }, 0)
+          .to(activeVideo, {
+            opacity: 1,
+            duration: 0.4,
+            ease: "power1.out"
+          }, 0)
+          .to(activeVideo, {
+            clipPath: "inset(0 0% 0 0)",
+            duration: 1.25,
+            ease: "power2.inOut"
+          }, 0)
+          .to(sweepLine, {
+            opacity: 0,
+            duration: 0.35,
+            ease: "power1.out"
+          }, 1.1)
+          .set(activeVideo, {
+            clearProps: "clipPath"
+          });
+      }
+
+      // Responsive viewport change handler
+      let lastWidth = window.innerWidth;
+      window.addEventListener("resize", function () {
+        const currentWidth = window.innerWidth;
+        if ((lastWidth <= 768 && currentWidth > 768) || (lastWidth > 768 && currentWidth <= 768)) {
+          location.reload();
+        }
+        lastWidth = currentWidth;
+      });
+
+      if (document.readyState === "complete" || document.readyState === "interactive") {
+        setupTakeover();
+      } else {
+        window.addEventListener("DOMContentLoaded", setupTakeover);
+      }
+    })();
+  </script>
+</body>
+</html>

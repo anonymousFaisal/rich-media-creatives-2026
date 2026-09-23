@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="Reachable Ads" />
+  <title>GREE for Green - Full Screen Takeover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #eef1f4;
+      font-family: 'Outfit', 'Hind Siliguri', sans-serif;
+    }
+
+    .takeover-canvas {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .ad-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==================================================
+       RESPONSIVE CONTAINERS & BACKDROPS
+       ================================================== */
+    .stage-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .desktop-only {
+      display: block;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: block !important; }
+    }
+
+    /* ==================================================
+       FULLSCREEN BACKGROUND (OBJECT FILL FIT)
+       Fills 100% of any screen dimension without stretching other assets
+       ================================================== */
+    .bg-fullscreen,
+    #d-bg,
+    #m-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: fill;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      will-change: clip-path, opacity, transform;
+    }
+
+    /* Left-to-Right Reveal Leading Edge Glow Bar */
+    .bg-sweep-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0) 0%, rgba(56, 189, 248, 0.9) 30%, rgba(255, 255, 255, 1) 50%, rgba(140, 161, 22, 0.9) 70%, rgba(91, 119, 10, 0) 100%);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.8), 0 0 45px rgba(140, 161, 22, 0.7);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Fullscreen Grand Sheen Beam (Diagonal sweep after everything revealed) */
+    .fullscreen-sheen {
+      position: fixed;
+      top: -60%;
+      left: -60%;
+      width: 240vw;
+      height: 240vh;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(255, 255, 255, 0.1) 44%,
+        rgba(255, 255, 255, 0.8) 50%,
+        rgba(255, 255, 255, 0.1) 56%,
+        rgba(255, 255, 255, 0) 62%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(26deg) translateX(-140%);
+      pointer-events: none;
+      z-index: 999999;
+      mix-blend-mode: overlay;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* ==================================================
+       PROPORTIONAL STAGES (NO STRETCHING FOR ASSETS)
+       Desktop: 1902 x 934 | Mobile: 410 x 900
+       ================================================== */
+    .stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      overflow: visible;
+      z-index: 5;
+    }
+
+    .desktop-stage {
+      aspect-ratio: 1902 / 934;
+      width: min(100vw, calc(100vh * 1902 / 934));
+      height: min(100vh, calc(100vw * 934 / 1902));
+    }
+
+    .mobile-stage {
+      aspect-ratio: 410 / 900;
+      width: min(100vw, calc(100vh * 410 / 900));
+      height: min(100vh, calc(100vw * 900 / 410));
+    }
+
+    /* ==================================================
+       LAYER LAYOUT & FOUC PREVENTION
+       ================================================== */
+    .layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      will-change: transform, opacity, clip-path, filter;
+    }
+
+    /* Z-Index Hierarchy */
+    .layer-glow { z-index: 5; }
+    .layer-ac { z-index: 10; }
+    .layer-breeze { z-index: 12; }
+    .layer-leaf-stream { z-index: 14; }
+    .layer-equal { z-index: 15; }
+    .layer-tree { z-index: 20; }
+    .layer-tusi { z-index: 25; }
+    .layer-mnemonic { z-index: 30; }
+    .layer-communication { z-index: 35; }
+    .layer-logo { z-index: 40; }
+    .layer-contact { z-index: 45; }
+
+    /* ==================================================
+       HIGH IMPACT CINEMATIC EFFECTS
+       ================================================== */
+
+    /* 1. AC Cooling Glow */
+    .cool-glow {
+      position: absolute;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.5) 0%, rgba(14, 165, 233, 0.2) 45%, rgba(255, 255, 255, 0) 75%);
+      pointer-events: none;
+      filter: blur(14px);
+      mix-blend-mode: screen;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 9;
+    }
+
+    #d-ac-glow {
+      left: 51.1%;
+      top: 57.5%;
+      width: 34%;
+      height: 22%;
+      transform: translate(-50%, -50%);
+    }
+
+    #m-ac-glow {
+      left: 30.7%;
+      top: 81.0%;
+      width: 50%;
+      height: 14%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* 2. Enhanced Dynamic SVG Breeze Waves */
+    .breeze-container {
+      position: absolute;
+      pointer-events: none;
+      z-index: 13;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #d-breeze-wrap {
+      left: 64%;
+      top: 53%;
+      width: 23%;
+      height: 14%;
+      overflow: visible;
+    }
+
+    #m-breeze-wrap {
+      left: 50%;
+      top: 70%;
+      width: 33%;
+      height: 10%;
+      overflow: visible;
+    }
+
+    .cool-wave {
+      stroke-linecap: round;
+      fill: none;
+      animation: dashFlow 2.4s linear infinite;
+    }
+
+    .wave-1 {
+      stroke: url(#breezeGrad1);
+      stroke-width: 4;
+      stroke-dasharray: 25 75;
+      animation-delay: 0s;
+    }
+
+    .wave-2 {
+      stroke: url(#breezeGrad2);
+      stroke-width: 3;
+      stroke-dasharray: 30 70;
+      animation-delay: 0.8s;
+    }
+
+    .wave-3 {
+      stroke: url(#breezeGrad3);
+      stroke-width: 3.5;
+      stroke-dasharray: 20 80;
+      animation-delay: 1.6s;
+    }
+
+    @keyframes dashFlow {
+      0% { stroke-dashoffset: 100; opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.9; }
+      100% { stroke-dashoffset: -100; opacity: 0; }
+    }
+
+    /* 3. Flying Leaves (Exact Matching Tree Olive-Sap Colors) */
+    .flying-leaf {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18));
+    }
+
+    .flying-leaf svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 4. Glowing Cooling Air Beads & Dewdrops */
+    .mist-bead {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(186,230,253,0.85) 45%, rgba(56,189,248,0.7) 70%, rgba(56,189,248,0) 100%);
+      box-shadow: 0 0 10px rgba(56,189,248,0.9);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+    }
+
+    /* 5. Equal Sign Energy Pulse Ring */
+    .equal-pulse-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+      pointer-events: none;
+      z-index: 16;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    #d-equal-pulse {
+      left: 70.9%;
+      top: 58.0%;
+      width: 70px;
+      height: 70px;
+    }
+
+    #m-equal-pulse {
+      left: 58.8%;
+      top: 80.9%;
+      width: 45px;
+      height: 45px;
+    }
+
+    /* 6. Tusi Moni Placard Stamping Impact Ripple */
+    .placard-ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 2.5px solid rgba(14, 165, 233, 0.85);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+      pointer-events: none;
+      z-index: 26;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    #d-placard-ripple {
+      left: 86.7%;
+      top: 50.8%;
+      width: 60px;
+      height: 60px;
+    }
+
+    #m-placard-ripple {
+      left: 86.8%;
+      top: 79.2%;
+      width: 45px;
+      height: 45px;
+    }
+
+    /* 7. Canopy Floating Tree Leaf Particles */
+    .canopy-particle {
+      position: absolute;
+      border-radius: 12px 0 12px 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 22;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen Grand Sheen Beam -->
+  <div class="fullscreen-sheen" id="fullscreen-sheen"></div>
+
+  <div class="takeover-canvas">
+    <a href="https://electromart.store" target="_blank" rel="noopener noreferrer" class="ad-link">
+
+      <!-- ==============================================
+           1. DESKTOP CANVAS (1902 x 934)
+           ============================================== -->
+      <div class="stage-wrapper desktop-only">
+        <!-- Full-Viewport Background with object-fit: fill -->
+        <img src="./bg_desktop.png" alt="Background" class="bg-fullscreen" id="d-bg" />
+
+        <!-- Left-to-Right Reveal Sweep Line -->
+        <div class="bg-sweep-line" id="d-sweep-line"></div>
+
+        <div class="stage desktop-stage">
+          <!-- Cool AC Air Glow Effect -->
+          <div class="cool-glow" id="d-ac-glow"></div>
+
+          <!-- Dynamic SVG Breeze Waves (Flowing from AC louvers to Tree) -->
+          <div class="breeze-container" id="d-breeze-wrap">
+            <svg viewBox="0 0 420 120" style="width:100%; height:100%; overflow:visible;">
+              <defs>
+                <linearGradient id="breezeGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+                  <stop offset="70%" stop-color="#bae6fd" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="breezeGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.85" />
+                  <stop offset="80%" stop-color="#e0f2fe" stop-opacity="0.6" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="breezeGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.9" />
+                  <stop offset="65%" stop-color="#bae6fd" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- EXACT Foliage Matched Warm Olive-Sap Tree Gradients -->
+                <linearGradient id="treeLeafGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a9ba3c" />
+                  <stop offset="100%" stop-color="#5b770a" />
+                </linearGradient>
+                <linearGradient id="treeLeafGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#8ca116" />
+                  <stop offset="100%" stop-color="#2e5b08" />
+                </linearGradient>
+                <linearGradient id="treeLeafGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#b6c93f" />
+                  <stop offset="100%" stop-color="#466007" />
+                </linearGradient>
+              </defs>
+              <path class="cool-wave wave-1" d="M 10 40 Q 110 15, 220 50 T 410 45" />
+              <path class="cool-wave wave-2" d="M 25 70 Q 130 35, 250 75 T 400 65" />
+              <path class="cool-wave wave-3" d="M 5 25 Q 95 55, 210 30 T 390 35" />
+            </svg>
+          </div>
+
+          <!-- Flying Tree-Matched Leaves Coming Out of AC Vent Towards Tree -->
+          <div class="flying-leaf" id="d-leaf-out1" style="left: 63%; top: 59%; width: 22px; height: 22px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad1)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out2" style="left: 64%; top: 61%; width: 17px; height: 17px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad2)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out3" style="left: 63.5%; top: 57%; width: 20px; height: 20px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad3)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out4" style="left: 64.5%; top: 60%; width: 15px; height: 15px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad1)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out5" style="left: 63%; top: 62%; width: 19px; height: 19px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad2)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out6" style="left: 65%; top: 58%; width: 16px; height: 16px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad3)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out7" style="left: 64%; top: 63%; width: 14px; height: 14px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad1)"/></svg>
+          </div>
+          <div class="flying-leaf" id="d-leaf-out8" style="left: 63.5%; top: 60%; width: 18px; height: 18px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="url(#treeLeafGrad2)"/></svg>
+          </div>
+
+          <!-- Abundant Mist / Cooling Air Beads Riding the Wind Stream -->
+          <div class="mist-bead" id="d-bead1" style="left: 64.5%; top: 58%; width: 9px; height: 9px;"></div>
+          <div class="mist-bead" id="d-bead2" style="left: 68%; top: 54%; width: 7px; height: 7px;"></div>
+          <div class="mist-bead" id="d-bead3" style="left: 71.5%; top: 60%; width: 9px; height: 9px;"></div>
+          <div class="mist-bead" id="d-bead4" style="left: 75%; top: 55%; width: 6px; height: 6px;"></div>
+          <div class="mist-bead" id="d-bead5" style="left: 78%; top: 59%; width: 8px; height: 8px;"></div>
+          <div class="mist-bead" id="d-bead6" style="left: 81%; top: 54%; width: 7px; height: 7px;"></div>
+          <div class="mist-bead" id="d-bead7" style="left: 66%; top: 62%; width: 5px; height: 5px;"></div>
+          <div class="mist-bead" id="d-bead8" style="left: 73%; top: 52%; width: 8px; height: 8px;"></div>
+          <div class="mist-bead" id="d-bead9" style="left: 79.5%; top: 62%; width: 6px; height: 6px;"></div>
+          <div class="mist-bead" id="d-bead10" style="left: 83%; top: 56%; width: 5px; height: 5px;"></div>
+
+          <!-- Equal Sign Pulse Ring -->
+          <div class="equal-pulse-ring" id="d-equal-pulse"></div>
+
+          <!-- Product & Creative Layers (Never Stretched) -->
+          <img src="./ac_desktop.png" alt="Gree AC" class="layer layer-ac" id="d-ac" />
+          <img src="./equal_sign_desktop.png" alt="Equal Sign" class="layer layer-equal" id="d-equal" />
+          <img src="./tree_desktop.png" alt="Gree Tree" class="layer layer-tree" id="d-tree" />
+          <img src="./tusi-moni-text_desktop.png" alt="Tusi Moni Name Tag" class="layer layer-tusi" id="d-tusi" />
+          
+          <!-- Placard Stamping Impact Ripple -->
+          <div class="placard-ripple" id="d-placard-ripple"></div>
+
+          <!-- Typography & Branding (No box wrappers!) -->
+          <img src="./mnemonic_desktop.png" alt="Gree for Green" class="layer layer-mnemonic" id="d-mnemonic" />
+          <img src="./communication_desktop.png" alt="Eco-friendly Campaign Copy" class="layer layer-communication" id="d-communication" />
+          <img src="./logo_desktop.png" alt="Electromart Logo" class="layer layer-logo" id="d-logo" />
+          <img src="./contact_desktop.png" alt="Contact Hotline and Website" class="layer layer-contact" id="d-contact" />
+
+          <!-- Abundant Tree Canopy Particles (Matched Olive Green) -->
+          <div class="canopy-particle" id="d-canopy1" style="left: 81%; top: 46%; width: 9px; height: 14px; background: linear-gradient(135deg, #a9ba3c, #5b770a);"></div>
+          <div class="canopy-particle" id="d-canopy2" style="left: 87%; top: 36%; width: 7px; height: 11px; background: linear-gradient(135deg, #8ca116, #2e5b08);"></div>
+          <div class="canopy-particle" id="d-canopy3" style="left: 76%; top: 40%; width: 8px; height: 12px; background: linear-gradient(135deg, #b6c93f, #5b770a);"></div>
+          <div class="canopy-particle" id="d-canopy4" style="left: 85%; top: 50%; width: 7px; height: 10px; background: linear-gradient(135deg, #a9ba3c, #2e5b08);"></div>
+          <div class="canopy-particle" id="d-canopy5" style="left: 79%; top: 32%; width: 9px; height: 13px; background: linear-gradient(135deg, #8ca116, #5b770a);"></div>
+          <div class="canopy-particle" id="d-canopy6" style="left: 90%; top: 42%; width: 6px; height: 9px; background: linear-gradient(135deg, #b6c93f, #2e5b08);"></div>
+          <div class="canopy-particle" id="d-canopy7" style="left: 83%; top: 30%; width: 8px; height: 12px; background: linear-gradient(135deg, #a9ba3c, #5b770a);"></div>
+          <div class="canopy-particle" id="d-canopy8" style="left: 74%; top: 48%; width: 7px; height: 11px; background: linear-gradient(135deg, #8ca116, #205000);"></div>
+          <div class="canopy-particle" id="d-canopy9" style="left: 88%; top: 48%; width: 8px; height: 12px; background: linear-gradient(135deg, #b6c93f, #5b770a);"></div>
+          <div class="canopy-particle" id="d-canopy10" style="left: 78%; top: 38%; width: 6px; height: 10px; background: linear-gradient(135deg, #a9ba3c, #2e5b08);"></div>
+        </div>
+      </div>
+
+      <!-- ==============================================
+           2. MOBILE CANVAS (410 x 900)
+           ============================================== -->
+      <div class="stage-wrapper mobile-only">
+        <!-- Full-Viewport Background with object-fit: fill -->
+        <img src="./bg_mobile.png" alt="Background" class="bg-fullscreen" id="m-bg" />
+
+        <!-- Left-to-Right Reveal Sweep Line -->
+        <div class="bg-sweep-line" id="m-sweep-line"></div>
+
+        <div class="stage mobile-stage">
+          <!-- Cool AC Air Glow Effect -->
+          <div class="cool-glow" id="m-ac-glow"></div>
+
+          <!-- Dynamic SVG Breeze Waves -->
+          <div class="breeze-container" id="m-breeze-wrap">
+            <svg viewBox="0 0 200 80" style="width:100%; height:100%; overflow:visible;">
+              <path class="cool-wave wave-1" d="M 10 30 Q 60 10, 110 35 T 190 30" style="stroke: #38bdf8; stroke-width: 3;" />
+              <path class="cool-wave wave-2" d="M 15 50 Q 70 25, 120 55 T 185 45" style="stroke: #bae6fd; stroke-width: 2.5; animation-delay: 0.7s;" />
+            </svg>
+          </div>
+
+          <!-- Flying Olive Tree-Matched Leaves on Mobile -->
+          <div class="flying-leaf" id="m-leaf-out1" style="left: 40%; top: 74%; width: 16px; height: 16px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="#8ca116"/></svg>
+          </div>
+          <div class="flying-leaf" id="m-leaf-out2" style="left: 42%; top: 76%; width: 13px; height: 13px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="#5b770a"/></svg>
+          </div>
+          <div class="flying-leaf" id="m-leaf-out3" style="left: 41%; top: 72%; width: 14px; height: 14px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="#a9ba3c"/></svg>
+          </div>
+          <div class="flying-leaf" id="m-leaf-out4" style="left: 43%; top: 75%; width: 12px; height: 12px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="#2e5b08"/></svg>
+          </div>
+          <div class="flying-leaf" id="m-leaf-out5" style="left: 41.5%; top: 73%; width: 15px; height: 15px;">
+            <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="#8ca116"/></svg>
+          </div>
+
+          <!-- Mobile Mist Beads -->
+          <div class="mist-bead" id="m-bead1" style="left: 54%; top: 73%; width: 7px; height: 7px;"></div>
+          <div class="mist-bead" id="m-bead2" style="left: 62%; top: 71%; width: 6px; height: 6px;"></div>
+          <div class="mist-bead" id="m-bead3" style="left: 58%; top: 75%; width: 5px; height: 5px;"></div>
+          <div class="mist-bead" id="m-bead4" style="left: 66%; top: 69%; width: 6px; height: 6px;"></div>
+
+          <!-- Equal Sign Pulse Ring -->
+          <div class="equal-pulse-ring" id="m-equal-pulse"></div>
+
+          <!-- Product & Creative Layers (Never Stretched) -->
+          <img src="./ac_mobile.png" alt="Gree AC" class="layer layer-ac" id="m-ac" />
+          <img src="./equal_sign_mobile.png" alt="Equal Sign" class="layer layer-equal" id="m-equal" />
+          <img src="./tree_mobile.png" alt="Gree Tree" class="layer layer-tree" id="m-tree" />
+          <img src="./tusi-moni-text_mobile.png" alt="Tusi Moni Name Tag" class="layer layer-tusi" id="m-tusi" />
+
+          <!-- Placard Stamping Impact Ripple -->
+          <div class="placard-ripple" id="m-placard-ripple"></div>
+
+          <!-- Typography & Branding (No box wrappers!) -->
+          <img src="./mnemonic_mobile.png" alt="Gree for Green" class="layer layer-mnemonic" id="m-mnemonic" />
+          <img src="./communication_mobile.png" alt="Eco-friendly Campaign Copy" class="layer layer-communication" id="m-communication" />
+          <img src="./logo_mobile.png" alt="Electromart Logo" class="layer layer-logo" id="m-logo" />
+          <img src="./contact_mobile.png" alt="Contact Hotline and Website" class="layer layer-contact" id="m-contact" />
+
+          <!-- Mobile Tree Canopy Particles -->
+          <div class="canopy-particle" id="m-canopy1" style="left: 76%; top: 70%; width: 8px; height: 12px; background: linear-gradient(135deg, #a9ba3c, #5b770a);"></div>
+          <div class="canopy-particle" id="m-canopy2" style="left: 84%; top: 64%; width: 7px; height: 10px; background: linear-gradient(135deg, #8ca116, #2e5b08);"></div>
+          <div class="canopy-particle" id="m-canopy3" style="left: 72%; top: 62%; width: 6px; height: 9px; background: linear-gradient(135deg, #b6c93f, #5b770a);"></div>
+          <div class="canopy-particle" id="m-canopy4" style="left: 86%; top: 72%; width: 6px; height: 8px; background: linear-gradient(135deg, #a9ba3c, #2e5b08);"></div>
+          <div class="canopy-particle" id="m-canopy5" style="left: 80%; top: 60%; width: 7px; height: 11px; background: linear-gradient(135deg, #8ca116, #5b770a);"></div>
+          <div class="canopy-particle" id="m-canopy6" style="left: 88%; top: 66%; width: 5px; height: 8px; background: linear-gradient(135deg, #b6c93f, #205000);"></div>
+        </div>
+      </div>
+
+    </a>
+  </div>
+
+  <!-- ==============================================
+       MASTER GSAP STORYTELLING ANIMATION ENGINE
+       ============================================== -->
+  <script>
+    let mainTimeline = null;
+    let ambientTweens = [];
+
+    function getIsMobile() {
+      return window.innerWidth <= 768;
+    }
+
+    function killActiveAnimations() {
+      if (mainTimeline) {
+        mainTimeline.kill();
+        mainTimeline = null;
+      }
+      ambientTweens.forEach(t => t.kill());
+      ambientTweens = [];
+    }
+
+    // ==============================================
+    // DESKTOP STORYTELLING ANIMATION
+    // ==============================================
+    function buildDesktopTimeline() {
+      killActiveAnimations();
+
+      const layers = [
+        "#d-bg", "#d-logo", "#d-mnemonic", "#d-communication",
+        "#d-ac", "#d-equal", "#d-tree", "#d-tusi", "#d-contact"
+      ];
+
+      // Reset layer visibilities & initial states
+      gsap.set(layers, { visibility: "visible", opacity: 0 });
+      gsap.set("#d-ac-glow", { visibility: "visible", opacity: 0 });
+      gsap.set("#d-breeze-wrap", { visibility: "visible", opacity: 0 });
+      gsap.set(".flying-leaf", { opacity: 0, scale: 0 });
+      gsap.set(".mist-bead", { opacity: 0 });
+      gsap.set(".canopy-particle", { opacity: 0 });
+      gsap.set("#d-sweep-line", { visibility: "visible", opacity: 0, left: "0%" });
+      gsap.set("#d-equal-pulse", { opacity: 0, scale: 0.3 });
+      gsap.set("#d-placard-ripple", { opacity: 0, scale: 0.2 });
+      gsap.set("#fullscreen-sheen", { visibility: "hidden", opacity: 0, x: "-140%" });
+
+      // Precise transform origins
+      gsap.set("#d-tree", { transformOrigin: "82.5% 69.6%" });       // Root base in soil mound
+      gsap.set("#d-tusi", { transformOrigin: "86.7% 50.8%" });       // Name placard center
+      gsap.set("#d-mnemonic", { transformOrigin: "18.1% 31.2%" });   // "GREE for Green" badge center
+      gsap.set("#d-ac", { transformOrigin: "51.1% 57.5%" });         // Gree AC body center
+      gsap.set("#d-equal", { transformOrigin: "70.9% 58.0%" });      // "=" sign center
+      gsap.set("#d-logo", { transformOrigin: "90.6% 5.7%" });        // Electromart logo
+      gsap.set("#d-communication", { transformOrigin: "22.7% 55.1%" });
+      gsap.set("#d-contact", { transformOrigin: "50% 95%" });
+
+      // Initial States: Clean Left-to-Right clip reveal for BG
+      gsap.set("#d-bg", { clipPath: "inset(0 100% 0 0)", opacity: 1 });
+      gsap.set("#d-communication", { clipPath: "inset(0 0 100% 0)" });
+
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      mainTimeline = tl;
+
+      // ----------------------------------------------------
+      // ACT 1: CLEAN LEFT-TO-RIGHT BG CLIP REVEAL (0.0s - 1.2s)
+      // Smoothly opens the canvas from left to right
+      // ----------------------------------------------------
+      tl.to("#d-sweep-line", {
+        opacity: 0.85,
+        duration: 0.2
+      }, 0)
+      .to("#d-sweep-line", {
+        left: "100%",
+        duration: 1.25,
+        ease: "power2.inOut"
+      }, 0)
+      .to("#d-bg", {
+        clipPath: "inset(0 0% 0 0)",
+        duration: 1.25,
+        ease: "power2.inOut"
+      }, 0)
+      .to("#d-sweep-line", {
+        opacity: 0,
+        duration: 0.35,
+        ease: "power1.out"
+      }, 1.1)
+
+      // Brand Logo & Contact gently settle into place
+      .fromTo("#d-logo",
+        { y: -25, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" },
+        0.7
+      )
+      .fromTo("#d-contact",
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: "power2.out" },
+        0.8
+      )
+
+      // ----------------------------------------------------
+      // ACT 2: HERO AC SLIDES TO POSITION (1.1s - 2.1s)
+      // AC slides gracefully into resting place, louvers activate
+      // ----------------------------------------------------
+      .fromTo("#d-ac",
+        { x: -140, scale: 0.94, opacity: 0 },
+        {
+          x: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 1.05,
+          ease: "power3.out"
+        },
+        1.15
+      )
+      // AC Louvers activate with cooling cyan glow
+      .to("#d-ac-glow", {
+        opacity: 0.95,
+        duration: 0.65,
+        ease: "power2.out"
+      }, 1.7)
+
+      // ----------------------------------------------------
+      // ACT 3: "GREE FOR GREEN" & THE CAUSE (1.8s - 2.8s)
+      // Natural glow reveal - NO boxy sheen
+      // ----------------------------------------------------
+      .fromTo("#d-mnemonic",
+        { scale: 0.55, rotation: -6, opacity: 0 },
+        {
+          scale: 1,
+          rotation: 0,
+          opacity: 1,
+          duration: 0.95,
+          ease: "back.out(1.7)"
+        },
+        1.85
+      )
+      // Radiant Green Glow Pulse on Mnemonic
+      .to("#d-mnemonic", {
+        filter: "drop-shadow(0 0 18px rgba(34, 197, 94, 0.75))",
+        duration: 0.45,
+        yoyo: true,
+        repeat: 1
+      }, 2.2)
+
+      // Bengali Communication Copy: Editorial mask reveal from below
+      .fromTo("#d-communication",
+        { y: 30, opacity: 0 },
+        {
+          clipPath: "inset(0 0 0% 0)",
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          ease: "power3.out"
+        },
+        2.2
+      )
+
+      // ----------------------------------------------------
+      // ACT 4: BREEZE & MULTIPLE GREEN LEAVES FLOW FROM AC TO TREE (2.5s - 3.8s)
+      // ----------------------------------------------------
+      .to("#d-breeze-wrap", {
+        opacity: 1,
+        duration: 0.8,
+        ease: "power2.out"
+      }, 2.5)
+
+      // Flurry of tree-matched olive/sap green leaves shooting out of AC
+      .fromTo("#d-leaf-out1",
+        { x: -60, y: 15, scale: 0.2, rotation: -40, opacity: 0 },
+        { x: 280, y: -15, scale: 1, rotation: 150, opacity: 0.95, duration: 1.15, ease: "power1.inOut" },
+        2.55
+      )
+      .fromTo("#d-leaf-out2",
+        { x: -50, y: 25, scale: 0.2, rotation: -20, opacity: 0 },
+        { x: 260, y: -5, scale: 1, rotation: 190, opacity: 0.9, duration: 1.2, ease: "power1.inOut" },
+        2.68
+      )
+      .fromTo("#d-leaf-out3",
+        { x: -70, y: 10, scale: 0.2, rotation: 30, opacity: 0 },
+        { x: 310, y: -25, scale: 1.05, rotation: 220, opacity: 0.95, duration: 1.25, ease: "power1.inOut" },
+        2.78
+      )
+      .fromTo("#d-leaf-out4",
+        { x: -40, y: 30, scale: 0.2, rotation: -50, opacity: 0 },
+        { x: 275, y: 10, scale: 0.95, rotation: 170, opacity: 0.9, duration: 1.15, ease: "power1.inOut" },
+        2.9
+      )
+      .fromTo("#d-leaf-out5",
+        { x: -55, y: 18, scale: 0.2, rotation: -10, opacity: 0 },
+        { x: 295, y: -18, scale: 1.0, rotation: 240, opacity: 0.92, duration: 1.2, ease: "power1.inOut" },
+        3.0
+      )
+      .fromTo("#d-leaf-out6",
+        { x: -45, y: 22, scale: 0.2, rotation: 45, opacity: 0 },
+        { x: 270, y: 2, scale: 0.9, rotation: 160, opacity: 0.88, duration: 1.1, ease: "power1.inOut" },
+        3.1
+      )
+      .fromTo("#d-leaf-out7",
+        { x: -65, y: 12, scale: 0.2, rotation: -35, opacity: 0 },
+        { x: 320, y: -22, scale: 0.95, rotation: 210, opacity: 0.9, duration: 1.18, ease: "power1.inOut" },
+        3.18
+      )
+      .fromTo("#d-leaf-out8",
+        { x: -48, y: 28, scale: 0.2, rotation: 15, opacity: 0 },
+        { x: 285, y: 6, scale: 1.0, rotation: 185, opacity: 0.92, duration: 1.22, ease: "power1.inOut" },
+        3.26
+      )
+
+      // Mist / Cooling Air Beads gliding along the wind current
+      .fromTo(".mist-bead",
+        { x: -30, opacity: 0, scale: 0.3 },
+        {
+          x: 75,
+          opacity: 0.95,
+          scale: 1,
+          stagger: 0.08,
+          duration: 0.95,
+          ease: "power1.out"
+        },
+        2.65
+      )
+
+      // Equal sign energized as breeze & leaves pass through
+      .fromTo("#d-equal",
+        { scale: 0, rotation: -25, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.65, ease: "back.out(2.2)" },
+        3.05
+      )
+      .to("#d-equal-pulse", {
+        scale: 2.2,
+        opacity: 0.8,
+        duration: 0.45,
+        ease: "power2.out"
+      }, 3.1)
+      .to("#d-equal-pulse", { opacity: 0, duration: 0.25 }, 3.4)
+
+      // ----------------------------------------------------
+      // ACT 5: TREE REVEAL (Smooth uniform scale from root base)
+      // ----------------------------------------------------
+      .fromTo("#d-tree",
+        {
+          scale: 0,
+          rotation: -4,
+          opacity: 0
+        },
+        {
+          scale: 1,
+          rotation: 0,
+          opacity: 1,
+          duration: 1.15,
+          ease: "back.out(1.3)"
+        },
+        3.3
+      )
+
+      // Canopy leaf and dewdrop particles scatter out into the air as canopy blooms
+      .fromTo(".canopy-particle",
+        { scale: 0, y: 25, opacity: 0, rotation: -30 },
+        {
+          scale: 1,
+          y: 0,
+          opacity: 0.92,
+          rotation: 20,
+          stagger: 0.07,
+          duration: 0.9,
+          ease: "back.out(2)"
+        },
+        3.8
+      )
+
+      // ----------------------------------------------------
+      // ACT 6: EMOTIONAL CLIMAX - NAME TAG STAMP ("টুসি মণি") (4.4s - 5.1s)
+      // ----------------------------------------------------
+      .fromTo("#d-tusi",
+        { scale: 3.4, rotation: -12, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.78, ease: "back.out(2.4)" },
+        4.35
+      )
+      // Placard Impact Shockwave Ring
+      .to("#d-placard-ripple", {
+        scale: 2.4,
+        opacity: 0.85,
+        duration: 0.45,
+        ease: "power2.out"
+      }, 4.5)
+      .to("#d-placard-ripple", { opacity: 0, duration: 0.25 }, 4.8)
+
+      // Highlight pulse on Tusi Moni
+      .to("#d-tusi", {
+        filter: "drop-shadow(0 0 14px rgba(14, 165, 233, 0.9))",
+        duration: 0.3,
+        yoyo: true,
+        repeat: 1
+      }, 4.55)
+
+      // ----------------------------------------------------
+      // ACT 7: THE GRAND FULLSCREEN SHEEN SWEEP (5.1s - 6.2s)
+      // After everything is revealed, a radiant sheen sweeps the whole screen!
+      // ----------------------------------------------------
+      .to("#fullscreen-sheen", {
+        visibility: "visible",
+        opacity: 0.85,
+        duration: 0.1
+      }, 5.1)
+      .fromTo("#fullscreen-sheen",
+        { x: "-140%" },
+        {
+          x: "140%",
+          duration: 1.25,
+          ease: "power2.inOut"
+        },
+        5.1
+      )
+      .to("#fullscreen-sheen", {
+        opacity: 0,
+        duration: 0.25,
+        onComplete: () => {
+          gsap.set("#fullscreen-sheen", { visibility: "hidden" });
+        }
+      }, 6.25)
+
+      // ----------------------------------------------------
+      // ACT 8: LIVING AMBIENT LOOPS
+      // ----------------------------------------------------
+      .addLabel("endloop", "+=0.1");
+
+      tl.call(() => {
+        startDesktopAmbientLoops();
+      }, null, "endloop");
+    }
+
+    function startDesktopAmbientLoops() {
+      // Loop 1: Tree pronounced graceful natural wind sway
+      ambientTweens.push(
+        gsap.to("#d-tree", {
+          rotation: 3.5,
+          duration: 3.0,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // Loop 2: Gree AC weightless levitation
+      ambientTweens.push(
+        gsap.to("#d-ac", {
+          y: -7,
+          duration: 2.5,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // Loop 3: AC Glow subtle rhythmic cooling pulse
+      ambientTweens.push(
+        gsap.to("#d-ac-glow", {
+          opacity: 0.45,
+          scale: 1.15,
+          duration: 2.2,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // Loop 4: "GREE for Green" gentle breathing pulse
+      ambientTweens.push(
+        gsap.to("#d-mnemonic", {
+          scale: 1.025,
+          duration: 2.6,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // Loop 5: Leaves continuously emerging and fluttering from AC to tree
+      const leafLoop = gsap.timeline({ repeat: -1, repeatDelay: 1.6 });
+      leafLoop
+        .fromTo("#d-leaf-out1",
+          { x: -50, y: 15, scale: 0.3, rotation: 0, opacity: 0 },
+          { x: 280, y: -10, scale: 1, rotation: 180, opacity: 0.85, duration: 2.2, ease: "power1.inOut" }
+        )
+        .fromTo("#d-leaf-out2",
+          { x: -40, y: 25, scale: 0.3, rotation: -20, opacity: 0 },
+          { x: 260, y: 5, scale: 0.95, rotation: 160, opacity: 0.8, duration: 2.3, ease: "power1.inOut" },
+          "-=1.8"
+        )
+        .fromTo("#d-leaf-out3",
+          { x: -60, y: 10, scale: 0.3, rotation: 30, opacity: 0 },
+          { x: 310, y: -20, scale: 1.05, rotation: 220, opacity: 0.85, duration: 2.4, ease: "power1.inOut" },
+          "-=1.9"
+        )
+        .fromTo("#d-leaf-out5",
+          { x: -45, y: 20, scale: 0.3, rotation: -10, opacity: 0 },
+          { x: 290, y: -15, scale: 1.0, rotation: 200, opacity: 0.85, duration: 2.2, ease: "power1.inOut" },
+          "-=1.7"
+        );
+      ambientTweens.push(leafLoop);
+
+      // Loop 6: Mist beads on wind current
+      ambientTweens.push(
+        gsap.to(".mist-bead", {
+          x: "+=25",
+          y: "-=5",
+          opacity: 0.75,
+          stagger: { each: 0.2, repeat: -1, yoyo: true },
+          duration: 1.6,
+          ease: "sine.inOut"
+        })
+      );
+
+      // Loop 7: Canopy leaf particles floating drift
+      ambientTweens.push(
+        gsap.to(".canopy-particle", {
+          y: -14,
+          rotation: 30,
+          stagger: 0.2,
+          duration: 2.4,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+    }
+
+
+    // ==============================================
+    // MOBILE STORYTELLING ANIMATION
+    // ==============================================
+    function buildMobileTimeline() {
+      killActiveAnimations();
+
+      const layers = [
+        "#m-bg", "#m-logo", "#m-mnemonic", "#m-communication",
+        "#m-ac", "#m-equal", "#m-tree", "#m-tusi", "#m-contact"
+      ];
+
+      gsap.set(layers, { visibility: "visible", opacity: 0 });
+      gsap.set("#m-ac-glow", { visibility: "visible", opacity: 0 });
+      gsap.set("#m-breeze-wrap", { visibility: "visible", opacity: 0 });
+      gsap.set(".flying-leaf", { opacity: 0, scale: 0 });
+      gsap.set(".mist-bead", { opacity: 0 });
+      gsap.set(".canopy-particle", { opacity: 0 });
+      gsap.set("#m-sweep-line", { visibility: "visible", opacity: 0, left: "0%" });
+      gsap.set("#m-equal-pulse", { opacity: 0, scale: 0.3 });
+      gsap.set("#m-placard-ripple", { opacity: 0, scale: 0.2 });
+      gsap.set("#fullscreen-sheen", { visibility: "hidden", opacity: 0, x: "-140%" });
+
+      // Precise transform origins
+      gsap.set("#m-tree", { transformOrigin: "75.4% 85.2%" });       // Base of tree in soil
+      gsap.set("#m-tusi", { transformOrigin: "86.8% 79.2%" });       // Name placard center
+      gsap.set("#m-mnemonic", { transformOrigin: "39.3% 35.8%" });   // "GREE for Green" badge center
+      gsap.set("#m-ac", { transformOrigin: "30.7% 81.0%" });         // AC body center
+      gsap.set("#m-equal", { transformOrigin: "58.8% 80.9%" });      // "=" sign center
+      gsap.set("#m-logo", { transformOrigin: "84.9% 27.0%" });       // Electromart logo
+      gsap.set("#m-communication", { transformOrigin: "60.0% 51.3%" });
+      gsap.set("#m-contact", { transformOrigin: "50% 91%" });
+
+      // Initial States: Left-to-Right clip reveal
+      gsap.set("#m-bg", { clipPath: "inset(0 100% 0 0)", opacity: 1 });
+      gsap.set("#m-communication", { clipPath: "inset(0 0 100% 0)" });
+
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      mainTimeline = tl;
+
+      // ACT 1: Clean Left-to-Right BG Reveal on Mobile
+      tl.to("#m-sweep-line", { opacity: 0.85, duration: 0.15 }, 0)
+      .to("#m-sweep-line", { left: "100%", duration: 1.15, ease: "power2.inOut" }, 0)
+      .to("#m-bg", { clipPath: "inset(0 0% 0 0)", duration: 1.15, ease: "power2.inOut" }, 0)
+      .to("#m-sweep-line", { opacity: 0, duration: 0.3 }, 1.0)
+
+      // Brand Logo & Contact
+      .fromTo("#m-logo",
+        { y: -20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: "power2.out" },
+        0.65
+      )
+      .fromTo("#m-contact",
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" },
+        0.75
+      )
+
+      // ACT 2: Hero AC Slides into Position
+      .fromTo("#m-ac",
+        { x: -90, y: 10, scale: 0.9, opacity: 0 },
+        {
+          x: 0,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.95,
+          ease: "power3.out"
+        },
+        1.05
+      )
+      .to("#m-ac-glow", { opacity: 0.9, duration: 0.55, ease: "power2.out" }, 1.5)
+
+      // ACT 3: Mnemonic & Bengali Text (No box!)
+      .fromTo("#m-mnemonic",
+        { scale: 0.6, rotation: -6, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.9, ease: "back.out(1.7)" },
+        1.7
+      )
+      .to("#m-mnemonic", {
+        filter: "drop-shadow(0 0 14px rgba(34, 197, 94, 0.75))",
+        duration: 0.4,
+        yoyo: true,
+        repeat: 1
+      }, 2.05)
+
+      .fromTo("#m-communication",
+        { y: 25, opacity: 0 },
+        { clipPath: "inset(0 0 0% 0)", y: 0, opacity: 1, duration: 0.85, ease: "power3.out" },
+        2.0
+      )
+
+      // ACT 4: Breeze & Flying Leaves from AC to Tree
+      .to("#m-breeze-wrap", { opacity: 1, duration: 0.7, ease: "power2.out" }, 2.4)
+      .fromTo("#m-leaf-out1",
+        { x: -30, y: 10, scale: 0.2, rotation: -30, opacity: 0 },
+        { x: 130, y: -20, scale: 1, rotation: 150, opacity: 0.95, duration: 1.1, ease: "power1.inOut" },
+        2.45
+      )
+      .fromTo("#m-leaf-out2",
+        { x: -20, y: 20, scale: 0.2, rotation: 20, opacity: 0 },
+        { x: 120, y: -5, scale: 0.95, rotation: 180, opacity: 0.9, duration: 1.15, ease: "power1.inOut" },
+        2.58
+      )
+      .fromTo("#m-leaf-out3",
+        { x: -25, y: 5, scale: 0.2, rotation: -40, opacity: 0 },
+        { x: 140, y: -15, scale: 1.05, rotation: 200, opacity: 0.95, duration: 1.1, ease: "power1.inOut" },
+        2.68
+      )
+      .fromTo("#m-leaf-out4",
+        { x: -18, y: 18, scale: 0.2, rotation: 10, opacity: 0 },
+        { x: 125, y: -8, scale: 0.9, rotation: 170, opacity: 0.9, duration: 1.1, ease: "power1.inOut" },
+        2.8
+      )
+      .fromTo("#m-leaf-out5",
+        { x: -28, y: 12, scale: 0.2, rotation: -25, opacity: 0 },
+        { x: 135, y: -18, scale: 0.95, rotation: 220, opacity: 0.92, duration: 1.15, ease: "power1.inOut" },
+        2.9
+      )
+
+      // Mist beads
+      .fromTo(".mist-bead",
+        { x: -20, opacity: 0, scale: 0.3 },
+        { x: 50, opacity: 0.9, scale: 1, stagger: 0.08, duration: 0.85, ease: "power1.out" },
+        2.55
+      )
+
+      // Equal Sign
+      .fromTo("#m-equal",
+        { scale: 0, rotation: -20, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2.2)" },
+        2.85
+      )
+      .to("#m-equal-pulse", { scale: 2.0, opacity: 0.8, duration: 0.4, ease: "power2.out" }, 2.9)
+      .to("#m-equal-pulse", { opacity: 0, duration: 0.2 }, 3.2)
+
+      // ACT 5: Tree Scaling Reveal (Smooth uniform scale from base)
+      .fromTo("#m-tree",
+        {
+          scale: 0,
+          rotation: -4,
+          opacity: 0
+        },
+        {
+          scale: 1,
+          rotation: 0,
+          opacity: 1,
+          duration: 1.1,
+          ease: "back.out(1.3)"
+        },
+        3.0
+      )
+
+      .fromTo(".canopy-particle",
+        { scale: 0, y: 20, opacity: 0, rotation: -20 },
+        { scale: 1, y: 0, opacity: 0.88, rotation: 15, stagger: 0.06, duration: 0.8, ease: "back.out(2)" },
+        3.5
+      )
+
+      // ACT 6: Name Tag Stamping Climax ("টুসি মণি")
+      .fromTo("#m-tusi",
+        { scale: 3.0, rotation: -10, opacity: 0 },
+        { scale: 1, rotation: 0, opacity: 1, duration: 0.75, ease: "back.out(2.2)" },
+        4.0
+      )
+      .to("#m-placard-ripple", { scale: 2.2, opacity: 0.85, duration: 0.4, ease: "power2.out" }, 4.15)
+      .to("#m-placard-ripple", { opacity: 0, duration: 0.2 }, 4.4)
+      .to("#m-tusi", {
+        filter: "drop-shadow(0 0 10px rgba(14, 165, 233, 0.9))",
+        duration: 0.25,
+        yoyo: true,
+        repeat: 1
+      }, 4.2)
+
+      // ACT 7: Fullscreen Sheen
+      .to("#fullscreen-sheen", {
+        visibility: "visible",
+        opacity: 0.85,
+        duration: 0.1
+      }, 4.75)
+      .fromTo("#fullscreen-sheen",
+        { x: "-140%" },
+        { x: "140%", duration: 1.15, ease: "power2.inOut" },
+        4.75
+      )
+      .to("#fullscreen-sheen", {
+        opacity: 0,
+        duration: 0.25,
+        onComplete: () => {
+          gsap.set("#fullscreen-sheen", { visibility: "hidden" });
+        }
+      }, 5.8)
+
+      // ACT 8: Ambient Loops
+      .addLabel("endloop", "+=0.1");
+
+      tl.call(() => {
+        startMobileAmbientLoops();
+      }, null, "endloop");
+    }
+
+    function startMobileAmbientLoops() {
+      // Tree pronounced sway
+      ambientTweens.push(
+        gsap.to("#m-tree", {
+          rotation: 3.0,
+          duration: 2.8,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // AC gentle float
+      ambientTweens.push(
+        gsap.to("#m-ac", {
+          y: -5,
+          duration: 2.3,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // AC Glow pulse
+      ambientTweens.push(
+        gsap.to("#m-ac-glow", {
+          opacity: 0.4,
+          scale: 1.15,
+          duration: 2.0,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // Mnemonic pulse
+      ambientTweens.push(
+        gsap.to("#m-mnemonic", {
+          scale: 1.025,
+          duration: 2.5,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+
+      // Mobile leaf flow loop
+      const mobileLeafLoop = gsap.timeline({ repeat: -1, repeatDelay: 1.8 });
+      mobileLeafLoop
+        .fromTo("#m-leaf-out1",
+          { x: -25, y: 10, scale: 0.2, rotation: 0, opacity: 0 },
+          { x: 130, y: -15, scale: 1, rotation: 160, opacity: 0.85, duration: 2.0, ease: "power1.inOut" }
+        )
+        .fromTo("#m-leaf-out2",
+          { x: -15, y: 15, scale: 0.2, rotation: -20, opacity: 0 },
+          { x: 120, y: -5, scale: 0.95, rotation: 180, opacity: 0.8, duration: 2.1, ease: "power1.inOut" },
+          "-=1.6"
+        )
+        .fromTo("#m-leaf-out3",
+          { x: -20, y: 8, scale: 0.2, rotation: 30, opacity: 0 },
+          { x: 135, y: -12, scale: 1.0, rotation: 200, opacity: 0.85, duration: 2.2, ease: "power1.inOut" },
+          "-=1.7"
+        );
+      ambientTweens.push(mobileLeafLoop);
+
+      ambientTweens.push(
+        gsap.to(".canopy-particle", {
+          y: -12,
+          rotation: 22,
+          stagger: 0.2,
+          duration: 2.2,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1
+        })
+      );
+    }
+
+    // ==============================================
+    // INITIALIZATION & RESIZE ADAPTATION
+    // ==============================================
+    let currentMode = null;
+
+    function initCreative() {
+      const isMobile = getIsMobile();
+      const newMode = isMobile ? "mobile" : "desktop";
+
+      if (newMode !== currentMode) {
+        currentMode = newMode;
+        if (isMobile) {
+          buildMobileTimeline();
+        } else {
+          buildDesktopTimeline();
+        }
+      }
+    }
+
+    let resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        initCreative();
+      }, 250);
+    });
+
+    window.addEventListener("load", function () {
+      initCreative();
+    });
+  </script>
+</body>
+</html>
