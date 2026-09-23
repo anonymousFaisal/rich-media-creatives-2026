@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Sunsilk Silky Hair Takeover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #e3006a;
+      font-family: 'Outfit', 'Hind Siliguri', sans-serif;
+    }
+    .takeover-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 1. BACKGROUND CLEAN BACKDROP */
+    .bg-clean {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: url('./bg.png') center center / cover no-repeat;
+    }
+
+    /* FINAL KV LAYER (FADES IN SMOOTHLY ONCE HAIR IS PARTED) */
+    .kv-final-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+    .desktop-kv {
+      display: block;
+      background-image: url('./kv_desktop.png');
+    }
+    .mobile-kv {
+      display: none;
+      background-image: url('./kv_mobile.png');
+    }
+    @media (max-width: 768px) {
+      .desktop-kv { display: none; }
+      .mobile-kv { display: block; }
+    }
+
+    /* TEASER COPY BEHIND HAIR */
+    .teaser-copy {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: none;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.5s ease;
+    }
+    .teaser-copy h2 {
+      font-size: clamp(24px, 4.2vw, 46px);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .teaser-copy p {
+      font-size: clamp(14px, 1.8vw, 18px);
+      font-weight: 500;
+      color: #ffe6f0;
+    }
+
+    /* 2. HAIR CANVAS */
+    #hairCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      cursor: grab;
+      touch-action: none;
+    }
+    #hairCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* 3. HEADSHOT LAYER (HANIA'S HEAD PEAKING AT BOTTOM) */
+    .headshot-wrap {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 100%;
+      max-width: 1902px;
+      max-height: 934px;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      transition: opacity 0.8s ease;
+    }
+    .headshot-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+      filter: drop-shadow(0 -10px 25px rgba(0,0,0,0.35));
+    }
+
+    /* 4. DRAG / SWIPE PROMPT HINT */
+    .prompt-hint {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.4s ease;
+    }
+    .prompt-bubble {
+      background: rgba(26, 4, 16, 0.84);
+      border: 1.5px solid rgba(255, 182, 193, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 10px 24px;
+      border-radius: 30px;
+      color: #fff;
+      font-size: clamp(14px, 1.8vw, 17px);
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .prompt-bubble .hand-icon {
+      font-size: 20px;
+      animation: swipeHand 1.6s ease-in-out infinite;
+    }
+    @keyframes swipeHand {
+      0% { transform: translateX(-18px); opacity: 0.6; }
+      50% { transform: translateX(18px); opacity: 1; }
+      100% { transform: translateX(-18px); opacity: 0.6; }
+    }
+
+    /* 5. RESET BUTTON */
+    .reset-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 20;
+      background: rgba(20, 5, 14, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .reset-btn:hover {
+      background: #e3006a;
+      border-color: #e3006a;
+    }
+    .reset-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 6. FINAL CTA BUTTON */
+    .cta-card {
+      position: absolute;
+      bottom: 50px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cta-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .sunsilk-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #ffd700, #ff0077);
+      color: #fff;
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 800;
+      padding: 14px 36px;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(255, 0, 119, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .sunsilk-cta-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 14px 40px rgba(255, 0, 119, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="takeover-stage">
+    <!-- Clean background -->
+    <div class="bg-clean"></div>
+
+    <!-- Final KV (faded in when parted) -->
+    <div class="kv-final-layer desktop-kv" id="desktopKv"></div>
+    <div class="kv-final-layer mobile-kv" id="mobileKv"></div>
+
+    <!-- Teaser Copy behind hair -->
+    <div class="teaser-copy" id="teaserCopy">
+      <h2>বেছে নাও তোমার Sunsilk</h2>
+      <p>হাত দিয়ে চুল সরিয়ে দেখ (Swipe to part the silky hair)</p>
+    </div>
+
+    <!-- Silky Hair Canvas -->
+    <canvas id="hairCanvas"></canvas>
+
+    <!-- Headshot: Hania's head resting at bottom -->
+    <div class="headshot-wrap" id="headshotWrap">
+      <img src="./headshot.png" alt="Hania Aamir" class="headshot-img" id="headshotImg" />
+    </div>
+
+    <div class="prompt-hint" id="promptHint">
+      <div class="prompt-bubble">
+        <span class="hand-icon">👉</span>
+        <span>হাত দিয়ে চুল সরিয়ে দেখ (Swipe hair aside)</span>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Reset Hair
+    </button>
+
+    <div class="cta-card" id="ctaCard">
+      <a href="https://www.daraz.com.bd/catalog/?q=sunsilk" target="_blank" class="sunsilk-cta-btn">
+        <span>এখনই কিনুন</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * SUNSILK FLOOR-RESTING VOLUMETRIC HAIR SYSTEM
+     * 
+     * - Seamless Scalp Connection: Locks originate directly under Hania's head hairline.
+     * - Full Perimeter Distribution: Covers 100% of the canvas with zero bicycle-spoke gaps.
+     * - Floor Friction Physics: Hair slides with heavy surface friction (0.75) and stops
+     *   cleanly without dangling or pendulum bounce.
+     * - Zero Idle Motion: 100% static when untouched.
+     * - No Synthetic Shine: Pure, authentic dark hair tones for ultra-low CPU lag.
+     */
+
+    const canvas = document.getElementById('hairCanvas');
+    const ctx = canvas.getContext('2d');
+    const promptHint = document.getElementById('promptHint');
+    const teaserCopy = document.getElementById('teaserCopy');
+    const ctaCard = document.getElementById('ctaCard');
+    const resetBtn = document.getElementById('resetBtn');
+    const headshotImg = document.getElementById('headshotImg');
+    const headshotWrap = document.getElementById('headshotWrap');
+    const desktopKv = document.getElementById('desktopKv');
+    const mobileKv = document.getElementById('mobileKv');
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let isMobile = false;
+
+    const config = {
+      lockCount: 96,           // Dense coverage
+      nodesPerLock: 13,        // Points per spline
+      strandsPerLock: 8,       // Micro-hairs per lock (Total hairs = 96 * 8 = 768)
+      floorFriction: 0.75,     // High floor friction
+      brushRadius: 130,        // Drag radius
+      isParted: false,
+      needsRender: true
+    };
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      isMobile = width <= 768;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+
+      if (isMobile) {
+        config.lockCount = 74;
+        config.strandsPerLock = 7;
+        config.brushRadius = 95;
+      } else {
+        config.lockCount = 98;
+        config.strandsPerLock = 8;
+        config.brushRadius = 140;
+      }
+
+      initHair();
+      config.needsRender = true;
+    }
+
+    class HairNode {
+      constructor(x, y, pinned = false) {
+        this.x = x;
+        this.y = y;
+        this.oldX = x;
+        this.oldY = y;
+        this.originX = x;
+        this.originY = y;
+        this.targetSweepX = x;
+        this.targetSweepY = y;
+        this.pinned = pinned;
+      }
+
+      update(friction) {
+        if (this.pinned) return;
+
+        // Surface friction
+        const vx = (this.x - this.oldX) * friction;
+        const vy = (this.y - this.oldY) * friction;
+        this.oldX = this.x;
+        this.oldY = this.y;
+
+        const restoreRate = config.isParted ? 0.045 : 0.005;
+        const tx = config.isParted ? this.targetSweepX : this.originX;
+        const ty = config.isParted ? this.targetSweepY : this.originY;
+
+        this.x += vx + (tx - this.x) * restoreRate;
+        this.y += vy + (ty - this.y) * restoreRate;
+      }
+    }
+
+    class HairLock {
+      constructor(index, total) {
+        this.index = index;
+        this.ratio = index / (total - 1); // 0 (far left) to 1 (far right)
+        this.nodes = [];
+        this.subStrands = [];
+        this.init();
+      }
+
+      init() {
+        this.nodes = [];
+
+        // Determine headshot rendering geometry on screen
+        const rect = headshotImg.getBoundingClientRect();
+        const hsW = rect.width;
+        const hsH = rect.height;
+        const hsX = rect.left;
+        const hsY = rect.top;
+
+        // Scalp contour in 1902x934 coordinate space:
+        // x goes from 680 to 1180, parabola peaking at x=880, y=655
+        const x_1902 = 680 + this.ratio * 500;
+        const dxNorm = (x_1902 - 880) / 250.0;
+        const y_1902 = 655 + dxNorm * dxNorm * 135;
+
+        // Exact pixel root on screen (tucked deep inside Hania's head hairline)
+        const rootX = hsX + (x_1902 / 1902.0) * hsW;
+        const rootY = hsY + (y_1902 / 934.0) * hsH + 42;
+
+        // Perimeter distribution: tips reach full left, top, and right screen boundaries with corner bleed
+        let targetX, targetY;
+        if (this.ratio < 0.28) {
+          // Left boundary (from bottom to top)
+          const subT = this.ratio / 0.28;
+          targetX = -90;
+          targetY = (1.0 - subT) * (height * 1.05);
+        } else if (this.ratio <= 0.72) {
+          // Top boundary (from left to right)
+          const subT = (this.ratio - 0.28) / 0.44;
+          targetX = -90 + subT * (width + 180);
+          targetY = -80;
+        } else {
+          // Right boundary (from top to bottom)
+          const subT = (this.ratio - 0.72) / 0.28;
+          targetX = width + 90;
+          targetY = subT * (height * 1.05);
+        }
+
+        const segCount = config.nodesPerLock;
+        for (let i = 0; i < segCount; i++) {
+          const t = i / (segCount - 1);
+          const isPinned = (i === 0);
+
+          // Gentle hair curl wave across the floor
+          const wavePhase = (this.ratio * 7.5) + t * Math.PI * 1.8;
+          const waveAmplitude = Math.sin(t * Math.PI) * 22;
+          const waveOffset = Math.sin(wavePhase) * waveAmplitude;
+
+          // Perpendicular vector for wave
+          const vx = -(targetY - rootY);
+          const vy = (targetX - rootX);
+          const vlen = Math.hypot(vx, vy) + 0.001;
+
+          const nx = rootX + (targetX - rootX) * t + (vx / vlen) * waveOffset;
+          const ny = rootY + (targetY - rootY) * t + (vy / vlen) * waveOffset;
+
+          const node = new HairNode(nx, ny, isPinned);
+
+          // Destination when parted (swept to left or right margin)
+          const sweepSide = this.ratio >= 0.5 ? 1 : -1;
+          node.targetSweepX = width / 2 + sweepSide * (width * 0.65 + Math.random() * 80);
+          node.targetSweepY = ny + (Math.random() - 0.5) * 50;
+
+          this.nodes.push(node);
+        }
+
+        // Sub-strands for fine silky texture (deep espresso & obsidian black)
+        this.subStrands = [];
+        for (let s = 0; s < config.strandsPerLock; s++) {
+          const spreadOffset = (Math.random() - 0.5) * (isMobile ? 18 : 26);
+          const r = 14 + Math.floor(Math.random() * 12);
+          const g = 10 + Math.floor(Math.random() * 10);
+          const b = 12 + Math.floor(Math.random() * 12);
+          const alpha = 0.50 + Math.random() * 0.35;
+          const strokeWidth = 1.0 + Math.random() * 0.8;
+
+          this.subStrands.push({
+            spreadOffset,
+            color: `rgba(${r}, ${g}, ${b}, ${alpha})`,
+            strokeWidth
+          });
+        }
+      }
+
+      satisfyConstraints() {
+        for (let i = 0; i < this.nodes.length - 1; i++) {
+          const n1 = this.nodes[i];
+          const n2 = this.nodes[i + 1];
+          const dx = n2.x - n1.x;
+          const dy = n2.y - n1.y;
+          const dist = Math.hypot(dx, dy);
+          const targetDist = (Math.max(width, height) * 1.1) / (config.nodesPerLock - 1);
+
+          if (dist > 0.001) {
+            const diff = (dist - targetDist) / dist;
+            if (!n1.pinned) {
+              n1.x += dx * 0.45 * diff;
+              n1.y += dy * 0.45 * diff;
+            }
+            if (!n2.pinned) {
+              n2.x -= dx * 0.45 * diff;
+              n2.y -= dy * 0.45 * diff;
+            }
+          }
+        }
+      }
+
+      interact(mx, my, vx, vy, radius) {
+        for (let i = 1; i < this.nodes.length; i++) {
+          const node = this.nodes[i];
+          const dx = node.x - mx;
+          const dy = node.y - my;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < radius && dist > 0) {
+            const norm = (radius - dist) / radius;
+            const push = norm * norm * 15;
+
+            // Push outward across floor
+            node.x += (dx / dist) * push;
+            node.y += (dy / dist) * push;
+
+            // Floor drag velocity
+            node.x += vx * norm * 0.5;
+            node.y += vy * norm * 0.4;
+
+            config.needsRender = true;
+          }
+        }
+      }
+
+      // Draw dense volumetric undercoat
+      drawBaseLock(ctx) {
+        ctx.beginPath();
+        for (let i = 0; i < this.nodes.length - 1; i++) {
+          const n1 = this.nodes[i];
+          const n2 = this.nodes[i + 1];
+          if (i === 0) ctx.moveTo(n1.x, n1.y);
+          const xc = (n1.x + n2.x) / 2;
+          const yc = (n1.y + n2.y) / 2;
+          ctx.quadraticCurveTo(n1.x, n1.y, xc, yc);
+        }
+        ctx.strokeStyle = 'rgba(15, 10, 13, 0.72)';
+        ctx.lineWidth = isMobile ? 18 : 28;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Draw fine individual strands
+      drawStrands(ctx) {
+        for (let s = 0; s < this.subStrands.length; s++) {
+          const strand = this.subStrands[s];
+          ctx.beginPath();
+
+          for (let i = 0; i < this.nodes.length - 1; i++) {
+            const n1 = this.nodes[i];
+            const n2 = this.nodes[i + 1];
+            const x1 = n1.x + strand.spreadOffset;
+            const y1 = n1.y;
+            const x2 = n2.x + strand.spreadOffset;
+            const y2 = n2.y;
+
+            if (i === 0) ctx.moveTo(x1, y1);
+            const xc = (x1 + x2) / 2;
+            const yc = (y1 + y2) / 2;
+            ctx.quadraticCurveTo(x1, y1, xc, yc);
+          }
+
+          ctx.strokeStyle = strand.color;
+          ctx.lineWidth = strand.strokeWidth;
+          ctx.stroke();
+        }
+      }
+    }
+
+    let locks = [];
+    function initHair() {
+      locks = [];
+      for (let i = 0; i < config.lockCount; i++) {
+        locks.push(new HairLock(i, config.lockCount));
+      }
+    }
+
+    // POINTER TRACKING
+    const pointer = {
+      x: -1000,
+      y: -1000,
+      oldX: -1000,
+      oldY: -1000,
+      vx: 0,
+      vy: 0,
+      isDown: false,
+      totalDragDistance: 0
+    };
+
+    function updatePointer(clientX, clientY, isDown) {
+      pointer.isDown = isDown;
+      if (pointer.oldX === -1000) {
+        pointer.oldX = clientX;
+        pointer.oldY = clientY;
+      }
+      pointer.vx = clientX - pointer.oldX;
+      pointer.vy = clientY - pointer.oldY;
+      pointer.x = clientX;
+      pointer.y = clientY;
+      pointer.oldX = clientX;
+      pointer.oldY = clientY;
+
+      if (isDown) {
+        config.needsRender = true;
+        const dist = Math.hypot(pointer.vx, pointer.vy);
+        pointer.totalDragDistance += dist;
+
+        if (pointer.totalDragDistance > 30) {
+          promptHint.style.opacity = '0';
+        }
+
+        // Part hair when user drags sufficiently
+        if (pointer.totalDragDistance > (isMobile ? 320 : 600) && !config.isParted) {
+          triggerParting();
+        }
+      }
+    }
+
+    window.addEventListener('mousedown', (e) => updatePointer(e.clientX, e.clientY, true));
+    window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY, pointer.isDown));
+    window.addEventListener('mouseup', () => {
+      pointer.isDown = false;
+      pointer.vx = 0;
+      pointer.vy = 0;
+    });
+
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      pointer.isDown = false;
+      pointer.vx = 0;
+      pointer.vy = 0;
+    });
+
+    function triggerParting() {
+      config.isParted = true;
+      config.needsRender = true;
+      teaserCopy.style.opacity = '0';
+
+      // Fade in the full KV behind
+      desktopKv.style.opacity = '1';
+      mobileKv.style.opacity = '1';
+      headshotWrap.style.opacity = '0';
+
+      // Sweep hair aside across floor
+      gsap.to(config, {
+        floorFriction: 0.85,
+        duration: 1.8,
+        ease: 'power2.out',
+        onUpdate: () => {
+          config.needsRender = true;
+        },
+        onComplete: () => {
+          ctaCard.classList.add('visible');
+        }
+      });
+    }
+
+    // Reset button
+    resetBtn.addEventListener('click', () => {
+      config.isParted = false;
+      pointer.totalDragDistance = 0;
+      config.floorFriction = 0.75;
+      promptHint.style.opacity = '1';
+      teaserCopy.style.opacity = '1';
+      desktopKv.style.opacity = '0';
+      mobileKv.style.opacity = '0';
+      headshotWrap.style.opacity = '1';
+      ctaCard.classList.remove('visible');
+      initHair();
+      config.needsRender = true;
+    });
+
+    // RENDER & PHYSICS LOOP (NO IDLE MOTION, ULTRA-LOW CPU)
+    let idleFrames = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Low-lag sleep when idle: zero CPU consumption
+      if (!pointer.isDown && Math.abs(pointer.vx) < 0.05 && Math.abs(pointer.vy) < 0.05 && !config.isParted) {
+        idleFrames++;
+        if (idleFrames > 12 && !config.needsRender) {
+          return;
+        }
+      } else {
+        idleFrames = 0;
+      }
+
+      config.needsRender = false;
+      ctx.clearRect(0, 0, width, height);
+
+      // Floor friction drag on pointer velocity
+      if (!pointer.isDown) {
+        pointer.vx *= 0.65;
+        pointer.vy *= 0.65;
+      }
+
+      // Physics update
+      for (let g = 0; g < locks.length; g++) {
+        const lock = locks[g];
+        if (pointer.x !== -1000) {
+          lock.interact(pointer.x, pointer.y, pointer.vx, pointer.vy, config.brushRadius);
+        }
+        for (let i = 0; i < lock.nodes.length; i++) {
+          lock.nodes[i].update(config.floorFriction);
+        }
+        lock.satisfyConstraints();
+      }
+
+      // Pass 1: Volumetric dark undercoat
+      for (let g = 0; g < locks.length; g++) {
+        locks[g].drawBaseLock(ctx);
+      }
+
+      // Pass 2: Fine surface strands
+      for (let g = 0; g < locks.length; g++) {
+        locks[g].drawStrands(ctx);
+      }
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', () => {
+      resize();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

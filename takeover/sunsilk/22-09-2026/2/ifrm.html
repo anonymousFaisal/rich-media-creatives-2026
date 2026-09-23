@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Sunsilk Fullscreen Takeover</title>
+    <!-- GSAP Animation Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #e8006f;
+        user-select: none;
+      }
+
+      .container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+      }
+
+      /* Fullscreen background images */
+      .bg-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        z-index: 1;
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      /* Responsive views */
+      .desktop-view {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+
+      .mobile-view {
+        display: none;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+
+      @media (max-width: 768px) {
+        .desktop-view {
+          display: none;
+        }
+        .mobile-view {
+          display: block;
+        }
+      }
+
+      /* ============================================================
+         DESKTOP STAGE (1902 x 934 base)
+         ============================================================ */
+      .desktop-stage {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(100vw, calc(100vh * (1902 / 934)));
+        height: min(100vh, calc(100vw * (934 / 1902)));
+        aspect-ratio: 1902 / 934;
+        overflow: hidden;
+        z-index: 5;
+      }
+
+      .girl-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .girl-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom left;
+        pointer-events: none;
+        will-change: transform, opacity, clip-path;
+      }
+
+      .girl-dry {
+        z-index: 6;
+      }
+
+      .girl-solution {
+        z-index: 8;
+        display: none;
+      }
+
+      /* Desktop Headline */
+      .desktop-text-wrap {
+        position: absolute;
+        top: 8.8%;
+        left: 53%;
+        width: 38.8%;
+        z-index: 25;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .text-prompt-img {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.1));
+      }
+
+      /* Desktop Interactive Bottles Row */
+      .desktop-bottles {
+        position: absolute;
+        top: 42.5%;
+        left: 58%;
+        width: 36%;
+        height: 51%;
+        z-index: 30;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 16px;
+      }
+
+      .bottle-item {
+        position: relative;
+        width: 22%;
+        max-width: 145px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        cursor: pointer;
+        transform-origin: bottom center;
+        will-change: transform, opacity;
+      }
+
+      .bottle-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom center;
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.28));
+        pointer-events: none;
+      }
+
+      /* Dynamic Swiping Bottle Actor */
+      .swiping-bottle {
+        position: absolute;
+        z-index: 45;
+        pointer-events: none;
+        display: none;
+        width: 130px;
+        height: 410px;
+        filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 25px rgba(255, 255, 255, 0.8));
+        will-change: transform, left, top, opacity;
+      }
+
+      .swiping-bottle img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      /* Glowing Diagonal Swipe Blade */
+      .swipe-blade {
+        position: absolute;
+        top: -10%;
+        width: 120px;
+        height: 120%;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.15) 30%,
+          rgba(255, 255, 255, 0.95) 50%,
+          rgba(255, 255, 255, 0.15) 70%,
+          transparent 100%
+        );
+        transform: skewX(-22deg);
+        mix-blend-mode: screen;
+        pointer-events: none;
+        z-index: 15;
+        display: none;
+        will-change: left, top, opacity;
+      }
+
+      /* ============================================================
+         MOBILE STAGE (410 x 900 base)
+         ============================================================ */
+      .mobile-stage {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(100vw, calc(100vh * (410 / 900)));
+        height: min(100vh, calc(100vw * (900 / 410)));
+        aspect-ratio: 410 / 900;
+        overflow: hidden;
+        z-index: 5;
+      }
+
+      .mobile-text-wrap {
+        position: absolute;
+        top: 11%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        z-index: 25;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .mobile-bottles {
+        position: absolute;
+        top: 25.2%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 85%;
+        height: 28%;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .mobile-bottles .bottle-item {
+        width: 23%;
+        height: 100%;
+        justify-content: center;
+        transform-origin: center center;
+      }
+
+      .mobile-bottles .bottle-img {
+        width: 100%;
+        height: 100%;
+        object-position: center;
+      }
+
+      .mobile-stage .swiping-bottle {
+        width: 75px;
+        height: 240px;
+      }
+
+      /* ============================================================
+         FINAL KEY VISUAL OVERLAY (KV)
+         ============================================================ */
+      .kv-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 50;
+        opacity: 0;
+        visibility: hidden;
+        cursor: pointer;
+        will-change: opacity, transform;
+      }
+
+      .kv-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="adContainer">
+      <!-- ============================================================
+           DESKTOP VIEW (> 768px)
+           ============================================================ -->
+      <div class="desktop-view" id="desktopView">
+        <img src="./bg_desktop.png" class="bg-img" alt="Background" />
+
+        <div class="stage desktop-stage">
+          <!-- Girl Layers -->
+          <div class="girl-layer">
+            <img src="./dry_hair_desktop.png" class="girl-img girl-dry" id="desktopDryHair" alt="Dry Hair Model" />
+            <img src="./hairfall_solution_desktop.png" class="girl-img girl-solution" id="solution-desktop-hairfall" alt="Hairfall Solution" />
+            <img src="./black_shine_solution_desktop.png" class="girl-img girl-solution" id="solution-desktop-black_shine" alt="Black Shine Solution" />
+            <img src="./silky_smooth_solution_desktop.png" class="girl-img girl-solution" id="solution-desktop-silky_smooth" alt="Silky Smooth Solution" />
+            <img src="./thick_and_long_solution_desktop.png" class="girl-img girl-solution" id="solution-desktop-thick_and_long" alt="Thick & Long Solution" />
+          </div>
+
+          <!-- Diagonal Swipe Light Blade -->
+          <div class="swipe-blade" id="desktopBlade"></div>
+
+          <!-- Dynamic Swiping Bottle Actor -->
+          <div class="swiping-bottle" id="desktopSwipingBottle">
+            <img src="" id="desktopSwipingImg" alt="Swiping Product" />
+          </div>
+
+          <!-- Headline Text Prompt -->
+          <div class="desktop-text-wrap" id="desktopTextWrap">
+            <img src="./text1_desktop.png" class="text-prompt-img" alt="ক্লিক করে বেছে নাও তোমার sunsilk" />
+          </div>
+
+          <!-- 4 Interactive Bottles -->
+          <div class="desktop-bottles" id="desktopBottles">
+            <div class="bottle-item" data-product="hairfall" id="desktop-b-hairfall">
+              <img src="./hairfall.png" class="bottle-img" alt="Hairfall Solution" />
+            </div>
+            <div class="bottle-item" data-product="black_shine" id="desktop-b-black_shine">
+              <img src="./black_shine.png" class="bottle-img" alt="Black Shine" />
+            </div>
+            <div class="bottle-item" data-product="silky_smooth" id="desktop-b-silky_smooth">
+              <img src="./silky_smooth.png" class="bottle-img" alt="Silky Smooth" />
+            </div>
+            <div class="bottle-item" data-product="thick_and_long" id="desktop-b-thick_and_long">
+              <img src="./thick_and_long.png" class="bottle-img" alt="Thick & Long" />
+            </div>
+          </div>
+
+          <!-- Final Key Visual Overlay -->
+          <div class="kv-overlay desktop-kv" id="desktopKv">
+            <img src="./kv_desktop.png" class="kv-img" alt="বেছে নাও তোমার sunsilk" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           MOBILE VIEW (<= 768px)
+           ============================================================ -->
+      <div class="mobile-view" id="mobileView">
+        <img src="./bg_mobile.png" class="bg-img" alt="Background" />
+
+        <div class="stage mobile-stage">
+          <!-- Girl Layers -->
+          <div class="girl-layer">
+            <img src="./dry_hair_mobile.png" class="girl-img girl-dry" id="mobileDryHair" alt="Dry Hair Model" />
+            <img src="./hairfall_solution_mobile.png" class="girl-img girl-solution" id="solution-mobile-hairfall" alt="Hairfall Solution" />
+            <img src="./black_shine_solution_mobile.png" class="girl-img girl-solution" id="solution-mobile-black_shine" alt="Black Shine Solution" />
+            <img src="./silky_smooth_solution_mobile.png" class="girl-img girl-solution" id="solution-mobile-silky_smooth" alt="Silky Smooth Solution" />
+            <img src="./thick_and_long_solution_mobile.png" class="girl-img girl-solution" id="solution-mobile-thick_and_long" alt="Thick & Long Solution" />
+          </div>
+
+          <!-- Diagonal Swipe Light Blade -->
+          <div class="swipe-blade" id="mobileBlade"></div>
+
+          <!-- Dynamic Swiping Bottle Actor -->
+          <div class="swiping-bottle" id="mobileSwipingBottle">
+            <img src="" id="mobileSwipingImg" alt="Swiping Product" />
+          </div>
+
+          <!-- Headline Text Prompt -->
+          <div class="mobile-text-wrap" id="mobileTextWrap">
+            <img src="./text1_mobile.png" class="text-prompt-img" alt="ক্লিক করে বেছে নাও তোমার sunsilk" />
+          </div>
+
+          <!-- 4 Interactive Bottles -->
+          <div class="mobile-bottles" id="mobileBottles">
+            <div class="bottle-item" data-product="hairfall" id="mobile-b-hairfall">
+              <img src="./hairfall.png" class="bottle-img" alt="Hairfall Solution" />
+            </div>
+            <div class="bottle-item" data-product="black_shine" id="mobile-b-black_shine">
+              <img src="./black_shine.png" class="bottle-img" alt="Black Shine" />
+            </div>
+            <div class="bottle-item" data-product="silky_smooth" id="mobile-b-silky_smooth">
+              <img src="./silky_smooth.png" class="bottle-img" alt="Silky Smooth" />
+            </div>
+            <div class="bottle-item" data-product="thick_and_long" id="mobile-b-thick_and_long">
+              <img src="./thick_and_long.png" class="bottle-img" alt="Thick & Long" />
+            </div>
+          </div>
+
+          <!-- Final Key Visual Overlay -->
+          <div class="kv-overlay mobile-kv" id="mobileKv">
+            <img src="./kv_mobile.png" class="kv-img" alt="বেছে নাও তোমার sunsilk" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         GSAP 60FPS SCRIPT LOGIC
+         ============================================================ -->
+    <script>
+      let isMobile = window.innerWidth <= 768;
+      let isSwiping = false;
+      let idleTimer = null;
+      let autoKvTimer = null;
+      let kvShown = false;
+      let currentActiveHair = null;
+
+      const productSrc = {
+        hairfall: "./hairfall.png",
+        black_shine: "./black_shine.png",
+        silky_smooth: "./silky_smooth.png",
+        thick_and_long: "./thick_and_long.png"
+      };
+
+      function initCreative() {
+        isMobile = window.innerWidth <= 768;
+        setupInitialEntrance();
+
+        // 7-second fallback: if user does not click, transition to KV automatically
+        if (autoKvTimer) clearTimeout(autoKvTimer);
+        autoKvTimer = setTimeout(() => {
+          if (!kvShown) transitionToFinalKV();
+        }, 7000);
+      }
+
+      // Beautiful entrance animation
+      function setupInitialEntrance() {
+        const activeScope = isMobile ? "#mobileView" : "#desktopView";
+        const dryHair = document.querySelector(`${activeScope} .girl-dry`);
+        const textWrap = document.querySelector(`${activeScope} .text-prompt-wrap`);
+        const bottles = document.querySelectorAll(`${activeScope} .bottle-item`);
+        const solutions = document.querySelectorAll(`${activeScope} .girl-solution`);
+        const kvOverlay = document.querySelector(`${activeScope} .kv-overlay`);
+
+        // Set active hair to dry hair
+        currentActiveHair = dryHair;
+        dryHair.style.display = "block";
+        dryHair.style.opacity = "1";
+        dryHair.style.clipPath = "none";
+
+        // Hide all solutions & KV
+        solutions.forEach(s => {
+          s.style.display = "none";
+          s.style.opacity = "0";
+          s.style.clipPath = "none";
+        });
+        gsap.set(kvOverlay, { opacity: 0, visibility: "hidden" });
+
+        // Reset bottles
+        bottles.forEach(b => {
+          b.style.display = "flex";
+          gsap.set(b, { opacity: 1, scale: 1, y: 0, force3D: true });
+        });
+
+        const tl = gsap.timeline();
+
+        tl.from(dryHair, {
+          opacity: 0,
+          scale: 1.03,
+          duration: 0.7,
+          ease: "power2.out"
+        })
+        .from(textWrap, {
+          opacity: 0,
+          y: -15,
+          duration: 0.5,
+          ease: "power2.out"
+        }, "-=0.35")
+        .from(bottles, {
+          opacity: 0,
+          y: 35,
+          scale: 0.85,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "back.out(1.5)"
+        }, "-=0.25");
+      }
+
+      // Dynamic Diagonal Swipe Transformation
+      function selectProduct(productName, clickedBottle) {
+        if (isSwiping || kvShown) return;
+        isSwiping = true;
+
+        if (autoKvTimer) clearTimeout(autoKvTimer);
+        if (idleTimer) clearTimeout(idleTimer);
+
+        const activeScope = isMobile ? "#mobileView" : "#desktopView";
+        const stage = document.querySelector(`${activeScope} .stage`);
+        const targetSolution = document.querySelector(`${activeScope} #solution-${isMobile ? 'mobile' : 'desktop'}-${productName}`);
+        const swipingBottle = document.querySelector(`${activeScope} .swiping-bottle`);
+        const swipingImg = document.querySelector(`${activeScope} .swiping-bottle img`);
+        const blade = document.querySelector(`${activeScope} .swipe-blade`);
+
+        // 1. Immediately remove selected bottle from the row (it will no longer show in the selection)
+        gsap.to(clickedBottle, {
+          scale: 0,
+          opacity: 0,
+          duration: 0.25,
+          ease: "power2.in",
+          onComplete: () => {
+            clickedBottle.style.display = "none";
+          }
+        });
+
+        // Set actor bottle image
+        swipingImg.src = productSrc[productName];
+
+        const stageRect = stage.getBoundingClientRect();
+        const bRect = clickedBottle.getBoundingClientRect();
+        const startX = bRect.left - stageRect.left;
+        const startY = bRect.top - stageRect.top;
+
+        // Position the actor bottle at the clicked bottle position
+        gsap.set(swipingBottle, {
+          left: startX,
+          top: startY,
+          scale: 1,
+          rotation: 0,
+          opacity: 1,
+          display: "block",
+          zIndex: 45,
+          force3D: true
+        });
+
+        // Prepare incoming solution image right on top of current hair
+        targetSolution.style.display = "block";
+        targetSolution.style.opacity = "1";
+        targetSolution.style.zIndex = "10";
+        // Start completely hidden by diagonal clip-path
+        targetSolution.style.clipPath = "polygon(0% 0%, -30% 0%, -70% 100%, 0% 100%)";
+
+        const swipeTl = gsap.timeline({
+          onComplete: () => {
+            // Once swipe is complete:
+            // 1. Remove clip-path so it's fully unconstrained
+            targetSolution.style.clipPath = "none";
+            targetSolution.style.zIndex = "8";
+
+            // 2. Hide previous hair completely so ONLY the selected hair is shown
+            if (currentActiveHair && currentActiveHair !== targetSolution) {
+              currentActiveHair.style.display = "none";
+              currentActiveHair.style.opacity = "0";
+              currentActiveHair.style.clipPath = "none";
+            }
+            currentActiveHair = targetSolution;
+
+            // 3. Clean up blade and swiping bottle
+            blade.style.display = "none";
+            swipingBottle.style.display = "none";
+            isSwiping = false;
+
+            // 4. Idle for 2 seconds, then smoothly transition into Final KV
+            idleTimer = setTimeout(() => {
+              if (!kvShown) transitionToFinalKV();
+            }, 2000);
+          }
+        });
+
+        if (!isMobile) {
+          // ================= DESKTOP DIAGONAL SWIPE =================
+          // Waypoint 1: Bottle flies to top-left of the girl's head
+          const cornerX = stageRect.width * 0.08;
+          const cornerY = stageRect.height * 0.08;
+          // Waypoint 2: Bottle swipes diagonally across to bottom-right
+          const endX = stageRect.width * 0.88;
+          const endY = stageRect.height * 0.88;
+
+          // 1. Zoom to top-left
+          swipeTl.to(swipingBottle, {
+            left: cornerX,
+            top: cornerY,
+            scale: 1.35,
+            rotation: -22,
+            duration: 0.35,
+            ease: "power2.out"
+          });
+
+          // 2. Dynamic diagonal swipe across screen
+          const wipeObj = { p: -20 };
+
+          swipeTl.call(() => {
+            blade.style.display = "block";
+            blade.style.opacity = "1";
+          })
+          .to(swipingBottle, {
+            left: endX,
+            top: endY,
+            scale: 1.15,
+            rotation: -38,
+            duration: 0.65,
+            ease: "power2.inOut"
+          })
+          .to(wipeObj, {
+            p: 160,
+            duration: 0.65,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              // Diagonal polygon wipe tracking across screen
+              targetSolution.style.clipPath = `polygon(0% 0%, ${wipeObj.p}% 0%, ${wipeObj.p - 40}% 100%, 0% 100%)`;
+              // Blade tracks along cutting edge
+              blade.style.left = `${(wipeObj.p - 20) * (stageRect.width / 100)}px`;
+            }
+          }, "<")
+          // 3. Bottle exits gracefully
+          .to(swipingBottle, {
+            opacity: 0,
+            scale: 0.8,
+            duration: 0.2,
+            ease: "power2.in"
+          }, "-=0.15")
+          .to(blade, {
+            opacity: 0,
+            duration: 0.15
+          }, "<");
+
+        } else {
+          // ================= MOBILE DIAGONAL SWIPE =================
+          // Waypoint 1: Bottle moves to top-left of hair area
+          const cornerX = stageRect.width * 0.05;
+          const cornerY = stageRect.height * 0.48;
+          // Waypoint 2: Bottle swipes diagonally across down to bottom-right
+          const endX = stageRect.width * 0.85;
+          const endY = stageRect.height * 0.88;
+
+          swipeTl.to(swipingBottle, {
+            left: cornerX,
+            top: cornerY,
+            scale: 1.3,
+            rotation: 18,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+
+          const wipeObj = { p: -20 };
+
+          swipeTl.call(() => {
+            blade.style.display = "block";
+            blade.style.opacity = "1";
+          })
+          .to(swipingBottle, {
+            left: endX,
+            top: endY,
+            scale: 1.05,
+            rotation: 32,
+            duration: 0.6,
+            ease: "power2.inOut"
+          })
+          .to(wipeObj, {
+            p: 160,
+            duration: 0.6,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              targetSolution.style.clipPath = `polygon(0% 0%, ${wipeObj.p}% 0%, ${wipeObj.p - 40}% 100%, 0% 100%)`;
+              blade.style.left = `${(wipeObj.p - 20) * (stageRect.width / 100)}px`;
+            }
+          }, "<")
+          .to(swipingBottle, {
+            opacity: 0,
+            scale: 0.75,
+            duration: 0.2,
+            ease: "power2.in"
+          }, "-=0.15")
+          .to(blade, {
+            opacity: 0,
+            duration: 0.15
+          }, "<");
+        }
+      }
+
+      // Smooth Final Key Visual Reveal
+      function transitionToFinalKV() {
+        if (kvShown) return;
+        kvShown = true;
+
+        if (autoKvTimer) clearTimeout(autoKvTimer);
+        if (idleTimer) clearTimeout(idleTimer);
+
+        const activeScope = isMobile ? "#mobileView" : "#desktopView";
+        const kvOverlay = document.querySelector(`${activeScope} .kv-overlay`);
+        const bottles = document.querySelector(`${activeScope} .bottles-container`);
+        const textWrap = document.querySelector(`${activeScope} .text-prompt-wrap`);
+
+        const tl = gsap.timeline();
+
+        // Fade out prompt text and remaining bottles
+        tl.to([bottles, textWrap], {
+          opacity: 0,
+          duration: 0.45,
+          ease: "power2.in"
+        })
+        // Reveal the Final KV smoothly
+        .set(kvOverlay, { visibility: "visible" })
+        .fromTo(kvOverlay,
+          { opacity: 0, scale: 1.02, force3D: true },
+          { opacity: 1, scale: 1.0, duration: 0.85, ease: "power2.inOut" },
+          "-=0.15"
+        );
+      }
+
+      // Attach hover and click events
+      function attachEvents() {
+        document.querySelectorAll(".bottle-item").forEach(bottle => {
+          bottle.addEventListener("mouseenter", function () {
+            if (isSwiping || kvShown || this.style.display === "none") return;
+            gsap.to(this, {
+              y: -12,
+              scale: 1.07,
+              duration: 0.2,
+              ease: "power1.out",
+              overwrite: "auto"
+            });
+          });
+
+          bottle.addEventListener("mouseleave", function () {
+            if (isSwiping || kvShown || this.style.display === "none") return;
+            gsap.to(this, {
+              y: 0,
+              scale: 1.0,
+              duration: 0.2,
+              ease: "power1.out",
+              overwrite: "auto"
+            });
+          });
+
+          bottle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const product = this.getAttribute("data-product");
+            selectProduct(product, this);
+          });
+        });
+
+        // Click on final KV opens target URL
+        document.querySelectorAll(".kv-overlay").forEach(kv => {
+          kv.addEventListener("click", function () {
+            window.open("https://www.sunsilkbd.com", "_blank");
+          });
+        });
+
+        // Window resize handler
+        let resizeTimer;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            const newIsMobile = window.innerWidth <= 768;
+            if (newIsMobile !== isMobile) {
+              isMobile = newIsMobile;
+              kvShown = false;
+              setupInitialEntrance();
+              if (autoKvTimer) clearTimeout(autoKvTimer);
+              autoKvTimer = setTimeout(() => {
+                if (!kvShown) transitionToFinalKV();
+              }, 7000);
+            }
+          }, 200);
+        });
+      }
+
+      window.addEventListener("load", () => {
+        attachEvents();
+        initCreative();
+      });
+    </script>
+  </body>
+</html>
