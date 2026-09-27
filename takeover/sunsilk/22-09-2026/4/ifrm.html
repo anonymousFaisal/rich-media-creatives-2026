@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Sunsilk Takeover</title>
+    <!-- GSAP Animation Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #e8006f;
+        user-select: none;
+      }
+
+      .container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+      }
+
+      /* Responsive view switching */
+      .desktop-view {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+
+      .mobile-view {
+        display: none;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+
+      @media (max-width: 768px) {
+        .desktop-view {
+          display: none !important;
+        }
+        .mobile-view {
+          display: block !important;
+        }
+      }
+
+      /* ============================================================
+         DESKTOP STAGE (Full screen with edge-to-edge fill background)
+         ============================================================ */
+      .desktop-stage {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 5;
+      }
+
+      /* Scene Slides: modular containers with bg, girl, and copy per product */
+      .scene-slides-wrap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .scene-slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        overflow: hidden;
+        pointer-events: none;
+        will-change: -webkit-mask-image, mask-image, transform;
+      }
+
+      .scene-slide.active {
+        display: block;
+        z-index: 10;
+      }
+
+      .scene-slide.revealing {
+        display: block;
+        z-index: 20;
+      }
+
+      /* Background: fill for all (just for the bg) */
+      .slide-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: fill !important;
+        object-position: center;
+        pointer-events: none;
+      }
+
+      /* Model: uniform 905x768 canvas positioned with exact percentage units */
+      .desktop-stage .slide-girl {
+        position: absolute;
+        bottom: 0%;
+        left: 2.313%;
+        width: 47.581%;
+        height: 82.227%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      .slide-copy {
+        position: absolute;
+        pointer-events: none;
+      }
+
+      /* Desktop Copy / Headline Positions */
+      .desktop-text-default {
+        top: 8.8%;
+        left: 53%;
+        width: 38.8%;
+        z-index: 25;
+      }
+
+      .desktop-text-product {
+        top: 6.5%;
+        left: 49%;
+        width: 46.5%;
+        z-index: 25;
+      }
+
+      .text-prompt-img {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+      }
+
+      /* Desktop Interactive Bottles Row */
+      .desktop-bottles {
+        position: absolute;
+        top: 43%;
+        left: 61%;
+        width: 31.4%;
+        height: 50.8%;
+        z-index: 35;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      .bottle-item {
+        position: relative;
+        width: 24%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        cursor: pointer;
+        transform-origin: bottom center;
+        will-change: transform, opacity;
+      }
+
+      /* Hover same-color glow element behind bottle */
+      .bottle-glow {
+        position: absolute;
+        top: 15%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 130%;
+        height: 80%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, var(--glow-color, rgba(255, 255, 255, 0.8)) 0%, transparent 72%);
+        filter: blur(14px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.25, 1), transform 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
+        z-index: 1;
+      }
+
+      .bottle-img {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom center;
+        filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.3));
+        pointer-events: none;
+        transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.25, 1), filter 0.28s ease;
+      }
+
+      .bottle-item:hover .bottle-glow {
+        opacity: 0.95;
+        transform: translateX(-50%) scale(1.18);
+      }
+
+      .bottle-item:hover .bottle-img {
+        transform: translateY(-14px) scale(1.07);
+        filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 16px var(--glow-color));
+      }
+
+      /* Flying Product Actor */
+      .swiping-actor {
+        position: absolute;
+        z-index: 45;
+        pointer-events: none;
+        display: none;
+        width: 145px;
+        height: 460px;
+        will-change: transform, left, top;
+        transform-origin: center center;
+      }
+
+      .swiping-actor img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      /* ============================================================
+         MOBILE STAGE (Full screen with edge-to-edge fill background)
+         ============================================================ */
+      .mobile-stage {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 5;
+      }
+
+      .mobile-stage .slide-girl {
+        position: absolute;
+        bottom: 0%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        height: 41.5%;
+        object-fit: contain;
+        object-position: bottom center;
+        pointer-events: none;
+      }
+
+      .mobile-text-default {
+        top: 10.5%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        z-index: 25;
+      }
+
+      .mobile-text-product {
+        top: 9.5%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 82%;
+        z-index: 25;
+      }
+
+      .mobile-bottles {
+        position: absolute;
+        top: 25.5%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 92%;
+        height: 28%;
+        z-index: 35;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .mobile-bottles .bottle-item {
+        width: 23.5%;
+        height: 100%;
+        justify-content: center;
+        transform-origin: center center;
+      }
+
+      .mobile-bottles .bottle-img {
+        object-position: center;
+      }
+
+      .mobile-stage .swiping-actor {
+        width: 85px;
+        height: 270px;
+      }
+
+      /* ============================================================
+         KEY VISUAL (KV) OVERLAY
+         ============================================================ */
+      .kv-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 50;
+        opacity: 0;
+        visibility: hidden;
+        cursor: pointer;
+        will-change: opacity, transform;
+      }
+
+      .kv-img {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        object-position: center;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="adContainer">
+      <!-- ============================================================
+           DESKTOP VIEW (> 768px)
+           ============================================================ -->
+      <div class="desktop-view" id="desktopView">
+        <div class="stage desktop-stage">
+          <!-- Modular Scene Slides -->
+          <div class="scene-slides-wrap" id="desktopSlidesWrap">
+            <!-- Default / Initial Slide (Pink BG + Dry Hair) -->
+            <div class="scene-slide active" id="slide-desktop-dry" data-product="dry">
+              <img src="./thick_and_long_bg_desktop.png" class="slide-bg" alt="Pink Background" />
+              <img src="./dry_hair.png" class="slide-girl" alt="Dry Hair" />
+              <div class="slide-copy desktop-text-default">
+                <img src="./text1.png" class="text-prompt-img" alt="ক্লিক করে বেছে নাও তোমার sunsilk" />
+              </div>
+            </div>
+
+            <!-- Hairfall Solution Slide -->
+            <div class="scene-slide" id="slide-desktop-hairfall" data-product="hairfall">
+              <img src="./hairfall_bg_desktop.png" class="slide-bg" alt="Hairfall Background" />
+              <img src="./hairfall_solution.png" class="slide-girl" alt="Hairfall Solution" />
+              <div class="slide-copy desktop-text-product">
+                <img src="./hairfall_text.png" class="text-prompt-img" alt="হেয়ারফল সল্যুশন" />
+              </div>
+            </div>
+
+            <!-- Black Shine Slide -->
+            <div class="scene-slide" id="slide-desktop-black_shine" data-product="black_shine">
+              <img src="./black_shine_bg_desktop.png" class="slide-bg" alt="Black Shine Background" />
+              <img src="./black_shine_solution.png" class="slide-girl" alt="Black Shine Solution" />
+              <div class="slide-copy desktop-text-product">
+                <img src="./black_shine_text.png" class="text-prompt-img" alt="ব্ল্যাক শাইন" />
+              </div>
+            </div>
+
+            <!-- Silky Smooth Slide -->
+            <div class="scene-slide" id="slide-desktop-silky_smooth" data-product="silky_smooth">
+              <img src="./silky_smooth_bg_desktop.png" class="slide-bg" alt="Silky Smooth Background" />
+              <img src="./silky_smooth_solution.png" class="slide-girl" alt="Silky Smooth Solution" />
+              <div class="slide-copy desktop-text-product">
+                <img src="./silky_smooth_text.png" class="text-prompt-img" alt="সিল্কি স্মুথ" />
+              </div>
+            </div>
+
+            <!-- Thick & Long Slide -->
+            <div class="scene-slide" id="slide-desktop-thick_and_long" data-product="thick_and_long">
+              <img src="./thick_and_long_bg_desktop.png" class="slide-bg" alt="Thick & Long Background" />
+              <img src="./thick_and_long_solution.png" class="slide-girl" alt="Thick & Long Solution" />
+              <div class="slide-copy desktop-text-product">
+                <img src="./Thick-and-long-copy.png" class="text-prompt-img" alt="থিক অ্যান্ড লং" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Flying Product Actor -->
+          <div class="swiping-actor" id="desktopActor">
+            <img src="" id="desktopActorImg" alt="Product" />
+          </div>
+
+          <!-- Interactive Bottles Row with Same-Color Glows -->
+          <div class="desktop-bottles" id="desktopBottles">
+            <div class="bottle-item" data-product="hairfall" id="desktop-b-hairfall" style="--glow-color: rgba(255, 205, 40, 0.85);">
+              <div class="bottle-glow"></div>
+              <img src="./hairfall.png" class="bottle-img" alt="Hairfall Solution" />
+            </div>
+            <div class="bottle-item" data-product="black_shine" id="desktop-b-black_shine" style="--glow-color: rgba(185, 175, 255, 0.85);">
+              <div class="bottle-glow"></div>
+              <img src="./black_shine.png" class="bottle-img" alt="Black Shine" />
+            </div>
+            <div class="bottle-item" data-product="silky_smooth" id="desktop-b-silky_smooth" style="--glow-color: rgba(255, 230, 0, 0.9);">
+              <div class="bottle-glow"></div>
+              <img src="./silky_smooth.png" class="bottle-img" alt="Silky Smooth" />
+            </div>
+            <div class="bottle-item" data-product="thick_and_long" id="desktop-b-thick_and_long" style="--glow-color: rgba(255, 50, 145, 0.85);">
+              <div class="bottle-glow"></div>
+              <img src="./thick_and_long.png" class="bottle-img" alt="Thick & Long" />
+            </div>
+          </div>
+
+          <!-- Key Visual Overlay -->
+          <div class="kv-overlay desktop-kv" id="desktopKv">
+            <img src="./kv_desktop.png" class="kv-img" alt="বেছে নাও তোমার sunsilk" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           MOBILE VIEW (<= 768px)
+           ============================================================ -->
+      <div class="mobile-view" id="mobileView">
+        <div class="stage mobile-stage">
+          <!-- Modular Scene Slides -->
+          <div class="scene-slides-wrap" id="mobileSlidesWrap">
+            <!-- Default / Initial Slide (Pink BG + Dry Hair) -->
+            <div class="scene-slide active" id="slide-mobile-dry" data-product="dry">
+              <img src="./thick_and_long_bg_mobile.png" class="slide-bg" alt="Pink Background" />
+              <img src="./dry_hair.png" class="slide-girl" alt="Dry Hair" />
+              <div class="slide-copy mobile-text-default">
+                <img src="./text1.png" class="text-prompt-img" alt="ক্লিক করে বেছে নাও তোমার sunsilk" />
+              </div>
+            </div>
+
+            <!-- Hairfall Solution Slide -->
+            <div class="scene-slide" id="slide-mobile-hairfall" data-product="hairfall">
+              <img src="./hairfall_bg_mobile.png" class="slide-bg" alt="Hairfall Background" />
+              <img src="./hairfall_solution.png" class="slide-girl" alt="Hairfall Solution" />
+              <div class="slide-copy mobile-text-product">
+                <img src="./hairfall_text.png" class="text-prompt-img" alt="হেয়ারফল সল্যুশন" />
+              </div>
+            </div>
+
+            <!-- Black Shine Slide -->
+            <div class="scene-slide" id="slide-mobile-black_shine" data-product="black_shine">
+              <img src="./black_shine_bg_mobile.png" class="slide-bg" alt="Black Shine Background" />
+              <img src="./black_shine_solution.png" class="slide-girl" alt="Black Shine Solution" />
+              <div class="slide-copy mobile-text-product">
+                <img src="./black_shine_text.png" class="text-prompt-img" alt="ব্ল্যাক শাইন" />
+              </div>
+            </div>
+
+            <!-- Silky Smooth Slide -->
+            <div class="scene-slide" id="slide-mobile-silky_smooth" data-product="silky_smooth">
+              <img src="./silky_smooth_bg_mobile.png" class="slide-bg" alt="Silky Smooth Background" />
+              <img src="./silky_smooth_solution.png" class="slide-girl" alt="Silky Smooth Solution" />
+              <div class="slide-copy mobile-text-product">
+                <img src="./silky_smooth_text.png" class="text-prompt-img" alt="সিল্কি স্মুথ" />
+              </div>
+            </div>
+
+            <!-- Thick & Long Slide -->
+            <div class="scene-slide" id="slide-mobile-thick_and_long" data-product="thick_and_long">
+              <img src="./thick_and_long_bg_mobile.png" class="slide-bg" alt="Thick & Long Background" />
+              <img src="./thick_and_long_solution.png" class="slide-girl" alt="Thick & Long Solution" />
+              <div class="slide-copy mobile-text-product">
+                <img src="./Thick-and-long-copy.png" class="text-prompt-img" alt="থিক অ্যান্ড লং" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Flying Product Actor -->
+          <div class="swiping-actor" id="mobileActor">
+            <img src="" id="mobileActorImg" alt="Product" />
+          </div>
+
+          <!-- Interactive Bottles Row with Same-Color Glows -->
+          <div class="mobile-bottles" id="mobileBottles">
+            <div class="bottle-item" data-product="hairfall" id="mobile-b-hairfall" style="--glow-color: rgba(255, 205, 40, 0.85);">
+              <div class="bottle-glow"></div>
+              <img src="./hairfall.png" class="bottle-img" alt="Hairfall Solution" />
+            </div>
+            <div class="bottle-item" data-product="black_shine" id="mobile-b-black_shine" style="--glow-color: rgba(185, 175, 255, 0.85);">
+              <div class="bottle-glow"></div>
+              <img src="./black_shine.png" class="bottle-img" alt="Black Shine" />
+            </div>
+            <div class="bottle-item" data-product="silky_smooth" id="mobile-b-silky_smooth" style="--glow-color: rgba(255, 230, 0, 0.9);">
+              <div class="bottle-glow"></div>
+              <img src="./silky_smooth.png" class="bottle-img" alt="Silky Smooth" />
+            </div>
+            <div class="bottle-item" data-product="thick_and_long" id="mobile-b-thick_and_long" style="--glow-color: rgba(255, 50, 145, 0.85);">
+              <div class="bottle-glow"></div>
+              <img src="./thick_and_long.png" class="bottle-img" alt="Thick & Long" />
+            </div>
+          </div>
+
+          <!-- Key Visual Overlay -->
+          <div class="kv-overlay mobile-kv" id="mobileKv">
+            <img src="./kv_mobile.png" class="kv-img" alt="বেছে নাও তোমার sunsilk" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         RE-ENGINEERED 60FPS ANIMATION ENGINE
+         ============================================================ -->
+    <script>
+      let isMobile = window.innerWidth <= 768;
+      let isAnimating = false;
+      let currentProduct = "dry";
+      let kvShown = false;
+      let userInteracted = false;
+      let idleTimer = null;
+      let autoTourTimer = null;
+
+      const productConfig = {
+        hairfall: {
+          src: "./hairfall.png",
+          glow: "rgba(255, 205, 40, 0.85)"
+        },
+        black_shine: {
+          src: "./black_shine.png",
+          glow: "rgba(185, 175, 255, 0.85)"
+        },
+        silky_smooth: {
+          src: "./silky_smooth.png",
+          glow: "rgba(255, 230, 0, 0.9)"
+        },
+        thick_and_long: {
+          src: "./thick_and_long.png",
+          glow: "rgba(255, 50, 145, 0.85)"
+        }
+      };
+
+      const productKeys = ["hairfall", "black_shine", "silky_smooth", "thick_and_long"];
+
+      function getScope() {
+        return isMobile ? "#mobileView" : "#desktopView";
+      }
+
+      function clearAllTimers() {
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+        if (autoTourTimer) {
+          clearTimeout(autoTourTimer);
+          autoTourTimer = null;
+        }
+      }
+
+      // Show Key Visual with premium cinematic reveal animation
+      function showKV() {
+        if (kvShown) return;
+        kvShown = true;
+        const scope = getScope();
+        const kvOverlay = document.querySelector(`${scope} .kv-overlay`);
+        const kvImg = kvOverlay.querySelector(".kv-img");
+
+        gsap.killTweensOf([kvOverlay, kvImg]);
+        kvOverlay.style.visibility = "visible";
+        kvOverlay.style.display = "block";
+
+        gsap.timeline()
+          .fromTo(
+            kvOverlay,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.6, ease: "power2.out" }
+          )
+          .fromTo(
+            kvImg,
+            { scale: 1.08, filter: "brightness(1.15)" },
+            { scale: 1.0, filter: "brightness(1)", duration: 0.8, ease: "power2.out" },
+            "-=0.6"
+          );
+      }
+
+      // Hide Key Visual smoothly so user can interact again
+      function hideKV() {
+        if (!kvShown) return;
+        const scope = getScope();
+        const kvOverlay = document.querySelector(`${scope} .kv-overlay`);
+
+        gsap.to(kvOverlay, {
+          opacity: 0,
+          duration: 0.35,
+          ease: "power2.inOut",
+          onComplete: () => {
+            kvOverlay.style.visibility = "hidden";
+            kvOverlay.style.display = "none";
+            kvShown = false;
+            startIdleTimer(3000);
+          }
+        });
+      }
+
+      // Start 3-second idle timer to show KV after interaction
+      function startIdleTimer(delay = 3000) {
+        clearAllTimers();
+        idleTimer = setTimeout(() => {
+          if (!isAnimating && !kvShown) {
+            showKV();
+          }
+        }, delay);
+      }
+
+      // Auto-tour from the start: cycles through all 4 products (1 sec interval after each finishes), then after 2 sec shows KV
+      function startAutoTour() {
+        clearAllTimers();
+        let stepIndex = 0;
+
+        function step() {
+          if (userInteracted || kvShown) return;
+
+          if (stepIndex < productKeys.length) {
+            const nextProd = productKeys[stepIndex];
+            stepIndex++;
+
+            const scope = getScope();
+            const bottleEl = document.querySelector(`${scope} .bottle-item[data-product="${nextProd}"]`);
+            if (bottleEl) {
+              selectProduct(nextProd, bottleEl, false);
+            }
+          } else {
+            // All products showed; wait 2 seconds and show KV
+            autoTourTimer = setTimeout(() => {
+              if (!userInteracted && !kvShown) {
+                showKV();
+              }
+            }, 2000);
+          }
+        }
+
+        // Wait 3 seconds after initial entrance before starting the first product
+        autoTourTimer = setTimeout(step, 3000);
+        window._autoTourNextStep = step;
+      }
+
+      // Initial Entrance Animation
+      function initEntrance() {
+        isMobile = window.innerWidth <= 768;
+        clearAllTimers();
+        isAnimating = false;
+        kvShown = false;
+        userInteracted = false;
+
+        const scope = getScope();
+        const initialSlide = document.querySelector(`${scope} #slide-${isMobile ? "mobile" : "desktop"}-dry`);
+        const bottles = document.querySelectorAll(`${scope} .bottle-item`);
+        const textImg = initialSlide.querySelector(".text-prompt-img");
+        const girlImg = initialSlide.querySelector(".slide-girl");
+        const kvOverlay = document.querySelector(`${scope} .kv-overlay`);
+
+        // Reset KV
+        if (kvOverlay) {
+          gsap.set(kvOverlay, { opacity: 0 });
+          kvOverlay.style.visibility = "hidden";
+          kvOverlay.style.display = "none";
+        }
+
+        // Set initial slide active
+        document.querySelectorAll(`${scope} .scene-slide`).forEach(slide => {
+          if (slide === initialSlide) {
+            slide.classList.add("active");
+            slide.style.display = "block";
+            slide.style.webkitMaskImage = "none";
+            slide.style.maskImage = "none";
+            slide.style.zIndex = "10";
+          } else {
+            slide.classList.remove("active", "revealing");
+            slide.style.display = "none";
+            slide.style.webkitMaskImage = "none";
+            slide.style.maskImage = "none";
+          }
+        });
+
+        // Ensure bottles are visible in their slots
+        bottles.forEach(b => {
+          b.style.visibility = "visible";
+          b.style.display = "flex";
+          gsap.set(b, { opacity: 1, scale: 1, y: 0 });
+        });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            // If user hasn't clicked yet, begin auto-tour
+            if (!userInteracted) {
+              startAutoTour();
+            }
+          }
+        });
+
+        // 1. Girl model fades in
+        tl.fromTo(
+          girlImg,
+          { opacity: 0, scale: 1.03 },
+          { opacity: 1, scale: 1, duration: 0.65, ease: "power2.out" }
+        )
+        // 2. Headline text drops in
+        .fromTo(
+          textImg,
+          { opacity: 0, y: -22 },
+          { opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.4)" },
+          "-=0.4"
+        )
+        // 3. Bottles pop up in their exact positions
+        .fromTo(
+          bottles,
+          { opacity: 0, y: 35, scale: 0.88 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            stagger: 0.06,
+            ease: "back.out(1.5)"
+          },
+          "-=0.3"
+        );
+      }
+
+      // Synchronized Diagonal Wipe & Bottle Flight Reveal
+      function selectProduct(productName, clickedBottle, isManualClick = true) {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        if (isManualClick) {
+          userInteracted = true;
+          clearAllTimers();
+        }
+
+        const scope = getScope();
+        const prefix = isMobile ? "mobile" : "desktop";
+        const stage = document.querySelector(`${scope} .stage`);
+        const actor = document.querySelector(`${scope} .swiping-actor`);
+        const actorImg = actor.querySelector("img");
+        const targetSlide = document.querySelector(`${scope} #slide-${prefix}-${productName}`);
+        const currentSlide = document.querySelector(`${scope} .scene-slide.active`);
+
+        if (!targetSlide) {
+          isAnimating = false;
+          return;
+        }
+
+        const config = productConfig[productName];
+        actorImg.src = config.src;
+
+        const stageRect = stage.getBoundingClientRect();
+        const stageW = stageRect.width;
+        const stageH = stageRect.height;
+
+        // Visual Start Coordinates: Bottom-Left corner
+        const actorW = isMobile ? 85 : 145;
+        const actorH = isMobile ? 270 : 460;
+
+        // Diagonal vector from bottom-left to top-right
+        const startX = -actorW * 0.4;
+        const startY = stageH - actorH * 0.7;
+
+        // Exit at top-right corner
+        const endX = stageW + actorW * 0.3;
+        const endY = -actorH * 0.7;
+
+        // Diagonal angle for CSS mask-image linear gradient
+        const gradAngle = isMobile ? "24.5deg" : "63.85deg";
+        // Rotate 90 degrees to the left (counter-clockwise) so the bottle lies along the cutting wavefront,
+        // swiping across the screen like a wiper instead of pointing head-first along the flight path
+        const flyRotation = isMobile ? (28 - 90) : (58 - 90); // Desktop: -32deg, Mobile: -65.5deg
+
+        // 1. Scale clicked bottle down in place - KEEP ITS SLOT EMPTY (do NOT use display:none!)
+        gsap.to(clickedBottle, {
+          scale: 0.3,
+          opacity: 0,
+          duration: 0.22,
+          ease: "power2.in",
+          onComplete: () => {
+            clickedBottle.style.visibility = "hidden"; // slot is fully preserved, neighbors do NOT move!
+          }
+        });
+
+        // 2. Prepare incoming slide: placed on top (z-index: 20) with mask at 0%
+        targetSlide.classList.add("revealing");
+        targetSlide.style.display = "block";
+        targetSlide.style.zIndex = "20";
+        targetSlide.style.webkitMaskImage = `linear-gradient(${gradAngle}, #000 0%, #000 -12%, transparent 0%, transparent 100%)`;
+        targetSlide.style.maskImage = `linear-gradient(${gradAngle}, #000 0%, #000 -12%, transparent 0%, transparent 100%)`;
+
+        // 3. Prepare actor at bottom-left start position with colored drop-shadow glow
+        gsap.set(actor, {
+          left: startX,
+          top: startY,
+          rotation: flyRotation,
+          scale: 1,
+          opacity: 1,
+          display: "block",
+          filter: `drop-shadow(0 20px 35px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 24px ${config.glow})`
+        });
+
+        const choreoTl = gsap.timeline();
+        const progressObj = { p: 0 };
+
+        // Step 1: Bottle flies smoothly and majestically diagonally from bottom-left to top-right
+        // while the feathered gradient mask softly reveals the new slide in exact synchronization!
+        // Duration: 1.55s (slower, more luxurious feel)
+        choreoTl.to(progressObj, {
+          p: 112,
+          duration: 1.55,
+          ease: "power1.inOut",
+          onUpdate: () => {
+            const p = progressObj.p;
+
+            // Actor bottle tracks along the diagonal path from start to end
+            const currentX = startX + (endX - startX) * (p / 100);
+            const currentY = startY + (endY - startY) * (p / 100);
+
+            actor.style.left = `${currentX}px`;
+            actor.style.top = `${currentY}px`;
+
+            // Soft feathered gradient mask tracks synchronously right behind/with the swiping bottle
+            // Spanning an organic 12% feathered transition band for a soft, silky reveal
+            const softStart = Math.max(0, p - 6);
+            const softEnd = p + 6;
+            const maskCSS = `linear-gradient(${gradAngle}, #000 0%, #000 ${softStart}%, transparent ${softEnd}%, transparent 100%)`;
+            targetSlide.style.webkitMaskImage = maskCSS;
+            targetSlide.style.maskImage = maskCSS;
+          }
+        });
+
+        // Step 2: Once the bottle exits off-screen at the top-right
+        choreoTl.call(() => {
+          // Reveal complete: remove mask without any redraw twitch
+          targetSlide.style.webkitMaskImage = "none";
+          targetSlide.style.maskImage = "none";
+          targetSlide.style.zIndex = "10";
+          targetSlide.classList.remove("revealing");
+          targetSlide.classList.add("active");
+
+          // Hide previous slide immediately (no lingering)
+          if (currentSlide && currentSlide !== targetSlide) {
+            currentSlide.classList.remove("active");
+            currentSlide.style.display = "none";
+            currentSlide.style.webkitMaskImage = "none";
+            currentSlide.style.maskImage = "none";
+          }
+
+          actor.style.display = "none";
+          currentProduct = productName;
+
+          // Step 3: Bottle pops back into its exact empty slot with an energetic scale-up pop!
+          clickedBottle.style.visibility = "visible";
+          gsap.fromTo(
+            clickedBottle,
+            { scale: 0, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.52,
+              ease: "back.out(2.2)",
+              onComplete: () => {
+                isAnimating = false;
+
+                if (!userInteracted) {
+                  // In auto-tour mode: wait 1 second interval before next product
+                  autoTourTimer = setTimeout(() => {
+                    if (window._autoTourNextStep) {
+                      window._autoTourNextStep();
+                    }
+                  }, 1000);
+                } else {
+                  // After user click: if no click interaction for 3 sec, KV is shown
+                  startIdleTimer(3000);
+                }
+              }
+            }
+          );
+        });
+      }
+
+      // Event Listeners (Continuous, infinite interactions)
+      function attachEvents() {
+        document.querySelectorAll(".bottle-item").forEach(bottle => {
+          bottle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (isAnimating) return;
+            const product = this.getAttribute("data-product");
+            selectProduct(product, this, true);
+          });
+        });
+
+        // Key visual click: opens Sunsilk URL or dismisses KV back to creative
+        document.querySelectorAll(".kv-overlay").forEach(kv => {
+          kv.addEventListener("click", (e) => {
+            e.stopPropagation();
+            window.open("https://www.sunsilkbd.com", "_blank");
+          });
+        });
+
+        // Window resize handler
+        let resizeTimer;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            const newIsMobile = window.innerWidth <= 768;
+            if (newIsMobile !== isMobile) {
+              isMobile = newIsMobile;
+              initEntrance();
+            }
+          }, 150);
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        attachEvents();
+        initEntrance();
+      });
+    </script>
+  </body>
+</html>
