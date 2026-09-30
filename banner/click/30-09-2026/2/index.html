@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Click BLDC Ceiling Fan - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        /* ============================================================
+           EASY PERSPECTIVE & POSITION CONTROLS (TWEAK HERE):
+           - --fan-tilt: 3D perspective tilt facing user. Default: -58deg
+           - --fan-scale: Overall scale of the fan assembly. Default: 0.76
+           - --fan-size: Width and height of the square fan canvas. Default: 250px
+           - --fan-center-y: Vertical center where rotor attaches to stand. Default: 91px
+           - --fan-origin: Pivot/focal point of the square image. Default: 50% 50%
+           - --fan-perspective: 3D depth perspective. Default: 500px
+           ============================================================ */
+        --fan-tilt: -58deg;
+        --fan-scale: 0.76;
+        --fan-size: 250px;
+        --fan-center-y: 91px;
+        --fan-origin: 50% 50%;
+        --fan-perspective: 500px;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #f7f9fa;
+      }
+
+      /* Common layer assets */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+      }
+
+      /* Background Room */
+      #bg-room {
+        z-index: 1;
+        object-fit: cover;
+      }
+
+      /* --- Realistic 3D Ceiling Fan Assembly --- */
+      #fan-assembly {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 3;
+        transform-origin: 150px 30px;
+        transform: scale(var(--fan-scale));
+        pointer-events: none;
+      }
+
+      /* Stand sits BEHIND the fan rotor so the rotor can cover it slightly */
+      #fan-stand {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* 3D Perspective Stage sits IN FRONT of the stand */
+      #fan-stage {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        perspective: var(--fan-perspective);
+        perspective-origin: 50% 30%;
+        z-index: 4;
+      }
+
+      .fan-rotor {
+        position: absolute;
+        width: var(--fan-size);
+        height: var(--fan-size);
+        left: 50%;
+        top: var(--fan-center-y);
+        margin-left: calc(var(--fan-size) / -2);
+        margin-top: calc(var(--fan-size) / -2);
+        transform-origin: var(--fan-origin);
+        will-change: transform;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        pointer-events: none;
+      }
+
+      #fan-rotor {
+        transform: rotateX(var(--fan-tilt)) rotateZ(35deg);
+        z-index: 2;
+      }
+
+      /* Ceiling Ambient Shadow under Fan */
+      #ceiling-shadow {
+        position: absolute;
+        top: 60px;
+        left: 80px;
+        width: 140px;
+        height: 40px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 70%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* IR Signal Beam Effect */
+      #signal-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 6;
+        pointer-events: none;
+      }
+
+      .signal-wave {
+        position: absolute;
+        border: 2px solid rgba(0, 163, 224, 0.85);
+        border-radius: 50%;
+        opacity: 0;
+        box-shadow: 0 0 10px rgba(0, 163, 224, 0.6);
+        pointer-events: none;
+      }
+
+      /* Hand & Remote Section */
+      #hand-container {
+        position: absolute;
+        left: 28px;
+        bottom: 0px;
+        width: 65px;
+        height: 90px;
+        z-index: 10;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      #hand-img {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 61px;
+        height: 85px;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+      }
+
+      /* Remote Button Pulsing Ring */
+      #remote-pulse {
+        position: absolute;
+        left: 36px;
+        top: 17px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(255, 69, 0, 0.45);
+        box-shadow: 0 0 10px #ff3b30;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      /* Interactive Prompt Tooltip */
+      #click-prompt {
+        position: absolute;
+        left: 92px;
+        bottom: 45px;
+        background: rgba(0, 77, 153, 0.92);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 14px;
+        letter-spacing: 0.2px;
+        box-shadow: 0 4px 12px rgba(0, 40, 100, 0.35);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        z-index: 12;
+        pointer-events: none;
+        visibility: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      #click-prompt::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        bottom: 10px;
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-right: 7px solid rgba(0, 77, 153, 0.92);
+      }
+
+      .tap-icon {
+        display: inline-block;
+        font-size: 13px;
+        animation: fingerTap 1.2s infinite ease-in-out;
+      }
+
+      @keyframes fingerTap {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-2px) scale(1.15); }
+      }
+
+      /* Final Key Visual Container */
+      #kv-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 20;
+        visibility: hidden;
+        overflow: hidden;
+        clip-path: circle(0% at 50% 30%);
+      }
+
+      #kv-img {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+        object-fit: cover;
+      }
+
+      /* Radiant Bloom Ring on KV Reveal */
+      #reveal-glow {
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 200, 255, 0.8) 0%, rgba(0, 140, 255, 0.4) 40%, rgba(0, 140, 255, 0) 70%);
+        box-shadow: 0 0 50px rgba(0, 180, 255, 0.8);
+        pointer-events: none;
+        z-index: 21;
+        opacity: 0;
+      }
+
+      /* Shimmer Overlay on KV */
+      #shimmer {
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 80%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.5) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: skewX(-25deg);
+        z-index: 22;
+        pointer-events: none;
+      }
+
+      /* Replay Button */
+      #replay-btn {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.35);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        z-index: 30;
+        opacity: 0;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      #replay-btn:hover {
+        background: rgba(0, 0, 0, 0.7);
+        transform: rotate(180deg);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Background Room -->
+      <img src="bg.png" id="bg-room" class="asset" alt="Room Ceiling" />
+
+      <!-- Ceiling Ambient Shadow -->
+      <div id="ceiling-shadow"></div>
+
+      <!-- Realistic 3D Ceiling Fan Assembly -->
+      <div id="fan-assembly">
+        <!-- Stand hangs from ceiling BEHIND rotor -->
+        <img src="fan_stand.png" id="fan-stand" alt="Fan Stand" />
+
+        <!-- 3D Perspective Rotor in FRONT of stand, tilted facing user -->
+        <div id="fan-stage">
+          <img src="fan_base.png" id="fan-rotor" class="fan-rotor" alt="Fan Rotor" />
+        </div>
+      </div>
+
+      <!-- IR Signal Waves Container -->
+      <div id="signal-container">
+        <div class="signal-wave" id="wave1"></div>
+        <div class="signal-wave" id="wave2"></div>
+        <div class="signal-wave" id="wave3"></div>
+      </div>
+
+      <!-- Hand holding remote -->
+      <div id="hand-container">
+        <img src="hand.png" id="hand-img" alt="Hand with Remote" />
+        <div id="remote-pulse"></div>
+      </div>
+
+      <!-- Interactive Prompt (Removed permanently once user clicks) -->
+      <div id="click-prompt">
+        <span>চালু করতে ক্লিক করুন</span>
+        <span class="tap-icon">👆</span>
+      </div>
+
+      <!-- Final Key Visual Container -->
+      <div id="kv-container">
+        <img src="kv.png" id="kv-img" alt="Click BLDC Ceiling Fan" />
+        <div id="reveal-glow"></div>
+        <div id="shimmer"></div>
+      </div>
+
+      <!-- Replay Button -->
+      <div id="replay-btn" title="Replay">↻</div>
+    </div>
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      var clickTag = "https://othoba.com/click-power-saver-ceiling-fan-56268262?srsltid=AfmBOopEPNCfQRY_A6lO0tHLvBdsJVgYdKlRfuFS43X-XqdExc8bP1Ao";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const handContainer = document.getElementById("hand-container");
+        const handImg = document.getElementById("hand-img");
+        const clickPrompt = document.getElementById("click-prompt");
+        const remotePulse = document.getElementById("remote-pulse");
+        const fanRotor = document.getElementById("fan-rotor");
+        const kvContainer = document.getElementById("kv-container");
+        const kvImg = document.getElementById("kv-img");
+        const shimmer = document.getElementById("shimmer");
+        const replayBtn = document.getElementById("replay-btn");
+
+        // Read tilt directly from CSS custom property so changing CSS updates JS automatically
+        const getCssTilt = () => {
+          const val = getComputedStyle(document.documentElement).getPropertyValue("--fan-tilt").trim();
+          return parseFloat(val) || -58;
+        };
+
+        // State variables
+        let state = "INITIAL"; // "INITIAL", "RUNNING", "KV"
+        let timer = null;
+        let pulseTween = null;
+        let promptTween = null;
+
+        // 3D Fan Physics State (Delta-time driven for buttery smooth 60/120fps rotation)
+        const fanState = {
+          tilt: getCssTilt(),
+          angle: 35,          // starting resting angle
+          speed: 0,           // degrees per second
+          targetSpeed: 1080   // full cruising speed (3 revolutions per second = 180 RPM)
+        };
+
+        // Frame-rate independent render loop
+        function renderFan(time, deltaTime) {
+          if (fanState.speed > 0) {
+            const dt = Math.min(deltaTime / 1000, 0.05); // seconds elapsed
+            fanState.angle = (fanState.angle + fanState.speed * dt) % 360;
+            fanRotor.style.transform = `rotateX(${fanState.tilt}deg) rotateZ(${fanState.angle}deg)`;
+          }
+        }
+
+        // Hook GSAP Ticker for hardware-synced smooth rendering
+        gsap.ticker.add(renderFan);
+
+        // Initialize Banner Scene
+        initScene();
+
+        function initScene() {
+          state = "INITIAL";
+          clearTimeout(timer);
+          if (pulseTween) pulseTween.kill();
+          if (promptTween) promptTween.kill();
+
+          // Refresh tilt from CSS
+          fanState.tilt = getCssTilt();
+
+          // Reset Fan state to resting
+          gsap.killTweensOf(fanState);
+          fanState.speed = 0;
+          fanState.angle = 35;
+          fanRotor.style.transform = `rotateX(${fanState.tilt}deg) rotateZ(35deg)`;
+
+          // Reset DOM properties
+          gsap.set(replayBtn, { opacity: 0, pointerEvents: "none" });
+          gsap.set(kvContainer, {
+            visibility: "hidden",
+            clipPath: "circle(0% at 50% 30%)"
+          });
+          gsap.set(kvImg, { scale: 1.08 });
+          gsap.set(shimmer, { left: "-150%" });
+
+          // Reset Click Prompt display and reveal with GSAP to avoid FOUC
+          clickPrompt.style.display = "flex";
+          gsap.set(handContainer, { visibility: "visible", y: 100, opacity: 0 });
+          gsap.set(clickPrompt, { visibility: "visible", opacity: 0, scale: 0.8, y: 0 });
+
+          // Entrance timeline
+          const tl = gsap.timeline();
+
+          // Hand enters smoothly with natural bounce
+          tl.to(handContainer, {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: "back.out(1.4)",
+            delay: 0.3
+          });
+
+          // Show click prompt
+          tl.to(
+            clickPrompt,
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.45,
+              ease: "back.out(1.7)"
+            },
+            "-=0.2"
+          );
+
+          // Pulse effect on remote button
+          tl.add(() => {
+            pulseTween = gsap.to(remotePulse, {
+              opacity: 0.85,
+              scale: 1.8,
+              duration: 0.7,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+
+            promptTween = gsap.to(clickPrompt, {
+              y: -4,
+              duration: 0.9,
+              repeat: -1,
+              yoyo: true,
+              ease: "power1.inOut"
+            });
+          });
+        }
+
+        // Trigger Fan Start
+        function startFan() {
+          if (state !== "INITIAL") return;
+          state = "RUNNING";
+
+          if (pulseTween) pulseTween.kill();
+          if (promptTween) promptTween.kill();
+
+          // Hand click feedback
+          gsap.to(handImg, {
+            scale: 0.92,
+            y: 3,
+            duration: 0.12,
+            yoyo: true,
+            repeat: 1,
+            ease: "power2.inOut"
+          });
+
+          // Permanently fade out and remove click prompt & pulse
+          gsap.to(remotePulse, {
+            opacity: 0,
+            scale: 0.5,
+            duration: 0.2,
+            ease: "power2.in"
+          });
+
+          gsap.to(clickPrompt, {
+            opacity: 0,
+            y: 10,
+            scale: 0.8,
+            duration: 0.25,
+            ease: "power2.in",
+            onComplete: () => {
+              clickPrompt.style.display = "none";
+            }
+          });
+
+          // Fire Remote IR Wave pulses from remote tip (x: 55, y: 175) to ceiling fan (x: 150, y: 75)
+          const waves = ["#wave1", "#wave2", "#wave3"];
+          waves.forEach((w, i) => {
+            gsap.fromTo(
+              w,
+              {
+                width: 10,
+                height: 10,
+                left: 55,
+                top: 175,
+                opacity: 0.9,
+                scale: 1
+              },
+              {
+                width: 110,
+                height: 70,
+                left: 95,
+                top: 60,
+                opacity: 0,
+                scale: 2.2,
+                duration: 0.65,
+                delay: i * 0.12,
+                ease: "power2.out"
+              }
+            );
+          });
+
+          // Smooth Motor Acceleration (realistic torque curve)
+          setTimeout(() => {
+            gsap.to(fanState, {
+              speed: fanState.targetSpeed,
+              duration: 2.0,
+              ease: "power1.in"
+            });
+
+            // Hand retracts smoothly downward
+            gsap.to(handContainer, {
+              y: 40,
+              opacity: 0.6,
+              duration: 1.2,
+              ease: "power2.out"
+            });
+          }, 300);
+
+          // After 4.8 seconds of smooth spinning, trigger the cinematic KV reveal!
+          timer = setTimeout(() => {
+            revealKV();
+          }, 4800);
+        }
+
+        // Reveal Final Key Visual (Enhanced Cinematic Transition)
+        function revealKV() {
+          if (state === "KV") return;
+          state = "KV";
+          clearTimeout(timer);
+
+          // Fade out hand
+          gsap.to(handContainer, {
+            opacity: 0,
+            y: 60,
+            duration: 0.4,
+            ease: "power2.in"
+          });
+
+          // Prepare KV
+          gsap.set(kvContainer, { visibility: "visible" });
+
+          const kvTl = gsap.timeline();
+
+          // Stage 1: Radiant Energy Bloom at the fan hub
+          const glow = document.getElementById("reveal-glow");
+          kvTl.fromTo(
+            glow,
+            { opacity: 0, scale: 0.1 },
+            { opacity: 0.95, scale: 1.6, duration: 0.45, ease: "power2.out" }
+          );
+
+          // Stage 2: Smooth Circular Mask Expansion originating at the fan hub
+          kvTl.to(
+            kvContainer,
+            {
+              clipPath: "circle(150% at 50% 30%)",
+              duration: 1.2,
+              ease: "power2.inOut"
+            },
+            "-=0.25"
+          );
+
+          // Stage 3: Parallax Depth Settle on the KV image
+          kvTl.fromTo(
+            kvImg,
+            { scale: 1.08 },
+            { scale: 1.0, duration: 1.35, ease: "power2.out" },
+            "-=1.2"
+          );
+
+          // Softly fade out bloom ring as the image settles
+          kvTl.to(glow, { opacity: 0, duration: 0.5 }, "-=0.6");
+
+          // Stage 4: High-end Light Sheen / Shimmer sweep
+          kvTl.to(
+            shimmer,
+            {
+              left: "150%",
+              duration: 1.0,
+              ease: "power1.inOut"
+            },
+            "-=0.4"
+          );
+
+          // Reveal replay button
+          kvTl.to(
+            replayBtn,
+            {
+              opacity: 0.85,
+              pointerEvents: "auto",
+              duration: 0.4
+            },
+            "-=0.2"
+          );
+        }
+
+        // Banner Click Handler
+        banner.addEventListener("click", (e) => {
+          // If replay button clicked
+          if (e.target.closest("#replay-btn")) {
+            e.stopPropagation();
+            initScene();
+            return;
+          }
+
+          if (state === "INITIAL") {
+            startFan();
+          } else if (state === "RUNNING") {
+            // Immediate transition to KV if clicked during running
+            revealKV();
+          } else if (state === "KV") {
+            // Destination URL
+            window.open(clickTag, "_blank");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

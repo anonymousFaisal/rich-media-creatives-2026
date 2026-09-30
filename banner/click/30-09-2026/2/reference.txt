@@ -1,0 +1,1004 @@
+var clickTag =
+  'https://othoba.com/click-power-saver-ceiling-fan-56268262?srsltid=AfmBOopEPNCfQRY_A6lO0tHLvBdsJVgYdKlRfuFS43X-XqdExc8bP1Ao';
+
+/* ------------------------------------------------------------------
+   Airflow, leaves & notepad pages (ported from airFlow.html).
+
+   The canvas covers the FULL viewport (same footprint as the red/green glow
+   border) so leaves, papers and wind trails can fly past the 1440x900 /
+   1080x1600 ad box into the surrounding empty screen.
+
+   The effect is authored on a 1920-wide virtual stage. We scale that stage
+   so 1920 virtual px == the visible ad-box width (not the screen width),
+   keeping leaf/paper size matched to the fan. Extra screen around the box
+   becomes extra virtual space the streams can travel into.
+   The wind source sits just beneath the fan hub (getOrigin returns fractions
+   of the canvas). Streams travel DOWN from that source, then spread OUT
+   toward the camera.
+   ------------------------------------------------------------------ */
+function createAirflow(canvas, getOrigin) {
+  if (!canvas) {
+    return { start: function () {}, stop: function () {} };
+  }
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) {
+    return { start: function () {}, stop: function () {} };
+  }
+
+  // -------------------------- EDIT HERE --------------------------
+  const CONFIG = {
+    originX: 0.53, // fallback source (fractions of the box) if the fan can't be measured
+    originY: 0.34,
+    speed: 1.25,
+    leafCount: 5,
+    paperCount: 2,
+    windTrailCount: 24,
+    windOpacity: 0.85,
+    cameraFocalLength: 900,
+    cameraFar: 4200,
+    cameraNear: 38,
+    seed: 83419,
+  };
+  // ---------------------------------------------------------------
+
+  const REF_W = 1920;
+  const REF_H = 1080;
+  const TAU = Math.PI * 2;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const smooth = (a, b, n) => {
+    const t = clamp((n - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  // Virtual stage (W is always 1920; H follows the box aspect ratio).
+  let W = REF_W;
+  let H = REF_H;
+  let S = 1; // box px per virtual px
+  let dpr = 1;
+  let originX = W * CONFIG.originX;
+  let originY = H * CONFIG.originY;
+  let laneStretch = 1; // stretches the lanes so they reach the bottom of taller boxes
+
+  let rngState = CONFIG.seed;
+  function random() {
+    rngState |= 0;
+    rngState = (rngState + 0x6d2b79f5) | 0;
+    let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const range = (a, b) => a + random() * (b - a);
+  function offscreen(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  // High-resolution notepad texture: blue rules, a red margin, punched holes,
+  // torn spiral edge, and a lightly folded corner. No text or branding.
+  function makePaper(variant) {
+    const p = offscreen(256, 336);
+    const g = p.getContext('2d');
+    g.save();
+    g.beginPath();
+    g.moveTo(10, 7);
+    g.lineTo(244, 7);
+    g.lineTo(249, 315);
+    g.lineTo(237, 328);
+    g.lineTo(8, 328);
+    g.closePath();
+    g.clip();
+    const grad = g.createLinearGradient(0, 0, 256, 336);
+    grad.addColorStop(0, variant ? '#fffdf5' : '#ffffff');
+    grad.addColorStop(0.65, variant ? '#f8f5e9' : '#f6fafb');
+    grad.addColorStop(1, '#dce6e8');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 336);
+    g.strokeStyle = 'rgba(96,155,188,.38)';
+    g.lineWidth = 1.25;
+    for (let y = 62; y < 315; y += 23) {
+      g.beginPath();
+      g.moveTo(12, y);
+      g.lineTo(247, y);
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(212,128,133,.55)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(46, 7);
+    g.lineTo(46, 329);
+    g.stroke();
+    // Small real transparent holes along the binding edge.
+    g.globalCompositeOperation = 'destination-out';
+    for (let y = 28; y < 328; y += 26) {
+      g.beginPath();
+      g.ellipse(20, y, 4.2, 5, 0, 0, TAU);
+      g.fill();
+      g.fillRect(8, y - 1.1, 8, 2.2);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = 'rgba(130,151,160,.20)';
+    g.beginPath();
+    g.moveTo(228, 309);
+    g.lineTo(249, 314);
+    g.lineTo(236, 328);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#fcfdfb';
+    g.beginPath();
+    g.moveTo(230, 310);
+    g.lineTo(247, 315);
+    g.lineTo(236, 324);
+    g.closePath();
+    g.fill();
+    g.restore();
+    g.strokeStyle = 'rgba(99,130,142,.42)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(10, 7);
+    g.lineTo(244, 7);
+    g.lineTo(249, 315);
+    g.lineTo(237, 328);
+    g.lineTo(8, 328);
+    g.closePath();
+    g.stroke();
+    return p;
+  }
+  const paperTextures = [makePaper(0), makePaper(1)];
+
+  // Procedural leaves with two-tone surfaces, fine veins, and a short stem.
+  function makeLeaf(index) {
+    const p = offscreen(160, 90);
+    const g = p.getContext('2d');
+    const palettes = [
+      ['#b7d757', '#5d982d', '#34713d'],
+      ['#a4cb52', '#41834b', '#205846'],
+      ['#d4df72', '#83b244', '#497735'],
+      ['#95bd51', '#4d8939', '#2b613c'],
+    ];
+    const colors = palettes[index % palettes.length];
+    g.save();
+    g.beginPath();
+    g.moveTo(17, 49);
+    g.bezierCurveTo(50, 1, 105, 7, 151, 31);
+    g.bezierCurveTo(119, 39, 99, 88, 48, 71);
+    g.quadraticCurveTo(24, 64, 17, 49);
+    g.closePath();
+    const grad = g.createLinearGradient(30, 10, 100, 82);
+    grad.addColorStop(0, colors[0]);
+    grad.addColorStop(0.47, colors[1]);
+    grad.addColorStop(1, colors[2]);
+    g.fillStyle = grad;
+    g.fill();
+    g.strokeStyle = 'rgba(39,87,47,.48)';
+    g.lineWidth = 1.2;
+    g.stroke();
+    g.clip();
+    g.beginPath();
+    g.moveTo(17, 49);
+    g.quadraticCurveTo(86, 44, 151, 31);
+    g.lineTo(113, 12);
+    g.lineTo(53, 11);
+    g.closePath();
+    g.fillStyle = 'rgba(228,241,149,.17)';
+    g.fill();
+    g.strokeStyle = 'rgba(224,239,162,.48)';
+    g.lineWidth = 1.3;
+    for (let i = 0; i < 6; i++) {
+      const x = 34 + i * 16;
+      const y = 49 - i * 2.2;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + 8, y - 13, x + 14, y - 24 + i);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(x + 3, y);
+      g.quadraticCurveTo(x + 14, y + 7, x + 19, y + 19 - i);
+      g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = '#80954b';
+    g.lineWidth = 2.7;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(5, 55);
+    g.quadraticCurveTo(52, 44, 138, 34);
+    g.stroke();
+    g.strokeStyle = 'rgba(225,236,163,.68)';
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.moveTo(19, 49);
+    g.quadraticCurveTo(72, 44, 138, 34);
+    g.stroke();
+    return p;
+  }
+  const leafTextures = [0, 1, 2, 3].map(makeLeaf);
+
+  // All lanes share ONE source underneath the fan. Their initial tangent
+  // points downward; farther from the fan they sweep to the sides and front.
+  const LANES = [
+    { dx: -1300, dy: 140, bend: -120 },
+    { dx: -1250, dy: 410, bend: -105 },
+    { dx: -1040, dy: 820, bend: -95 },
+    { dx: -720, dy: 900, bend: -70 },
+    { dx: -470, dy: 980, bend: -35 },
+    { dx: -160, dy: 1070, bend: -10 },
+    { dx: 240, dy: 1070, bend: 20 },
+    { dx: 540, dy: 990, bend: 45 },
+    { dx: 850, dy: 850, bend: 85 },
+    { dx: 1110, dy: 570, bend: 105 },
+    { dx: 1210, dy: 350, bend: 125 },
+    { dx: 1270, dy: 120, bend: 140 },
+  ];
+
+  let time = 0;
+  let frameId = 0;
+  let lastTime = 0;
+  let enabled = false;
+  const pieces = [];
+  const trails = [];
+
+  function pathPoint(laneIndex, t, offset = 0) {
+    const lane = LANES[laneIndex % LANES.length];
+    const dy = lane.dy * laneStretch;
+    const pulse = Math.sin(time * 0.6 + laneIndex * 0.47) * 14;
+    const p1x = originX + lane.bend + offset * 0.25;
+    const p1y = originY + 200;
+    const p2x = originX + lane.dx * 0.47 + pulse + offset;
+    const p2y = originY + Math.max(330, dy * 0.7);
+    const p3x = originX + lane.dx + offset;
+    const p3y = originY + dy;
+    const u = 1 - t;
+    return {
+      x:
+        u * u * u * originX +
+        3 * u * u * t * p1x +
+        3 * u * t * t * p2x +
+        t * t * t * p3x,
+      y:
+        u * u * u * originY +
+        3 * u * u * t * p1y +
+        3 * u * t * t * p2y +
+        t * t * t * p3y,
+    };
+  }
+
+  function resetPiece(p, first, cleanStart) {
+    const paper = p.type === 'paper';
+    p.duration = paper ? range(3.4, 4.0) : range(3.0, 3.6);
+    // Interleave the two papers with the leaves instead of releasing a bunch.
+    const entryOrder = [0, 2, 3, 5, 6, 1, 4];
+    p.delay =
+      first && cleanStart ? entryOrder[p.index % 7] * 0.12 : range(0.2, 0.5);
+    p.age =
+      first && !cleanStart
+        ? p.delay + p.duration * ((p.index * 0.147 + 0.1) % 1)
+        : 0;
+    // These are positions beside the LENS in world space, not screen edges.
+    // Perspective produces the rapid growth and acceleration toward viewers.
+    const targets = paper
+      ? [
+          { x: -205, y: 12 },
+          { x: 215, y: 40 },
+          { x: -210, y: 65 },
+          { x: 205, y: -15 },
+        ]
+      : [
+          { x: -108, y: -30 },
+          { x: 96, y: 78 },
+          { x: -42, y: 110 },
+          { x: 112, y: -40 },
+          { x: -110, y: 75 },
+        ];
+    const target =
+      targets[
+        ((paper ? p.index - CONFIG.leafCount : p.index) + p.cycle) %
+          targets.length
+      ];
+    p.aimX = target.x + range(-8, 8);
+    p.aimY = target.y + range(-8, 8);
+    p.offset = range(-28, 28);
+    p.phase = range(0, TAU);
+    p.roll = range(-Math.PI, Math.PI);
+    p.spin = range(-0.75, 0.75);
+    p.flutter = paper ? range(2.4, 3.2) : range(3, 4.6);
+    p.w = paper ? range(176, 204) : range(68, 85);
+    p.h = p.w * (paper ? 1.3125 : 0.5625);
+    p.texture = paper ? paperTextures[p.index % 2] : leafTextures[p.index % 4];
+  }
+
+  function initialize(cleanStart) {
+    rngState = CONFIG.seed;
+    time = 0;
+    pieces.length = 0;
+    trails.length = 0;
+    for (let i = 0; i < CONFIG.leafCount + CONFIG.paperCount; i++) {
+      const p = {
+        type: i < CONFIG.leafCount ? 'leaf' : 'paper',
+        index: i,
+        cycle: 0,
+      };
+      resetPiece(p, true, cleanStart);
+      pieces.push(p);
+    }
+    for (let i = 0; i < CONFIG.windTrailCount; i++) {
+      trails.push({
+        lane: i % LANES.length,
+        phase: (i * 0.618033989) % 1.24,
+        duration: range(1.2, 1.75),
+        length: range(0.21, 0.35),
+        offset: range(-20, 20),
+        opacity: range(0.5, 0.8),
+        width: range(1.3, 2.2),
+      });
+    }
+  }
+
+  function strokePath(lane, from, to, offset) {
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const p = pathPoint(lane, from + ((to - from) * i) / 28, offset);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+  }
+
+  function drawWind() {
+    // A few faint continuous filaments establish the fan as the source.
+    // They never paint a background, cone fill, or solid curtain over the ad.
+    for (let i = 0; i < LANES.length; i += 2) {
+      const start = pathPoint(i, 0.02);
+      const end = pathPoint(i, 0.94);
+      const gradient = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
+      gradient.addColorStop(0, 'rgba(72,175,220,0)');
+      gradient.addColorStop(0.12, 'rgba(89,185,225,0.14)');
+      gradient.addColorStop(0.5, 'rgba(105,195,232,0.08)');
+      gradient.addColorStop(1, 'rgba(115,197,228,0)');
+      ctx.globalAlpha = CONFIG.windOpacity;
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 1.2;
+      ctx.lineCap = 'round';
+      strokePath(i, 0.02, 0.94, 0);
+      ctx.stroke();
+    }
+
+    for (const p of trails) {
+      const head = (time / p.duration + p.phase) % 1.28;
+      const from = Math.max(0.012, head - p.length);
+      const to = Math.min(1, head);
+      if (to <= from) continue;
+      const start = pathPoint(p.lane, from, p.offset);
+      const end = pathPoint(p.lane, to, p.offset);
+      const fade = smooth(0, 0.13, head) * (1 - smooth(1.02, 1.28, head));
+      const alpha = p.opacity * fade * CONFIG.windOpacity;
+      const gradient = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
+      gradient.addColorStop(0, 'rgba(100,194,234,0)');
+      gradient.addColorStop(0.22, 'rgba(109,200,236,0.3)');
+      gradient.addColorStop(0.76, 'rgba(100,193,234,0.65)');
+      gradient.addColorStop(1, 'rgba(143,215,244,0)');
+      strokePath(p.lane, from, to, p.offset);
+      ctx.globalAlpha = alpha * 0.2;
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 20 + to * 12;
+      ctx.stroke();
+      ctx.globalAlpha = alpha * 0.7;
+      ctx.lineWidth = p.width * 3.6;
+      ctx.stroke();
+
+      const core = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
+      core.addColorStop(0, 'rgba(255,255,255,0)');
+      core.addColorStop(0.3, 'rgba(247,254,255,0.7)');
+      core.addColorStop(0.8, 'rgba(255,255,255,0.95)');
+      core.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = core;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = p.width * (0.6 + to * 0.8);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function pieceView(p) {
+    const u = (p.age - p.delay) / p.duration;
+    if (u <= 0 || u >= 1) return null;
+    const cameraX = W * 0.5;
+    const cameraY = H * 0.54;
+    const farScale = CONFIG.cameraFocalLength / CONFIG.cameraFar;
+    const catchWind = smooth(0, 0.72, u);
+    const sway = Math.sin(Math.PI * u);
+    const sourceX = (originX - cameraX + p.offset) / farScale;
+    const sourceY = (originY - cameraY + 28) / farScale;
+    const worldX =
+      sourceX +
+      (p.aimX - sourceX) * catchWind +
+      Math.sin(time * 2.3 + p.phase) * 23 * sway +
+      // A final close pass clears the page's trailing corner before reuse.
+      (p.type === 'paper' ? Math.sign(p.aimX) * 145 * smooth(0.88, 1, u) : 0);
+    const worldY =
+      sourceY +
+      (p.aimY - sourceY) * catchWind +
+      115 * sway +
+      Math.cos(time * 2 + p.phase) * 13 * sway;
+    const z =
+      CONFIG.cameraNear +
+      (CONFIG.cameraFar - CONFIG.cameraNear) * Math.pow(1 - u, 1.16);
+    const scale = CONFIG.cameraFocalLength / z;
+    // No fade-out while approaching: objects remain solid and exit past the
+    // lens. Fading or shrinking at the end would undo the forward-flight cue.
+    const alpha = smooth(0.01, 0.09, u);
+    return {
+      x: cameraX + worldX * scale,
+      y: cameraY + worldY * scale,
+      worldX,
+      worldY,
+      z,
+      cameraX,
+      cameraY,
+      scale,
+      alpha,
+      u,
+    };
+  }
+
+  // Affine mapping of one image triangle to a projected triangle.
+  // This bends the paper in actual 3D instead of rotating a flat rectangle.
+  function texturedTriangle(image, a, b, c, sa, sb, sc, alpha) {
+    const det = (sb.x - sa.x) * (sc.y - sa.y) - (sc.x - sa.x) * (sb.y - sa.y);
+    if (Math.abs(det) < 0.0001) return;
+    const ia = (b.x - a.x) * (sc.y - sa.y) - (c.x - a.x) * (sb.y - sa.y);
+    const ib = (b.y - a.y) * (sc.y - sa.y) - (c.y - a.y) * (sb.y - sa.y);
+    const ic = (c.x - a.x) * (sb.x - sa.x) - (b.x - a.x) * (sc.x - sa.x);
+    const id = (c.y - a.y) * (sb.x - sa.x) - (b.y - a.y) * (sc.x - sa.x);
+    const A = ia / det;
+    const B = ib / det;
+    const C = ic / det;
+    const D = id / det;
+    ctx.save();
+    // Half-pixel overlap avoids hairline gaps at triangle seams.
+    const mx = (a.x + b.x + c.x) / 3;
+    const my = (a.y + b.y + c.y) / 3;
+    function edge(p) {
+      const dx = p.x - mx;
+      const dy = p.y - my;
+      const len = Math.hypot(dx, dy) || 1;
+      return { x: p.x + (dx / len) * 0.45, y: p.y + (dy / len) * 0.45 };
+    }
+    const aa = edge(a);
+    const bb = edge(b);
+    const cc = edge(c);
+    ctx.beginPath();
+    ctx.moveTo(aa.x, aa.y);
+    ctx.lineTo(bb.x, bb.y);
+    ctx.lineTo(cc.x, cc.y);
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalAlpha = alpha;
+    ctx.transform(
+      A,
+      B,
+      C,
+      D,
+      a.x - A * sa.x - C * sa.y,
+      a.y - B * sa.x - D * sa.y,
+    );
+    const sx = Math.max(0, Math.min(sa.x, sb.x, sc.x) - 2);
+    const sy = Math.max(0, Math.min(sa.y, sb.y, sc.y) - 2);
+    const sw = Math.min(image.width, Math.max(sa.x, sb.x, sc.x) + 2) - sx;
+    const sh = Math.min(image.height, Math.max(sa.y, sb.y, sc.y) + 2) - sy;
+    ctx.drawImage(image, sx, sy, sw, sh, sx, sy, sw, sh);
+    ctx.restore();
+  }
+
+  // Clip a textured mesh triangle against the near plane before projection.
+  // Pages can fly through the camera without inverted or exploding polygons.
+  function projectPaperTriangle(texture, vertices, center) {
+    const clipped = [];
+    const near = 32;
+    for (let i = 0; i < vertices.length; i++) {
+      const a = vertices[i];
+      const b = vertices[(i + 1) % vertices.length];
+      const insideA = a.z >= near;
+      const insideB = b.z >= near;
+      if (insideA) clipped.push(a);
+      if (insideA !== insideB) {
+        const t = (near - a.z) / (b.z - a.z);
+        clipped.push({
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          z: near,
+          tx: a.tx + (b.tx - a.tx) * t,
+          ty: a.ty + (b.ty - a.ty) * t,
+        });
+      }
+    }
+    if (clipped.length < 3) return;
+    const projected = clipped.map(v => ({
+      x: center.cameraX + (v.x * CONFIG.cameraFocalLength) / v.z,
+      y: center.cameraY + (v.y * CONFIG.cameraFocalLength) / v.z,
+    }));
+    if (
+      projected.every(v => v.x < 0) ||
+      projected.every(v => v.x > W) ||
+      projected.every(v => v.y < 0) ||
+      projected.every(v => v.y > H)
+    ) {
+      return;
+    }
+    for (let i = 1; i < clipped.length - 1; i++) {
+      const a = clipped[0];
+      const b = clipped[i];
+      const c = clipped[i + 1];
+      texturedTriangle(
+        texture,
+        projected[0],
+        projected[i],
+        projected[i + 1],
+        { x: a.tx, y: a.ty },
+        { x: b.tx, y: b.ty },
+        { x: c.tx, y: c.ty },
+        center.alpha,
+      );
+    }
+  }
+
+  function drawPaper(p, center) {
+    const w = p.w;
+    const h = p.h;
+    const roll = p.roll + time * p.spin;
+    const pitch = Math.sin(time * p.flutter + p.phase) * 0.7;
+    const yaw = Math.cos(time * p.flutter * 0.73 + p.phase) * 0.78;
+    const cr = Math.cos(roll);
+    const sr = Math.sin(roll);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const columns = 4;
+    const rows = 6;
+    const points = [];
+    for (let j = 0; j <= rows; j++) {
+      for (let i = 0; i <= columns; i++) {
+        const u = i / columns;
+        const v = j / rows;
+        const x = (u - 0.5) * w;
+        const y = (v - 0.5) * h;
+        const z =
+          Math.sin(v * 4.5 + time * p.flutter * 2 + p.phase) * w * 0.17 +
+          Math.sin(u * Math.PI) * w * 0.09;
+        const py = y * cp - z * sp;
+        const pz = y * sp + z * cp;
+        const px = x * cy + pz * sy;
+        const qz = -x * sy + pz * cy;
+        points.push({
+          x: center.worldX + px * cr - py * sr,
+          y: center.worldY + px * sr + py * cr,
+          z: center.z + qz,
+          tx: u * 256,
+          ty: v * 336,
+        });
+      }
+    }
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < columns; i++) {
+        const k = j * (columns + 1) + i;
+        const a = points[k];
+        const b = points[k + 1];
+        const c = points[k + columns + 1];
+        const d = points[k + columns + 2];
+        projectPaperTriangle(p.texture, [a, b, c], center);
+        projectPaperTriangle(p.texture, [b, d, c], center);
+      }
+    }
+  }
+
+  function drawLeaf(p, center) {
+    const size = p.w * center.scale;
+    const roll =
+      p.roll +
+      time * p.spin * 1.8 +
+      Math.sin(time * p.flutter + p.phase) * 0.28;
+    const flip = Math.cos(time * p.flutter + p.phase);
+    const scaleY = Math.sign(flip || 1) * Math.max(0.21, Math.abs(flip));
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    ctx.rotate(roll);
+    ctx.transform(
+      1,
+      Math.sin(time * p.flutter * 0.8 + p.phase) * 0.15,
+      Math.sin(time * 2 + p.phase) * 0.1,
+      scaleY,
+      0,
+      0,
+    );
+    ctx.globalAlpha = center.alpha;
+    ctx.drawImage(p.texture, -size * 0.5, -size * 0.28125, size, size * 0.5625);
+    ctx.restore();
+  }
+
+  function update(dt) {
+    const gust = 1 + Math.sin(time * 1.4) * 0.085;
+    time += dt;
+    for (const p of pieces) {
+      p.age += dt * gust;
+      if (p.age > p.delay + p.duration) {
+        p.cycle++;
+        resetPiece(p, false, false);
+      }
+    }
+  }
+
+  function clear() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Base transform: device pixels -> virtual stage px
+    ctx.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
+  }
+
+  function render() {
+    clear();
+    if (!enabled) return;
+    drawWind();
+    const visible = [];
+    for (const p of pieces) {
+      const view = pieceView(p);
+      if (!view || view.alpha < 0.01) continue;
+      const margin = Math.max(p.w, p.h) * view.scale * 1.5;
+      if (
+        view.x < -margin ||
+        view.x > W + margin ||
+        view.y < -margin ||
+        view.y > H + margin
+      )
+        continue;
+      visible.push({ p, view });
+    }
+    visible.sort((a, b) => b.view.z - a.view.z);
+    for (const { p, view } of visible) {
+      if (p.type === 'paper') drawPaper(p, view);
+      else drawLeaf(p, view);
+    }
+  }
+
+  // Fit the virtual stage to the VISIBLE ad box, then let the canvas (full
+  // viewport) extend past it so wind/leaves/papers overflow into the letterbox.
+  function resize() {
+    const canvasW = Math.max(1, canvas.offsetWidth);
+    const canvasH = Math.max(1, canvas.offsetHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(canvasW * dpr);
+    canvas.height = Math.round(canvasH * dpr);
+
+    const box = document.getElementById('takeover-box');
+    const boxRect = box ? box.getBoundingClientRect() : null;
+    const visualBoxW = boxRect && boxRect.width > 1 ? boxRect.width : canvasW;
+    // 1920 virtual px == visible ad-box width, so the effect stays the same
+    // size relative to the fan even when the canvas is the whole screen.
+    S = visualBoxW / REF_W;
+    W = canvasW / S;
+    H = canvasH / S;
+
+    const o = typeof getOrigin === 'function' ? getOrigin() : null;
+    originX = W * clamp(o && Number.isFinite(o.x) ? o.x : CONFIG.originX, 0, 1);
+    originY = H * clamp(o && Number.isFinite(o.y) ? o.y : CONFIG.originY, 0, 1);
+    // Reference lanes reach the bottom of a 1080 stage from a source at y=367.
+    laneStretch = Math.max(1, (H - originY) / (REF_H - REF_H * 0.34));
+  }
+
+  function cancelLoop() {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    lastTime = 0;
+  }
+
+  function tick(now) {
+    frameId = 0;
+    if (!enabled || document.hidden) return;
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+    lastTime = now;
+    update(dt * CONFIG.speed);
+    render();
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function schedule() {
+    if (!frameId && enabled && !document.hidden) {
+      lastTime = 0;
+      frameId = requestAnimationFrame(tick);
+    }
+  }
+
+  function onResize() {
+    if (!enabled) return;
+    resize();
+    render();
+  }
+  window.addEventListener('resize', onResize, { passive: true });
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(onResize).observe(canvas);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelLoop();
+    else schedule();
+  });
+
+  return {
+    start() {
+      // Clean entrance (pieces released one by one), then continuous loop.
+      cancelLoop();
+      resize();
+      initialize(true);
+      enabled = true;
+      render();
+      schedule();
+    },
+    stop() {
+      enabled = false;
+      cancelLoop();
+      clear();
+    },
+    setSpeed(value) {
+      const n = Number(value);
+      if (Number.isFinite(n) && n > 0) CONFIG.speed = clamp(n, 0.1, 3);
+    },
+  };
+}
+
+function createUsageMeter() {
+  const usage = 35;
+  const radius = 90;
+  const circumference = 2 * Math.PI * radius;
+  const duration = 1800;
+  const meter = document.getElementById('meter');
+  const progress = document.getElementById('progress');
+  const dot = document.getElementById('dot');
+  const value = document.getElementById('usageValue');
+  let played = false;
+
+  if (!meter || !progress || !dot || !value) {
+    return { play: function () {} };
+  }
+
+  progress.style.strokeDasharray = String(circumference);
+  progress.style.strokeDashoffset = String(circumference);
+
+  function setDot(percent) {
+    const angle = (percent / 100) * Math.PI * 2 - Math.PI / 2;
+    dot.setAttribute('cx', String(110 + radius * Math.cos(angle)));
+    dot.setAttribute('cy', String(110 + radius * Math.sin(angle)));
+  }
+
+  function animateNumber() {
+    const start = performance.now();
+    function frame(now) {
+      const elapsed = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - elapsed, 3);
+      value.textContent = String(Math.round(usage * eased));
+      if (elapsed < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  return {
+    play() {
+      if (played) return;
+      played = true;
+      progress.style.transition = 'none';
+      progress.style.strokeDashoffset = String(circumference);
+      void progress.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        progress.style.transition = '';
+        requestAnimationFrame(() => {
+          progress.style.strokeDashoffset = String(
+            circumference * (1 - usage / 100),
+          );
+          setDot(usage);
+          meter.classList.add('is-ready');
+          animateNumber();
+        });
+      });
+    },
+  };
+}
+
+/* Keep the fixed ad box (1440x900 PC / 1080x1600 mobile) fully visible:
+   scale it down when the viewport is smaller, never scale it up. */
+function fitTakeoverBox() {
+  const box = document.getElementById('takeover-box');
+  if (!box) return;
+  const boxW = box.offsetWidth || 1;
+  const boxH = box.offsetHeight || 1;
+  const scale = Math.min(
+    1,
+    window.innerWidth / boxW,
+    window.innerHeight / boxH,
+  );
+  box.style.setProperty('--box-scale', String(scale));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  fitTakeoverBox();
+  window.addEventListener('resize', fitTakeoverBox, { passive: true });
+  window.addEventListener('orientationchange', fitTakeoverBox, {
+    passive: true,
+  });
+
+  const takeover = document.getElementById('takeover');
+  const remote = document.getElementById('remote');
+  const onBtn = document.getElementById('fan-on');
+  const fanGif = document.querySelector('.hero__fan-on');
+
+  // Wind source: just beneath the (running) fan's hub, as fractions of the
+  // full-screen airflow canvas (works whatever scale the ad box is shown at).
+  const airflowCanvas = document.getElementById('airflow');
+  function fanOrigin() {
+    const fan = fanGif || document.querySelector('.hero__fan');
+    if (!airflowCanvas || !fan) return null;
+    const c = airflowCanvas.getBoundingClientRect();
+    const f = fan.getBoundingClientRect();
+    if (!c.width || !c.height || !f.width || !f.height) return null;
+    return {
+      x: (f.left + f.width * 0.5 - c.left) / c.width,
+      y: (f.top + f.height * 0.72 - c.top) / c.height,
+    };
+  }
+  const airflow = createAirflow(airflowCanvas, fanOrigin);
+  const usageMeter = createUsageMeter();
+  let lockedOn = false;
+
+  const preload = new Image();
+  preload.src = 'https://cdn.viewsense.ai/t/1/creatives/118/bmkmmel8m0zvjxymdszuxousskgxsgp1_420x240.gif';
+
+  function turnOn() {
+    if (lockedOn) return;
+    lockedOn = true;
+
+    takeover.classList.add('is-on');
+    takeover.setAttribute('data-state', 'cool');
+    onBtn.setAttribute('aria-pressed', 'true');
+    remote.setAttribute('aria-hidden', 'true');
+    remote.tabIndex = -1;
+
+    airflow.start();
+    usageMeter.play();
+
+    if (fanGif) {
+      const src = fanGif.getAttribute('src');
+      fanGif.setAttribute('src', '');
+      fanGif.setAttribute('src', src);
+    }
+  }
+
+  remote.addEventListener('click', event => {
+    event.stopPropagation();
+    turnOn();
+  });
+  remote.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      turnOn();
+    }
+  });
+
+  const prompt = document.querySelector('.prompt');
+  if (prompt) {
+    prompt.addEventListener('click', event => {
+      event.stopPropagation();
+      turnOn();
+    });
+  }
+
+  setTimeout(() => {
+    if (!lockedOn) {
+      turnOn();
+    }
+  }, 3300);
+
+  if (new URLSearchParams(location.search).get('on') === '1') {
+    turnOn();
+  }
+
+  takeover.addEventListener('click', event => {
+    if (!lockedOn) return;
+    event.preventDefault();
+    window.open(window.clickTag, '_blank', 'noopener');
+  });
+
+  function finishClose() {
+    if (takeover.isConnected) takeover.remove();
+
+    document.documentElement.style.pointerEvents = 'none';
+    if (document.body) {
+      document.body.style.pointerEvents = 'none';
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Tear down the host overlay. Same-origin (local portal test): remove our
+    // iframe/wrapper from the parent DOM. Cross-origin: ask the host via postMessage.
+    try {
+      if (window.parent && window.parent !== window) {
+        var removed = false;
+        try {
+          var parentDoc = window.parent.document;
+          var frames = parentDoc.getElementsByTagName('iframe');
+          for (var i = frames.length - 1; i >= 0; i--) {
+            if (frames[i].contentWindow === window) {
+              var wrap = frames[i].parentElement;
+              if (wrap && wrap !== parentDoc.body && wrap !== parentDoc.documentElement) {
+                wrap.remove();
+              } else {
+                frames[i].remove();
+              }
+              removed = true;
+              break;
+            }
+          }
+        } catch (sameOriginErr) {
+          /* cross-origin â€” fall through to postMessage */
+        }
+
+        window.parent.postMessage(
+          { source: 'viewsense', action: 'vs-ad-close' },
+          '*'
+        );
+        if (window.top && window.top !== window.parent) {
+          window.top.postMessage(
+            { source: 'viewsense', action: 'vs-ad-close' },
+            '*'
+          );
+        }
+      }
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function closeAd() {
+    if (!takeover.isConnected || takeover.classList.contains('is-closing'))
+      return;
+
+    clearTimeout(autoCloseTimer);
+    airflow.stop();
+    takeover.classList.add('is-closing');
+
+    // Notify host early (in parallel with the exit animation)
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { source: 'viewsense', action: 'vs-ad-close' },
+          '*'
+        );
+      }
+    } catch (err) {
+      /* ignore */
+    }
+
+    // Only finish after THIS element's exit animation ends.
+    // Child animations (CTA pulse, cool-enter, etc.) also bubble animationend.
+    function onExitEnd(e) {
+      if (e.target !== takeover || e.animationName !== 'takeover-exit') return;
+      clearTimeout(fallbackTimer);
+      takeover.removeEventListener('animationend', onExitEnd);
+      finishClose();
+    }
+
+    takeover.addEventListener('animationend', onExitEnd);
+    const fallbackTimer = setTimeout(() => {
+      takeover.removeEventListener('animationend', onExitEnd);
+      finishClose();
+    }, 600);
+  }
+
+  const closeBtn = document.getElementById('ad-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      closeAd();
+    });
+  }
+
+  // Auto-dismiss after 12s (same exit animation as the cross button)
+  const autoCloseTimer = setTimeout(closeAd, 11500);
+});

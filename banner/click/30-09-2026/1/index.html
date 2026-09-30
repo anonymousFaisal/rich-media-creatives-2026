@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Click BLDC Fan - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #f7f9fa;
+      }
+
+      /* --- Common Layer Assets --- */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+      }
+
+      /* Background Room */
+      #bg-room {
+        z-index: 1;
+        object-fit: cover;
+      }
+
+      /* Fan Elements */
+      #fan-off {
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      #fan-on {
+        z-index: 3;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* IR Signal Beam Effect */
+      #signal-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      .signal-wave {
+        position: absolute;
+        border: 2px solid rgba(0, 163, 224, 0.85);
+        border-radius: 50%;
+        opacity: 0;
+        box-shadow: 0 0 10px rgba(0, 163, 224, 0.6);
+        pointer-events: none;
+      }
+
+      /* Wind Breeze Wave Particles */
+      #wind-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .wind-line {
+        position: absolute;
+        border-radius: 50%;
+        border-bottom: 2.5px solid rgba(255, 255, 255, 0.85);
+        filter: drop-shadow(0 2px 4px rgba(0, 140, 255, 0.35));
+        pointer-events: none;
+      }
+
+      /* Hand & Remote Section */
+      #hand-container {
+        position: absolute;
+        left: 28px;
+        bottom: 0px;
+        width: 65px;
+        height: 90px;
+        z-index: 10;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      #hand-img {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 61px;
+        height: 85px;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+      }
+
+      /* Remote Button Pulsing Ring */
+      #remote-pulse {
+        position: absolute;
+        left: 36px;
+        top: 17px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(255, 69, 0, 0.4);
+        box-shadow: 0 0 10px #ff3b30;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      /* Interactive Prompt Tooltip */
+      #click-prompt {
+        position: absolute;
+        left: 92px;
+        bottom: 45px;
+        background: rgba(0, 77, 153, 0.92);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 14px;
+        letter-spacing: 0.2px;
+        box-shadow: 0 4px 12px rgba(0, 40, 100, 0.35);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        z-index: 12;
+        pointer-events: none;
+        visibility: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      #click-prompt::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        bottom: 10px;
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-right: 7px solid rgba(0, 77, 153, 0.92);
+      }
+
+      .tap-icon {
+        display: inline-block;
+        font-size: 13px;
+        animation: fingerTap 1.2s infinite ease-in-out;
+      }
+
+      @keyframes fingerTap {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-2px) scale(1.15); }
+      }
+
+      /* Running Status Pill */
+      #status-pill {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 102, 204, 0.88);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        color: #ffffff;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 10.5px;
+        font-weight: 600;
+        z-index: 8;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        white-space: nowrap;
+      }
+
+      /* Final Key Visual Container */
+      #kv-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 20;
+        visibility: hidden;
+        overflow: hidden;
+        clip-path: circle(0% at 50% 32%);
+      }
+
+      #kv-img {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+        object-fit: cover;
+      }
+
+      /* Glowing Energy Ring on KV Reveal */
+      #reveal-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 300px;
+        height: 250px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 40px rgba(0, 180, 255, 0.8), 0 0 50px rgba(0, 180, 255, 0.6);
+        pointer-events: none;
+        z-index: 21;
+        opacity: 0;
+      }
+
+      /* Shimmer Overlay on KV */
+      #shimmer {
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 80%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.45) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: skewX(-25deg);
+        z-index: 22;
+        pointer-events: none;
+      }
+
+      /* CTA Button */
+      #cta-btn {
+        position: absolute;
+        bottom: 8px;
+        right: 10px;
+        background: linear-gradient(135deg, #ff6b00, #e65100);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 14px;
+        box-shadow: 0 3px 8px rgba(230, 81, 0, 0.4);
+        z-index: 25;
+        opacity: 0;
+        transform: translateY(10px);
+        letter-spacing: 0.3px;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+      }
+
+      #cta-btn svg {
+        width: 10px;
+        height: 10px;
+        fill: currentColor;
+        transition: transform 0.2s ease;
+      }
+
+      #banner:hover #cta-btn svg {
+        transform: translateX(2px);
+      }
+
+      /* Replay Button */
+      #replay-btn {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.35);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        z-index: 30;
+        opacity: 0;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      #replay-btn:hover {
+        background: rgba(0, 0, 0, 0.7);
+        transform: rotate(180deg);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Background Room -->
+      <img src="bg.png" id="bg-room" class="asset" alt="Room Ceiling" />
+
+      <!-- Fan OFF (Stationary Frame) -->
+      <img src="fan_off.png" id="fan-off" class="asset" alt="Fan Off" />
+
+      <!-- Fan ON (Animated GIF) -->
+      <img src="fan.gif" id="fan-on" class="asset" alt="Fan Running" />
+
+      <!-- IR Signal Waves Container -->
+      <div id="signal-container">
+        <div class="signal-wave" id="wave1"></div>
+        <div class="signal-wave" id="wave2"></div>
+        <div class="signal-wave" id="wave3"></div>
+      </div>
+
+      <!-- Wind Breeze Particle Waves -->
+      <div id="wind-container">
+        <div class="wind-line" id="wind1" style="width: 130px; height: 35px; top: 115px; left: 85px;"></div>
+        <div class="wind-line" id="wind2" style="width: 170px; height: 45px; top: 130px; left: 65px;"></div>
+        <div class="wind-line" id="wind3" style="width: 220px; height: 55px; top: 150px; left: 40px;"></div>
+      </div>
+
+      <!-- Live Breeze Status Pill -->
+      <div id="status-pill">🌀 প্রশান্তির হাওয়া বইছে...</div>
+
+      <!-- Hand holding remote -->
+      <div id="hand-container">
+        <img src="hand.png" id="hand-img" alt="Hand with Remote" />
+        <div id="remote-pulse"></div>
+      </div>
+
+      <!-- Interactive Prompt -->
+      <div id="click-prompt">
+        <span>চালু করতে ক্লিক করুন</span>
+        <span class="tap-icon">👆</span>
+      </div>
+
+      <!-- Final Key Visual Container -->
+      <div id="kv-container">
+        <img src="KV.png" id="kv-img" alt="Click BLDC Ceiling Fan" />
+        <div id="reveal-glow"></div>
+        <div id="shimmer"></div>
+        <div id="cta-btn">
+          <span>অর্ডার করুন</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- Replay Button -->
+      <div id="replay-btn" title="Replay">↻</div>
+    </div>
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const handContainer = document.getElementById("hand-container");
+        const handImg = document.getElementById("hand-img");
+        const clickPrompt = document.getElementById("click-prompt");
+        const remotePulse = document.getElementById("remote-pulse");
+        const fanOff = document.getElementById("fan-off");
+        const fanOn = document.getElementById("fan-on");
+        const statusPill = document.getElementById("status-pill");
+        const kvContainer = document.getElementById("kv-container");
+        const kvImg = document.getElementById("kv-img");
+        const shimmer = document.getElementById("shimmer");
+        const ctaBtn = document.getElementById("cta-btn");
+        const replayBtn = document.getElementById("replay-btn");
+        const windContainer = document.getElementById("wind-container");
+
+        // State variables
+        let state = "INITIAL"; // "INITIAL", "RUNNING", "KV"
+        let timer = null;
+        let windTween = null;
+        let pulseTween = null;
+        let promptTween = null;
+
+        // Fan GIF duration for 1 full loop (122 frames * 70ms = 8540ms)
+        const GIF_LOOP_MS = 8540;
+
+        // Initialize Banner
+        initScene();
+
+        function initScene() {
+          state = "INITIAL";
+          clearTimeout(timer);
+          if (windTween) windTween.kill();
+          if (pulseTween) pulseTween.kill();
+          if (promptTween) promptTween.kill();
+
+          // Reset DOM properties
+          gsap.set(fanOff, { opacity: 1, visibility: "visible" });
+          gsap.set(fanOn, { opacity: 0, visibility: "hidden" });
+          gsap.set(statusPill, { opacity: 0, y: -10 });
+          gsap.set(windContainer, { opacity: 0 });
+          gsap.set(replayBtn, { opacity: 0, pointerEvents: "none" });
+          gsap.set(ctaBtn, { opacity: 0, y: 10 });
+          gsap.set(kvContainer, {
+            visibility: "hidden",
+            clipPath: "circle(0% at 50% 32%)"
+          });
+          gsap.set(kvImg, { scale: 1 });
+          gsap.set(shimmer, { left: "-150%" });
+
+          // Reveal initial elements with GSAP to avoid FOUC
+          gsap.set(handContainer, { visibility: "visible", y: 100, opacity: 0 });
+          gsap.set(clickPrompt, { visibility: "visible", opacity: 0, scale: 0.8 });
+
+          // Entrance timeline
+          const tl = gsap.timeline();
+
+          // Hand enters smoothly with bounce
+          tl.to(handContainer, {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: "back.out(1.4)",
+            delay: 0.3
+          });
+
+          // Show click prompt
+          tl.to(
+            clickPrompt,
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.45,
+              ease: "back.out(1.7)"
+            },
+            "-=0.2"
+          );
+
+          // Pulse effect on remote button
+          tl.add(() => {
+            pulseTween = gsap.to(remotePulse, {
+              opacity: 0.8,
+              scale: 1.8,
+              duration: 0.7,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+
+            promptTween = gsap.to(clickPrompt, {
+              y: -4,
+              duration: 0.9,
+              repeat: -1,
+              yoyo: true,
+              ease: "power1.inOut"
+            });
+          });
+        }
+
+        // Trigger Fan Start
+        function startFan() {
+          if (state !== "INITIAL") return;
+          state = "RUNNING";
+
+          if (pulseTween) pulseTween.kill();
+          if (promptTween) promptTween.kill();
+
+          // Hand click feedback
+          gsap.to(handImg, {
+            scale: 0.92,
+            y: 3,
+            duration: 0.12,
+            yoyo: true,
+            repeat: 1,
+            ease: "power2.inOut"
+          });
+
+          // Fade out prompt & pulse
+          gsap.to([clickPrompt, remotePulse], {
+            opacity: 0,
+            scale: 0.5,
+            duration: 0.25,
+            ease: "power2.in"
+          });
+
+          // Fire Remote IR Wave pulses from remote tip (x: 55, y: 180) to ceiling fan (x: 147, y: 80)
+          const waves = ["#wave1", "#wave2", "#wave3"];
+          waves.forEach((w, i) => {
+            gsap.fromTo(
+              w,
+              {
+                width: 10,
+                height: 10,
+                left: 55,
+                top: 175,
+                opacity: 0.9,
+                scale: 1
+              },
+              {
+                width: 110,
+                height: 70,
+                left: 95,
+                top: 65,
+                opacity: 0,
+                scale: 2.2,
+                duration: 0.65,
+                delay: i * 0.12,
+                ease: "power2.out"
+              }
+            );
+          });
+
+          // Start fan gif at the exact moment
+          setTimeout(() => {
+            // Fresh reload of gif so loop starts from frame 0
+            fanOn.src = "fan.gif?t=" + Date.now();
+            gsap.set(fanOn, { visibility: "visible" });
+
+            gsap.to(fanOff, { opacity: 0, duration: 0.2 });
+            gsap.to(fanOn, { opacity: 1, duration: 0.2 });
+
+            // Show status pill
+            gsap.to(statusPill, {
+              opacity: 1,
+              y: 0,
+              duration: 0.4,
+              ease: "back.out(1.5)"
+            });
+
+            // Start wind airflow animations
+            gsap.to(windContainer, { opacity: 1, duration: 0.5 });
+            animateWind();
+
+            // Hand retracts slightly down to let the user admire the room & fan
+            gsap.to(handContainer, {
+              y: 40,
+              opacity: 0.65,
+              duration: 1.2,
+              ease: "power2.out"
+            });
+          }, 350);
+
+          // After exactly 1 full loop of the GIF, reveal the final Key Visual!
+          timer = setTimeout(() => {
+            revealKV();
+          }, GIF_LOOP_MS);
+        }
+
+        // Continuous wind breeze motion
+        function animateWind() {
+          const windLines = ["#wind1", "#wind2", "#wind3"];
+          windLines.forEach((line, index) => {
+            gsap.fromTo(
+              line,
+              {
+                scaleX: 0.5,
+                scaleY: 0.5,
+                y: -15,
+                opacity: 0
+              },
+              {
+                scaleX: 1.25,
+                scaleY: 1.1,
+                y: 35,
+                opacity: 0.75,
+                duration: 1.3,
+                repeat: -1,
+                delay: index * 0.38,
+                ease: "power1.out",
+                yoyo: true
+              }
+            );
+          });
+        }
+
+        // Reveal Final Key Visual
+        function revealKV() {
+          if (state === "KV") return;
+          state = "KV";
+          clearTimeout(timer);
+
+          // Fade out status pill & wind
+          gsap.to([statusPill, windContainer, handContainer], {
+            opacity: 0,
+            duration: 0.35
+          });
+
+          // Prepare KV
+          gsap.set(kvContainer, { visibility: "visible" });
+
+          // Dramatic expanding circle reveal centered right at the ceiling fan (50% 32%)
+          const kvTl = gsap.timeline();
+
+          // Flash/glow burst at center of fan
+          const glow = document.getElementById("reveal-glow");
+          kvTl.fromTo(
+            glow,
+            { opacity: 0, scale: 0.2 },
+            { opacity: 0.9, scale: 1.5, duration: 0.45, ease: "power2.out" }
+          );
+
+          // Expand mask to fully reveal KV
+          kvTl.to(
+            kvContainer,
+            {
+              clipPath: "circle(150% at 50% 32%)",
+              duration: 1.15,
+              ease: "power2.inOut"
+            },
+            "-=0.3"
+          );
+
+          // Smooth subtle zoom settle
+          kvTl.fromTo(
+            kvImg,
+            { scale: 1.08 },
+            { scale: 1, duration: 1.3, ease: "power2.out" },
+            "-=1.15"
+          );
+
+          // Fade out glow
+          kvTl.to(glow, { opacity: 0, duration: 0.5 }, "-=0.6");
+
+          // Shimmer passing light sheen
+          kvTl.to(
+            shimmer,
+            {
+              left: "150%",
+              duration: 1.0,
+              ease: "power1.inOut"
+            },
+            "-=0.4"
+          );
+
+          // Reveal CTA Button
+          kvTl.to(
+            ctaBtn,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              ease: "back.out(1.7)"
+            },
+            "-=0.5"
+          );
+
+          // CTA soft heartbeat pulse
+          kvTl.add(() => {
+            gsap.to(ctaBtn, {
+              scale: 1.04,
+              duration: 0.8,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+
+            // Show replay button
+            gsap.to(replayBtn, {
+              opacity: 0.8,
+              pointerEvents: "auto",
+              duration: 0.4
+            });
+          });
+        }
+
+        // Banner Click Handler
+        banner.addEventListener("click", (e) => {
+          // If replay button clicked
+          if (e.target.closest("#replay-btn")) {
+            e.stopPropagation();
+            initScene();
+            return;
+          }
+
+          if (state === "INITIAL") {
+            startFan();
+          } else if (state === "RUNNING") {
+            // If user clicks while fan is running, reveal KV immediately
+            revealKV();
+          } else if (state === "KV") {
+            // Final KV click -> open destination URL
+            window.open("https://click.com.bd/", "_blank");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
