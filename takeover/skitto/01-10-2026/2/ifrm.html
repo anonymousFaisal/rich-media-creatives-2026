@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Skitto Fullscreen Takeover</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    .container {
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       BACKGROUND CURTAIN (Tied to the rope, pulls down)
+       ========================================================================== */
+    #bg-curtain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      transform: translateY(-100%);
+      will-change: transform;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .bg-asset {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+    }
+
+    .desktop-only { display: block; }
+    .mobile-only { display: none; }
+    @media (max-width: 768px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: block !important; }
+    }
+
+    /* ==========================================================================
+       KV STAGE: 3-TIER FULL HEIGHT DIVIDED FLEXBOX (Zero Overlap Guaranteed)
+       Tier 1 (Top): Mnemonic
+       Tier 2 (Mid): USP (+ Star on desktop)
+       Tier 3 (Bot): Wallet at bottom
+       ========================================================================== */
+    #kv-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3vh 3vw 0 3vw;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Skitto Logo */
+    #kv-logo {
+      position: absolute;
+      top: 2.5vh;
+      left: 3vw;
+      width: clamp(75px, 11vw, 150px);
+      height: auto;
+      z-index: 35;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.15));
+    }
+
+    /* 3 Clean Divided Tiers */
+    .kv-tier {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Top Tier: Mnemonic */
+    #tier-top {
+      height: 28vh;
+      max-height: 28vh;
+    }
+
+    #kv-mnemonic {
+      max-height: 100%;
+      max-width: min(84vw, 580px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+    }
+
+    /* Middle Tier: USP Offer Box (+ Star on Desktop) */
+    #tier-mid {
+      height: 28vh;
+      max-height: 28vh;
+      position: relative;
+    }
+
+    #kv-usp {
+      max-height: 100%;
+      max-width: min(72vw, 460px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      z-index: 15;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.22));
+    }
+
+    /* Star Mascot (Desktop only, positioned right next to USP) */
+    #kv-star {
+      position: absolute;
+      top: 50%;
+      left: calc(50% + min(36vw, 230px) + 12px);
+      transform: translateY(-50%);
+      max-height: 80%;
+      max-width: 11vw;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      z-index: 12;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.15));
+    }
+
+    /* Bottom Tier: Wallet in hands sitting flush at the bottom */
+    #tier-bot {
+      height: 36vh;
+      max-height: 36vh;
+      align-items: flex-end; /* Sits flush on the bottom edge */
+    }
+
+    #kv-hand {
+      max-height: 100%;
+      max-width: min(96vw, 820px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 -8px 24px rgba(0, 0, 0, 0.25));
+    }
+
+    @media (max-width: 768px) {
+      #kv-stage {
+        padding: 4vh 2vw 0 2vw;
+      }
+      #tier-top {
+        height: 28vh;
+        max-height: 28vh;
+      }
+      #tier-mid {
+        height: 28vh;
+        max-height: 28vh;
+      }
+      #tier-bot {
+        height: 36vh;
+        max-height: 36vh;
+      }
+      #kv-star {
+        display: none !important; /* No star on mobile */
+      }
+      #kv-mnemonic {
+        max-width: 88vw;
+      }
+      #kv-usp {
+        max-width: 78vw;
+      }
+      #kv-hand {
+        max-width: 98vw;
+      }
+    }
+
+    .kv-item {
+      visibility: hidden;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    #click-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      z-index: 40;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* ==========================================================================
+       PHYSICS & WHITISH ROPE CANVAS LAYER
+       ========================================================================== */
+    #physics-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    #rope-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw; /* # BANNER SIZE */
+      height: 100vh; /* # BANNER SIZE */
+      pointer-events: none;
+    }
+
+    #dangle-wallet-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 175px;
+      height: auto;
+      cursor: grab;
+      cursor: -webkit-grab;
+      will-change: transform;
+      pointer-events: auto;
+      touch-action: none;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+    }
+
+    #dangle-wallet-wrap:active {
+      cursor: grabbing;
+      cursor: -webkit-grabbing;
+    }
+
+    #dangle-wallet-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    #pull-hint {
+      position: absolute;
+      bottom: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 18, 0.92);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #pull-hint .arrow-down {
+      color: #ffd700;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      #dangle-wallet-wrap {
+        width: 135px;
+      }
+      #pull-hint {
+        bottom: -32px;
+        font-size: 11px;
+        padding: 5px 12px;
+      }
+    }
+  </style>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Click overlay for ad landing destination -->
+    <a id="click-overlay" href="https://www.skitto.com" target="_blank" rel="noopener noreferrer"></a>
+
+    <!-- Background Curtain (tied to top of rope, pulls down) -->
+    <div id="bg-curtain">
+      <!-- Desktop & Mobile Backgrounds (object-fit: fill) -->
+      <img id="bg-desktop" class="bg-asset desktop-only" src="bg_desktop.png" alt="Skitto Background" />
+      <img id="bg-mobile" class="bg-asset mobile-only" src="bg_mobile.png" alt="Skitto Mobile Background" />
+
+      <!-- KV STAGE: Divided 3-Tier Flexbox Layout (Mnemonic top, USP mid, Wallet bottom) -->
+      <div id="kv-stage">
+        <!-- Logo -->
+        <img id="kv-logo" class="kv-item" src="logo.png" alt="Skitto Logo" />
+
+        <!-- 1. Top Tier: Mnemonic Headline -->
+        <div id="tier-top" class="kv-tier">
+          <img id="kv-mnemonic" class="kv-item" src="mnemonic.png" alt="Headline" />
+        </div>
+
+        <!-- 2. Middle Tier: USP Offer Box -->
+        <div id="tier-mid" class="kv-tier">
+          <img id="kv-usp" class="kv-item" src="usp.png" alt="5GB ৳98 3 দিন" />
+          <img id="kv-star" class="kv-item desktop-only" src="star.png" alt="Skitto Star" />
+        </div>
+
+        <!-- 3. Bottom Tier: Wallet at Bottom -->
+        <div id="tier-bot" class="kv-tier">
+          <img id="kv-hand" class="kv-item" src="Hand.png" alt="Skitto Wallet Open" />
+        </div>
+      </div>
+    </div>
+
+    <!-- WHITISH ROPE & CORNER-TIED WALLET (Synchronized Physics Layer) -->
+    <div id="physics-layer">
+      <canvas id="rope-canvas"></canvas>
+
+      <!-- Closed Leather Wallet -->
+      <div id="dangle-wallet-wrap">
+        <img id="dangle-wallet-img" src="wallet.png" alt="Skitto Closed Wallet" />
+        <div id="pull-hint">
+          <span>টেনে নামাও</span>
+          <span class="arrow-down">▼</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // Canvas & 100% Lockstep Physics Engine
+    // ========================================================
+    const canvas = document.getElementById("rope-canvas");
+    const ctx = canvas.getContext("2d");
+    const walletWrap = document.getElementById("dangle-wallet-wrap");
+    const pullHint = document.getElementById("pull-hint");
+    const bgCurtain = document.getElementById("bg-curtain");
+    const clickOverlay = document.getElementById("click-overlay");
+
+    const isMobile = () => window.innerWidth <= 768;
+    const getWalletWidth = () => (isMobile() ? 135 : 175);
+    const getWalletHeight = () => getWalletWidth() * (429 / 509);
+    const getRopeLength = () => (isMobile() ? 150 : 205);
+
+    let isRevealed = false;
+    let isDragging = false;
+
+    // Single source of truth for background drop & rope anchor
+    const dropState = { progress: 0 };
+    let lastAnchorY = 0;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Multi-node Verlet rope simulation
+    const NUM_SEGMENTS = 10;
+    const particles = [];
+
+    function initRope() {
+      particles.length = 0;
+      const ropeLen = getRopeLength();
+      const segLen = ropeLen / NUM_SEGMENTS;
+      const anchorX = window.innerWidth / 2;
+      const anchorY = 0;
+      const initAngle = 0.35; // Natural subtle release swing on page load
+
+      for (let i = 0; i <= NUM_SEGMENTS; i++) {
+        const x = anchorX + Math.sin(initAngle) * (i * segLen);
+        const y = anchorY + Math.cos(initAngle) * (i * segLen);
+        particles.push({
+          x: x,
+          y: y,
+          oldX: x - 0.75,
+          oldY: y,
+          pinned: i === 0,
+          mass: 1.0
+        });
+      }
+
+      // Wallet center of mass particle (tied to corner P[NUM_SEGMENTS])
+      const wW = getWalletWidth();
+      const wH = getWalletHeight();
+      const cornerOffsetX = wW * 0.40;
+      const cornerOffsetY = -wH * 0.42;
+      const armLen = Math.hypot(cornerOffsetX, cornerOffsetY);
+
+      const pCorner = particles[NUM_SEGMENTS];
+      const cmX = pCorner.x - Math.sin(initAngle) * armLen;
+      const cmY = pCorner.y + Math.cos(initAngle) * armLen;
+
+      particles.push({
+        x: cmX,
+        y: cmY,
+        oldX: cmX - 0.75,
+        oldY: cmY,
+        pinned: false,
+        mass: 2.5,
+        armLength: armLen,
+        cornerOffsetX: cornerOffsetX,
+        cornerOffsetY: cornerOffsetY
+      });
+
+      lastAnchorY = 0;
+    }
+    initRope();
+
+    // ========================================================
+    // Physics Simulation Loop (60 FPS)
+    // ========================================================
+    function updatePhysics() {
+      const ropeLen = getRopeLength();
+      const segLen = ropeLen / NUM_SEGMENTS;
+
+      // Anchor Y is 100% physically bound to the curtain drop progress!
+      const currentAnchorX = window.innerWidth / 2;
+      const currentAnchorY = window.innerHeight * dropState.progress;
+
+      // Delta translation: if the background is falling down, translate the entire rope & wallet in lockstep!
+      const deltaAnchorY = currentAnchorY - lastAnchorY;
+      lastAnchorY = currentAnchorY;
+
+      if (deltaAnchorY !== 0) {
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].y += deltaAnchorY;
+          particles[i].oldY += deltaAnchorY;
+        }
+      }
+
+      particles[0].x = currentAnchorX;
+      particles[0].y = currentAnchorY;
+
+      // 1. Verlet integration
+      const damping = 0.991;
+      const gravity = 0.52;
+
+      for (let i = 1; i < particles.length; i++) {
+        const p = particles[i];
+        if (p.pinned) continue;
+
+        let vx = (p.x - p.oldX) * damping;
+        let vy = (p.y - p.oldY) * damping;
+
+        // Subtle ambient natural sway when rested
+        if (!isDragging && dropState.progress === 0) {
+          vx += Math.sin(Date.now() * 0.0018 + i * 0.25) * 0.022;
+        }
+
+        p.oldX = p.x;
+        p.oldY = p.y;
+        p.x += vx;
+        p.y += vy + gravity * p.mass;
+      }
+
+      // If user is dragging the wallet
+      if (isDragging) {
+        const pWallet = particles[particles.length - 1];
+        pWallet.x = currentDragPointerX;
+        pWallet.y = currentDragPointerY;
+        pWallet.oldX = currentDragPointerX;
+        pWallet.oldY = currentDragPointerY;
+      }
+
+      // 2. Solve distance constraints (15 passes for stiff, realistic inelastic rope)
+      const pCorner = particles[NUM_SEGMENTS];
+      const pWallet = particles[particles.length - 1];
+      const armLen = pWallet.armLength;
+
+      for (let iter = 0; iter < 15; iter++) {
+        for (let i = 0; i < NUM_SEGMENTS; i++) {
+          const p1 = particles[i];
+          const p2 = particles[i + 1];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist === 0) continue;
+          const diff = (dist - segLen) / dist;
+
+          if (p1.pinned) {
+            p2.x -= dx * diff;
+            p2.y -= dy * diff;
+          } else {
+            p1.x += dx * 0.5 * diff;
+            p1.y += dy * 0.5 * diff;
+            p2.x -= dx * 0.5 * diff;
+            p2.y -= dy * 0.5 * diff;
+          }
+        }
+
+        // Wallet rigid body constraint between Corner and Center of Mass
+        const wdx = pWallet.x - pCorner.x;
+        const wdy = pWallet.y - pCorner.y;
+        const wdist = Math.hypot(wdx, wdy);
+        if (wdist > 0) {
+          const wdiff = (wdist - armLen) / wdist;
+          if (isDragging) {
+            pCorner.x += wdx * wdiff;
+            pCorner.y += wdy * wdiff;
+          } else {
+            pCorner.x += wdx * 0.55 * wdiff;
+            pCorner.y += wdy * 0.55 * wdiff;
+            pWallet.x -= wdx * 0.45 * wdiff;
+            pWallet.y -= wdy * 0.45 * wdiff;
+          }
+        }
+      }
+    }
+
+    // ========================================================
+    // Canvas Whitish Rope Render
+    // ========================================================
+    function renderRopeAndWallet() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      const pCorner = particles[NUM_SEGMENTS];
+      const pWallet = particles[particles.length - 1];
+
+      // Draw Whitish Braided Rope
+      ctx.save();
+
+      // Soft ambient drop shadow
+      ctx.beginPath();
+      ctx.moveTo(particles[0].x, particles[0].y);
+      for (let i = 1; i <= NUM_SEGMENTS; i++) {
+        const xc = (particles[i - 1].x + particles[i].x) / 2;
+        const yc = (particles[i - 1].y + particles[i].y) / 2;
+        ctx.quadraticCurveTo(particles[i - 1].x, particles[i - 1].y, xc, yc);
+      }
+      ctx.lineTo(pCorner.x, pCorner.y);
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.lineWidth = 6;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      ctx.stroke();
+
+      // Main whitish cord body
+      ctx.beginPath();
+      ctx.moveTo(particles[0].x, particles[0].y);
+      for (let i = 1; i <= NUM_SEGMENTS; i++) {
+        const xc = (particles[i - 1].x + particles[i].x) / 2;
+        const yc = (particles[i - 1].y + particles[i].y) / 2;
+        ctx.quadraticCurveTo(particles[i - 1].x, particles[i - 1].y, xc, yc);
+      }
+      ctx.lineTo(pCorner.x, pCorner.y);
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = "#f3f3f5";
+      ctx.lineWidth = 4.8;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // White inner highlight
+      ctx.beginPath();
+      ctx.moveTo(particles[0].x, particles[0].y);
+      for (let i = 1; i <= NUM_SEGMENTS; i++) {
+        const xc = (particles[i - 1].x + particles[i].x) / 2;
+        const yc = (particles[i - 1].y + particles[i].y) / 2;
+        ctx.quadraticCurveTo(particles[i - 1].x, particles[i - 1].y, xc, yc);
+      }
+      ctx.lineTo(pCorner.x, pCorner.y);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Subtle braided texture markings
+      for (let i = 1; i < NUM_SEGMENTS; i++) {
+        const pA = particles[i - 1];
+        const pB = particles[i];
+        const mx = (pA.x + pB.x) / 2;
+        const my = (pA.y + pB.y) / 2;
+        const segAngle = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+        const nx = -Math.sin(segAngle) * 2.2;
+        const ny = Math.cos(segAngle) * 2.2;
+
+        ctx.beginPath();
+        ctx.moveTo(mx - nx, my - ny);
+        ctx.lineTo(mx + nx, my + ny);
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(180, 180, 185, 0.65)" : "rgba(255, 255, 255, 0.9)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // Top Anchor Knot (tied to the curtain bottom)
+      ctx.beginPath();
+      ctx.arc(particles[0].x, particles[0].y + 3, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#b5b5ba";
+      ctx.lineWidth = 1.5;
+      ctx.fill();
+      ctx.stroke();
+
+      // Knot tied to wallet corner
+      ctx.beginPath();
+      ctx.arc(pCorner.x, pCorner.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f5f5f7";
+      ctx.strokeStyle = "#9e9ea3";
+      ctx.lineWidth = 1.8;
+      ctx.fill();
+      ctx.stroke();
+
+      // Hanging cord tail below corner knot
+      ctx.beginPath();
+      ctx.moveTo(pCorner.x, pCorner.y);
+      ctx.lineTo(pCorner.x - 4, pCorner.y + 12);
+      ctx.strokeStyle = "#e8e8ea";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Position closed wallet element exactly tracking the corner and angle
+      const dx = pWallet.x - pCorner.x;
+      const dy = pWallet.y - pCorner.y;
+      const currentAngleRad = Math.atan2(dy, dx);
+      const restAngleRad = Math.atan2(-pWallet.cornerOffsetY, -pWallet.cornerOffsetX);
+      const walletRotDeg = (currentAngleRad - restAngleRad) * (180 / Math.PI);
+
+      const wW = getWalletWidth();
+      walletWrap.style.width = wW + "px";
+      walletWrap.style.transform = `translate3d(${pCorner.x - wW * 0.88}px, ${pCorner.y - (wW * 0.84) * 0.08}px, 0) rotate(${walletRotDeg}deg)`;
+    }
+
+    function mainPhysicsLoop() {
+      if (!isRevealed || dropState.progress < 1) {
+        updatePhysics();
+        renderRopeAndWallet();
+        requestAnimationFrame(mainPhysicsLoop);
+      }
+    }
+    requestAnimationFrame(mainPhysicsLoop);
+
+    // ========================================================
+    // Drag Interaction (ONLY Touching/Clicking the Wallet)
+    // ========================================================
+    let currentDragPointerX = 0;
+    let currentDragPointerY = 0;
+    let dragStartPointerY = 0;
+
+    walletWrap.addEventListener("pointerdown", onWalletPointerDown);
+    window.addEventListener("pointermove", onWindowPointerMove);
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+
+    function onWalletPointerDown(e) {
+      if (isRevealed) return;
+      isDragging = true;
+      dragStartPointerY = e.clientY;
+
+      currentDragPointerX = particles[particles.length - 1].x;
+      currentDragPointerY = particles[particles.length - 1].y;
+
+      if (walletWrap.setPointerCapture && e.pointerId) {
+        try { walletWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    }
+
+    function onWindowPointerMove(e) {
+      if (!isDragging || isRevealed) return;
+
+      currentDragPointerX = e.clientX;
+      currentDragPointerY = e.clientY;
+
+      // Downward pull drives progress
+      const rawPull = e.clientY - dragStartPointerY;
+      const pullDist = Math.max(0, rawPull);
+
+      dropState.progress = Math.min(0.65, pullDist / window.innerHeight);
+      bgCurtain.style.transform = `translateY(${-100 + dropState.progress * 100}%)`;
+
+      if (pullDist > 15) {
+        gsap.to(pullHint, { opacity: 0, duration: 0.15 });
+      }
+    }
+
+    function onWindowPointerUp(e) {
+      if (!isDragging || isRevealed) return;
+      isDragging = false;
+
+      const pullDistance = (dropState.progress * window.innerHeight);
+      const threshold = Math.min(80, window.innerHeight * 0.12);
+
+      // If dragged past threshold OR quick tap/click (< 8px)
+      if (pullDistance > threshold || pullDistance < 8) {
+        triggerSynchronizedDrop();
+      } else {
+        // Snap back up in lockstep
+        gsap.to(dropState, {
+          progress: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          onUpdate: () => {
+            bgCurtain.style.transform = `translateY(${-100 + dropState.progress * 100}%)`;
+          },
+          onComplete: () => {
+            gsap.to(pullHint, { opacity: 1, duration: 0.25 });
+          }
+        });
+      }
+    }
+
+    // ========================================================
+    // Drop Lockstep: Rope and Wallet Drop With the BG Off Screen
+    // ========================================================
+    function triggerSynchronizedDrop() {
+      isRevealed = true;
+      walletWrap.style.pointerEvents = "none";
+      gsap.to(pullHint, { opacity: 0, duration: 0.1 });
+
+      // Both the background curtain AND the rope anchor drop together to 1 (100%)
+      gsap.to(dropState, {
+        progress: 1,
+        duration: 0.8,
+        ease: "power3.out",
+        onUpdate: () => {
+          bgCurtain.style.transform = `translateY(${-100 + dropState.progress * 100}%)`;
+        },
+        onComplete: () => {
+          // Top anchor reaches bottom of the screen, wallet is completely off screen
+          document.getElementById("physics-layer").style.display = "none";
+          clickOverlay.style.display = "block";
+          playKeyVisualReveal();
+        }
+      });
+    }
+
+    // ========================================================
+    // Key Visual Reveal Sequence (Clean 3-Tier Flexbox)
+    // ========================================================
+    function playKeyVisualReveal() {
+      const tl = gsap.timeline();
+
+      gsap.set(".kv-item", { visibility: "visible" });
+
+      // 1. Skitto Logo slide-in
+      tl.fromTo(
+        "#kv-logo",
+        { y: -30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.5)" },
+        0.05
+      );
+
+      // 2. Opened Wallet in hands rises firmly from bottom
+      tl.fromTo(
+        "#kv-hand",
+        { y: 160, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, ease: "back.out(1.2)" },
+        0.12
+      );
+
+      // 3. Middle Tier: USP 5GB Card emerges dynamically
+      tl.fromTo(
+        "#kv-usp",
+        { scale: 0.35, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.85, ease: "back.out(1.75)" },
+        0.3
+      );
+
+      // 4. Star mascot zooms & spins in (Desktop only)
+      if (!isMobile()) {
+        tl.fromTo(
+          "#kv-star",
+          { scale: 0, rotation: -260, opacity: 0 },
+          { scale: 1, rotation: 0, opacity: 1, duration: 0.75, ease: "back.out(2)" },
+          0.45
+        );
+      }
+
+      // 5. Top Tier: Mnemonic headline drops down
+      tl.fromTo(
+        "#kv-mnemonic",
+        { y: -70, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: "elastic.out(1, 0.65)" },
+        0.5
+      );
+
+      // Subtle ambient loops
+      if (!isMobile()) {
+        gsap.to("#kv-star", {
+          rotation: "+=360",
+          duration: 18,
+          repeat: -1,
+          ease: "none"
+        });
+      }
+
+      gsap.to("#kv-usp", {
+        y: "-=5",
+        duration: 1.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+    }
+  </script>
+</body>
+</html>
