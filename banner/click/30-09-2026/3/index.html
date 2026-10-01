@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Click BLDC Ceiling Fan - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        /* ============================================================
+           PERSPECTIVE & POSITION CONTROLS:
+           - --fan-tilt: 3D perspective tilt facing user. Default: -58deg
+           - --fan-scale: Overall scale of the fan assembly. Default: 0.76
+           - --fan-size: Width and height of the square fan canvas. Default: 250px
+           - --fan-center-y: Vertical center where rotor attaches to stand. Default: 91px
+           - --fan-origin: Pivot/focal point of the square image. Default: 50% 50%
+           - --fan-perspective: 500px
+           ============================================================ */
+        --fan-tilt: -58deg;
+        --fan-scale: 0.76;
+        --fan-size: 250px;
+        --fan-center-y: 91px;
+        --fan-origin: 50% 50%;
+        --fan-perspective: 500px;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hind Siliguri", Helvetica, Arial, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #f7f9fa;
+      }
+
+      /* Common layer assets */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+      }
+
+      /* Background Room */
+      #bg-room {
+        z-index: 1;
+        object-fit: cover;
+      }
+
+      /* Ceiling Ambient Shadow under Fan */
+      #ceiling-shadow {
+        position: absolute;
+        top: 60px;
+        left: 80px;
+        width: 140px;
+        height: 40px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 70%);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* --- Realistic 3D Ceiling Fan Assembly --- */
+      #fan-assembly {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 3;
+        transform-origin: 150px 30px;
+        transform: scale(var(--fan-scale));
+        pointer-events: none;
+      }
+
+      /* 3D Perspective Stage */
+      #fan-stage {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        perspective: var(--fan-perspective);
+        perspective-origin: 50% 30%;
+        z-index: 4;
+      }
+
+      /* Fan Carriers: Handle motion in/out of position */
+      .fan-carrier {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        pointer-events: none;
+        transform-origin: 150px 91px;
+        will-change: transform, opacity;
+      }
+
+      /* Stand sits BEHIND rotor inside the carrier */
+      .fan-stand-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      /* Fan Rotors: Handle continuous 3D tilted rotation */
+      .fan-rotor {
+        position: absolute;
+        width: var(--fan-size);
+        height: var(--fan-size);
+        left: 50%;
+        top: var(--fan-center-y);
+        margin-left: calc(var(--fan-size) / -2);
+        margin-top: calc(var(--fan-size) / -2);
+        transform-origin: var(--fan-origin);
+        will-change: transform;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      #basic-fan-rotor {
+        transform: rotateX(var(--fan-tilt)) rotateZ(25deg);
+      }
+
+      #click-fan-rotor {
+        transform: rotateX(var(--fan-tilt)) rotateZ(35deg);
+      }
+
+      /* Hub Snap Energy Flare */
+      #hub-flash {
+        position: absolute;
+        left: 50%;
+        top: var(--fan-center-y);
+        transform: translate(-50%, -50%);
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 0%, rgba(56, 189, 248, 0.95) 45%, rgba(14, 165, 233, 0) 75%);
+        z-index: 10;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      /* --- Wind Breeze Wave Particles --- */
+      #wind-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .wind-stream {
+        position: absolute;
+        border-radius: 50%;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+        filter: drop-shadow(0 2px 4px rgba(0, 160, 255, 0.4));
+        pointer-events: none;
+      }
+
+      #wind-1 { top: 95px; left: 60px; width: 65px; height: 35px; transform: rotate(-18deg); }
+      #wind-2 { top: 110px; left: 165px; width: 75px; height: 40px; transform: rotate(16deg); }
+      #wind-3 { top: 125px; left: 105px; width: 85px; height: 45px; transform: rotate(-4deg); }
+
+      /* --- High-Impact Mechanical Electricity Meter (Bottom Right) --- */
+      #meter-wrapper {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: 92px;
+        height: 92px;
+        z-index: 8;
+        pointer-events: none;
+        visibility: hidden;
+        border-radius: 18px;
+        transition: filter 0.4s ease;
+      }
+
+      /* Ambient Pulsing Glow on Warning Mode */
+      #meter-wrapper.meter-warning {
+        filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.9)) drop-shadow(0 0 30px rgba(239, 68, 68, 0.45)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+        animation: meterWarningPulse 0.9s infinite alternate ease-in-out;
+      }
+
+      /* Ambient Calm Glow on Eco Mode */
+      #meter-wrapper.meter-eco {
+        filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.95)) drop-shadow(0 0 32px rgba(16, 185, 129, 0.5)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+        animation: none;
+      }
+
+      @keyframes meterWarningPulse {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.03); }
+      }
+
+      /* Live Bill Alert Badge (Floating Right Above the Meter) */
+      #meter-bill-badge {
+        position: absolute;
+        top: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        transition: background 0.35s ease, box-shadow 0.35s ease;
+      }
+
+      .meter-warning #meter-bill-badge {
+        background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.95), 0 2px 6px rgba(0, 0, 0, 0.4);
+        animation: badgeAlarm 0.7s infinite alternate ease-in-out;
+      }
+
+      .meter-eco #meter-bill-badge {
+        background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 0 14px rgba(16, 185, 129, 0.95), 0 2px 6px rgba(0, 0, 0, 0.4);
+        animation: none;
+      }
+
+      @keyframes badgeAlarm {
+        0% { transform: translateX(-50%) scale(1); }
+        100% { transform: translateX(-50%) scale(1.08); }
+      }
+
+      .meter-svg-box {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* 3D Mechanical Odometer Drums */
+      #odometer-drums {
+        position: absolute;
+        top: 24px;
+        left: 15px;
+        width: 61px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1px;
+        z-index: 2;
+      }
+
+      .drum-col {
+        width: 9px;
+        height: 17px;
+        background: linear-gradient(180deg, #050811 0%, #1e293b 45%, #1e293b 55%, #050811 100%);
+        color: #ffffff;
+        font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        font-size: 11.5px;
+        font-weight: 900;
+        line-height: 17px;
+        text-align: center;
+        border-radius: 1.5px;
+        box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.95), inset 0 -2px 3px rgba(0, 0, 0, 0.95);
+        border: 0.5px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .drum-decimal {
+        color: #ffffff;
+        background: linear-gradient(180deg, #090d16 0%, #334155 45%, #334155 55%, #090d16 100%);
+        transition: color 0.3s;
+      }
+
+      .meter-warning .drum-decimal {
+        color: #fca5a5;
+        text-shadow: 0 0 6px #ef4444;
+      }
+
+      .meter-eco .drum-decimal {
+        color: #6ee7b7;
+        text-shadow: 0 0 6px #10b981;
+      }
+
+      /* Horizontal Spinning Disc Chamber */
+      #meter-disc-chmbr {
+        position: absolute;
+        top: 59px;
+        left: 34px;
+        width: 24px;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 1.5px;
+        z-index: 2;
+        background: #090d16;
+      }
+
+      #meter-disc-strip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 48px;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          #cbd5e1 0px,
+          #cbd5e1 3px,
+          #0f172a 3px,
+          #0f172a 6px,
+          #ef4444 6px,
+          #ef4444 9px,
+          #0f172a 9px,
+          #0f172a 12px
+        );
+        will-change: transform;
+      }
+
+      .meter-eco #meter-disc-strip {
+        background: repeating-linear-gradient(
+          90deg,
+          #cbd5e1 0px,
+          #cbd5e1 3px,
+          #0f172a 3px,
+          #0f172a 6px,
+          #10b981 6px,
+          #10b981 9px,
+          #0f172a 9px,
+          #0f172a 12px
+        );
+      }
+
+      /* IR Signal Beam Effect */
+      #signal-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 6;
+        pointer-events: none;
+      }
+
+      .signal-wave {
+        position: absolute;
+        border: 2px solid rgba(0, 163, 224, 0.85);
+        border-radius: 50%;
+        opacity: 0;
+        box-shadow: 0 0 10px rgba(0, 163, 224, 0.6);
+        pointer-events: none;
+      }
+
+      /* Hand & Remote Section */
+      #hand-container {
+        position: absolute;
+        left: 14px;
+        bottom: 0px;
+        width: 65px;
+        height: 90px;
+        z-index: 10;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      #hand-img {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 61px;
+        height: 85px;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+      }
+
+      /* Remote Button Pulsing Ring */
+      #remote-pulse {
+        position: absolute;
+        left: 36px;
+        top: 17px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(255, 69, 0, 0.5);
+        box-shadow: 0 0 10px #ff3b30;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      /* --- High-End Frosted Glass Callout Tooltip (Above Remote, Zero Overlap) --- */
+      #click-prompt {
+        position: absolute;
+        left: 12px;
+        bottom: 94px;
+        background: linear-gradient(135deg, rgba(10, 25, 55, 0.95) 0%, rgba(15, 35, 75, 0.96) 100%);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1.5px solid rgba(56, 189, 248, 0.65);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(14, 165, 233, 0.35);
+        border-radius: 10px;
+        padding: 5px 9px 6px 9px;
+        z-index: 12;
+        pointer-events: none;
+        visibility: hidden;
+        white-space: nowrap;
+      }
+
+      /* Downward Pointer Arrow targeting the remote button */
+      #click-prompt::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 30px;
+        width: 10px;
+        height: 10px;
+        background: rgba(15, 35, 75, 0.96);
+        border-right: 1.5px solid rgba(56, 189, 248, 0.65);
+        border-bottom: 1.5px solid rgba(56, 189, 248, 0.65);
+        transform: rotate(45deg);
+      }
+
+      .prompt-line1 {
+        display: block;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #7dd3fc;
+        letter-spacing: 0.2px;
+        line-height: 1.25;
+      }
+
+      .prompt-line2 {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+        line-height: 1.3;
+      }
+
+      .tap-icon {
+        display: inline-block;
+        font-size: 13px;
+        animation: fingerTap 1.2s infinite ease-in-out;
+      }
+
+      @keyframes fingerTap {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-2px) scale(1.15); }
+      }
+
+      /* Final Key Visual Container */
+      #kv-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 20;
+        visibility: hidden;
+        overflow: hidden;
+        clip-path: circle(0% at 50% 30%);
+      }
+
+      #kv-img {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+        object-fit: cover;
+      }
+
+      /* Radiant Bloom Ring on KV Reveal */
+      #reveal-glow {
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 200, 255, 0.8) 0%, rgba(0, 140, 255, 0.4) 40%, rgba(0, 140, 255, 0) 70%);
+        box-shadow: 0 0 50px rgba(0, 180, 255, 0.8);
+        pointer-events: none;
+        z-index: 21;
+        opacity: 0;
+      }
+
+      /* Shimmer Overlay on KV */
+      #shimmer {
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 80%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.5) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: skewX(-25deg);
+        z-index: 22;
+        pointer-events: none;
+      }
+
+      /* Replay Button */
+      #replay-btn {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.45);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        z-index: 30;
+        opacity: 0;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+      }
+
+      #replay-btn:hover {
+        background: rgba(0, 0, 0, 0.8);
+        transform: rotate(180deg);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Background Room -->
+      <img src="bg.png" id="bg-room" class="asset" alt="Room Ceiling" />
+
+      <!-- Ceiling Ambient Shadow -->
+      <div id="ceiling-shadow"></div>
+
+      <!-- Realistic 3D Ceiling Fan Assembly -->
+      <div id="fan-assembly">
+        <!-- 3D Perspective Stage -->
+        <div id="fan-stage">
+          <!-- Carrier 1: Basic Fan (Bronze Stand + Bronze Rotor, gets knocked out on click) -->
+          <div id="basic-fan-carrier" class="fan-carrier">
+            <img src="basic_fan_stand.svg" id="basic-fan-stand" class="fan-stand-img" alt="Basic Fan Stand" />
+            <img src="basic_fan.svg" id="basic-fan-rotor" class="fan-rotor" alt="Basic Fan Rotor" />
+          </div>
+
+          <!-- Carrier 2: Click BLDC Fan (White Click Stand with Logo + Click BLDC Rotor, swoops in from outside) -->
+          <div id="click-fan-carrier" class="fan-carrier">
+            <img src="fan_stand.png" id="click-fan-stand" class="fan-stand-img" alt="Click Fan Stand" />
+            <img src="fan_base.png" id="click-fan-rotor" class="fan-rotor" alt="Click BLDC Fan Rotor" />
+          </div>
+        </div>
+
+        <!-- Snap Impact Energy Flare -->
+        <div id="hub-flash"></div>
+      </div>
+
+      <!-- Wind Flow Breeze Wave Particles (Click Fan Running) -->
+      <div id="wind-container">
+        <div class="wind-stream" id="wind-1"></div>
+        <div class="wind-stream" id="wind-2"></div>
+        <div class="wind-stream" id="wind-3"></div>
+      </div>
+
+      <!-- High-Impact Mechanical Electricity Meter (Bottom Right) -->
+      <div id="meter-wrapper" class="meter-warning">
+        <!-- Live Bill Status Alert Pill Floating Directly Above Meter -->
+        <div id="meter-bill-badge">
+          <span id="badge-icon">⚠️</span>
+          <span id="badge-text">দ্রুত বিল বাড়ছে!</span>
+        </div>
+
+        <!-- Base SVG Meter Hardware (Matching Reference Photo with 3D Depth) -->
+        <svg class="meter-svg-box" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="outerMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="25%" stop-color="#f1f5f9"/>
+              <stop offset="70%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <linearGradient id="innerBezelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0a0f18"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <linearGradient id="faceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#f8fafc"/>
+            </linearGradient>
+            <linearGradient id="sealMetalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#64748b"/>
+              <stop offset="50%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Metallic Bezel with Rounded Corners -->
+          <rect x="5" y="5" width="190" height="190" rx="36" fill="url(#outerMetalGrad)" stroke="#334155" stroke-width="2.5"/>
+          
+          <!-- Inner Dark Gasket / Seal -->
+          <rect x="14" y="14" width="172" height="172" rx="28" fill="url(#innerBezelGrad)" stroke="#090d16" stroke-width="2"/>
+          
+          <!-- White Industrial Faceplate -->
+          <rect x="22" y="22" width="156" height="156" rx="20" fill="url(#faceGrad)"/>
+          
+          <!-- 4 Corner Screws -->
+          <g fill="#94a3b8" stroke="#475569" stroke-width="0.8">
+            <circle cx="32" cy="32" r="4.5"/>
+            <circle cx="168" cy="32" r="4.5"/>
+            <circle cx="32" cy="168" r="4.5"/>
+            <circle cx="168" cy="168" r="4.5"/>
+          </g>
+
+          <!-- Deep Cutout Odometer Window with Bevel -->
+          <rect x="32" y="50" width="136" height="46" rx="5" fill="#050811" stroke="#1e293b" stroke-width="2.5"/>
+          
+          <!-- Red Decimal Highlight Box (Around the 6th decimal drum) -->
+          <rect id="meter-dec-box" x="133" y="50" width="35" height="46" rx="4" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+
+          <!-- Schematic Lines / Symbols on Faceplate -->
+          <g stroke="#94a3b8" stroke-width="1.3" fill="none" stroke-linecap="round">
+            <!-- Left Dot -->
+            <circle cx="48" cy="138" r="5" fill="#0f172a" stroke="none"/>
+            <!-- Line & Arrow / Lightning -->
+            <path d="M 68 128 L 68 146"/>
+            <path d="M 80 110 L 86 118 L 83 118 L 89 127" stroke="#475569" stroke-width="1.5"/>
+          </g>
+
+          <!-- Horizontal Disc Chamber Slot -->
+          <rect x="74" y="127" width="52" height="14" rx="2.5" fill="#050811" stroke="#475569" stroke-width="1.5"/>
+
+          <!-- Bottom-Right Calibration / Lead Seal Box -->
+          <rect id="meter-seal-box" x="136" y="118" width="26" height="30" rx="4" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+          <rect x="141" y="123" width="16" height="20" rx="2" fill="url(#sealMetalGrad)" stroke="#334155" stroke-width="1"/>
+          <line x1="141" y1="133" x2="157" y2="133" stroke="#0f172a" stroke-width="1.2"/>
+        </svg>
+
+        <!-- Mechanical Odometer Drums (Layered inside cutout) -->
+        <div id="odometer-drums">
+          <div class="drum-col" id="d1">1</div>
+          <div class="drum-col" id="d2">8</div>
+          <div class="drum-col" id="d3">5</div>
+          <div class="drum-col" id="d4">7</div>
+          <div class="drum-col" id="d5">9</div>
+          <div class="drum-col drum-decimal" id="d6">4</div>
+        </div>
+
+        <!-- Horizontal Spinning Disc Chamber -->
+        <div id="meter-disc-chmbr">
+          <div id="meter-disc-strip"></div>
+        </div>
+      </div>
+
+      <!-- IR Signal Waves Container -->
+      <div id="signal-container">
+        <div class="signal-wave" id="wave1"></div>
+        <div class="signal-wave" id="wave2"></div>
+        <div class="signal-wave" id="wave3"></div>
+      </div>
+
+      <!-- Hand holding remote -->
+      <div id="hand-container">
+        <img src="hand.png" id="hand-img" alt="Hand with Remote" />
+        <div id="remote-pulse"></div>
+      </div>
+
+      <!-- High-End Callout (Directly Above Remote, Zero Overlap) -->
+      <div id="click-prompt">
+        <span class="prompt-line1">ফ্যান চেঞ্জ করতে</span>
+        <span class="prompt-line2">ক্লিক করুন <span class="tap-icon">👆</span></span>
+      </div>
+
+      <!-- Final Key Visual Container -->
+      <div id="kv-container">
+        <img src="kv.png" id="kv-img" alt="Click BLDC Ceiling Fan" />
+        <div id="reveal-glow"></div>
+        <div id="shimmer"></div>
+      </div>
+
+      <!-- Replay Button -->
+      <div id="replay-btn" title="Replay">↻</div>
+    </div>
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      var clickTag = "https://othoba.com/click-power-saver-ceiling-fan-56268262?srsltid=AfmBOopEPNCfQRY_A6lO0tHLvBdsJVgYdKlRfuFS43X-XqdExc8bP1Ao";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const handContainer = document.getElementById("hand-container");
+        const handImg = document.getElementById("hand-img");
+        const clickPrompt = document.getElementById("click-prompt");
+        const remotePulse = document.getElementById("remote-pulse");
+        const basicFanCarrier = document.getElementById("basic-fan-carrier");
+        const clickFanCarrier = document.getElementById("click-fan-carrier");
+        const basicFanRotor = document.getElementById("basic-fan-rotor");
+        const clickFanRotor = document.getElementById("click-fan-rotor");
+        const hubFlash = document.getElementById("hub-flash");
+        const meterWrapper = document.getElementById("meter-wrapper");
+        const meterDecBox = document.getElementById("meter-dec-box");
+        const meterSealBox = document.getElementById("meter-seal-box");
+        const meterDiscStrip = document.getElementById("meter-disc-strip");
+        const badgeIcon = document.getElementById("badge-icon");
+        const badgeText = document.getElementById("badge-text");
+        const windContainer = document.getElementById("wind-container");
+        const kvContainer = document.getElementById("kv-container");
+        const kvImg = document.getElementById("kv-img");
+        const shimmer = document.getElementById("shimmer");
+        const replayBtn = document.getElementById("replay-btn");
+
+        // Odometer digits
+        const d1 = document.getElementById("d1");
+        const d2 = document.getElementById("d2");
+        const d3 = document.getElementById("d3");
+        const d4 = document.getElementById("d4");
+        const d5 = document.getElementById("d5");
+        const d6 = document.getElementById("d6");
+
+        // Read tilt directly from CSS custom property
+        const getCssTilt = () => {
+          const val = getComputedStyle(document.documentElement).getPropertyValue("--fan-tilt").trim();
+          return parseFloat(val) || -58;
+        };
+
+        // State variables
+        let state = "INITIAL"; // "INITIAL", "RUNNING", "KV"
+        let timer = null;
+        let pulseTween = null;
+        let promptTween = null;
+        let windTween = null;
+
+        // Fan & Meter Physics State
+        const sim = {
+          tilt: getCssTilt(),
+          // Basic Fan: starts running slowly
+          basicAngle: 25,
+          basicSpeed: 210,    // slow spin (approx 35 RPM)
+          // Click BLDC Fan: starts outside, accelerates to 1080 deg/s upon snap
+          clickAngle: 35,
+          clickSpeed: 0,
+          targetClickSpeed: 1080,
+          // Electricity Meter simulation - high bill accumulation in warning mode!
+          kwh: 18579.4,
+          kwhRate: 2.2,       // RAPID climbing in warning mode (spinning fast!)
+          discPos: 0,
+          discSpeed: 280      // fast disc rotation speed (px/sec)
+        };
+
+        // Frame-rate independent render loop (hardware synced via GSAP ticker)
+        function renderScene(time, deltaTime) {
+          const dt = Math.min(deltaTime / 1000, 0.05);
+
+          // 1. Basic Fan rotation
+          if (state === "INITIAL" && sim.basicSpeed > 0) {
+            sim.basicAngle = (sim.basicAngle + sim.basicSpeed * dt) % 360;
+            basicFanRotor.style.transform = `rotateX(${sim.tilt}deg) rotateZ(${sim.basicAngle}deg)`;
+          }
+
+          // 2. Click BLDC Fan rotation
+          if (state === "RUNNING" && sim.clickSpeed > 0) {
+            sim.clickAngle = (sim.clickAngle + sim.clickSpeed * dt) % 360;
+            clickFanRotor.style.transform = `rotateX(${sim.tilt}deg) rotateZ(${sim.clickAngle}deg)`;
+          }
+
+          // 3. Electricity Meter Mechanical Odometer & Disc Wheel
+          if (state === "INITIAL" || state === "RUNNING") {
+            // Update mechanical drum digits
+            sim.kwh += sim.kwhRate * dt;
+            const strVal = sim.kwh.toFixed(1).replace(".", "");
+            const len = strVal.length;
+            d1.textContent = strVal[len - 6] || "1";
+            d2.textContent = strVal[len - 5] || "8";
+            d3.textContent = strVal[len - 4] || "5";
+            d4.textContent = strVal[len - 3] || "7";
+            d5.textContent = strVal[len - 2] || "9";
+            d6.textContent = strVal[len - 1] || "0";
+
+            // Update Disc Wheel Position
+            sim.discPos = (sim.discPos - sim.discSpeed * dt) % 24;
+            meterDiscStrip.style.transform = `translateX(${sim.discPos}px)`;
+          }
+        }
+
+        // Register ticker loop
+        gsap.ticker.add(renderScene);
+
+        // Initialize Banner Scene
+        initScene();
+
+        function initScene() {
+          state = "INITIAL";
+          clearTimeout(timer);
+          if (pulseTween) pulseTween.kill();
+          if (promptTween) promptTween.kill();
+          if (windTween) windTween.kill();
+
+          // Refresh tilt
+          sim.tilt = getCssTilt();
+
+          // Reset physics
+          gsap.killTweensOf(sim);
+          gsap.killTweensOf(basicFanCarrier);
+          gsap.killTweensOf(clickFanCarrier);
+
+          sim.basicSpeed = 210;
+          sim.clickSpeed = 0;
+          sim.basicAngle = 25;
+          sim.clickAngle = 35;
+          sim.kwh = 18579.4;
+          sim.kwhRate = 2.2;   // Flying fast under old fan!
+          sim.discSpeed = 280; // High speed rotation
+
+          // Basic Fan (Stand + Rotor) in resting place
+          gsap.set(basicFanCarrier, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 });
+          basicFanRotor.style.transform = `rotateX(${sim.tilt}deg) rotateZ(25deg)`;
+
+          // Click Fan (Stand + Rotor) positioned outside top-right, waiting to swoop in
+          gsap.set(clickFanCarrier, { x: 330, y: -220, scale: 0.75, opacity: 1 });
+          clickFanRotor.style.transform = `rotateX(${sim.tilt}deg) rotateZ(35deg)`;
+
+          // Reset Meter to Warning (Red vibes & soaring bill alert)
+          meterWrapper.classList.remove("meter-eco");
+          meterWrapper.classList.add("meter-warning");
+          badgeIcon.textContent = "⚠️";
+          badgeText.textContent = "দ্রুত বিল বাড়ছে!";
+          if (meterDecBox) meterDecBox.setAttribute("stroke", "#dc2626");
+          if (meterSealBox) meterSealBox.setAttribute("stroke", "#dc2626");
+
+          // Reset Wind Lines
+          gsap.set(windContainer, { opacity: 0 });
+
+          // Reset KV & Replay
+          gsap.set(replayBtn, { opacity: 0, pointerEvents: "none" });
+          gsap.set(kvContainer, {
+            visibility: "hidden",
+            clipPath: "circle(0% at 50% 30%)"
+          });
+          gsap.set(kvImg, { scale: 1.08 });
+          gsap.set(shimmer, { left: "-150%" });
+
+          // Reset Click Prompt & Hand
+          clickPrompt.style.display = "block";
+          gsap.set(meterWrapper, { visibility: "visible", opacity: 0, scale: 0.85 });
+          gsap.set(handContainer, { visibility: "visible", y: 100, opacity: 0 });
+          gsap.set(clickPrompt, { visibility: "visible", opacity: 0, scale: 0.8, y: 0 });
+
+          // Entrance Sequence
+          const tl = gsap.timeline();
+
+          // Meter fades in at bottom right with bounce
+          tl.to(meterWrapper, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            ease: "back.out(1.5)"
+          });
+
+          // Hand enters smoothly with bounce
+          tl.to(
+            handContainer,
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.85,
+              ease: "back.out(1.4)"
+            },
+            "-=0.3"
+          );
+
+          // Click prompt pops up
+          tl.to(
+            clickPrompt,
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.45,
+              ease: "back.out(1.7)"
+            },
+            "-=0.2"
+          );
+
+          // Pulsing effects
+          tl.add(() => {
+            pulseTween = gsap.to(remotePulse, {
+              opacity: 0.85,
+              scale: 1.8,
+              duration: 0.7,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+
+            promptTween = gsap.to(clickPrompt, {
+              y: -4,
+              duration: 0.9,
+              repeat: -1,
+              yoyo: true,
+              ease: "power1.inOut"
+            });
+          });
+        }
+
+        // Trigger Switch to Click BLDC Fan
+        function switchFan() {
+          if (state !== "INITIAL") return;
+          state = "RUNNING";
+
+          if (pulseTween) pulseTween.kill();
+          if (promptTween) promptTween.kill();
+
+          // Hand click feedback
+          gsap.to(handImg, {
+            scale: 0.92,
+            y: 3,
+            duration: 0.12,
+            yoyo: true,
+            repeat: 1,
+            ease: "power2.inOut"
+          });
+
+          // Fade out click prompt & pulse ring
+          gsap.to(remotePulse, {
+            opacity: 0,
+            scale: 0.5,
+            duration: 0.2,
+            ease: "power2.in"
+          });
+
+          gsap.to(clickPrompt, {
+            opacity: 0,
+            y: 10,
+            scale: 0.8,
+            duration: 0.25,
+            ease: "power2.in",
+            onComplete: () => {
+              clickPrompt.style.display = "none";
+            }
+          });
+
+          // Fire Remote IR Wave pulses from remote tip (x: 50, y: 175) to ceiling fan (x: 150, y: 75)
+          const waves = ["#wave1", "#wave2", "#wave3"];
+          waves.forEach((w, i) => {
+            gsap.fromTo(
+              w,
+              {
+                width: 10,
+                height: 10,
+                left: 50,
+                top: 175,
+                opacity: 0.95,
+                scale: 1
+              },
+              {
+                width: 110,
+                height: 70,
+                left: 95,
+                top: 60,
+                opacity: 0,
+                scale: 2.2,
+                duration: 0.65,
+                delay: i * 0.12,
+                ease: "power2.out"
+              }
+            );
+          });
+
+          // As IR signal arrives, Click fan (Stand + Rotor) swoops in from outside and knocks out the basic fan!
+          setTimeout(() => {
+            const swapTl = gsap.timeline();
+
+            // 1. Click fan swoops in from outside rapidly
+            swapTl.to(clickFanCarrier, {
+              x: 0,
+              y: 0,
+              scale: 1,
+              duration: 0.36,
+              ease: "power2.in"
+            });
+
+            // 2. Collision / Snap Moment
+            swapTl.add(() => {
+              // Basic fan assembly (stand + rotor) gets knocked out violently to the left
+              gsap.to(basicFanCarrier, {
+                x: -340,
+                y: 160,
+                rotation: -80,
+                opacity: 0,
+                duration: 0.44,
+                ease: "power3.in"
+              });
+
+              // Click fan assembly snaps into ceiling mount with high-impact mechanical bounce
+              gsap.fromTo(
+                clickFanCarrier,
+                { scale: 1.15, rotation: 2 },
+                { scale: 1, rotation: 0, duration: 0.32, ease: "back.out(3.2)" }
+              );
+
+              // Impact flare burst
+              gsap.fromTo(
+                hubFlash,
+                { opacity: 0, scale: 0.3 },
+                { opacity: 1, scale: 2.0, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" }
+              );
+
+              // Click BLDC Fan accelerates to full speed
+              gsap.to(sim, {
+                clickSpeed: sim.targetClickSpeed,
+                duration: 1.6,
+                ease: "power1.in"
+              });
+
+              // Wind breeze streams appear
+              gsap.to(windContainer, {
+                opacity: 0.85,
+                duration: 0.8,
+                ease: "power1.out"
+              });
+
+              windTween = gsap.to(".wind-stream", {
+                y: 10,
+                opacity: 0.45,
+                duration: 0.8,
+                repeat: -1,
+                yoyo: true,
+                stagger: 0.2,
+                ease: "sine.inOut"
+              });
+
+              // --- METER INSTANTLY SWITCHES TO GREEN ECO SAVINGS ---
+              meterWrapper.classList.remove("meter-warning");
+              meterWrapper.classList.add("meter-eco");
+              badgeIcon.textContent = "⚡";
+              badgeText.textContent = "৬৫% বিল সাশ্রয়!";
+              if (meterDecBox) meterDecBox.setAttribute("stroke", "#10b981");
+              if (meterSealBox) meterSealBox.setAttribute("stroke", "#10b981");
+
+              // Drastically SLAM BRAKES on bill consumption (numbers and disc screech to a halt!)
+              gsap.to(sim, {
+                kwhRate: 0.008,   // drops by over 250x! Virtually stopped
+                discSpeed: 3.0,   // wheel slows to a gentle crawl
+                duration: 0.9,
+                ease: "power2.out"
+              });
+
+              // Hand retracts downward
+              gsap.to(handContainer, {
+                y: 45,
+                opacity: 0.6,
+                duration: 1.2,
+                ease: "power2.out"
+              });
+            }, "-=0.04");
+          }, 240);
+
+          // After 4.8 seconds of smooth spinning and green saving, trigger KV reveal
+          timer = setTimeout(() => {
+            revealKV();
+          }, 4800);
+        }
+
+        // Reveal Final Key Visual
+        function revealKV() {
+          if (state === "KV") return;
+          state = "KV";
+          clearTimeout(timer);
+
+          // Fade out hand & wind
+          gsap.to(handContainer, {
+            opacity: 0,
+            y: 60,
+            duration: 0.4,
+            ease: "power2.in"
+          });
+          gsap.to(windContainer, { opacity: 0, duration: 0.3 });
+
+          // Prepare KV
+          gsap.set(kvContainer, { visibility: "visible" });
+
+          const kvTl = gsap.timeline();
+
+          // Stage 1: Radiant Energy Bloom at the fan hub
+          const glow = document.getElementById("reveal-glow");
+          kvTl.fromTo(
+            glow,
+            { opacity: 0, scale: 0.1 },
+            { opacity: 0.95, scale: 1.6, duration: 0.45, ease: "power2.out" }
+          );
+
+          // Stage 2: Smooth Circular Mask Expansion originating at the fan hub
+          kvTl.to(
+            kvContainer,
+            {
+              clipPath: "circle(150% at 50% 30%)",
+              duration: 1.2,
+              ease: "power2.inOut"
+            },
+            "-=0.25"
+          );
+
+          // Stage 3: Parallax Depth Settle on the KV image
+          kvTl.fromTo(
+            kvImg,
+            { scale: 1.08 },
+            { scale: 1.0, duration: 1.35, ease: "power2.out" },
+            "-=1.2"
+          );
+
+          // Softly fade out bloom ring as image settles
+          kvTl.to(glow, { opacity: 0, duration: 0.5 }, "-=0.6");
+
+          // Stage 4: High-end Light Sheen / Shimmer sweep
+          kvTl.to(
+            shimmer,
+            {
+              left: "150%",
+              duration: 1.0,
+              ease: "power1.inOut"
+            },
+            "-=0.4"
+          );
+
+          // Reveal replay button
+          kvTl.to(
+            replayBtn,
+            {
+              opacity: 0.85,
+              pointerEvents: "auto",
+              duration: 0.4
+            },
+            "-=0.2"
+          );
+        }
+
+        // Banner Click Handler
+        banner.addEventListener("click", (e) => {
+          // If replay button clicked
+          if (e.target.closest("#replay-btn")) {
+            e.stopPropagation();
+            initScene();
+            return;
+          }
+
+          if (state === "INITIAL") {
+            switchFan();
+          } else if (state === "RUNNING") {
+            // Immediate transition to KV if clicked during running
+            revealKV();
+          } else if (state === "KV") {
+            // Destination URL
+            window.open(clickTag, "_blank");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
