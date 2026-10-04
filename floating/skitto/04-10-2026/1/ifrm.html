@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Skitto - Floating Banner (250x450)</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --font-bn: 'Hind Siliguri', sans-serif;
+      --font-status: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* # BANNER SIZE: 250px x 450px */
+    html, body {
+      width: 250px;       /* # BANNER SIZE width */
+      height: 450px;      /* # BANNER SIZE height */
+      overflow: hidden;
+      background: transparent !important;
+      font-family: var(--font-bn);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* ================= 3D MOBILE DEVICE CONTAINER (250x450) ================= */
+    .phone-wrapper {
+      position: relative;
+      width: 242px;       /* # Mobile chassis width */
+      height: 442px;      /* # Mobile chassis height */
+      transform: translateX(280px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Metallic Chassis with Multi-Layered Borders */
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #2c3038 0%, #16181f 50%, #0a0c10 100%);
+      padding: 4px;
+      box-shadow: 
+        0 12px 28px rgba(0, 0, 0, 0.65),
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Hardware Buttons */
+    .phone-btn-power {
+      position: absolute;
+      right: -3px;
+      top: 85px;
+      width: 3px;
+      height: 38px;
+      background: linear-gradient(to right, #1a1c22, #3c404a);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phone-btn-vol-up {
+      position: absolute;
+      left: -3px;
+      top: 75px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    .phone-btn-vol-down {
+      position: absolute;
+      left: -3px;
+      top: 112px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* Screen Viewport */
+    .screen-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: #0b0d10;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+      cursor: default;
+    }
+
+    /* Top Hardware Status Bar */
+    .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+      font-family: var(--font-status);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .status-time { letter-spacing: -0.2px; }
+    .status-icons { display: flex; align-items: center; gap: 4px; font-size: 8px; }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 12px;
+      background: #000000;
+      border-radius: 12px;
+      z-index: 85;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .island-camera-dot {
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: #081524;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Screen Glass Glare */
+    .screen-glare {
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 80%;
+      height: 140%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.02) 35%,
+        transparent 60%
+      );
+      transform: rotate(15deg);
+      pointer-events: none;
+      z-index: 78;
+    }
+
+    /* Home Indicator Bar */
+    .home-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 55px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 2px;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    /* ================= CREATIVE STAGE (250x450 Coordinate Space) ================= */
+    #creative-stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 250px;       /* # BANNER SIZE width */
+      height: 450px;      /* # BANNER SIZE height */
+      transform: translate(-50%, -50%) scale(0.936);
+      transform-origin: center center;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Background Layer */
+    #bg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 250px;       /* # BANNER SIZE width */
+      height: 450px;      /* # BANNER SIZE height */
+      z-index: 1;
+    }
+
+    #bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Top Copy Text Image */
+    #copy-layer {
+      position: absolute;
+      top: 60px;
+      left: 19.5px;
+      width: 211px;
+      height: 61px;
+      z-index: 15;
+      opacity: 0;
+      visibility: hidden;
+      transform-origin: center center;
+      pointer-events: none;
+    }
+
+    #copy-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Confetti Canvas (Placed at z-index: 18 behind machine so it never obscures text) */
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 250px;       /* # BANNER SIZE width */
+      height: 450px;      /* # BANNER SIZE height */
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    /* Slot Machine Main Container */
+    #slot-machine-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 250px;       /* # BANNER SIZE width */
+      height: 450px;      /* # BANNER SIZE height */
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Reel Windows (Clean white backdrop, NO darkening inset shadows) */
+    .slot-window {
+      position: absolute;
+      top: 285px;
+      width: 44px;
+      height: 58px;
+      overflow: hidden;
+      z-index: 22;
+      border-radius: 4px;
+      background: #ffffff;
+      box-shadow: none;
+    }
+
+    /* Window 1: GB (Left) */
+    #slot-window-1 {
+      left: 56px;
+    }
+
+    /* Window 2: Minutes (Middle) */
+    #slot-window-2 {
+      left: 101px;
+    }
+
+    /* Window 3: Days (Right) - perfectly centered */
+    #slot-window-3 {
+      left: 147px;
+    }
+
+    /* Reel Strip Vertical Stack */
+    .reel-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44px;
+      will-change: transform;
+    }
+
+    .reel-strip.is-spinning {
+      filter: blur(1px);
+    }
+
+    /* Individual Card Slot inside Strip */
+    .card-slot {
+      position: absolute;
+      left: 0;
+      width: 44px;
+      height: 58px;
+    }
+
+    /* Card image fills 44x58 slot naturally; margins are calibrated to perfection */
+    .reel-card {
+      width: 44px;
+      height: 58px;
+      display: block;
+    }
+
+    /* Subtle Glass Highlight (Top light sheen only, no black gradient at bottom) */
+    .window-glare-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.05) 30%,
+        transparent 70%
+      );
+      border-radius: 4px;
+    }
+
+    /* Winning Glow Effect on Windows */
+    .win-light-glow {
+      position: absolute;
+      inset: -3px;
+      border-radius: 7px;
+      pointer-events: none;
+      z-index: 26;
+      opacity: 0;
+      box-shadow: 
+        0 0 14px #ffdd00,
+        0 0 24px #ff007a,
+        inset 0 0 10px #ffdd00;
+    }
+
+    /* Machine Body Overlay */
+    #machine-body {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 250px;       /* # BANNER SIZE width */
+      height: 450px;      /* # BANNER SIZE height */
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    #machine-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Slot Machine Pull Handle */
+    #slot-handle-wrap {
+      position: absolute;
+      left: 214px;
+      top: 277px;
+      width: 30px;
+      height: 47px;
+      z-index: 32;
+      transform-origin: 30% 95%;
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    #handle-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Handle Idle Attention Glow */
+    #handle-hint-pulse {
+      position: absolute;
+      top: -4px;
+      right: 1px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 221, 0, 0.9) 0%, rgba(255, 0, 122, 0) 70%);
+      pointer-events: none;
+      z-index: 33;
+      opacity: 0;
+    }
+
+    /* Interactive Hit Area (Machine & Handle) */
+    #slot-interactive-trigger {
+      position: absolute;
+      top: 195px;
+      left: 10px;
+      width: 235px;
+      height: 250px;
+      z-index: 35;
+      cursor: pointer;
+    }
+
+    /* Mnemonic Tagline Container (Scale up with Funky Bounce) */
+    #mnemonic-container {
+      position: absolute;
+      left: 50px;
+      top: 355px;
+      width: 150px;
+      height: 60px;
+      z-index: 33;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0);
+      transform-origin: 50% 50%;
+      pointer-events: none;
+    }
+
+    #mnemonic-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Sheen Sweep across Mnemonic */
+    .mnemonic-sheen {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.85) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Final KV Layer (Full Screen Reveal) */
+    #kv-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 70;
+      opacity: 0;
+      visibility: hidden;
+      cursor: pointer;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+
+    #kv-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* Ambient KV Shimmer */
+    .kv-shimmer {
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.25) 50%,
+        transparent 100%
+      );
+      transform: rotate(25deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Mobile Device Chassis -->
+  <div class="phone-wrapper" id="phoneWrapper">
+    <div class="phone-chassis">
+      <!-- Hardware Buttons -->
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <!-- Screen Viewport -->
+      <div class="screen-viewport" id="screenViewport">
+
+        <!-- Status Bar -->
+        <div class="phone-status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-camera-dot"></div>
+        </div>
+
+        <!-- Screen Glass Glare -->
+        <div class="screen-glare"></div>
+
+        <!-- Home Indicator Bar -->
+        <div class="home-bar"></div>
+
+        <!-- ================= MAIN CREATIVE STAGE ================= -->
+        <div id="creative-stage">
+
+          <!-- Background Layer -->
+          <div id="bg-layer">
+            <img src="bg.png" id="bg-img" alt="Skitto Background" />
+          </div>
+
+          <!-- Top Copy Text -->
+          <div id="copy-layer">
+            <img src="copy.png" id="copy-img" alt="Headline Copy" />
+          </div>
+
+          <!-- Canvas Confetti (In open sky around machine) -->
+          <canvas id="confetti-canvas" width="250" height="450"></canvas>
+
+          <!-- Slot Machine Stage -->
+          <div id="slot-machine-container">
+
+            <!-- Slot Reel Window 1 (Left: GB) -->
+            <div class="slot-window" id="slot-window-1">
+              <div class="reel-strip" id="reel-strip-1"></div>
+              <div class="window-glare-overlay"></div>
+              <div class="win-light-glow" id="win-glow-1"></div>
+            </div>
+
+            <!-- Slot Reel Window 2 (Middle: Minutes) -->
+            <div class="slot-window" id="slot-window-2">
+              <div class="reel-strip" id="reel-strip-2"></div>
+              <div class="window-glare-overlay"></div>
+              <div class="win-light-glow" id="win-glow-2"></div>
+            </div>
+
+            <!-- Slot Reel Window 3 (Right: Days) -->
+            <div class="slot-window" id="slot-window-3">
+              <div class="reel-strip" id="reel-strip-3"></div>
+              <div class="window-glare-overlay"></div>
+              <div class="win-light-glow" id="win-glow-3"></div>
+            </div>
+
+            <!-- Machine Casing Overlay -->
+            <div id="machine-body">
+              <img src="machine.png" id="machine-img" alt="Slot Machine" />
+            </div>
+
+            <!-- Slot Machine Pull Handle -->
+            <div id="slot-handle-wrap" title="Pull to spin!">
+              <img src="c_handle.png" id="handle-img" alt="Pull Lever" />
+              <div id="handle-hint-pulse"></div>
+            </div>
+
+            <!-- Click Trigger Area -->
+            <div id="slot-interactive-trigger" title="Click to spin!"></div>
+
+            <!-- Mnemonic Tagline Reveal (Pure Clean Pop) -->
+            <div id="mnemonic-container">
+              <img src="c_mnemonic.png" id="mnemonic-img" alt="Campaign Mnemonic" />
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ================= FINAL KV LAYER ================= -->
+        <div id="kv-layer">
+          <img src="kv.png" id="kv-img" alt="Skitto Key Visual" />
+          <div class="kv-shimmer" id="kv-shimmer"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Landing page target
+      const LANDING_URL = "https://www.skitto.com/";
+
+      // State Flags
+      let hasSpun = false;
+      let isSpinning = false;
+      let autoSpinTimer = null;
+
+      // Card Dimensions & Spacing Pitch
+      // Slot pitch of 72px gives a clean 14px buffer between card slots,
+      // and each card is centered at 38x50 inside the 44x58 window,
+      // guaranteeing 100% full text visibility with clean margins!
+      const SLOT_PITCH = 72;
+
+      // DOM Elements
+      const phoneWrapper = document.getElementById("phoneWrapper");
+      const copyLayer = document.getElementById("copy-layer");
+      const slotMachineContainer = document.getElementById("slot-machine-container");
+      const slotHandleWrap = document.getElementById("slot-handle-wrap");
+      const handleHintPulse = document.getElementById("handle-hint-pulse");
+      const slotTrigger = document.getElementById("slot-interactive-trigger");
+      const reelStrip1 = document.getElementById("reel-strip-1");
+      const reelStrip2 = document.getElementById("reel-strip-2");
+      const reelStrip3 = document.getElementById("reel-strip-3");
+      const mnemonicContainer = document.getElementById("mnemonic-container");
+      const kvLayer = document.getElementById("kv-layer");
+      const kvImg = document.getElementById("kv-img");
+      const kvShimmer = document.getElementById("kv-shimmer");
+      const confettiCanvas = document.getElementById("confetti-canvas");
+
+      // Valid winning combos with official assets
+      const COMBOS = [
+        { gb: "c_20_gb.png", min: "c_300_min.png", day: "c_30_day.png" },
+        { gb: "c_30_gb.png", min: "c_450_min.png", day: "c_30_day.png" },
+        { gb: "c_12_gb.png", min: "c_150_min.png", day: "c_30_day.png" }
+      ];
+
+      // Pool of cards for exciting random spinning sequences
+      const GB_POOL = ["c_12_gb.png", "c_20_gb.png", "c_30_gb.png", "c_50_gb.png", "c_60_gb.png", "c_70_gb.png"];
+      const MIN_POOL = ["c_150_min.png", "c_300_min.png", "c_450_min.png", "c_600_min.png"];
+      const DAY_POOL = ["c_7_day.png", "c_15_day.png", "c_30_day.png"];
+
+      // Select random winning combo
+      const chosenCombo = COMBOS[Math.floor(Math.random() * COMBOS.length)];
+
+      // Build the precision reel strips
+      function buildReelStrip(stripEl, initialCard, pool, targetCard, cycleCount) {
+        stripEl.innerHTML = "";
+        
+        // 1. Initial Card at index 0 (top = 0px)
+        addCardToStrip(stripEl, initialCard, 0);
+
+        // 2. Cycling intermediate cards
+        for (let i = 0; i < cycleCount; i++) {
+          const cardSrc = pool[i % pool.length];
+          addCardToStrip(stripEl, cardSrc, i + 1);
+        }
+
+        // 3. Final Target Card at index cycleCount + 1
+        const targetIndex = cycleCount + 1;
+        addCardToStrip(stripEl, targetCard, targetIndex);
+
+        return targetIndex;
+      }
+
+      function addCardToStrip(stripEl, cardSrc, index) {
+        const slotDiv = document.createElement("div");
+        slotDiv.className = "card-slot";
+        slotDiv.style.top = (index * SLOT_PITCH) + "px";
+
+        const img = document.createElement("img");
+        img.src = cardSrc;
+        img.className = "reel-card";
+        slotDiv.appendChild(img);
+
+        stripEl.appendChild(slotDiv);
+      }
+
+      // Pre-build reel strips with staggered lengths for dramatic suspense
+      const targetIdx1 = buildReelStrip(reelStrip1, "c_initial_gb.png", GB_POOL, chosenCombo.gb, 14);
+      const targetIdx2 = buildReelStrip(reelStrip2, "c_initial_min.png", MIN_POOL, chosenCombo.min, 19);
+      const targetIdx3 = buildReelStrip(reelStrip3, "c_initial_day.png", DAY_POOL, chosenCombo.day, 24);
+
+      // Handle Hint Pulse Animation (Funky Wiggle)
+      let hintTween = null;
+      function startHandleHint() {
+        hintTween = gsap.timeline({ repeat: -1, repeatDelay: 1.0 });
+        hintTween
+          .to(handleHintPulse, { opacity: 0.95, scale: 1.4, duration: 0.5, ease: "power1.out" })
+          .to(handleHintPulse, { opacity: 0, scale: 1.8, duration: 0.45, ease: "power1.in" })
+          .to(slotHandleWrap, { rotation: 12, duration: 0.22, yoyo: true, repeat: 3, ease: "sine.inOut" }, "-=0.8");
+      }
+
+      function stopHandleHint() {
+        if (hintTween) {
+          hintTween.kill();
+          hintTween = null;
+        }
+        gsap.to(handleHintPulse, { opacity: 0, duration: 0.2 });
+      }
+
+      // ================= 1. PHONE ENTRANCE ANIMATION =================
+      gsap.to(phoneWrapper, {
+        x: 0,
+        opacity: 1,
+        duration: 0.95,
+        ease: "power3.out",
+        delay: 0.2,
+        onComplete: () => {
+          startSceneIntro();
+        }
+      });
+
+      // ================= 2. SCENE 1: MACHINE & COPY ENTRANCE =================
+      function startSceneIntro() {
+        const introTl = gsap.timeline();
+
+        // Reveal Copy at Top with bouncy pop
+        introTl.fromTo(copyLayer,
+          { autoAlpha: 0, scale: 0.6, y: -20 },
+          { autoAlpha: 1, scale: 1, y: 0, duration: 0.8, ease: "elastic.out(1.2, 0.45)" },
+          "+=0.15"
+        );
+
+        // Reveal Slot Machine from Bottom with heavy tactile cartoon bounce
+        introTl.fromTo(slotMachineContainer, 
+          { autoAlpha: 0, y: 70, scale: 0.92 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.9, ease: "back.out(1.6)" },
+          "-=0.5"
+        );
+
+        // Sequential warm-up glow on the 3 reel windows
+        introTl.call(() => {
+          gsap.timeline()
+            .to("#win-glow-1", { opacity: 0.7, duration: 0.15, yoyo: true, repeat: 1 })
+            .to("#win-glow-2", { opacity: 0.7, duration: 0.15, yoyo: true, repeat: 1 }, "-=0.05")
+            .to("#win-glow-3", { opacity: 0.7, duration: 0.15, yoyo: true, repeat: 1 }, "-=0.05");
+        });
+
+        // Start handle inviting prompt
+        introTl.call(() => {
+          startHandleHint();
+          // Auto-spin fallback if user does not click within 5.5s
+          autoSpinTimer = setTimeout(() => {
+            if (!hasSpun) {
+              triggerSpin();
+            }
+          }, 5500);
+        });
+      }
+
+      // ================= 3. USER INTERACTION: PULL LEVER & SPIN =================
+      function triggerSpin() {
+        if (hasSpun || isSpinning) return;
+        hasSpun = true;
+        isSpinning = true;
+        clearTimeout(autoSpinTimer);
+        stopHandleHint();
+
+        // Deep Mechanical Handle Pull with Heavy Arcade Clunk
+        const leverTl = gsap.timeline();
+        leverTl
+          .to(slotHandleWrap, {
+            rotation: 54,
+            scaleY: 0.8,
+            duration: 0.32,
+            ease: "power2.in"
+          })
+          .to(slotMachineContainer, {
+            y: 4,
+            duration: 0.09,
+            yoyo: true,
+            repeat: 1,
+            ease: "power1.inOut"
+          }, "-=0.08")
+          .to(slotHandleWrap, {
+            rotation: 0,
+            scaleY: 1,
+            duration: 0.6,
+            ease: "elastic.out(1.5, 0.35)"
+          });
+
+        // Trigger Reels Spin
+        executeReelSpin();
+      }
+
+      // Click Listeners on Machine & Handle
+      slotTrigger.addEventListener("click", triggerSpin);
+      slotHandleWrap.addEventListener("click", triggerSpin);
+
+      // ================= 4. REALISTIC, FUNKY REEL ROLLING PHYSICS =================
+      function executeReelSpin() {
+        // Target Y values: exactly -targetIdx * SLOT_PITCH
+        const y1 = -targetIdx1 * SLOT_PITCH;
+        const y2 = -targetIdx2 * SLOT_PITCH;
+        const y3 = -targetIdx3 * SLOT_PITCH;
+
+        // Add spinning blur class
+        reelStrip1.classList.add("is-spinning");
+        reelStrip2.classList.add("is-spinning");
+        reelStrip3.classList.add("is-spinning");
+
+        // --- REEL 1 (GB): Starts fast, decelerates smoothly, snaps with chunky bounce (~2.2s) ---
+        gsap.timeline()
+          .to(reelStrip1, { y: 12, duration: 0.18, ease: "power1.in" }) // wind-up pullback
+          .to(reelStrip1, {
+            y: y1,
+            duration: 2.15,
+            ease: "back.out(1.25)",
+            onStart: () => {
+              gsap.delayedCall(1.6, () => reelStrip1.classList.remove("is-spinning"));
+            },
+            onComplete: () => {
+              reelStrip1.classList.remove("is-spinning");
+              flashSlotWin(1);
+            }
+          });
+
+        // --- REEL 2 (MINUTES): Extra suspense, spins longer, snaps with chunky bounce (~3.0s) ---
+        gsap.timeline({ delay: 0.14 })
+          .to(reelStrip2, { y: 12, duration: 0.18, ease: "power1.in" })
+          .to(reelStrip2, {
+            y: y2,
+            duration: 2.85,
+            ease: "back.out(1.25)",
+            onStart: () => {
+              gsap.delayedCall(2.2, () => reelStrip2.classList.remove("is-spinning"));
+            },
+            onComplete: () => {
+              reelStrip2.classList.remove("is-spinning");
+              flashSlotWin(2);
+            }
+          });
+
+        // --- REEL 3 (DAYS): Maximum drama & jackpot anticipation (~3.8s) ---
+        gsap.timeline({ delay: 0.28 })
+          .to(reelStrip3, { y: 12, duration: 0.18, ease: "power1.in" })
+          .to(reelStrip3, {
+            y: y3,
+            duration: 3.55,
+            ease: "back.out(1.35)",
+            onStart: () => {
+              gsap.delayedCall(2.8, () => reelStrip3.classList.remove("is-spinning"));
+            },
+            onComplete: () => {
+              reelStrip3.classList.remove("is-spinning");
+              flashSlotWin(3);
+              onJackpotWin();
+            }
+          });
+      }
+
+      // Slot Window Win Flash
+      function flashSlotWin(slotNum) {
+        const glowEl = document.getElementById("win-glow-" + slotNum);
+        gsap.timeline()
+          .to(glowEl, { opacity: 1, duration: 0.15 })
+          .to(glowEl, { opacity: 0.35, duration: 0.2, yoyo: true, repeat: 3 })
+          .to(glowEl, { opacity: 0, duration: 0.3 });
+      }
+
+      // ================= 5. JACKPOT CELEBRATION: CONFETTI & MNEMONIC BOUNCE =================
+      function onJackpotWin() {
+        // Machine celebratory jolt & lights pulse
+        gsap.timeline()
+          .to(slotMachineContainer, { x: 3, duration: 0.06, yoyo: true, repeat: 5, ease: "power1.inOut" })
+          .to([ "#win-glow-1", "#win-glow-2", "#win-glow-3" ], {
+            opacity: 1,
+            duration: 0.25,
+            yoyo: true,
+            repeat: 4,
+            ease: "power2.inOut"
+          }, "-=0.2");
+
+        // 1. Launch Confetti Explosion in open sky
+        startConfetti();
+
+        // 2. MNEMONIC CLEAN PUNCHY POP (No sheen, just energetic pop!)
+        gsap.fromTo(mnemonicContainer,
+          {
+            autoAlpha: 1,
+            scale: 0
+          },
+          {
+            scale: 1,
+            duration: 0.6,
+            ease: "back.out(2.4)",
+            delay: 0.25
+          }
+        );
+
+        // 3. Transition to KV Reveal after celebration beat (2.8s)
+        gsap.delayedCall(2.8, revealFinalKV);
+      }
+
+      // High Performance Canvas Confetti
+      let confettiAnimationId = null;
+      function startConfetti() {
+        const ctx = confettiCanvas.getContext("2d");
+        const W = 250;
+        const H = 450;
+        const particles = [];
+        const colors = ["#FFDD00", "#FF007A", "#00E5FF", "#7928CA", "#FFFFFF", "#00FF85", "#FFA500"];
+
+        // Burst confetti in the open space above the machine (Y: 150 to 300)
+        for (let i = 0; i < 70; i++) {
+          particles.push({
+            x: 125 + (Math.random() * 120 - 60),
+            y: 220 + (Math.random() * 50 - 25),
+            w: 4 + Math.random() * 5,
+            h: 3 + Math.random() * 5,
+            vx: (Math.random() - 0.5) * 8.5,
+            vy: -4.5 - Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            gravity: 0.16 + Math.random() * 0.08,
+            drag: 0.982,
+            alpha: 1,
+            decay: 0.004 + Math.random() * 0.003
+          });
+        }
+
+        let startTime = Date.now();
+        function renderConfetti() {
+          ctx.clearRect(0, 0, W, H);
+          let aliveCount = 0;
+
+          particles.forEach(p => {
+            p.vx *= p.drag;
+            p.vy *= p.drag;
+            p.vy += p.gravity;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            p.alpha -= p.decay;
+
+            if (p.alpha > 0 && p.y < H + 10) {
+              aliveCount++;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          });
+
+          if (aliveCount > 0 && Date.now() - startTime < 3500) {
+            confettiAnimationId = requestAnimationFrame(renderConfetti);
+          } else {
+            ctx.clearRect(0, 0, W, H);
+          }
+        }
+
+        renderConfetti();
+      }
+
+      // ================= 6. FINAL KV REVEAL (CINEMATIC IRIS EXPANSION) =================
+      function revealFinalKV() {
+        const kvTl = gsap.timeline();
+
+        // Stage scales back with anticipation
+        kvTl.to("#creative-stage", {
+          scale: 0.88,
+          opacity: 0.25,
+          duration: 0.5,
+          ease: "power2.in"
+        });
+
+        // Cinematic Iris Expansion from the heart of the slot machine outward
+        kvTl.fromTo(kvLayer,
+          {
+            autoAlpha: 1,
+            clipPath: "circle(0% at 50% 65%)",
+            scale: 1.15
+          },
+          {
+            clipPath: "circle(140% at 50% 65%)",
+            scale: 1,
+            duration: 1.15,
+            ease: "power3.inOut"
+          },
+          "-=0.25"
+        );
+
+        // Click on KV navigates to campaign landing page
+        kvLayer.addEventListener("click", () => {
+          window.open(LANDING_URL, "_blank");
+        });
+      }
+    });
+  </script>
+</body>
+</html>
