@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Smart & Handsome - 300x250</title>
+  <style>
+    /* --- Core Reset & Strict Layout --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: transparent; /* Transparent - leaves host site untouched */
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: transparent;
+    }
+
+    /* --- Standard Full-Canvas Layers --- */
+    .canvas-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+      visibility: hidden; /* Prevent FOUC */
+    }
+
+    #bg {
+      z-index: 1;
+    }
+
+    #clean-face {
+      z-index: 2;
+    }
+
+    /* Dynamic Dirt & Magnetic Suction Canvas */
+    #dirt-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 3;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* Clean Skin Radiance Sparkles */
+    #sparkles-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .sparkle svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.95));
+    }
+
+    /* --- Product Rig --- */
+    #product-sweeper {
+      position: absolute;
+      top: 30px;
+      left: 0;
+      width: 72px;
+      height: 152px;
+      z-index: 8;
+      pointer-events: none;
+      visibility: hidden;
+      transform-origin: center center;
+      filter: drop-shadow(-8px 12px 16px rgba(0, 0, 0, 0.65));
+    }
+
+    .prod-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    /* --- Brand Elements --- */
+    #copy {
+      z-index: 6;
+      visibility: hidden;
+    }
+
+    #logo {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      width: 48px;
+      height: auto;
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+      visibility: hidden;
+    }
+
+    /* --- Interactive Tap Cue (Bottom-Right, Never on Face) --- */
+    #tap-cue {
+      position: absolute;
+      bottom: 22px;
+      right: 25px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+      pointer-events: none;
+      visibility: hidden;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    #tap-cue svg {
+      width: 20px;
+      height: 20px;
+      fill: #ffffff;
+      transform: translate(1px, -1px);
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+    }
+
+    #tap-ripple {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 48px;
+      height: 48px;
+      border: 2px solid #38bdf8;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* --- Final Key Visual Frame --- */
+    #kv {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 20;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Background Layer -->
+    <img src="bg.png" id="bg" class="canvas-layer" alt="Background" />
+
+    <!-- Clean Face Base Layer -->
+    <img src="clean_face.png" id="clean-face" class="canvas-layer" alt="Clean Face" />
+
+    <!-- Canvas for Organic Magnetic Suction & 3D Dust Peel -->
+    <canvas id="dirt-canvas" width="300" height="250"></canvas>
+
+    <!-- Clean Skin Radiance Sparkles -->
+    <div id="sparkles-container">
+      <div class="sparkle" id="spk-0" style="left: 65px; top: 120px; width: 18px; height: 18px;">
+        <svg viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/></svg>
+      </div>
+      <div class="sparkle" id="spk-1" style="left: 95px; top: 145px; width: 15px; height: 15px;">
+        <svg viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/></svg>
+      </div>
+      <div class="sparkle" id="spk-2" style="left: 75px; top: 170px; width: 17px; height: 17px;">
+        <svg viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/></svg>
+      </div>
+    </div>
+
+    <!-- Product Sweeper Rig -->
+    <div id="product-sweeper">
+      <img src="Charcoal.png" id="prod-charcoal" class="prod-item" alt="Charcoal" />
+      <img src="Instant-Radiance.png" id="prod-radiance" class="prod-item" alt="Instant Radiance" />
+      <img src="Oil-Control.png" id="prod-oilcontrol" class="prod-item" alt="Oil Control" />
+      <img src="Pimple-care.png" id="prod-pimplecare" class="prod-item" alt="Pimple Care" />
+    </div>
+
+    <!-- Copy & Branding -->
+    <img src="copy.png" id="copy" class="canvas-layer" alt="Smart and Handsome" />
+    <img src="logo.png" id="logo" alt="Smart & Handsome Logo" />
+
+    <!-- Interactive Tap Cue (Bottom Right, away from face) -->
+    <div id="tap-cue">
+      <div id="tap-ripple"></div>
+      <svg viewBox="0 0 24 24">
+        <path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74a4.5 4.5 0 0 0-9 0c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26a1.99 1.99 0 0 0-1.8-.05l-.88.44V7.5a1 1 0 0 0-2 0v8.61l-3.12-1.35a1.49 1.49 0 0 0-1.92.76 1.5 1.5 0 0 0 .52 1.83l6.59 5.09c.42.32.94.51 1.48.51H19a3 3 0 0 0 3-3v-2.31c0-.77-.44-1.47-1.16-1.77z"/>
+      </svg>
+    </div>
+
+    <!-- Final Key Visual Frame -->
+    <img src="kv.png" id="kv" alt="Final Key Visual" />
+  </div>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const banner = document.getElementById("banner");
+      const bg = document.getElementById("bg");
+      const cleanFace = document.getElementById("clean-face");
+      const copy = document.getElementById("copy");
+      const logo = document.getElementById("logo");
+      const tapCue = document.getElementById("tap-cue");
+      const tapRipple = document.getElementById("tap-ripple");
+      const productSweeper = document.getElementById("product-sweeper");
+      const kv = document.getElementById("kv");
+
+      const canvas = document.getElementById("dirt-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Load dust_and_oil image for canvas rendering
+      const dustImg = new Image();
+      dustImg.src = "dust_and_oil.png";
+      let dustImgReady = false;
+      dustImg.onload = () => {
+        dustImgReady = true;
+        renderDirtFrame();
+      };
+
+      const productIds = [
+        "prod-charcoal",
+        "prod-radiance",
+        "prod-oilcontrol",
+        "prod-pimplecare"
+      ];
+
+      let isInteracting = false;
+      let hasCleaned = false;
+      let idleTimer = null;
+      let tapPulse = null;
+      let ripplePulse = null;
+
+      // Magnetic simulation state
+      const magnet = {
+        active: false,
+        x: -90,          // bottle left coordinate
+        y: 30,           // bottle top coordinate
+        rot: -12,        // bottle rotation
+        scale: 0.9,
+        progress: 0,     // 0 = full dirt, 1 = 100% cleaned
+        energy: 0        // 0 to 1 magnetic intensity
+      };
+
+      // 3D Magnetic Suction Particles (Grime lifting off skin)
+      const particleCount = 32;
+      const particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          origX: 42 + Math.random() * 88,
+          origY: 96 + Math.random() * 122,
+          currentX: 0,
+          currentY: 0,
+          size: 1.8 + Math.random() * 2.8,
+          color: Math.random() > 0.4 ? "rgba(30, 41, 59, " : "rgba(15, 23, 42, ",
+          speed: 0.05 + Math.random() * 0.08,
+          flyProgress: 0,
+          lifted: false,
+          alpha: 1,
+          curveFactor: (Math.random() - 0.5) * 50
+        });
+      }
+
+      function resetParticles() {
+        particles.forEach(p => {
+          p.currentX = p.origX;
+          p.currentY = p.origY;
+          p.flyProgress = 0;
+          p.lifted = false;
+          p.alpha = 1;
+        });
+      }
+
+      // Initial visual unhide (Prevent FOUC)
+      gsap.set([bg, cleanFace, canvas, copy, logo, tapCue], { visibility: "visible" });
+
+      // --- RENDERING LOOP: ORGANIC CURVED MAGNETIC PEEL ---
+      function renderDirtFrame() {
+        if (!dustImgReady) return;
+
+        ctx.clearRect(0, 0, 300, 250);
+
+        if (magnet.progress >= 1) {
+          // Fully cleaned - no dirt remaining
+          return;
+        }
+
+        // 1. Draw baseline dirt layer
+        ctx.save();
+        ctx.drawImage(dustImg, 0, 0, 300, 250);
+
+        // 2. If magnetic peeling is active, erase dirt with an organic curved suction wave
+        if (magnet.active && magnet.progress > 0) {
+          ctx.globalCompositeOperation = "destination-out";
+
+          // Suction focus center on the product bottle
+          const suctionX = magnet.x + 36;
+          const suctionY = magnet.y + 74;
+
+          // Compute organic curved boundary that stretches towards the bottle
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+
+          // Sample organic curve points along the height
+          const steps = 30;
+          for (let i = 0; i <= steps; i++) {
+            const py = (i / steps) * 250;
+            
+            // Base sweep edge: 15px -> 160px
+            const baseSweepX = 15 + magnet.progress * 145;
+
+            // Gaussian magnetic suction bulge curving directly towards bottle
+            const distFromCenter = py - suctionY;
+            const suctionPull = 42 * Math.exp(-Math.pow(distFromCenter / 45, 2)) * magnet.energy;
+
+            // Organic edge contour (no harsh vertical line!)
+            const px = Math.min(290, baseSweepX + suctionPull);
+
+            ctx.lineTo(px, py);
+          }
+
+          ctx.lineTo(0, 250);
+          ctx.closePath();
+
+          // Soft feathered erase
+          ctx.fillStyle = "rgba(0, 0, 0, 1)";
+          ctx.fill();
+
+          ctx.restore();
+
+          // 3. Render 3D Magnetic Suction Energy Arcs & Filaments
+          if (magnet.energy > 0.05) {
+            ctx.save();
+
+            // Luminous magnetic field flux rings radiating from bottle
+            const auraRadius = 24 + Math.sin(Date.now() * 0.02) * 4;
+            const auraGrad = ctx.createRadialGradient(suctionX, suctionY, 4, suctionX, suctionY, auraRadius * 1.6);
+            auraGrad.addColorStop(0, `rgba(56, 189, 248, ${0.45 * magnet.energy})`);
+            auraGrad.addColorStop(0.5, `rgba(14, 165, 233, ${0.2 * magnet.energy})`);
+            auraGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
+
+            ctx.fillStyle = auraGrad;
+            ctx.beginPath();
+            ctx.arc(suctionX, suctionY, auraRadius * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Energetic curved magnetic arcs reaching from dirty pores into the bottle
+            const arcCount = 4;
+            for (let a = 0; a < arcCount; a++) {
+              const startY = suctionY + (a - 1.5) * 26;
+              const startX = Math.max(35, suctionX - 35 - Math.sin(Date.now() * 0.01 + a) * 15);
+
+              if (startX < suctionX) {
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                // Quadratic bezier curving dynamically into suction center
+                const cpX = (startX + suctionX) / 2;
+                const cpY = startY + Math.sin(Date.now() * 0.015 + a * 2) * 16;
+                ctx.quadraticCurveTo(cpX, cpY, suctionX, suctionY);
+
+                ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * magnet.energy})`;
+                ctx.lineWidth = 1.6;
+                ctx.shadowColor = "#38bdf8";
+                ctx.shadowBlur = 6;
+                ctx.stroke();
+              }
+            }
+
+            // 4. Draw dynamic suction particles flying off the cheek
+            particles.forEach(p => {
+              // Trigger particle lift-off as bottle approaches its position
+              if (!p.lifted && p.origX <= suctionX + 15) {
+                p.lifted = true;
+              }
+
+              if (p.lifted && p.flyProgress < 1) {
+                p.flyProgress = Math.min(1, p.flyProgress + p.speed);
+
+                // Curved bezier trajectory into bottle
+                const t = p.flyProgress;
+                const invT = 1 - t;
+                const cpX = (p.origX + suctionX) / 2 + p.curveFactor;
+                const cpY = (p.origY + suctionY) / 2 - 25;
+
+                p.currentX = invT * invT * p.origX + 2 * invT * t * cpX + t * t * suctionX;
+                p.currentY = invT * invT * p.origY + 2 * invT * t * cpY + t * t * suctionY;
+                p.alpha = Math.max(0, 1 - t * 0.95);
+
+                // Draw stretched speed droplet
+                ctx.fillStyle = p.color + (p.alpha * magnet.energy) + ")";
+                ctx.beginPath();
+                ctx.arc(p.currentX, p.currentY, p.size * (1 - t * 0.5), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            });
+
+            ctx.restore();
+          }
+        } else {
+          ctx.restore();
+        }
+      }
+
+      // --- PHASE 1: INTRO TIMELINE ---
+      function playIntro() {
+        hasCleaned = false;
+        isInteracting = false;
+        magnet.active = false;
+        magnet.progress = 0;
+        magnet.energy = 0;
+        resetParticles();
+
+        gsap.set(cleanFace, { opacity: 1, x: 0 });
+        gsap.set(productSweeper, { visibility: "hidden", x: -90, y: 30, rotation: -14, scale: 0.9 });
+        gsap.set(".prod-item", { display: "none" });
+        gsap.set(".sparkle", { opacity: 0, scale: 0 });
+        gsap.set(kv, { visibility: "hidden", opacity: 0, scale: 1.08 });
+
+        renderDirtFrame();
+
+        const tl = gsap.timeline();
+
+        // 1. Background Entrance
+        tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" })
+
+        // 2. Face reveals with dark grime clearly visible
+        tl.fromTo(cleanFace, { opacity: 0, x: -25 }, { opacity: 1, x: 0, duration: 0.7, ease: "power2.out" }, "-=0.3")
+        tl.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, "-=0.3")
+
+        // 3. Logo drops in at top right
+        tl.fromTo(logo, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, "-=0.2")
+
+        // 4. Headline Copy appears on right
+        tl.fromTo(copy, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)" }, "-=0.2")
+
+        // 5. Hand Tap Icon appears in bottom-right corner (never covering the face!)
+        tl.fromTo(tapCue, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, "-=0.1");
+
+        // Continuous rhythmic tap micro-motion on hand
+        tapPulse = gsap.timeline({ repeat: -1 })
+          .to(tapCue, { scale: 0.88, duration: 0.22, ease: "power1.inOut" })
+          .to(tapCue, { scale: 1.05, duration: 0.22, ease: "power1.inOut" })
+          .to(tapCue, { scale: 0.92, duration: 0.18, ease: "power1.inOut" })
+          .to(tapCue, { scale: 1, duration: 0.2, ease: "power1.inOut" })
+          .to({}, { duration: 0.8 });
+
+        // Circular expanding ripple
+        ripplePulse = gsap.timeline({ repeat: -1 })
+          .fromTo(tapRipple, { scale: 0.6, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.9, ease: "power2.out" })
+          .to({}, { duration: 0.7 });
+
+        // Auto-clean fallback after 4.5 seconds if user hasn't clicked
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (!hasCleaned) {
+            triggerCleanAction();
+          }
+        }, 4500);
+      }
+
+      // --- PHASE 2: HIGH-ENERGY 3D MAGNETIC SUCTION PEEL ---
+      function triggerCleanAction() {
+        if (isInteracting || hasCleaned) return;
+        isInteracting = true;
+        hasCleaned = true;
+        clearTimeout(idleTimer);
+
+        if (tapPulse) tapPulse.kill();
+        if (ripplePulse) ripplePulse.kill();
+
+        // Randomly select one of the 4 facewash products
+        const randomProdId = productIds[Math.floor(Math.random() * productIds.length)];
+        const activeProd = document.getElementById(randomProdId);
+
+        gsap.set(".prod-item", { display: "none" });
+        gsap.set(activeProd, { display: "block" });
+
+        // Prepare product sweeper
+        gsap.set(productSweeper, { visibility: "visible", x: -85, y: 30, rotation: -14, scale: 0.9 });
+        magnet.active = true;
+        magnet.x = -85;
+        magnet.y = 30;
+        magnet.rot = -14;
+        magnet.scale = 0.9;
+        magnet.progress = 0;
+        magnet.energy = 0;
+        resetParticles();
+
+        const cleanTL = gsap.timeline({
+          onComplete: () => {
+            transitionToFinalKV();
+          }
+        });
+
+        // 1. Hide tap cue and copy smoothly
+        cleanTL.to(tapCue, { opacity: 0, scale: 0.6, duration: 0.2, ease: "power2.in" }, 0);
+        cleanTL.to(copy, { opacity: 0, duration: 0.3, ease: "power2.in" }, 0);
+
+        // 2. Ramp up magnetic energy
+        cleanTL.to(magnet, { energy: 1, duration: 0.3, ease: "power2.out" }, 0.1);
+
+        // 3. Product glides across the face with magnetic pull
+        // Sweeps x: -85 -> 175 (passing through dirt at x: 38 to 135)
+        cleanTL.to(magnet, {
+          x: 172,
+          y: 26,
+          rot: 6,
+          scale: 1,
+          duration: 1.7,
+          ease: "power1.inOut",
+          onUpdate: () => {
+            gsap.set(productSweeper, {
+              x: magnet.x,
+              y: magnet.y,
+              rotation: magnet.rot,
+              scale: magnet.scale
+            });
+            renderDirtFrame();
+          }
+        }, 0.15);
+
+        // Synchronize magnetic peel progress
+        cleanTL.to(magnet, {
+          progress: 1,
+          duration: 1.7,
+          ease: "power1.inOut"
+        }, 0.15);
+
+        // 4. Star sparkles burst on the clean radiant skin
+        cleanTL.to("#spk-0", { opacity: 1, scale: 1.25, rotation: 30, duration: 0.3, ease: "back.out(2)" }, 1.35);
+        cleanTL.to("#spk-1", { opacity: 1, scale: 1.3, rotation: 45, duration: 0.3, ease: "back.out(2)" }, 1.5);
+        cleanTL.to("#spk-2", { opacity: 1, scale: 1.15, rotation: 25, duration: 0.3, ease: "back.out(2)" }, 1.6);
+
+        cleanTL.to(".sparkle", { opacity: 0, scale: 0.4, duration: 0.3, ease: "power2.in" }, 1.95);
+
+        // Fade down magnetic energy at finish
+        cleanTL.to(magnet, { energy: 0, duration: 0.25, onUpdate: renderDirtFrame }, 1.75);
+
+        // Brief hold on spotless handsome face
+        cleanTL.to({}, { duration: 0.25 });
+      }
+
+      // --- PHASE 3: FINAL KEY VISUAL (KV) REVEAL ---
+      function transitionToFinalKV() {
+        gsap.set(kv, { visibility: "visible" });
+
+        const kvTL = gsap.timeline();
+
+        // Smooth transition into final Key Visual
+        kvTL.to(kv, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.8,
+          ease: "power2.out"
+        });
+
+        // Hide underlying elements behind KV
+        kvTL.set([productSweeper, cleanFace, canvas, copy], { visibility: "hidden" });
+      }
+
+      // Click anywhere to trigger the magnetic cleaning
+      banner.addEventListener("click", () => {
+        if (!hasCleaned) {
+          triggerCleanAction();
+        } else {
+          console.log("Banner clicked - landing page redirect");
+        }
+      });
+
+      // Start banner
+      playIntro();
+    });
+  </script>
+</body>
+</html>
