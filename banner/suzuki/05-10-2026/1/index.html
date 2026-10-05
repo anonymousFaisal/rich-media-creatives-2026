@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Suzuki V-Strom SX 250 - All-Terrain Master - 300x250 Banner</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        -webkit-font-smoothing: antialiased;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #231104;
+        touch-action: none;
+        transition: box-shadow 0.25s ease;
+      }
+
+      #banner.hit-flash {
+        box-shadow: inset 0 0 45px rgba(230, 0, 0, 0.95);
+      }
+
+      #banner.jump-flash {
+        box-shadow: inset 0 0 35px rgba(255, 215, 0, 0.85);
+      }
+
+      #banner.playing {
+        cursor: grab;
+      }
+
+      #banner.playing:active {
+        cursor: grabbing;
+      }
+
+      /* --- Canvas Layer --- */
+      #game-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+        z-index: 1;
+      }
+
+      /* --- Top Brand Bar / Motocross HUD --- */
+      #hud-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 40px;
+        padding: 5px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(180deg, rgba(18, 9, 3, 0.96) 0%, rgba(18, 9, 3, 0.7) 75%, transparent 100%);
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .logo-img {
+        height: 22px;
+        width: auto;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.85));
+      }
+
+      .hud-stats {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      /* 3-Hit Health Shield / Durability */
+      .health-container {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        margin-right: 2px;
+      }
+
+      .shield-icon {
+        width: 14px;
+        height: 14px;
+        fill: #ffd700;
+        filter: drop-shadow(0 1px 3px rgba(255, 215, 0, 0.7));
+        transition: transform 0.2s ease, opacity 0.2s ease, fill 0.2s ease;
+      }
+
+      .shield-icon.lost {
+        fill: #4a3424;
+        filter: none;
+        opacity: 0.35;
+        transform: scale(0.85);
+      }
+
+      .stat-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+
+      .stat-label {
+        font-size: 7px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #d1b199;
+        text-transform: uppercase;
+      }
+
+      .stat-val {
+        font-size: 13px;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      }
+
+      .stat-val.score {
+        color: #ffd700;
+      }
+
+      .stat-val.speed {
+        color: #ff9900;
+      }
+
+      /* Dynamic Jump / Airtime Callout */
+      #jump-badge {
+        position: absolute;
+        top: 42px;
+        left: 50%;
+        transform: translateX(-50%) scale(0);
+        background: linear-gradient(135deg, #ffd700 0%, #ff5500 100%);
+        color: #111111;
+        font-family: 'Impact', 'Arial Black', sans-serif;
+        font-size: 14px;
+        font-style: italic;
+        letter-spacing: 1.2px;
+        padding: 3px 14px;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(255, 100, 0, 0.9), inset 0 1px 1px #fff;
+        z-index: 12;
+        pointer-events: none;
+        opacity: 0;
+        transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+      }
+
+      #jump-badge.active {
+        transform: translateX(-50%) scale(1.15);
+        opacity: 1;
+      }
+
+      /* Zebra Curb Warning Pill */
+      #curb-warning {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(220, 38, 38, 0.88);
+        color: #ffffff;
+        font-size: 8px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 2.5px 9px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        z-index: 11;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+
+      #curb-warning.active {
+        opacity: 1;
+      }
+
+      /* Mud Zone Section Toast Badge */
+      #zone-toast {
+        position: absolute;
+        top: 42px;
+        right: 10px;
+        background: rgba(30, 15, 5, 0.85);
+        border: 1px solid #ffd700;
+        border-radius: 8px;
+        padding: 2px 8px;
+        font-size: 8px;
+        font-weight: 900;
+        color: #ffd700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        z-index: 11;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      #zone-toast.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* --- Screens / Overlays --- */
+      .overlay-screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 20;
+        background: radial-gradient(circle at center, rgba(35, 17, 7, 0.84) 0%, rgba(14, 7, 3, 0.96) 100%);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+
+      .overlay-screen.hidden {
+        display: none;
+        pointer-events: none;
+      }
+
+      .game-title {
+        font-family: 'Impact', 'Arial Black', sans-serif;
+        font-size: 26px;
+        color: #ffd700;
+        font-style: italic;
+        letter-spacing: 1.5px;
+        margin: 4px 0 2px 0;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 215, 0, 0.5);
+      }
+
+      .game-subtitle {
+        font-size: 9px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      }
+
+      .cta-btn {
+        background: linear-gradient(135deg, #e60000 0%, #b30000 100%);
+        color: #ffffff;
+        border: 1.5px solid #ff4d4d;
+        border-radius: 20px;
+        padding: 7px 22px;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        box-shadow: 0 3px 12px rgba(230, 0, 0, 0.5), inset 0 1px 1px rgba(255,255,255,0.4);
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .cta-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 16px rgba(230, 0, 0, 0.7);
+      }
+
+      /* Swipe Guidance Indicator */
+      #guide-hand {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 15;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+      }
+
+      .hand-icon {
+        width: 32px;
+        height: 32px;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+      }
+
+      .guide-text {
+        font-size: 9px;
+        font-weight: 800;
+        color: #ffd700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      }
+
+      /* Points / Score Screen */
+      .score-box {
+        background: linear-gradient(180deg, rgba(40, 20, 8, 0.95) 0%, rgba(20, 10, 4, 0.98) 100%);
+        border: 1.5px solid #ffd700;
+        border-radius: 12px;
+        padding: 12px 20px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 16px rgba(255, 215, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .score-badge {
+        font-size: 9px;
+        font-weight: 900;
+        color: #ffd700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .final-score-display {
+        font-family: 'Impact', 'Arial Black', sans-serif;
+        font-size: 34px;
+        color: #ffffff;
+        line-height: 1;
+        margin: 3px 0;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      }
+
+      .score-sub {
+        font-size: 8px;
+        font-weight: 800;
+        color: #c9a58b;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+
+      /* Final KV Reveal Screen */
+      #kv-screen {
+        position: absolute;
+        inset: 0;
+        z-index: 25;
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background: #000000;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+
+      #kv-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        object-position: center;
+        display: block;
+      }
+
+      #kv-footer {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        padding: 10px 12px 8px 12px;
+        background: linear-gradient(180deg, transparent 0%, rgba(10, 5, 2, 0.88) 35%, rgba(10, 5, 2, 0.98) 100%);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .kv-title-wrap {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .kv-title {
+        font-family: 'Impact', 'Arial Black', sans-serif;
+        font-size: 15px;
+        color: #ffd700;
+        font-style: italic;
+        letter-spacing: 1px;
+        line-height: 1.1;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+      }
+
+      .kv-tagline {
+        font-size: 7.5px;
+        font-weight: 900;
+        color: #ffffff;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      }
+
+      .kv-cta {
+        background: linear-gradient(135deg, #e60000 0%, #b30000 100%);
+        color: #ffffff;
+        border: 1px solid #ff4d4d;
+        border-radius: 16px;
+        padding: 5px 14px;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(230,0,0,0.6);
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      #kv-sheen {
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 80%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+        transform: skewX(-25deg);
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      /* Flash Overlay */
+      #flash-overlay {
+        position: absolute;
+        inset: 0;
+        background: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 30;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- 1. Pure 2.5D Motocross Terrain Engine -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- 2. Motocross HUD Header -->
+      <div id="hud-bar">
+        <img src="./logo.svg" alt="Suzuki Motocross" class="logo-img" />
+        <div class="hud-stats">
+          <!-- 3-Shield Durability -->
+          <div class="health-container">
+            <svg class="shield-icon" id="shield-1" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6h2v6h-2V7zm0 8h2v2h-2v-2z"/></svg>
+            <svg class="shield-icon" id="shield-2" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6h2v6h-2V7zm0 8h2v2h-2v-2z"/></svg>
+            <svg class="shield-icon" id="shield-3" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 6h2v6h-2V7zm0 8h2v2h-2v-2z"/></svg>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Speed</span>
+            <span class="stat-val speed"><span id="speed-display">0</span> <small style="font-size:7px">KM/H</small></span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Score</span>
+            <span class="stat-val score" id="score-display">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jump Airtime Pop Callout & Mud Warning -->
+      <div id="jump-badge">MEGA AIR! +500</div>
+      <div id="curb-warning">ZEBRA CURB DRAG - SLOWING</div>
+      <div id="zone-toast">MUD BOG SECTION</div>
+
+      <!-- 3. Dynamic Swipe Guidance -->
+      <div id="guide-hand">
+        <img src="./hand.svg" alt="Steer" class="hand-icon" id="animated-hand" />
+        <span class="guide-text">Drag or Tap to Steer</span>
+      </div>
+
+      <!-- 4. Minimal Start Screen -->
+      <div id="start-screen" class="overlay-screen">
+        <img src="./logo.svg" alt="Suzuki" style="height: 26px; margin-bottom: 2px;" />
+        <h1 class="game-title">V-STROM SX 250</h1>
+        <div class="game-subtitle">All-Terrain Master • Conquer The Dirt</div>
+        <button id="start-btn" class="cta-btn">Start Ride</button>
+      </div>
+
+      <!-- 5. 2-Second Points Screen -->
+      <div id="score-screen" class="overlay-screen hidden">
+        <div class="score-box">
+          <div class="score-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffd700">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            Dirt Track Complete
+          </div>
+          <div class="final-score-display" id="final-score-val">0</div>
+          <div class="score-sub">Total Points</div>
+        </div>
+      </div>
+
+      <!-- 6. Final KV Reveal Screen -->
+      <div id="kv-screen">
+        <img src="./kv.png" alt="Suzuki V-Strom SX 250" id="kv-img" />
+        <div id="kv-sheen"></div>
+        <div id="kv-footer">
+          <div class="kv-title-wrap">
+            <span class="kv-title">SUZUKI V-STROM SX 250</span>
+            <span class="kv-tagline">All-Terrain Master • Way of Life!</span>
+          </div>
+          <a href="https://www.globalsuzuki.com/motorcycle/" target="_blank" class="kv-cta" id="explore-btn">Explore</a>
+        </div>
+      </div>
+
+      <!-- Flash transition element -->
+      <div id="flash-overlay"></div>
+    </div>
+
+    <!-- GSAP for UI Transitions -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      /**
+       * # SIZE: 300x250
+       * # FORMAT: Standard Banner
+       * # THEME: Suzuki Motocross Dirt Track: Ground Mud Section, Active Slalom Hazards & Soaring Tabletop Jump
+       * # ENGINE: 2.5D OutRun Vertical Elevation Track Engine
+       */
+      var clickTag = "https://www.globalsuzuki.com/motorcycle/";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const canvas = document.getElementById("game-canvas");
+        const ctx = canvas.getContext("2d");
+
+        // High-DPI Retina Canvas Scaling
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = 300 * dpr;
+        canvas.height = 250 * dpr;
+        ctx.scale(dpr, dpr);
+
+        // UI elements
+        const startScreen = document.getElementById("start-screen");
+        const scoreScreen = document.getElementById("score-screen");
+        const kvScreen = document.getElementById("kv-screen");
+        const flashOverlay = document.getElementById("flash-overlay");
+        const startBtn = document.getElementById("start-btn");
+        const scoreDisplay = document.getElementById("score-display");
+        const speedDisplay = document.getElementById("speed-display");
+        const finalScoreVal = document.getElementById("final-score-val");
+        const guideHand = document.getElementById("guide-hand");
+        const animatedHand = document.getElementById("animated-hand");
+        const jumpBadge = document.getElementById("jump-badge");
+        const curbWarning = document.getElementById("curb-warning");
+        const zoneToast = document.getElementById("zone-toast");
+        const shields = [
+          document.getElementById("shield-1"),
+          document.getElementById("shield-2"),
+          document.getElementById("shield-3")
+        ];
+
+        // Assets
+        const bikeImg = new Image();
+        bikeImg.src = "./bike.svg";
+        const obstacleImg = new Image();
+        obstacleImg.src = "./obstacle.svg";
+        const coinImg = new Image();
+        coinImg.src = "./coin.svg";
+        const flagImg = new Image();
+        flagImg.src = "./flag.svg";
+        const billboardImg = new Image();
+        billboardImg.src = "./billboard.svg";
+
+        // Game State Variables
+        let gameState = "START";
+        let lives = 3;
+        let score = 0;
+        let speed = 0;
+        let targetSpeed = 85;
+        const BASE_SPEED = 85;
+        const MAX_SPEED = 185;
+
+        // NON-LINEAR MOTOCROSS TRACK ELEVATION PROFILE (6,000 World Units Cycle)
+        // 1. SECTION A (0 to 1400): Fast Straight Sprint with Slalom Obstacles (100% Ground)
+        // 2. SECTION B (1400 to 2800): THE MUD BOG & ZEBRA TRENCH (100% Ground - NO JUMP OVER IT!)
+        // 3. SECTION C (2800 to 4200): Big Tabletop Climb -> MEGA AIR LAUNCH OUT OF THE MUD -> Downhill Landing
+        // 4. SECTION D (4200 to 6000): Sweeping S-Curves & Step-Up Jump
+        function getTrackElevation(z) {
+          const cycle = 6000;
+          const p = ((z % cycle) + cycle) % cycle;
+
+          // Section A: Fast Ground Straight (0 to 1400)
+          if (p < 1400) {
+            return 0;
+          }
+          // Section B: Dedicated Ground Mud Bog (1400 to 2800) - Sunken clay trench
+          else if (p < 2400) {
+            const t = (p - 1400) / 1000;
+            return -14 * Math.sin(t * Math.PI);
+          } else if (p < 2800) {
+            return 0; // Flat mud runoff
+          }
+          // Section C: Massive Tabletop Hill Climb & Launch OUT of the Mud! (2800 to 4200)
+          else if (p < 3400) {
+            // Steep hill climb to +115!
+            const t = (p - 2800) / 600;
+            return (1 - Math.cos(t * Math.PI)) * 0.5 * 115;
+          } else if (p < 4100) {
+            // Drop-off landing ramp (Launch crest is at p = 3400!)
+            const t = (p - 3400) / 700;
+            return (1 + Math.cos(t * Math.PI)) * 0.5 * 115;
+          }
+          // Section D: Sweeping Curve Step-Up & Rhythm Section (4200 to 6000)
+          else if (p < 4800) {
+            const t = (p - 4200) / 600;
+            return (1 - Math.cos(t * Math.PI)) * 0.5 * 60;
+          } else if (p < 5400) {
+            const t = (p - 4800) / 600;
+            return (1 + Math.cos(t * Math.PI)) * 0.5 * 60;
+          } else {
+            return 0;
+          }
+        }
+
+        // Camera System: Tracks cameraZ and dynamic cameraWorldY
+        const BASE_HORIZON_Y = 56;
+        const ROAD_TOP_WIDTH = 42;
+        const ROAD_BOTTOM_WIDTH = 255;
+        const ROAD_CENTER_X = 150;
+        const MAX_VIEW_DISTANCE = 3400;
+
+        let cameraZ = 0;
+        let cameraWorldY = 28;
+        let baseCameraY = 28;
+        let roadCurvature = 0;
+        let cameraShake = 0;
+        let nextFlagZ = 500;
+        let nextBillboardZ = 2000;
+        let nextSpawnZ = 1200;
+
+        // Player Motocross Bike Model
+        const player = {
+          x: 0,
+          targetX: 0,
+          lean: 0,
+          suspensionKick: 0,
+          chatterOffset: 0,
+          width: 52,
+          height: 70,
+          invulnerableTimer: 0,
+          // 3D World Elevation & Physics
+          worldY: 0,
+          velocityY: 0,
+          isAirborne: false,
+          airPitch: 0,
+          whipAngle: 0,
+          airTimeCounter: 0
+        };
+
+        // World Items (Synchronized with cameraZ)
+        let worldItems = [];
+        let particles = [];
+        let mudSplats = [];
+
+        // Input Tracking
+        let isPointerDown = false;
+        let hasInteracted = false;
+        const keys = { ArrowLeft: false, ArrowRight: false, KeyA: false, KeyD: false };
+
+        // Helper: Project 3D World Point to 2D Canvas
+        function projectWorld(worldZ, laneX, itemElevOffset = 0) {
+          const relDist = worldZ - cameraZ;
+          if (relDist <= 0 || relDist >= MAX_VIEW_DISTANCE) return null;
+
+          const zNorm = 1 - (relDist / MAX_VIEW_DISTANCE);
+          const depth = Math.pow(zNorm, 2.3);
+
+          const dynamicHorizonY = BASE_HORIZON_Y + (cameraWorldY - baseCameraY) * 0.22;
+          const trackElev = getTrackElevation(worldZ) + itemElevOffset;
+
+          const elevDelta = trackElev - cameraWorldY;
+          const y = dynamicHorizonY + depth * (242 - dynamicHorizonY) - elevDelta * depth * 0.65;
+
+          const w = ROAD_TOP_WIDTH + depth * (ROAD_BOTTOM_WIDTH - ROAD_TOP_WIDTH);
+          const curveX = roadCurvature * Math.pow(zNorm, 1.8) * 44;
+          const x = ROAD_CENTER_X + curveX + laneX * (w / 2);
+          const scale = 0.12 + depth * 0.88;
+
+          return { x, y, scale, width: w, zNorm, trackElev, dynamicHorizonY };
+        }
+
+        // Draw Background: Canyon Mountains & Sky
+        function drawBackground() {
+          const dynamicHorizonY = BASE_HORIZON_Y + (cameraWorldY - baseCameraY) * 0.22;
+
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(10, dynamicHorizonY));
+          skyGrad.addColorStop(0, "#19324d");
+          skyGrad.addColorStop(0.35, "#3b82f6");
+          skyGrad.addColorStop(0.70, "#f59e0b");
+          skyGrad.addColorStop(1, "#fde68a");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, 300, dynamicHorizonY + 1);
+
+          // Mountains
+          ctx.fillStyle = "#854d0e";
+          const peaks = [
+            { x: 0, w: 45, h: 22 },
+            { x: 38, w: 55, h: 32 },
+            { x: 86, w: 48, h: 26 },
+            { x: 128, w: 62, h: 38 },
+            { x: 182, w: 50, h: 28 },
+            { x: 224, w: 55, h: 35 },
+            { x: 272, w: 38, h: 24 }
+          ];
+
+          peaks.forEach(p => {
+            ctx.beginPath();
+            ctx.moveTo(p.x, dynamicHorizonY);
+            ctx.lineTo(p.x + p.w * 0.45, dynamicHorizonY - p.h);
+            ctx.lineTo(p.x + p.w, dynamicHorizonY);
+            ctx.closePath();
+            ctx.fill();
+          });
+
+          // Canyon Mesas
+          ctx.fillStyle = "#5c2e0b";
+          const mesas = [
+            { x: 0, w: 70, h: 18 },
+            { x: 62, w: 85, h: 24 },
+            { x: 140, w: 80, h: 20 },
+            { x: 215, w: 90, h: 22 }
+          ];
+
+          mesas.forEach(m => {
+            ctx.beginPath();
+            ctx.moveTo(m.x, dynamicHorizonY);
+            ctx.lineTo(m.x + 8, dynamicHorizonY - m.h);
+            ctx.lineTo(m.x + m.w - 8, dynamicHorizonY - m.h);
+            ctx.lineTo(m.x + m.w, dynamicHorizonY);
+            ctx.closePath();
+            ctx.fill();
+          });
+
+          // Pine Trees
+          ctx.fillStyle = "#273919";
+          for (let tx = 0; tx < 300; tx += 9) {
+            const th = 6 + (Math.sin(tx * 0.2) + 1) * 3;
+            ctx.beginPath();
+            ctx.moveTo(tx, dynamicHorizonY);
+            ctx.lineTo(tx + 4.5, dynamicHorizonY - th);
+            ctx.lineTo(tx + 9, dynamicHorizonY);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "#4a2408";
+          ctx.fillRect(0, dynamicHorizonY - 2, 300, 3);
+        }
+
+        // Draw Dirt Road: Multi-Zone Dirt Track with Deep Ground Mud Bog and Zebra Curbs
+        function drawRoad() {
+          const dynamicHorizonY = BASE_HORIZON_Y + (cameraWorldY - baseCameraY) * 0.22;
+
+          const terrainGrad = ctx.createLinearGradient(0, dynamicHorizonY, 0, 250);
+          terrainGrad.addColorStop(0, "#5a3418");
+          terrainGrad.addColorStop(0.4, "#45240c");
+          terrainGrad.addColorStop(1, "#291304");
+          ctx.fillStyle = terrainGrad;
+          ctx.fillRect(0, dynamicHorizonY, 300, 250 - dynamicHorizonY);
+
+          const samples = 70;
+          const roadPoints = [];
+
+          for (let i = 0; i <= samples; i++) {
+            const zNorm = i / samples;
+            const worldZ = cameraZ + (1 - zNorm) * MAX_VIEW_DISTANCE;
+            const proj = projectWorld(worldZ, 0);
+
+            if (!proj) continue;
+
+            const pCycle = worldZ % 6000;
+            // The Mud Bog section is from 1400 to 2800
+            const isMudZone = pCycle >= 1400 && pCycle <= 2800;
+
+            const bermW = Math.max(3.5, proj.width * (isMudZone ? 0.11 : 0.08));
+            const isZebraAlt = Math.floor(worldZ / 120) % 2 === 0;
+
+            roadPoints.push({
+              y: proj.y,
+              w: proj.width,
+              cx: proj.x,
+              zNorm,
+              worldZ,
+              bermW,
+              isZebraAlt,
+              isMudZone,
+              leftRoad: proj.x - proj.width / 2,
+              rightRoad: proj.x + proj.width / 2,
+              leftBerm: proj.x - proj.width / 2 - bermW,
+              rightBerm: proj.x + proj.width / 2 + bermW
+            });
+          }
+
+          if (roadPoints.length < 2) return;
+
+          // 1. Draw Zebra Curbs (High-contrast safety yellow & mud stripes)
+          for (let i = 0; i < roadPoints.length - 1; i++) {
+            const p0 = roadPoints[i];
+            const p1 = roadPoints[i + 1];
+
+            let curbColor;
+            if (p0.isMudZone) {
+              curbColor = p0.isZebraAlt ? "#d97706" : "#1a0b02";
+            } else {
+              curbColor = p0.isZebraAlt ? "#ffd600" : "#241103";
+            }
+
+            ctx.fillStyle = curbColor;
+            // Left Zebra Curb
+            ctx.beginPath();
+            ctx.moveTo(p0.leftBerm, p0.y);
+            ctx.lineTo(p0.leftRoad, p0.y);
+            ctx.lineTo(p1.leftRoad, p1.y + 0.6);
+            ctx.lineTo(p1.leftBerm, p1.y + 0.6);
+            ctx.closePath();
+            ctx.fill();
+
+            // Right Zebra Curb
+            ctx.beginPath();
+            ctx.moveTo(p0.rightRoad, p0.y);
+            ctx.lineTo(p0.rightBerm, p0.y);
+            ctx.lineTo(p1.rightBerm, p1.y + 0.6);
+            ctx.lineTo(p1.rightRoad, p1.y + 0.6);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 2. Main Dirt Track Roadbed
+          ctx.beginPath();
+          ctx.moveTo(roadPoints[0].leftRoad, roadPoints[0].y);
+          for (let i = 1; i < roadPoints.length; i++) {
+            ctx.lineTo(roadPoints[i].leftRoad, roadPoints[i].y);
+          }
+          for (let i = roadPoints.length - 1; i >= 0; i--) {
+            ctx.lineTo(roadPoints[i].rightRoad, roadPoints[i].y);
+          }
+          ctx.closePath();
+
+          const dirtGrad = ctx.createLinearGradient(0, dynamicHorizonY, 0, 250);
+          dirtGrad.addColorStop(0, "#733d17");
+          dirtGrad.addColorStop(0.35, "#8a491c");
+          dirtGrad.addColorStop(1, "#542a0b");
+          ctx.fillStyle = dirtGrad;
+          ctx.fill();
+
+          // 3. Deep Knobby Tire Ruts
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          ctx.fillStyle = "#241103";
+
+          // Left Rut
+          ctx.beginPath();
+          ctx.moveTo(roadPoints[0].cx - roadPoints[0].w * 0.28, roadPoints[0].y);
+          for (let i = 1; i < roadPoints.length; i++) {
+            ctx.lineTo(roadPoints[i].cx - roadPoints[i].w * 0.28, roadPoints[i].y);
+          }
+          for (let i = roadPoints.length - 1; i >= 0; i--) {
+            ctx.lineTo(roadPoints[i].cx - roadPoints[i].w * 0.16, roadPoints[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Right Rut
+          ctx.beginPath();
+          ctx.moveTo(roadPoints[0].cx + roadPoints[0].w * 0.16, roadPoints[0].y);
+          for (let i = 1; i < roadPoints.length; i++) {
+            ctx.lineTo(roadPoints[i].cx + roadPoints[i].w * 0.16, roadPoints[i].y);
+          }
+          for (let i = roadPoints.length - 1; i >= 0; i--) {
+            ctx.lineTo(roadPoints[i].cx + roadPoints[i].w * 0.28, roadPoints[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // 4. MUD BOG SLICKS (Glossy, dark, wet clay patches in Section B!)
+          for (let i = 0; i < roadPoints.length - 1; i++) {
+            const p = roadPoints[i];
+            if (p.isMudZone) {
+              ctx.globalAlpha = 0.50;
+              ctx.fillStyle = "#1a0b02";
+              ctx.fillRect(p.leftRoad + p.w * 0.05, p.y - 1, p.w * 0.9, 3);
+              ctx.globalAlpha = 0.28;
+              ctx.fillStyle = "#b45309";
+              ctx.fillRect(p.cx - p.w * 0.20, p.y, p.w * 0.4, 1.5);
+            }
+          }
+          ctx.restore();
+
+          // 5. White Road Border Trim
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(roadPoints[0].leftRoad, roadPoints[0].y);
+          for (let i = 1; i < roadPoints.length; i++) {
+            ctx.lineTo(roadPoints[i].leftRoad, roadPoints[i].y);
+          }
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(roadPoints[0].rightRoad, roadPoints[0].y);
+          for (let i = 1; i < roadPoints.length; i++) {
+            ctx.lineTo(roadPoints[i].rightRoad, roadPoints[i].y);
+          }
+          ctx.stroke();
+        }
+
+        // Spawn Items: Active Hazards Across ALL Road Sections (Straight, Mud, Approach & Sweeper)
+        function updateWorldSpawns() {
+          // Trackside Feather Flags
+          while (nextFlagZ < cameraZ + MAX_VIEW_DISTANCE + 800) {
+            worldItems.push({
+              type: "flag",
+              worldZ: nextFlagZ,
+              laneX: -1.35,
+              collected: false
+            });
+            worldItems.push({
+              type: "flag",
+              worldZ: nextFlagZ + 280,
+              laneX: 1.35,
+              collected: false
+            });
+            nextFlagZ += 540;
+          }
+
+          // Sponsor Billboards
+          while (nextBillboardZ < cameraZ + MAX_VIEW_DISTANCE + 1000) {
+            const side = Math.random() < 0.5 ? -1.5 : 1.5;
+            worldItems.push({
+              type: "billboard",
+              worldZ: nextBillboardZ,
+              laneX: side,
+              collected: false
+            });
+            nextBillboardZ += 2800 + Math.random() * 800;
+          }
+
+          // Balanced Gameplay Spawns (Comfortable breathing room, exciting highlights!)
+          while (nextSpawnZ < cameraZ + MAX_VIEW_DISTANCE + 1000) {
+            const zCycle = nextSpawnZ % 6000;
+
+            // First 2200 units give an open, thrilling acceleration runway with coins only
+            const isHazard = nextSpawnZ > 2200 && Math.random() < 0.42;
+
+            if (isHazard) {
+              // Half-road timber log: either Left (-0.45) or Right (+0.45)
+              const lane = Math.random() < 0.5 ? -0.45 : 0.45;
+              worldItems.push({
+                type: "hazard",
+                worldZ: nextSpawnZ,
+                laneX: lane,
+                collected: false
+              });
+
+              // Guide coins in the open safe lane
+              const openLane = -lane * 0.75;
+              worldItems.push({
+                type: "coin",
+                worldZ: nextSpawnZ - 220,
+                laneX: openLane,
+                collected: false
+              });
+              worldItems.push({
+                type: "coin",
+                worldZ: nextSpawnZ + 180,
+                laneX: openLane,
+                collected: false
+              });
+
+              // Relaxed breathing room between roadblocks (~4.0 to 5.0 seconds of open riding!)
+              nextSpawnZ += 2000 + Math.random() * 600;
+            } else {
+              // Row of 3 golden coins with generous spacing
+              const isHighAirZone = zCycle > 3400 && zCycle < 3900; // Across the big tabletop jump!
+              const lane = (Math.random() - 0.5) * 0.7;
+
+              for (let k = 0; k < 3; k++) {
+                worldItems.push({
+                  type: "coin",
+                  worldZ: nextSpawnZ + k * 180,
+                  laneX: lane,
+                  collected: false,
+                  isHighCoin: isHighAirZone
+                });
+              }
+
+              nextSpawnZ += 1200 + Math.random() * 400;
+            }
+          }
+        }
+
+        // Render World Items
+        function drawWorldItems() {
+          worldItems.sort((a, b) => b.worldZ - a.worldZ);
+
+          for (let i = worldItems.length - 1; i >= 0; i--) {
+            const it = worldItems[i];
+            const elevOffset = it.isHighCoin ? 50 : 0;
+            const pos = projectWorld(it.worldZ, it.laneX, elevOffset);
+
+            if (!pos || it.worldZ < cameraZ - 50 || it.collected) {
+              if (it.worldZ < cameraZ - 100 || it.collected) {
+                worldItems.splice(i, 1);
+              }
+              continue;
+            }
+
+            if (it.type === "flag") {
+              const fw = 48 * pos.scale;
+              const fh = 88 * pos.scale;
+              ctx.save();
+              ctx.translate(pos.x, pos.y);
+              if (it.laneX > 0) ctx.scale(-1, 1);
+              ctx.drawImage(flagImg, -fw * 0.35, -fh * 0.95, fw, fh);
+              ctx.restore();
+            } else if (it.type === "billboard") {
+              const bw = 84 * pos.scale;
+              const bh = 84 * pos.scale;
+              ctx.save();
+              ctx.translate(pos.x, pos.y);
+              ctx.drawImage(billboardImg, -bw / 2, -bh * 0.96, bw, bh);
+              ctx.restore();
+            } else if (it.type === "coin") {
+              const sz = 24 * pos.scale;
+              ctx.save();
+              ctx.translate(pos.x, pos.y);
+              ctx.drawImage(coinImg, -sz / 2, -sz / 2, sz, sz);
+              ctx.restore();
+            } else {
+              const hw = 80 * pos.scale;
+              const hh = 46 * pos.scale;
+              ctx.save();
+              ctx.translate(pos.x, pos.y);
+              ctx.drawImage(obstacleImg, -hw / 2, -hh * 0.85, hw, hh);
+              ctx.restore();
+            }
+
+            // Collision check near player (zNorm near 0.84 .. 0.98)
+            if (gameState === "PLAYING" && !it.collected && pos.zNorm > 0.84 && pos.zNorm < 0.98) {
+              const laneDist = Math.abs(it.laneX - player.x);
+
+              if (it.type === "coin") {
+                if (laneDist < 0.38) {
+                  it.collected = true;
+                  score += it.isHighCoin ? 350 : 150;
+                  const headroom = MAX_SPEED - targetSpeed;
+                  targetSpeed = Math.min(MAX_SPEED, targetSpeed + Math.max(2, headroom * 0.07));
+                  scoreDisplay.textContent = score;
+                  createCollectParticles(pos.x, pos.y, "#ffd700");
+                }
+              } else if (it.type === "hazard") {
+                const groundAtBike = getTrackElevation(cameraZ);
+                const airAltitude = player.worldY - groundAtBike;
+                const isFlyingOver = player.isAirborne && airAltitude > 20;
+
+                if (!isFlyingOver && laneDist < 0.42 && player.invulnerableTimer <= 0) {
+                  it.collected = true;
+                  onHazardCollision(pos.x, pos.y);
+                } else if (isFlyingOver && laneDist < 0.42) {
+                  score += 200;
+                  scoreDisplay.textContent = score;
+                  showJumpBadge("CLEARED HAZARD! +200");
+                }
+              }
+            }
+          }
+        }
+
+        function showJumpBadge(text) {
+          jumpBadge.textContent = text;
+          jumpBadge.classList.add("active");
+          setTimeout(() => jumpBadge.classList.remove("active"), 850);
+        }
+
+        // Collision Handler
+        function onHazardCollision(x, y) {
+          lives--;
+          targetSpeed = Math.max(55, targetSpeed - 35);
+          speed = Math.max(50, speed - 30);
+          player.suspensionKick = 9;
+          player.invulnerableTimer = 55;
+          cameraShake = 5.5;
+
+          createDirtRoostExplosion(x, y, 24);
+          addMudSplatter();
+
+          banner.classList.add("hit-flash");
+          setTimeout(() => banner.classList.remove("hit-flash"), 260);
+
+          for (let i = 0; i < 3; i++) {
+            if (i >= lives) {
+              shields[i].classList.add("lost");
+            }
+          }
+
+          if (lives <= 0) {
+            triggerGameEnd();
+          }
+        }
+
+        // Mud Splatter on Camera Lens
+        function addMudSplatter() {
+          for (let m = 0; m < 4; m++) {
+            mudSplats.push({
+              x: 40 + Math.random() * 220,
+              y: 50 + Math.random() * 140,
+              r: 6 + Math.random() * 12,
+              alpha: 0.85,
+              decay: 0.02 + Math.random() * 0.02
+            });
+          }
+        }
+
+        function updateAndDrawMudSplats() {
+          for (let i = mudSplats.length - 1; i >= 0; i--) {
+            const ms = mudSplats[i];
+            ms.alpha -= ms.decay;
+            ms.y += 0.2;
+            if (ms.alpha <= 0) {
+              mudSplats.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.fillStyle = "rgba(70, 35, 12, " + ms.alpha + ")";
+            ctx.beginPath();
+            ctx.arc(ms.x, ms.y, ms.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "rgba(120, 65, 25, " + (ms.alpha * 0.6) + ")";
+            ctx.beginPath();
+            ctx.arc(ms.x - ms.r * 0.25, ms.y - ms.r * 0.25, ms.r * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Dirt Roost Particles
+        function createDirtRoostExplosion(x, y, count) {
+          for (let i = 0; i < count; i++) {
+            const ang = Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+            const spd = 2 + Math.random() * 5.5;
+            particles.push({
+              x: x + (Math.random() - 0.5) * 16,
+              y: y + (Math.random() - 0.5) * 8,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              decay: 0.035 + Math.random() * 0.03,
+              size: 3.5 + Math.random() * 4.5,
+              color: Math.random() < 0.6 ? "#4a2408" : (Math.random() < 0.8 ? "#783e15" : "#a85c28")
+            });
+          }
+        }
+
+        function createCollectParticles(x, y, color) {
+          for (let i = 0; i < 14; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 2 + Math.random() * 4;
+            particles.push({
+              x, y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              decay: 0.05 + Math.random() * 0.03,
+              size: 2.5 + Math.random() * 2.5,
+              color
+            });
+          }
+        }
+
+        function createExhaustDirtRoost() {
+          if (speed > 35 && !player.isAirborne && Math.random() < 0.85) {
+            const zNorm = 0.92;
+            const depth = Math.pow(zNorm, 2.3);
+            const dynamicHorizonY = BASE_HORIZON_Y + (cameraWorldY - baseCameraY) * 0.22;
+            const groundY = dynamicHorizonY + depth * (242 - dynamicHorizonY) - (player.worldY - cameraWorldY) * depth * 0.65;
+            const w = ROAD_TOP_WIDTH + depth * (ROAD_BOTTOM_WIDTH - ROAD_TOP_WIDTH);
+            const curveX = roadCurvature * Math.pow(zNorm, 1.8) * 44;
+            const px = ROAD_CENTER_X + curveX + player.x * (w / 2);
+
+            particles.push({
+              x: px + (Math.random() - 0.5) * 8,
+              y: groundY + 16,
+              vx: -player.lean * 0.12 + (Math.random() - 0.5) * 1.5,
+              vy: 3 + (speed / 28),
+              life: 0.8,
+              decay: 0.09,
+              size: 3 + Math.random() * 3.5,
+              color: Math.random() < 0.65 ? "#5c2e0b" : "#8c4a1b"
+            });
+          }
+        }
+
+        function updateAndDrawParticles() {
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= p.decay;
+
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.life;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Draw Player Motocross Dirt Bike
+        function drawPlayerBike() {
+          const zNorm = 0.92;
+          const depth = Math.pow(zNorm, 2.3);
+          const w = ROAD_TOP_WIDTH + depth * (ROAD_BOTTOM_WIDTH - ROAD_TOP_WIDTH);
+          const curveX = roadCurvature * Math.pow(zNorm, 1.8) * 44;
+          const px = ROAD_CENTER_X + curveX + player.x * (w / 2);
+
+          const groundElevAtPlayer = getTrackElevation(cameraZ);
+          const dynamicHorizonY = BASE_HORIZON_Y + (cameraWorldY - baseCameraY) * 0.22;
+
+          const groundY = dynamicHorizonY + depth * (242 - dynamicHorizonY) - (groundElevAtPlayer - cameraWorldY) * depth * 0.65;
+          const bikeScreenY = dynamicHorizonY + depth * (242 - dynamicHorizonY) - (player.worldY - cameraWorldY) * depth * 0.65 + player.suspensionKick + player.chatterOffset;
+
+          const airAltitude = Math.max(0, player.worldY - groundElevAtPlayer);
+
+          // 1. Ground Shadow (Stays glued to the dirt track below!)
+          ctx.save();
+          const shadowScale = Math.max(0.28, 1 - airAltitude / 140);
+          const shadowAlpha = Math.max(0.16, 0.65 - airAltitude / 160);
+          ctx.globalAlpha = shadowAlpha;
+          ctx.fillStyle = "#120904";
+          ctx.beginPath();
+          ctx.ellipse(px, groundY + 16, 22 * shadowScale, 6.5 * shadowScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 2. Bike & Rider
+          ctx.save();
+          ctx.translate(px, bikeScreenY);
+
+          const rollAngle = (player.lean + (player.isAirborne ? player.whipAngle : 0)) * Math.PI / 180;
+          ctx.rotate(rollAngle);
+
+          const bw = player.width;
+          const bh = player.height;
+
+          if (player.invulnerableTimer > 0) {
+            player.invulnerableTimer--;
+            if (Math.floor(player.invulnerableTimer / 4) % 2 === 0) {
+              ctx.globalAlpha = 0.25;
+            }
+          }
+
+          ctx.drawImage(bikeImg, -bw / 2, -bh * 0.76, bw, bh);
+          ctx.restore();
+          ctx.globalAlpha = 1;
+        }
+
+        // Main 60 FPS Motocross Game Loop
+        function gameLoop() {
+          let camOffsetX = 0, camOffsetY = 0;
+          if (cameraShake > 0) {
+            camOffsetX = (Math.random() - 0.5) * cameraShake * 2;
+            camOffsetY = (Math.random() - 0.5) * cameraShake * 2;
+            cameraShake *= 0.85;
+            if (cameraShake < 0.1) cameraShake = 0;
+          }
+
+          ctx.save();
+          ctx.translate(camOffsetX, camOffsetY);
+          ctx.clearRect(-10, -10, 320, 270);
+
+          if (gameState === "PLAYING" || gameState === "START") {
+            // Speed Throttle
+            speed += (targetSpeed - speed) * 0.08;
+            if (targetSpeed > BASE_SPEED) {
+              targetSpeed -= 0.04;
+            }
+
+            // --- TRACK ZONE DETECTION: Section B is the dedicated Ground Mud Bog ---
+            const pCycle = cameraZ % 6000;
+            const inMudZone = pCycle >= 1400 && pCycle <= 2800;
+
+            if (inMudZone && !player.isAirborne) {
+              zoneToast.classList.add("active");
+              // Squelching mud drag: slows the bike down on the ground!
+              targetSpeed = Math.max(62, targetSpeed - 0.40);
+              if (Math.random() < 0.25) addMudSplatter();
+            } else {
+              zoneToast.classList.remove("active");
+            }
+
+            // --- ZEBRA CURB FRICTION ---
+            const isOnZebraCurb = Math.abs(player.x) > 0.60;
+            if (isOnZebraCurb && !player.isAirborne) {
+              targetSpeed = Math.max(50, targetSpeed - 0.95);
+              speed = Math.max(48, speed - 0.75);
+              curbWarning.classList.add("active");
+              player.chatterOffset = (Math.random() - 0.5) * 2.5;
+
+              if (Math.random() < 0.35) {
+                const depth = Math.pow(0.92, 2.3);
+                const w = ROAD_TOP_WIDTH + depth * (ROAD_BOTTOM_WIDTH - ROAD_TOP_WIDTH);
+                const curveX = roadCurvature * Math.pow(0.92, 1.8) * 44;
+                const px = ROAD_CENTER_X + curveX + player.x * (w / 2);
+                createDirtRoostExplosion(px, 215, 3);
+              }
+            } else {
+              curbWarning.classList.remove("active");
+            }
+
+            // Camera Advance
+            const speedFactor = speed / 75;
+            const deltaZ = Math.pow(speedFactor, 1.45) * 21;
+            const prevCameraZ = cameraZ;
+            cameraZ += deltaZ;
+
+            // DYNAMIC NON-LINEAR TRACK CURVATURE (Sweeping S-Bends and Berm Curves!)
+            const curveCycle = Math.sin(cameraZ * 0.0016) * 1.4 + Math.cos(cameraZ * 0.0035) * 0.8;
+            roadCurvature += (curveCycle - roadCurvature) * 0.035;
+
+            // Controls
+            if (keys.ArrowLeft || keys.KeyA) player.targetX = Math.max(-0.85, player.targetX - 0.05);
+            if (keys.ArrowRight || keys.KeyD) player.targetX = Math.min(0.85, player.targetX + 0.05);
+
+            const prevX = player.x;
+            player.x += (player.targetX - player.x) * 0.20;
+            const lateralDelta = player.x - prevX;
+            // Dynamic lean into corners
+            const targetLean = Math.max(-26, Math.min(26, lateralDelta * 480));
+            player.lean += (targetLean - player.lean) * 0.22;
+
+            // --- MOTOCROSS JUMP PHYSICS: Launches out of Section C (Tabletop at 3400) ---
+            const groundElevNow = getTrackElevation(cameraZ);
+            const groundElevPrev = getTrackElevation(prevCameraZ);
+            const groundSlopeVelocity = groundElevNow - groundElevPrev;
+
+            if (!player.isAirborne) {
+              player.worldY = groundElevNow;
+
+              const groundElevNext = getTrackElevation(cameraZ + deltaZ * 1.5);
+              const nextSlopeVelocity = groundElevNext - groundElevNow;
+
+              // Launch at crest of the Big Hill (at pCycle ~ 3350..3450)
+              if (groundSlopeVelocity > 2.0 && (nextSlopeVelocity < groundSlopeVelocity - 2.0)) {
+                player.isAirborne = true;
+                // High velocity soaring launch impulse!
+                player.velocityY = Math.min(13.0, Math.max(6.5, (speed / 75) * 11.5 * 0.85));
+                player.airPitch = 15;
+                player.whipAngle = (player.targetX - player.x) * 18;
+                player.airTimeCounter = 0;
+
+                banner.classList.add("jump-flash");
+                setTimeout(() => banner.classList.remove("jump-flash"), 220);
+
+                const depth = Math.pow(0.92, 2.3);
+                const w = ROAD_TOP_WIDTH + depth * (ROAD_BOTTOM_WIDTH - ROAD_TOP_WIDTH);
+                const curveX = roadCurvature * Math.pow(0.92, 1.8) * 44;
+                const px = ROAD_CENTER_X + curveX + player.x * (w / 2);
+                createDirtRoostExplosion(px, 210, 18);
+              }
+            } else {
+              // --- IN FLIGHT / AIRBORNE STATE ---
+              player.worldY += player.velocityY;
+              player.velocityY -= 0.52; // Exhilarating floaty gravity!
+              player.airTimeCounter++;
+
+              if (player.velocityY > 1) {
+                player.airPitch += (14 - player.airPitch) * 0.12;
+              } else {
+                player.airPitch += (-14 - player.airPitch) * 0.12;
+              }
+
+              const targetWhip = Math.max(-12, Math.min(12, (player.targetX - player.x) * 14));
+              player.whipAngle += (targetWhip - player.whipAngle) * 0.16;
+
+              if (player.airTimeCounter % 6 === 0) {
+                score += 50;
+                scoreDisplay.textContent = score;
+              }
+
+              // TOUCHDOWN LANDING: Drops speed on landing!
+              if (player.worldY <= groundElevNow) {
+                player.isAirborne = false;
+                player.worldY = groundElevNow;
+                player.airPitch = 0;
+                player.whipAngle = 0;
+
+                const impact = Math.abs(player.velocityY);
+                player.suspensionKick = Math.min(22, impact * 1.35);
+                cameraShake = Math.min(7.5, impact * 0.5);
+
+                const landingSpeedPenalty = Math.min(30, Math.max(14, impact * 1.6));
+                speed = Math.max(55, speed - landingSpeedPenalty);
+                targetSpeed = Math.max(65, targetSpeed - landingSpeedPenalty);
+
+                const depth = Math.pow(0.92, 2.3);
+                const w = ROAD_TOP_WIDTH + depth * (ROAD_BOTTOM_WIDTH - ROAD_TOP_WIDTH);
+                const curveX = roadCurvature * Math.pow(0.92, 1.8) * 44;
+                const px = ROAD_CENTER_X + curveX + player.x * (w / 2);
+                createDirtRoostExplosion(px, 210, 24);
+
+                score += 350;
+                scoreDisplay.textContent = score;
+                showJumpBadge("MEGA AIR LANDED! +350");
+              }
+            }
+
+            if (!player.isAirborne) {
+              player.airPitch = 0;
+              player.whipAngle = 0;
+            }
+
+            // Smooth vertical camera tracking (Keeps bike centered, ground drops away)
+            const targetCamElevation = player.worldY + 28;
+            cameraWorldY += (targetCamElevation - cameraWorldY) * 0.14;
+
+            // Ground chatter
+            if (!player.isAirborne && !isOnZebraCurb && speed > 40) {
+              player.chatterOffset = (Math.random() - 0.5) * (speed / 75) * 1.2;
+            } else if (!isOnZebraCurb) {
+              player.chatterOffset = 0;
+            }
+
+            if (player.suspensionKick > 0) {
+              player.suspensionKick *= 0.82;
+              if (player.suspensionKick < 0.2) player.suspensionKick = 0;
+            }
+
+            speedDisplay.textContent = Math.round(speed);
+            if (speed >= 145) {
+              speedDisplay.style.color = "#ffd700";
+              speedDisplay.style.textShadow = "0 0 10px #ffd700, 0 0 18px rgba(255, 215, 0, 0.7)";
+            } else {
+              speedDisplay.style.color = "#ff9900";
+              speedDisplay.style.textShadow = "none";
+            }
+          }
+
+          drawBackground();
+          drawRoad();
+          updateWorldSpawns();
+          drawWorldItems();
+          createExhaustDirtRoost();
+          updateAndDrawParticles();
+          drawPlayerBike();
+          updateAndDrawMudSplats();
+
+          ctx.restore();
+
+          if (gameState !== "KV_REVEAL") {
+            requestAnimationFrame(gameLoop);
+          }
+        }
+
+        // Start Game Handler
+        function startGame() {
+          if (gameState !== "START") return;
+          gameState = "PLAYING";
+          banner.classList.add("playing");
+
+          player.x = 0;
+          player.targetX = 0;
+          player.lean = 0;
+          player.airPitch = 0;
+          player.whipAngle = 0;
+          player.isAirborne = false;
+
+          gsap.to(startScreen, {
+            opacity: 0,
+            duration: 0.35,
+            ease: "power2.out",
+            onComplete: () => {
+              startScreen.classList.add("hidden");
+            }
+          });
+
+          guideHand.style.display = "block";
+          gsap.to(guideHand, { opacity: 1, duration: 0.4 });
+          handTween = gsap.fromTo(
+            animatedHand,
+            { x: -28 },
+            {
+              x: 28,
+              duration: 0.85,
+              repeat: 3,
+              yoyo: true,
+              ease: "sine.inOut",
+              onComplete: () => {
+                stopHandGuide();
+              }
+            }
+          );
+
+          // 24-Second Race Duration
+          setTimeout(() => {
+            if (gameState === "PLAYING") {
+              triggerGameEnd();
+            }
+          }, 24000);
+        }
+
+        // End Game Handler
+        function triggerGameEnd() {
+          if (gameState !== "PLAYING") return;
+          gameState = "SCORE_SCREEN";
+          banner.classList.remove("playing");
+          curbWarning.classList.remove("active");
+          zoneToast.classList.remove("active");
+
+          finalScoreVal.textContent = score;
+          scoreScreen.classList.remove("hidden");
+          gsap.fromTo(
+            scoreScreen,
+            { opacity: 0, scale: 0.9 },
+            { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }
+          );
+
+          setTimeout(() => {
+            revealFinalKV();
+          }, 2200);
+        }
+
+        // Final Suzuki KV Reveal
+        function revealFinalKV() {
+          gameState = "KV_REVEAL";
+
+          gsap.timeline()
+            .to(flashOverlay, { opacity: 0.8, duration: 0.2, ease: "power2.in" })
+            .add(() => {
+              scoreScreen.classList.add("hidden");
+              gsap.set(kvScreen, { opacity: 1, pointerEvents: "auto" });
+            })
+            .to(flashOverlay, { opacity: 0, duration: 0.45, ease: "power2.out" })
+            .fromTo(
+              "#kv-img",
+              { scale: 1.08 },
+              { scale: 1.0, duration: 2.5, ease: "power1.out" },
+              "<"
+            )
+            .fromTo(
+              "#kv-footer",
+              { y: 35, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.2)" },
+              "-=1.8"
+            )
+            .fromTo(
+              "#kv-sheen",
+              { left: "-150%" },
+              { left: "150%", duration: 1.2, ease: "power2.inOut" },
+              "-=1.0"
+            );
+        }
+
+        // Hand Guide Control
+        let handTween = null;
+
+        function stopHandGuide() {
+          hasInteracted = true;
+          if (handTween) {
+            handTween.kill();
+            handTween = null;
+          }
+          if (guideHand) {
+            gsap.to(guideHand, {
+              opacity: 0,
+              duration: 0.15,
+              overwrite: true,
+              onComplete: () => {
+                guideHand.style.display = "none";
+              }
+            });
+          }
+        }
+
+        // --- Controls (Mouse & Touch STRICTLY Scoped to Banner Screen) ---
+        function setSteerFromClientX(clientX) {
+          stopHandGuide();
+          const rect = banner.getBoundingClientRect();
+          const relX = clientX - rect.left;
+          const norm = (relX / rect.width) * 2 - 1;
+          player.targetX = Math.max(-0.85, Math.min(0.85, norm * 1.05));
+        }
+
+        banner.addEventListener("pointerdown", (e) => {
+          stopHandGuide();
+          isPointerDown = true;
+          setSteerFromClientX(e.clientX);
+        });
+
+        banner.addEventListener("pointermove", (e) => {
+          stopHandGuide();
+          if (gameState === "PLAYING") {
+            setSteerFromClientX(e.clientX);
+          }
+        });
+
+        banner.addEventListener("pointerenter", (e) => {
+          if (gameState === "PLAYING") {
+            setSteerFromClientX(e.clientX);
+          }
+        });
+
+        banner.addEventListener("pointerleave", () => {
+          isPointerDown = false;
+        });
+
+        banner.addEventListener("touchstart", (e) => {
+          stopHandGuide();
+          if (e.touches && e.touches[0]) {
+            setSteerFromClientX(e.touches[0].clientX);
+          }
+        }, { passive: true });
+
+        banner.addEventListener("touchmove", (e) => {
+          stopHandGuide();
+          if (e.touches && e.touches[0]) {
+            setSteerFromClientX(e.touches[0].clientX);
+          }
+        }, { passive: true });
+
+        window.addEventListener("pointermove", (e) => {
+          if (isPointerDown && gameState === "PLAYING") {
+            setSteerFromClientX(e.clientX);
+          }
+        });
+
+        window.addEventListener("pointerup", () => {
+          isPointerDown = false;
+        });
+
+        // Keyboard Controls
+        window.addEventListener("keydown", (e) => {
+          stopHandGuide();
+          if (keys.hasOwnProperty(e.code)) {
+            keys[e.code] = true;
+          }
+        });
+
+        window.addEventListener("keyup", (e) => {
+          if (keys.hasOwnProperty(e.code)) {
+            keys[e.code] = false;
+          }
+        });
+
+        startBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          startGame();
+        });
+
+        // Banner ClickTag URL Handler
+        banner.addEventListener("click", () => {
+          if (gameState === "KV_REVEAL") {
+            window.open(clickTag, "_blank");
+          }
+        });
+
+        // Start 60 FPS Engine
+        gameLoop();
+      });
+    </script>
+  </body>
+</html>
