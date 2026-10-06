@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Femicon - 300x250 Banner</title>
+  <style>
+    /* --- Core Reset & Strict Banner Layout --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+    }
+
+    #banner {
+      position: relative;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      background-color: #f7faff;
+      cursor: default;
+    }
+
+    #banner.kv-ready {
+      cursor: pointer;
+    }
+
+    /* Common full-bleed asset styling */
+    .asset {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+    }
+
+    /* --- Background Layer --- */
+    #bg {
+      z-index: 1;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+    }
+
+    /* --- Always-Visible SMC Logo (before KV) --- */
+    #smc-logo-wrapper {
+      position: absolute;
+      top: 11px;
+      left: 9px;
+      z-index: 15;
+      pointer-events: none;
+      visibility: hidden; /* FOUC Prevention */
+    }
+
+    #smc-logo {
+      height: 18px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+    }
+
+    /* --- Interactive Scene Wrapper --- */
+    #scene-interactive {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 5;
+    }
+
+    #product-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      transform-origin: 150px 165px;
+      visibility: hidden; /* FOUC Prevention */
+    }
+
+    /* Main Product Body (Slit is completely transparent to bg.png) */
+    #product {
+      z-index: 5;
+    }
+
+    /* Unpeeled portion of the strip (clipped dynamically) */
+    #peeled-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    /* --- SVG Peel Flap & Shadow Overlay --- */
+    #peel-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* --- Interactive Touch/Click Hotspot --- */
+    #tear-hotspot {
+      position: absolute;
+      top: 85px;
+      left: 35px;
+      width: 240px;
+      height: 155px;
+      z-index: 11;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #tear-hotspot:active {
+      cursor: grabbing;
+    }
+
+    /* --- Interactive Guide & Visual Affordances (From Left to Right) --- */
+    #tear-guide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 10;
+      pointer-events: none;
+      visibility: hidden; /* FOUC Prevention */
+    }
+
+    /* Pulsing glow at the bottom-left tear tab */
+    #teaser-pulse {
+      position: absolute;
+      top: 224px;
+      left: 54px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 215, 0, 0.7) 45%, rgba(255, 180, 0, 0) 75%);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.9);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Directional Guide Gesture (Points from bottom-left to top-right) */
+    #gesture-cue {
+      position: absolute;
+      top: 220px;
+      left: 52px;
+      width: 38px;
+      height: 38px;
+      transform: translate(-30%, -20%);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    /* --- CTA Layer ("টেনে ছিঁড়ুন") --- */
+    #cta-wrapper {
+      position: absolute;
+      top: 22px;
+      left: 89px;
+      width: 122px;
+      height: 46px;
+      z-index: 12;
+      pointer-events: none;
+      visibility: hidden; /* FOUC Prevention */
+    }
+
+    #cta {
+      width: 122px;
+      height: 46px;
+      display: block;
+      filter: drop-shadow(0 3px 6px rgba(0, 40, 100, 0.22));
+    }
+
+    /* --- Copy Layer ("সমাধান সবসময় হাতের কাছে") --- */
+    #copy-wrapper {
+      position: absolute;
+      top: 20px;
+      left: 51px;
+      width: 198px;
+      height: 59px;
+      z-index: 14;
+      pointer-events: none;
+      visibility: hidden; /* FOUC Prevention */
+      overflow: hidden;
+      transform-origin: center center;
+    }
+
+    #copy {
+      width: 198px;
+      height: 59px;
+      display: block;
+      filter: drop-shadow(0 3px 8px rgba(0, 30, 80, 0.28));
+    }
+
+    /* Luminous shine sweep across copy */
+    #copy-shine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+      transform: skewX(-25deg);
+      pointer-events: none;
+    }
+
+    /* --- Final Key Visual Layer (kv.png) --- */
+    #kv-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 25;
+      visibility: hidden; /* FOUC Prevention */
+      overflow: hidden;
+    }
+
+    #kv {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* Atmospheric light sheen over KV */
+    #kv-shine {
+      position: absolute;
+      top: -40px;
+      left: -100px;
+      width: 100px;
+      height: 330px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Border highlight for ad compliance */
+    #banner-border {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Ad Border -->
+    <div id="banner-border"></div>
+
+    <!-- Background Layer -->
+    <img src="bg.png" id="bg" class="asset" alt="Background" />
+
+    <!-- Always-Visible SMC Logo (before KV) -->
+    <div id="smc-logo-wrapper">
+      <img src="smc_logo.png" id="smc-logo" alt="SMC Logo" />
+    </div>
+
+    <!-- Scene 1 & 2: Interactive Product Tear & Copy Showcase -->
+    <div id="scene-interactive">
+      <!-- Product Pack Composition -->
+      <div id="product-wrapper">
+        <!-- Main Product Body (Slit is transparent directly to bg.png) -->
+        <img src="product.png" id="product" class="asset" alt="Femicon Pack" />
+
+        <!-- Unpeeled portion of the strip (clipped dynamically) -->
+        <img src="peeled%20section.png" id="peeled-strip" alt="Peeled Strip" />
+      </div>
+
+      <!-- SVG Peel Flap & Shadow Overlay -->
+      <svg id="peel-svg" viewBox="0 0 300 250">
+        <defs>
+          <filter id="curlDropShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="-3" dy="5" stdDeviation="5" flood-color="#001438" flood-opacity="0.45" />
+          </filter>
+          <linearGradient id="backsideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="25%" stop-color="#f2f5f9" />
+            <stop offset="65%" stop-color="#d6dfea" />
+            <stop offset="90%" stop-color="#abbad0" />
+            <stop offset="100%" stop-color="#8496b0" />
+          </linearGradient>
+          <linearGradient id="foldHighlightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+            <stop offset="50%" stop-color="rgba(255,255,255,0.95)" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+          </linearGradient>
+          <linearGradient id="underfoldShadowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(0,18,50,0.55)" />
+            <stop offset="50%" stop-color="rgba(0,18,50,0.25)" />
+            <stop offset="100%" stop-color="rgba(0,18,50,0)" />
+          </linearGradient>
+        </defs>
+        <path id="underfoldShadow" fill="url(#underfoldShadowGrad)" opacity="0.8" />
+        <path id="curlFlap" fill="url(#backsideGrad)" filter="url(#curlDropShadow)" />
+        <path id="foldCreaseLine" stroke="url(#foldHighlightGrad)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+      </svg>
+
+      <!-- Tear Guide & Affordance (From Left to Right) -->
+      <div id="tear-guide">
+        <div id="teaser-pulse"></div>
+        <div id="gesture-cue">
+          <!-- Sleek finger touch & pull SVG cue -->
+          <svg viewBox="0 0 40 40" width="38" height="38">
+            <defs>
+              <filter id="hand-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#002d72" flood-opacity="0.4"/>
+              </filter>
+            </defs>
+            <path d="M19 4 C17.3 4 16 5.3 16 7 L16 17 L14.5 16 C13.3 15 11.5 15.2 10.5 16.4 C9.6 17.5 9.8 19.2 10.9 20.2 L17.5 26.2 C19.2 27.8 21.4 28.7 23.7 28.7 L29 28.7 C32.3 28.7 35 26 35 22.7 L35 15 C35 13.3 33.7 12 32 12 C31.7 12 31.4 12.1 31.1 12.2 C30.6 10.9 29.4 10 28 10 C27.5 10 27 10.1 26.5 10.4 C25.9 9.3 24.8 8.6 23.5 8.6 C23.1 8.6 22.7 8.7 22.3 8.8 L22.3 7 C22.3 5.3 21 4 19.3 4 Z" fill="#ffffff" stroke="#004b9b" stroke-width="1.8" filter="url(#hand-glow)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- User Interaction Hotspot (Tear Strip) -->
+      <div id="tear-hotspot" title="টেনে ছিঁড়ুন"></div>
+
+      <!-- CTA Image ("টেনে ছিঁড়ুন") -->
+      <div id="cta-wrapper">
+        <img src="cta.png" id="cta" alt="টেনে ছিঁড়ুন" />
+      </div>
+
+      <!-- Copy Image ("সমাধান সবসময় হাতের কাছে") -->
+      <div id="copy-wrapper">
+        <img src="copy.png" id="copy" alt="সমাধান সবসময় হাতের কাছে" />
+        <div id="copy-shine"></div>
+      </div>
+    </div>
+
+    <!-- Scene 3: Final Key Visual (kv.png) -->
+    <div id="kv-wrapper">
+      <img src="kv.png" id="kv" alt="Femicon Key Visual" />
+      <div id="kv-shine"></div>
+    </div>
+  </div>
+
+  <!-- Load GSAP 3 from official CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // DOM Elements
+      const banner = document.getElementById("banner");
+      const smcLogoWrapper = document.getElementById("smc-logo-wrapper");
+      const productWrapper = document.getElementById("product-wrapper");
+      const peeledStrip = document.getElementById("peeled-strip");
+      const curlFlap = document.getElementById("curlFlap");
+      const underfoldShadow = document.getElementById("underfoldShadow");
+      const foldCreaseLine = document.getElementById("foldCreaseLine");
+      const tearHotspot = document.getElementById("tear-hotspot");
+      const tearGuide = document.getElementById("tear-guide");
+      const gestureCue = document.getElementById("gesture-cue");
+      const teaserPulse = document.getElementById("teaser-pulse");
+      const ctaWrapper = document.getElementById("cta-wrapper");
+      const copyWrapper = document.getElementById("copy-wrapper");
+      const copyShine = document.getElementById("copy-shine");
+      const kvWrapper = document.getElementById("kv-wrapper");
+      const kv = document.getElementById("kv");
+      const kvShine = document.getElementById("kv-shine");
+
+      // Geometry Constants for Tear Strip (From Left to Right)
+      // Bottom-left start: (44, 234), Top-right target: (264, 92)
+      const corner0 = { x: 44.0, y: 234.0 };
+      const targetPoint = { x: 264.0, y: 92.0 };
+      const dirX = targetPoint.x - corner0.x; // 220
+      const dirY = targetPoint.y - corner0.y; // -142
+
+      // Canvas boundary polygon for clipping the unpeeled sheet
+      const rectPoly = [
+        { x: 0, y: 0 },
+        { x: 300, y: 0 },
+        { x: 300, y: 250 },
+        { x: 0, y: 250 }
+      ];
+
+      // Strip polygon defining the shape of the tear strip for the curling flap
+      const stripPoly = [
+        { x: 44, y: 202 },
+        { x: 100, y: 176 },
+        { x: 170, y: 136 },
+        { x: 230, y: 99 },
+        { x: 264, y: 90 },
+        { x: 264, y: 112 },
+        { x: 230, y: 132 },
+        { x: 170, y: 175 },
+        { x: 100, y: 220 },
+        { x: 44, y: 234 }
+      ];
+
+      // State Management
+      let hasTorn = false;
+      let isKvActive = false; // ONLY true on KV screen for clickTag
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let autoTimer = null;
+      let guideTween = null;
+      let pulseTween = null;
+      let ctaPulseTween = null;
+      let teaserTween = null;
+      let kvAmbientTween = null;
+
+      // Tear Progress Object animated by GSAP
+      const peelState = { progress: 0 };
+
+      // Sutherland-Hodgman Polygon Clipper
+      function clipPolygon(poly, M, dir, keepPositive) {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const p1 = poly[i];
+          const p2 = poly[(i + 1) % poly.length];
+          const f1 = (p1.x - M.x) * dir.x + (p1.y - M.y) * dir.y;
+          const f2 = (p2.x - M.x) * dir.x + (p2.y - M.y) * dir.y;
+
+          if (keepPositive ? f1 >= 0 : f1 <= 0) out.push(p1);
+          if ((f1 > 0 && f2 < 0) || (f1 < 0 && f2 > 0)) {
+            const t = f1 / (f1 - f2);
+            out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+          }
+        }
+        return out;
+      }
+
+      // Mathematical Reflection across fold line
+      function reflectPoint(p, M, dir, dist) {
+        const d = ((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / dist;
+        return {
+          x: p.x - 2 * d * (dir.x / dist),
+          y: p.y - 2 * d * (dir.y / dist)
+        };
+      }
+
+      // Render Peel Geometry from Left to Right
+      function renderPeel(progress) {
+        const p = Math.max(0, progress);
+
+        // When completely peeled off (> 1.05)
+        if (p >= 1.05) {
+          peeledStrip.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+          curlFlap.setAttribute("d", "");
+          underfoldShadow.setAttribute("d", "");
+          foldCreaseLine.setAttribute("d", "");
+          return;
+        }
+
+        // Current pulled corner point C(p) moving from bottom-left towards top-right
+        const cx = corner0.x + p * dirX * 2.0;
+        const cy = corner0.y + p * dirY * 2.0;
+        const curDx = cx - corner0.x;
+        const curDy = cy - corner0.y;
+        const dist = Math.sqrt(curDx * curDx + curDy * curDy);
+
+        if (dist < 3) {
+          peeledStrip.style.clipPath = "none";
+          curlFlap.setAttribute("d", "");
+          underfoldShadow.setAttribute("d", "");
+          foldCreaseLine.setAttribute("d", "");
+          return;
+        }
+
+        const M = { x: (corner0.x + cx) / 2, y: (corner0.y + cy) / 2 };
+        const dir = { x: curDx, y: curDy };
+
+        // 1. Unpeeled portion of peeled section (ahead of fold line M)
+        const unpeeledPoly = clipPolygon(rectPoly, M, dir, true);
+        if (unpeeledPoly.length >= 3) {
+          peeledStrip.style.clipPath =
+            "polygon(" +
+            unpeeledPoly.map(pt => `${pt.x.toFixed(1)}px ${pt.y.toFixed(1)}px`).join(", ") +
+            ")";
+        } else {
+          peeledStrip.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+        }
+
+        // 2. Peeled strip flap (behind fold line M, reflected over M)
+        const peeledStripChunk = clipPolygon(stripPoly, M, dir, false);
+        if (peeledStripChunk.length >= 3) {
+          const flapPoly = peeledStripChunk.map(pt => reflectPoint(pt, M, dir, dist));
+          let flapD = `M ${flapPoly[0].x.toFixed(1)} ${flapPoly[0].y.toFixed(1)}`;
+          for (let i = 1; i < flapPoly.length; i++) {
+            flapD += ` L ${flapPoly[i].x.toFixed(1)} ${flapPoly[i].y.toFixed(1)}`;
+          }
+          flapD += " Z";
+          curlFlap.setAttribute("d", flapD);
+
+          // Find intersections along fold line M for crease highlight and drop shadow
+          const foldIntersections = [];
+          for (let i = 0; i < peeledStripChunk.length; i++) {
+            const pt = peeledStripChunk[i];
+            const distToFold = Math.abs((pt.x - M.x) * dir.x + (pt.y - M.y) * dir.y) / dist;
+            if (distToFold < 1.5) foldIntersections.push(pt);
+          }
+
+          if (foldIntersections.length >= 2) {
+            const p1 = foldIntersections[0];
+            const p2 = foldIntersections[foldIntersections.length - 1];
+
+            foldCreaseLine.setAttribute(
+              "d",
+              `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+            );
+
+            const shadowDist = 16;
+            const nx = (dir.x / dist) * shadowDist;
+            const ny = (dir.y / dist) * shadowDist;
+            underfoldShadow.setAttribute(
+              "d",
+              `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} L ${(p2.x + nx).toFixed(1)} ${(p2.y + ny).toFixed(1)} L ${(p1.x + nx).toFixed(1)} ${(p1.y + ny).toFixed(1)} Z`
+            );
+          }
+        } else {
+          curlFlap.setAttribute("d", "");
+          underfoldShadow.setAttribute("d", "");
+          foldCreaseLine.setAttribute("d", "");
+        }
+      }
+
+      // Initialize Banner Entrance
+      function initBanner() {
+        hasTorn = false;
+        isKvActive = false;
+        isDragging = false;
+        peelState.progress = 0;
+        banner.classList.remove("kv-ready");
+
+        // Reset previous animations
+        gsap.killTweensOf([
+          productWrapper, smcLogoWrapper, peeledStrip, ctaWrapper,
+          copyWrapper, copyShine, kvWrapper, kv, kvShine,
+          gestureCue, teaserPulse, peelState
+        ]);
+
+        if (guideTween) guideTween.kill();
+        if (pulseTween) pulseTween.kill();
+        if (ctaPulseTween) ctaPulseTween.kill();
+        if (teaserTween) teaserTween.kill();
+        if (kvAmbientTween) kvAmbientTween.kill();
+        if (autoTimer) clearTimeout(autoTimer);
+
+        // Reset resting visual states with autoAlpha (Clean FOUC prevention)
+        gsap.set(productWrapper, { autoAlpha: 1, scale: 1, y: 0 });
+        gsap.set(smcLogoWrapper, { autoAlpha: 1, x: 0 });
+        gsap.set(ctaWrapper, { autoAlpha: 0, y: -14, scale: 0.88 });
+        // Initial state of copy: hidden right at the tear slit center
+        gsap.set(copyWrapper, { autoAlpha: 0, y: 120, scale: 0.15 });
+        gsap.set(kvWrapper, { autoAlpha: 0, scale: 1.05 });
+        gsap.set(tearGuide, { autoAlpha: 0 });
+
+        renderPeel(0);
+
+        // Intro Timeline: Smooth, gentle, broadcast-quality sequence
+        const introTl = gsap.timeline();
+
+        introTl
+          // Product Entrance
+          .fromTo(productWrapper,
+            { y: 18, autoAlpha: 0, scale: 0.96 },
+            { y: 0, autoAlpha: 1, scale: 1, duration: 0.75, ease: "power2.out" }
+          )
+          // SMC Logo Entrance
+          .fromTo(smcLogoWrapper,
+            { autoAlpha: 0, x: -8 },
+            { autoAlpha: 1, x: 0, duration: 0.55, ease: "power1.out" },
+            "-=0.55"
+          )
+          // CTA Entrance ("টেনে ছিঁড়ুন")
+          .fromTo(ctaWrapper,
+            { autoAlpha: 0, y: -12, scale: 0.88 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)" },
+            "-=0.3"
+          )
+          // Reveal Guide & Start Subtle Resting Teaser
+          .call(() => {
+            gsap.set(tearGuide, { autoAlpha: 1 });
+            startGuideAnimation();
+
+            // CTA Soft Idle Breathing
+            ctaPulseTween = gsap.to(ctaWrapper, {
+              scale: 1.04,
+              duration: 1.25,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+
+            // Gentle resting teaser peel on the bottom-left corner
+            teaserTween = gsap.to(peelState, {
+              progress: 0.07,
+              duration: 1.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              onUpdate: () => renderPeel(peelState.progress)
+            });
+
+            // Auto-tear fallback timer (3.8s if idle)
+            autoTimer = setTimeout(() => {
+              if (!hasTorn && !isDragging) {
+                executeTear();
+              }
+            }, 3800);
+          });
+      }
+
+      // Looping Guide Animation (Fluid diagonal swipe from bottom-left to top-right)
+      function startGuideAnimation() {
+        pulseTween = gsap.to(teaserPulse, {
+          scale: 1.45,
+          opacity: 0.35,
+          duration: 0.8,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        // Hand Gesture Path: moves from bottom-left (52, 220) upwards-right towards (145, 160)
+        guideTween = gsap.timeline({ repeat: -1, repeatDelay: 0.35 });
+        guideTween
+          .set(gestureCue, { x: 0, y: 0, scale: 1, autoAlpha: 0 })
+          .to(gestureCue, { autoAlpha: 1, scale: 1.05, duration: 0.25, ease: "power1.out" })
+          .to(gestureCue, {
+            x: 95,
+            y: -60,
+            scale: 0.96,
+            duration: 1.15,
+            ease: "power2.inOut"
+          })
+          .to(gestureCue, { autoAlpha: 0, duration: 0.25, ease: "power1.in" });
+      }
+
+      function stopGuideAnimation() {
+        if (guideTween) guideTween.kill();
+        if (pulseTween) pulseTween.kill();
+        if (ctaPulseTween) ctaPulseTween.kill();
+        if (teaserTween) teaserTween.kill();
+        gsap.to(tearGuide, { autoAlpha: 0, duration: 0.2 });
+      }
+
+      // Execute Complete Peel-Off Tear Sequence
+      function executeTear() {
+        if (hasTorn) return;
+        hasTorn = true;
+
+        if (autoTimer) clearTimeout(autoTimer);
+        stopGuideAnimation();
+
+        // 1. CTA Out smoothly
+        gsap.to(ctaWrapper, {
+          autoAlpha: 0,
+          y: -10,
+          scale: 0.92,
+          duration: 0.28,
+          ease: "power2.in"
+        });
+
+        // 2. Tear Animation Timeline (Left to Right Peel)
+        const tearTl = gsap.timeline();
+
+        tearTl
+          // Peel smoothly across the whole strip from left to right
+          .to(peelState, {
+            progress: 1.15,
+            duration: 0.88,
+            ease: "power2.inOut",
+            onUpdate: () => renderPeel(peelState.progress)
+          })
+          // Gentle tactile settle on product pack
+          .to(productWrapper, {
+            scale: 1.025,
+            duration: 0.18,
+            ease: "power1.out"
+          }, "-=0.25")
+          .to(productWrapper, {
+            scale: 1,
+            duration: 0.45,
+            ease: "power2.out"
+          }, "-=0.07")
+
+          // 3. COPY REVEALS FROM THE TEAR PART & SOARS GRACEFULLY TO THE TOP
+          .fromTo(copyWrapper,
+            {
+              autoAlpha: 0,
+              scale: 0.15,
+              y: 120 // Originates right inside the opened tear slit!
+            },
+            {
+              autoAlpha: 1,
+              scale: 1.0,
+              y: 0, // Glides up smoothly to its hero top position!
+              duration: 0.85,
+              ease: "back.out(1.5)"
+            },
+            "-=0.25"
+          )
+          // Luminous shine sweep across the revealed copy
+          .fromTo(copyShine,
+            { left: "-100%" },
+            { left: "200%", duration: 0.85, ease: "power2.inOut" },
+            "-=0.3"
+          )
+
+          // 4. Hold Copy and Scene comfortably for brand comprehension (~2.0s)
+          .to({}, { duration: 2.0 })
+
+          // 5. Cinematic Transition to Final Key Visual (kv.png)
+          .call(() => {
+            revealFinalKV();
+          });
+      }
+
+      // Transition to Final Key Visual
+      function revealFinalKV() {
+        const kvTl = gsap.timeline();
+
+        kvTl
+          // Cross-scale dissolve from interactive scene to KV
+          .to(productWrapper, {
+            scale: 1.03,
+            autoAlpha: 0,
+            duration: 0.75,
+            ease: "power2.inOut"
+          }, 0)
+          .to(copyWrapper, {
+            scale: 1.02,
+            autoAlpha: 0,
+            duration: 0.6,
+            ease: "power2.inOut"
+          }, 0)
+          .to(smcLogoWrapper, {
+            autoAlpha: 0,
+            duration: 0.5,
+            ease: "power1.out"
+          }, 0.2)
+          .fromTo(kvWrapper,
+            { autoAlpha: 0, scale: 1.05 },
+            {
+              autoAlpha: 1,
+              scale: 1.0,
+              duration: 0.95,
+              ease: "power2.out",
+              onComplete: () => {
+                // Landing page navigation ONLY becomes active once the KV is fully displayed!
+                isKvActive = true;
+                banner.classList.add("kv-ready");
+              }
+            },
+            0.15
+          )
+          // Luminous shine sweep across KV headline
+          .fromTo(kvShine,
+            { x: -100, opacity: 0 },
+            { x: 380, opacity: 0.6, duration: 1.2, ease: "power1.inOut" },
+            "-=0.35"
+          )
+          // Ambient breathing motion on KV to keep it dynamic & alive
+          .call(() => {
+            kvAmbientTween = gsap.to(kv, {
+              scale: 1.018,
+              duration: 4.8,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          });
+      }
+
+      // --- Interactive Pointer & Touch Event Handlers (Left to Right Pull) ---
+      function handlePointerDown(e) {
+        if (hasTorn || isKvActive) return;
+        isDragging = true;
+        startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+        startY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+
+        if (autoTimer) clearTimeout(autoTimer);
+        stopGuideAnimation();
+      }
+
+      function handlePointerMove(e) {
+        if (!isDragging || hasTorn || isKvActive) return;
+        const curX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+        const curY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+
+        const dx = curX - startX;
+        const dy = curY - startY;
+
+        // Pull vector: moving right (+dx) and upwards (-dy) advances the peel from left to right
+        const pullDist = (dx * 0.85 - dy * 0.55);
+        const progress = Math.max(0, pullDist / 120);
+
+        peelState.progress = progress;
+        renderPeel(progress);
+
+        if (progress > 0.38) {
+          isDragging = false;
+          executeTear();
+        }
+      }
+
+      function handlePointerUp() {
+        if (!isDragging || hasTorn || isKvActive) return;
+        isDragging = false;
+
+        if (peelState.progress > 0.15) {
+          executeTear();
+        } else {
+          // Snap back smoothly
+          gsap.to(peelState, {
+            progress: 0.07,
+            duration: 0.35,
+            ease: "power2.out",
+            onUpdate: () => renderPeel(peelState.progress)
+          });
+
+          startGuideAnimation();
+          autoTimer = setTimeout(() => {
+            if (!hasTorn && !isDragging) {
+              executeTear();
+            }
+          }, 3500);
+        }
+      }
+
+      // Hotspot interactive listeners
+      tearHotspot.addEventListener("pointerdown", handlePointerDown);
+      window.addEventListener("pointermove", handlePointerMove);
+      window.addEventListener("pointerup", handlePointerUp);
+
+      // Tap / Click on hotspot or CTA initiates immediate tear without navigation
+      tearHotspot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!hasTorn && !isKvActive) {
+          executeTear();
+        }
+      });
+
+      // Strict Click Handler: Only navigates to clickTag when on final KV!
+      banner.addEventListener("click", () => {
+        if (isKvActive) {
+          // In the Key Visual: open standard ad clickTag
+          const clickUrl = window.clickTag || "https://example.com";
+          window.open(clickUrl, "_blank");
+        } else if (!hasTorn) {
+          // In interactive phase: clicking initiates tear animation, NEVER navigates!
+          executeTear();
+        }
+      });
+
+      // Start Banner
+      initBanner();
+    });
+  </script>
+</body>
+</html>
