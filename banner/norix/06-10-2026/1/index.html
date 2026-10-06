@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Norix Claw Machine - 300x250</title>
+  <!-- Load GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* --- Strict Core Layout Styles --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background: #c81e51;
+      border: 1px solid #75143a;
+      outline: none;
+    }
+
+    /* 3D Claw Machine Background Asset */
+    #machine-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 2;
+      display: block;
+    }
+
+    /* Glass Playfield Viewport */
+    #playfield {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      z-index: 5;
+      transform-origin: center center;
+    }
+
+    /* Subtle Glass Glare Highlight for 3D realism */
+    #glass-glare {
+      position: absolute;
+      top: 26px;
+      left: 15px;
+      width: 270px;
+      height: 188px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 40%, transparent 65%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Top Guide Rail (Aligned with pink rail in Claw-Machine.png at y=28px) */
+    #rail {
+      position: absolute;
+      top: 28px;
+      left: 36px;
+      width: 228px;
+      height: 3px;
+      background: linear-gradient(180deg, #ffffff 0%, #d87093 50%, #8b0046 100%);
+      border-radius: 1.5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+      z-index: 6;
+    }
+
+    /* Trolley Carriage at Rail */
+    #carriage {
+      position: absolute;
+      top: 26px;
+      left: 150px;
+      width: 22px;
+      height: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #e0e0e0 40%, #a0a0a0 100%);
+      border: 1px solid #c81e51;
+      border-radius: 2px;
+      transform: translateX(-50%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    /* Cable SVG for Physics Dangle & Sag */
+    #cable-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    /* Proportional Compact Claw Assembly */
+    #claw-wrap {
+      position: absolute;
+      top: 48px;
+      left: 150px;
+      width: 36px;
+      height: 28px;
+      transform: translate(-50%, 0);
+      transform-origin: 18px 3px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* Claw Prongs SVG Styling */
+    .prong {
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    #prong-left {
+      transform-origin: 12px 5px;
+    }
+
+    #prong-right {
+      transform-origin: 24px 5px;
+    }
+
+    /* 1. INITIAL / RESTING / DROPPING: OPEN HOOKS READY TO SCOOP */
+    .claw-open #prong-left {
+      transform: rotate(-18deg);
+    }
+    .claw-open #prong-right {
+      transform: rotate(18deg);
+    }
+
+    /* 2. GRABBED / CLOSED STATE: CLAMPED FIRMLY */
+    .claw-closed #prong-left {
+      transform: rotate(14deg);
+    }
+    .claw-closed #prong-right {
+      transform: rotate(-14deg);
+    }
+
+    /* Prize Bed Area (Rests directly on the 3D shelf floor of Claw-Machine.png) */
+    #prize-pit {
+      position: absolute;
+      bottom: 35px;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 48px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 3D Glossy Pearls / Balls (Matched to Norix Claw Machine Palette) */
+    .red-ball {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ff6b98 35%, #d81b60 70%, #7a0930 100%);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.45), inset -1px -1px 3px rgba(0,0,0,0.5);
+      transform-origin: center center;
+    }
+
+    .red-ball::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 5px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      transform: rotate(-25deg);
+    }
+
+    /* Norix Packets in the Pit */
+    .norix-item {
+      position: absolute;
+      width: 58px;
+      height: 24px;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+      transform-origin: center center;
+    }
+
+    .norix-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Grabbed Packet attached to claw during hoist */
+    #claw-packet-slot {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 58px;
+      height: 24px;
+      transform: translate(-50%, 0);
+      display: none;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+      transform-origin: 50% 15%;
+    }
+
+    #claw-packet-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Grabbed Ball attached to claw during hoist */
+    #claw-ball-slot {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, 0);
+      display: none;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff8da6 0%, #c81e51 55%, #59051d 100%);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    #claw-ball-slot::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 5px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      transform: rotate(-25deg);
+    }
+
+    /* Control Panel Base (Mounted seamlessly on the front panel of Claw-Machine.png) */
+    #control-base {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 20;
+      transform-origin: center center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.25) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .arrow-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 40%, #c8c8c8 100%);
+      border: 1px solid #c81e51;
+      border-radius: 5px;
+      color: #99153e;
+      font-size: 13px;
+      font-weight: 900;
+      width: 34px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #6e0b29, 0 2px 4px rgba(0,0,0,0.4);
+      touch-action: manipulation;
+      transition: transform 0.05s, box-shadow 0.05s;
+    }
+
+    .ctrl-btn:active, .ctrl-btn.active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 #6e0b29, 0 1px 2px rgba(0,0,0,0.4);
+      background: linear-gradient(180deg, #ff85a2 0%, #c81e51 100%);
+      color: #ffffff;
+    }
+
+    #btn-grab {
+      background: linear-gradient(180deg, #ff3370 0%, #d81b60 55%, #880e3c 100%);
+      border: 1px solid #ffb2c9;
+      border-radius: 5px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 0 14px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #54061e, 0 2px 5px rgba(0,0,0,0.4);
+      text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+      touch-action: manipulation;
+      transition: transform 0.05s, box-shadow 0.05s;
+    }
+
+    #btn-grab:active, #btn-grab.active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 #54061e, 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    /* Floating Status Toast */
+    #status-toast {
+      position: absolute;
+      top: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(36, 4, 15, 0.94);
+      border: 1px solid #ff4d80;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      pointer-events: none;
+      z-index: 25;
+      white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    /* --- Cinematic Shimmer Sweep Overlay --- */
+    #transition-flash {
+      position: absolute;
+      top: 0;
+      left: -320px;
+      width: 160px;
+      height: 250px; /* # BANNER SIZE */
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      z-index: 55;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* --- Communication / Copy Screen (Shown after pickup before final KV) --- */
+    #comm-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 40;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 28%, #9e0e41 0%, #4a061d 68%, #1f020c 100%);
+    }
+
+    #comm-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: radial-gradient(circle at 50% 45%, rgba(255, 77, 128, 0.28) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    #comm-content {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 16px;
+      z-index: 45;
+    }
+
+    #comm-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffb5cc;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 2.5px 10px;
+      border-radius: 10px;
+      margin-bottom: 7px;
+    }
+
+    #comm-headline {
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      line-height: 1.15;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7), 0 0 14px rgba(255, 42, 109, 0.6);
+      margin-bottom: 6px;
+    }
+
+    #comm-subline {
+      color: #ffd4e1;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      line-height: 1.35;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      max-width: 255px;
+    }
+
+    /* Transitioning Hero Packet (Used for shared-element transition into KV) */
+    #hero-pack-transition {
+      position: absolute;
+      width: 180px;
+      height: 78px;
+      left: 60px;
+      top: 112px;
+      z-index: 46;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      transform-origin: center center;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    }
+
+    #hero-pack-transition img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hero-glow-halo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 210px;
+      height: 110px;
+      background: radial-gradient(ellipse at center, rgba(255, 77, 128, 0.5) 0%, rgba(200, 30, 81, 0.2) 50%, transparent 75%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* --- Final Key Visual (KV) Screen --- */
+    #final-kv {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 50;
+      overflow: hidden;
+      cursor: pointer;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #kv-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner" tabindex="0">
+    
+    <!-- Realistic 3D Arcade Claw Machine Asset -->
+    <img src="Claw-Machine.png" id="machine-bg" alt="Norix Claw Machine" />
+
+    <!-- Glass Playfield Area -->
+    <div id="playfield">
+      <div id="glass-glare"></div>
+      <div id="rail"></div>
+      <div id="carriage"></div>
+
+      <!-- Rope SVG Cable with Physics Dangle -->
+      <svg id="cable-svg">
+        <path id="cable-path" d="M 150 32 Q 150 40 150 48" stroke="#f0f0f0" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg>
+
+      <!-- Proportional Compact Claw Assembly -->
+      <div id="claw-wrap" class="claw-open">
+        <svg id="claw-svg" width="36" height="28" viewBox="0 0 36 28">
+          <!-- Top Motor Cap / Bracket -->
+          <rect x="11" y="1" width="14" height="6" rx="2" fill="#d0d0d0" stroke="#444" stroke-width="1"/>
+          <circle cx="18" cy="4" r="2" fill="#ff2a6d" stroke="#800e30" stroke-width="0.8"/>
+          
+          <!-- Left Prong (Downward Curved with Inward Hooking Tip) -->
+          <g id="prong-left" class="prong">
+            <path d="M 12 5 C 7 11, 6 18, 12 21" fill="none" stroke="#e6e6e6" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="12" cy="21" r="1.8" fill="#ff2a6d"/>
+          </g>
+
+          <!-- Right Prong (Downward Curved with Inward Hooking Tip) -->
+          <g id="prong-right" class="prong">
+            <path d="M 24 5 C 29 11, 30 18, 24 21" fill="none" stroke="#e6e6e6" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="24" cy="21" r="1.8" fill="#ff2a6d"/>
+          </g>
+        </svg>
+
+        <!-- Slot for grabbed packet during ascension -->
+        <div id="claw-packet-slot">
+          <img src="norix.png" alt="Norix Grabbed" />
+        </div>
+
+        <!-- Slot for grabbed ball during ascension -->
+        <div id="claw-ball-slot"></div>
+      </div>
+
+      <!-- Prize Bed Area (Seated directly on the 3D shelf floor of Claw-Machine.png) -->
+      <div id="prize-pit">
+        <!-- Bottom Row of Pearls: Grounded on shelf floor -->
+        <div id="ball-1" class="red-ball" style="left: 42px; bottom: 0px;"></div>
+        <div id="ball-2" class="red-ball" style="left: 66px; bottom: 0px;"></div>
+        <div id="ball-3" class="red-ball" style="left: 90px; bottom: 0px;"></div>
+        <div id="ball-4" class="red-ball" style="left: 114px; bottom: 0px;"></div>
+        <div id="ball-5" class="red-ball" style="left: 138px; bottom: 0px;"></div>
+        <div id="ball-6" class="red-ball" style="left: 162px; bottom: 0px;"></div>
+        <div id="ball-7" class="red-ball" style="left: 186px; bottom: 0px;"></div>
+        <div id="ball-8" class="red-ball" style="left: 210px; bottom: 0px;"></div>
+        <div id="ball-9" class="red-ball" style="left: 234px; bottom: 0px;"></div>
+
+        <!-- Layer 2: 2 Norix Packets nestled on the shelf pearls -->
+        <div id="norix-packet-1" class="norix-item" style="left: 56px; bottom: 8px; transform: rotate(-5deg);">
+          <img src="norix.png" alt="Norix 1" />
+        </div>
+
+        <!-- Center gap filled with interactive red pearls -->
+        <div id="ball-10" class="red-ball" style="left: 120px; bottom: 10px; transform: scale(1.02);"></div>
+        <div id="ball-11" class="red-ball" style="left: 144px; bottom: 12px; transform: scale(1.05);"></div>
+        <div id="ball-12" class="red-ball" style="left: 166px; bottom: 10px; transform: scale(0.98);"></div>
+
+        <div id="norix-packet-2" class="norix-item" style="left: 178px; bottom: 8px; transform: rotate(5deg);">
+          <img src="norix.png" alt="Norix 1" />
+        </div>
+
+        <!-- Foreground accent pearls -->
+        <div id="ball-13" class="red-ball" style="left: 48px; bottom: 0px; transform: scale(0.9);"></div>
+        <div id="ball-14" class="red-ball" style="left: 228px; bottom: 0px; transform: scale(0.9);"></div>
+      </div>
+    </div>
+
+    <!-- Status Toast Message -->
+    <div id="status-toast">GRAB NORIX 1 TO WIN!</div>
+
+    <!-- Cabinet Control Base (Bottom) -->
+    <div id="control-base">
+      <div class="arrow-btns">
+        <button id="btn-left" class="ctrl-btn" title="Move Left" aria-label="Move Left">◀</button>
+        <button id="btn-right" class="ctrl-btn" title="Move Right" aria-label="Move Right">▶</button>
+      </div>
+      <button id="btn-grab" class="ctrl-btn-grab">GRAB !</button>
+    </div>
+
+    <!-- Communication Screen (Shown after pickup before final KV) -->
+    <div id="comm-screen">
+      <div id="comm-backdrop"></div>
+      <div id="comm-content">
+        <div id="comm-tag">Emergency Contraception</div>
+        <div id="comm-headline">Unplanned Moment?</div>
+        <div id="comm-subline">Take Norix 1 within 72 hours for safe &amp; reliable protection</div>
+      </div>
+    </div>
+
+    <!-- Shared-Element Transitioning Hero Pack -->
+    <div id="hero-pack-transition">
+      <div class="hero-glow-halo"></div>
+      <img src="norix.png" alt="Norix 1" />
+    </div>
+
+    <!-- Transition Shimmer Light Flash -->
+    <div id="transition-flash"></div>
+
+    <!-- Final Key Visual (KV) Screen (Direct full banner destination) -->
+    <div id="final-kv">
+      <img src="KV.png" id="kv-img" alt="Norix 1 Final KV" />
+    </div>
+
+  </div>
+
+  <!-- Game Logic, Corner-Dangle Physics & Cinematic Transition Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Elements
+      const banner = document.getElementById("banner");
+      const playfield = document.getElementById("playfield");
+      const carriage = document.getElementById("carriage");
+      const clawWrap = document.getElementById("claw-wrap");
+      const cableSvg = document.getElementById("cable-svg");
+      const cablePath = document.getElementById("cable-path");
+      const clawPacketSlot = document.getElementById("claw-packet-slot");
+      const clawBallSlot = document.getElementById("claw-ball-slot");
+      const commScreen = document.getElementById("comm-screen");
+      const commContent = document.getElementById("comm-content");
+      const heroPackTransition = document.getElementById("hero-pack-transition");
+      const transitionFlash = document.getElementById("transition-flash");
+      const btnLeft = document.getElementById("btn-left");
+      const btnRight = document.getElementById("btn-right");
+      const btnGrab = document.getElementById("btn-grab");
+      const statusToast = document.getElementById("status-toast");
+      const finalKV = document.getElementById("final-kv");
+      const controlBase = document.getElementById("control-base");
+      const prizePit = document.getElementById("prize-pit");
+
+      // 2 Norix Packets
+      const packets = [
+        document.getElementById("norix-packet-1"),
+        document.getElementById("norix-packet-2")
+      ];
+
+      const allBalls = Array.from(document.querySelectorAll(".red-ball"));
+
+      // Prevent FOUC
+      gsap.set(["#status-toast", "#final-kv", "#comm-screen", "#hero-pack-transition"], { visibility: "visible" });
+
+      function showToast(msg, duration = 1.8) {
+        statusToast.textContent = msg;
+        gsap.killTweensOf(statusToast);
+        gsap.timeline()
+          .to(statusToast, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" })
+          .to(statusToast, { opacity: 0, y: -8, duration: 0.35, ease: "power2.in", delay: duration });
+      }
+
+      showToast("🎮 GRAB NORIX 1 TO WIN!", 2.2);
+
+      // --- Realistic Physics Simulation Variables ---
+      const MIN_X = 52;
+      const MAX_X = 248;
+      const CARRIAGE_Y = 26;
+      const RESTING_CLAW_Y = 48;
+      const DROP_TARGET_Y = 168; // Reaches down onto the grounded items on the 3D shelf
+
+      let trolleyX = 150;
+      let clawX = 150;
+      let clawY = RESTING_CLAW_Y;
+      let clawVx = 0;
+      let clawAngle = 0;
+      let hoistElapsed = 0;
+
+      // Realistic Corner-Dangle Variables for Packet
+      let basePacketTilt = 0;
+      let packetShiftX = 0;
+      let packetOriginX = 50;
+
+      let isMovingLeft = false;
+      let isMovingRight = false;
+      let state = "IDLE"; // "IDLE" | "DROPPING" | "GRABBING" | "RETRACTING" | "WON"
+      let grabbedType = null; // null | "packet" | "ball"
+      let grabbedElement = null;
+
+      // Update Rope & Claw Positions with Harmonic Pendulum Physics
+      function updatePhysics() {
+        if (state === "IDLE") {
+          const moveSpeed = 3.0;
+          if (isMovingLeft) trolleyX -= moveSpeed;
+          if (isMovingRight) trolleyX += moveSpeed;
+          trolleyX = Math.max(MIN_X, Math.min(MAX_X, trolleyX));
+
+          // Spring & inertia physics for cable dangle / sway while steering
+          const springForce = (trolleyX - clawX) * 0.14;
+          clawVx += springForce;
+          clawVx *= 0.82; // damping
+          clawX += clawVx;
+          clawAngle = (clawX - trolleyX) * 0.75;
+        } else if (state === "RETRACTING") {
+          // Dynamic Pendulum Physics while Hoisting:
+          hoistElapsed += 0.024;
+          const currentL = Math.max(25, clawY);
+          const freq = Math.sqrt(980 / currentL);
+          const swayAmp = Math.max(1.8, 6.0 * (clawY / DROP_TARGET_Y));
+          const winchJiggle = Math.sin(hoistElapsed * 30) * 0.4;
+          
+          clawAngle = Math.sin(hoistElapsed * freq * 0.7) * swayAmp + winchJiggle;
+          clawX = trolleyX + clawAngle * 0.7;
+
+          // Corner-dangle torque & swing for the packet
+          if (grabbedType === "packet") {
+            const dangleSwing = Math.sin(hoistElapsed * freq * 0.9) * (8.0 * (clawY / DROP_TARGET_Y));
+            clawPacketSlot.style.transform = `translate(calc(-50% + ${packetShiftX}px), 0) rotate(${basePacketTilt + dangleSwing}deg)`;
+          }
+        } else {
+          // While descending, align smoothly below carriage
+          clawX += (trolleyX - clawX) * 0.2;
+          clawAngle *= 0.85;
+        }
+
+        // Apply carriage position
+        carriage.style.left = trolleyX + "px";
+
+        // Apply claw position & sway rotation
+        clawWrap.style.left = clawX + "px";
+        clawWrap.style.top = clawY + "px";
+        clawWrap.style.transform = `translate(-50%, 0) rotate(${clawAngle}deg)`;
+
+        // Draw bezier cable with physics sag and dynamic sway
+        const sx = trolleyX;
+        const sy = CARRIAGE_Y + 4;
+        const ex = clawX;
+        const ey = clawY + 3;
+        const midX = (sx + ex) / 2 + (clawAngle * 0.9);
+        const midY = (sy + ey) / 2;
+
+        cablePath.setAttribute("d", `M ${sx} ${sy} Q ${midX} ${midY} ${ex} ${ey}`);
+
+        requestAnimationFrame(updatePhysics);
+      }
+      requestAnimationFrame(updatePhysics);
+
+      // --- Tactile Jostle Ripple: pushes nearby balls when claw hits the pile ---
+      function jostlePileAt(hitX) {
+        const pfRect = playfield.getBoundingClientRect();
+
+        allBalls.forEach((ball) => {
+          const bRect = ball.getBoundingClientRect();
+          const bX = (bRect.left - pfRect.left) + 12;
+          const dist = Math.abs(hitX - bX);
+
+          if (dist < 46) {
+            const pushDir = bX >= hitX ? 1 : -1;
+            const pushMag = (46 - dist) / 46;
+            gsap.to(ball, {
+              x: pushDir * pushMag * 7,
+              y: pushMag * 4,
+              scale: 0.95,
+              duration: 0.16,
+              yoyo: true,
+              repeat: 1,
+              ease: "power2.out"
+            });
+          }
+        });
+      }
+
+      // --- Cavity Settle: nearby balls shift slightly to fill the gap of the lifted item ---
+      function settleBallsIntoVoid(voidX) {
+        const pfRect = playfield.getBoundingClientRect();
+
+        allBalls.forEach((ball) => {
+          const bRect = ball.getBoundingClientRect();
+          const bX = (bRect.left - pfRect.left) + 12;
+          const dist = Math.abs(voidX - bX);
+
+          if (dist > 8 && dist < 38) {
+            const pullDir = bX > voidX ? -1 : 1;
+            gsap.to(ball, {
+              x: pullDir * 4,
+              y: 2,
+              duration: 0.45,
+              ease: "sine.out"
+            });
+          }
+        });
+      }
+
+      // --- Grab Execution ---
+      function triggerDrop() {
+        if (state !== "IDLE") return;
+        state = "DROPPING";
+
+        // Keep prongs open during descent
+        clawWrap.className = "claw-open";
+
+        const dropTl = gsap.timeline();
+
+        // 1. Lower claw to grounded prize layer
+        dropTl.to({ y: RESTING_CLAW_Y }, {
+          y: DROP_TARGET_Y,
+          duration: 0.95,
+          ease: "power2.in",
+          onUpdate: function() {
+            clawY = this.targets()[0].y;
+          }
+        });
+
+        // 2. Grabbing at depth with tactile collision ripple & clamp
+        dropTl.add(() => {
+          state = "GRABBING";
+
+          // Physical ripple pushing nearby balls aside
+          jostlePileAt(clawX);
+
+          // Close prongs tightly around prize
+          clawWrap.className = "claw-closed";
+
+          const playfieldRect = playfield.getBoundingClientRect();
+          let caughtPacket = null;
+          let caughtBall = null;
+
+          // Check collision with the 2 Norix packets
+          packets.forEach((pkt) => {
+            if (!pkt) return;
+            const pktRect = pkt.getBoundingClientRect();
+            const pktLeft = pktRect.left - playfieldRect.left;
+            const pktRight = pktLeft + pktRect.width;
+
+            // Touch hitbox
+            if (clawX >= pktLeft - 6 && clawX <= pktRight + 6) {
+              caughtPacket = pkt;
+            }
+          });
+
+          // If not packet, check nearest red ball
+          if (!caughtPacket) {
+            let minBallDist = 999;
+            allBalls.forEach((ball) => {
+              const bRect = ball.getBoundingClientRect();
+              const bCenterX = (bRect.left - playfieldRect.left) + bRect.width / 2;
+              const dist = Math.abs(clawX - bCenterX);
+              if (dist < 24 && dist < minBallDist) {
+                minBallDist = dist;
+                caughtBall = ball;
+              }
+            });
+          }
+
+          if (caughtPacket) {
+            grabbedType = "packet";
+            grabbedElement = caughtPacket;
+            grabbedElement.style.visibility = "hidden";
+
+            // Realistic Corner Grab & Dangle Calculation
+            const pktRect = caughtPacket.getBoundingClientRect();
+            const pktCenterX = (pktRect.left - playfieldRect.left) + pktRect.width / 2;
+            const halfW = pktRect.width / 2;
+            const rawOffset = clawX - pktCenterX;
+            const gripRatio = Math.max(-1, Math.min(1, rawOffset / halfW));
+
+            if (gripRatio < -0.15) {
+              // Left corner grabbed
+              basePacketTilt = 26 * Math.min(1.2, Math.abs(gripRatio) * 1.3);
+              packetShiftX = -gripRatio * 16;
+              packetOriginX = 18;
+            } else if (gripRatio > 0.15) {
+              // Right corner grabbed
+              basePacketTilt = -26 * Math.min(1.2, Math.abs(gripRatio) * 1.3);
+              packetShiftX = -gripRatio * 16;
+              packetOriginX = 82;
+            } else {
+              // Center grabbed
+              basePacketTilt = -gripRatio * 8;
+              packetShiftX = 0;
+              packetOriginX = 50;
+            }
+
+            clawPacketSlot.style.transformOrigin = `${packetOriginX}% 15%`;
+            clawPacketSlot.style.transform = `translate(calc(-50% + ${packetShiftX}px), 0) rotate(${basePacketTilt}deg)`;
+            clawPacketSlot.style.display = "block";
+            clawBallSlot.style.display = "none";
+          } else if (caughtBall) {
+            grabbedType = "ball";
+            grabbedElement = caughtBall;
+            grabbedElement.style.visibility = "hidden";
+            clawBallSlot.style.display = "block";
+            clawPacketSlot.style.display = "none";
+          } else {
+            grabbedType = null;
+            grabbedElement = null;
+          }
+        });
+
+        // 3. Clamping hold (0.18s) so the user clearly sees the claw grasp the product with zero disappearance
+        dropTl.to({}, { duration: 0.18 });
+
+        // 4. Retract claw back up
+        dropTl.to({ y: DROP_TARGET_Y }, {
+          y: RESTING_CLAW_Y,
+          duration: 1.35,
+          ease: "power1.inOut",
+          onStart: () => { 
+            state = "RETRACTING";
+            hoistElapsed = 0;
+            settleBallsIntoVoid(clawX);
+          },
+          onUpdate: function() {
+            clawY = this.targets()[0].y;
+          },
+          onComplete: () => {
+            clawY = RESTING_CLAW_Y;
+
+            if (grabbedType === "packet") {
+              // Successful grab! Show communication copy and shared-element transition into KV
+              triggerCommunicationAndKVTransition();
+            } else if (grabbedType === "ball") {
+              // Grabbed a red ball: release it and let it fall with gravity & bounce!
+              clawWrap.className = "claw-open";
+              clawBallSlot.style.display = "none";
+
+              if (grabbedElement) {
+                const fallingBall = grabbedElement;
+                fallingBall.style.visibility = "visible";
+
+                const dropTimeline = gsap.timeline();
+                dropTimeline.fromTo(fallingBall, 
+                  { y: -90, scale: 0.9 }, 
+                  { 
+                    y: 0, 
+                    scale: 1, 
+                    duration: 0.55, 
+                    ease: "power2.in",
+                    onComplete: () => {
+                      jostlePileAt(clawX);
+                    }
+                  }
+                )
+                .to(fallingBall, {
+                  y: -18,
+                  duration: 0.18,
+                  ease: "power1.out"
+                })
+                .to(fallingBall, {
+                  y: 0,
+                  duration: 0.22,
+                  ease: "bounce.out"
+                });
+              }
+
+              grabbedType = null;
+              grabbedElement = null;
+              showToast("THAT'S A BALL! AIM FOR NORIX 1 🎯", 2.0);
+              state = "IDLE";
+            } else {
+              // Missed completely
+              clawWrap.className = "claw-open";
+              showToast("MISSED! AIM FOR NORIX 🎯", 1.8);
+              state = "IDLE";
+            }
+          }
+        });
+      }
+
+      // --- Communication Copy Screen & Shared-Element Transition to KV.png ---
+      function triggerCommunicationAndKVTransition() {
+        state = "WON";
+
+        // Current coordinates of the hoisted packet in claw
+        const startX = (clawX - 29) + packetShiftX;
+        const startY = clawY + 14;
+
+        // Position heroPackTransition exactly where claw holds the packet
+        gsap.set(heroPackTransition, {
+          x: 0,
+          y: 0,
+          left: startX,
+          top: startY,
+          width: 58,
+          height: 24,
+          rotation: basePacketTilt,
+          scale: 1,
+          opacity: 1,
+          visibility: "visible"
+        });
+
+        // Hide claw packet slot so hero pack takes over cleanly without duplicate
+        clawPacketSlot.style.display = "none";
+
+        const transTl = gsap.timeline();
+
+        // 1. Reveal communication screen background & fade out game controls
+        transTl.set(commScreen, { visibility: "visible" })
+        .to(commScreen, {
+          opacity: 1,
+          duration: 0.45,
+          ease: "power2.out"
+        }, 0)
+        .to([controlBase, "#machine-bg", carriage, cableSvg, clawWrap, prizePit, "#status-toast"], {
+          opacity: 0,
+          duration: 0.4,
+          ease: "power2.out"
+        }, 0);
+
+        // 2. Float hero packet to center stage for communication copy
+        transTl.to(heroPackTransition, {
+          left: 60,
+          top: 112,
+          width: 180,
+          height: 78,
+          rotation: 0,
+          duration: 0.7,
+          ease: "back.out(1.2)"
+        }, 0.1);
+
+        // 3. Stagger in communication copy
+        transTl.fromTo("#comm-tag", 
+          { opacity: 0, y: -8, scale: 0.85 }, 
+          { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, 
+          0.3
+        )
+        .fromTo("#comm-headline", 
+          { opacity: 0, y: 10 }, 
+          { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 
+          0.4
+        )
+        .fromTo("#comm-subline", 
+          { opacity: 0, y: 8 }, 
+          { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 
+          0.5
+        );
+
+        // 4. Reading pause for communication copy (~1.8 seconds)
+        transTl.to({}, { duration: 1.8 });
+
+        // 5. Fade out communication copy upward
+        transTl.to(commContent, {
+          opacity: 0,
+          y: -14,
+          duration: 0.38,
+          ease: "power2.in"
+        });
+
+        // 6. Same element glide: Hero pack glides into exact KV resting packshot
+        // Target in KV.png: left: 55px, top: 140px, width: 190px, height: 82px
+        transTl.to(heroPackTransition, {
+          left: 55,
+          top: 140,
+          width: 190,
+          height: 82,
+          duration: 0.75,
+          ease: "power2.inOut"
+        }, "-=0.18");
+
+        // 7. Fade in final KV underneath
+        transTl.set(finalKV, { visibility: "visible" }, "-=0.6")
+        .fromTo(finalKV, 
+          { opacity: 0 }, 
+          { opacity: 1, duration: 0.65, ease: "power2.out" }, 
+          "-=0.55"
+        );
+
+        // 8. Shimmer sweep over the docked element
+        transTl.add(() => {
+          transitionFlash.style.display = "block";
+        }, "-=0.35")
+        .fromTo(transitionFlash, 
+          { left: -220, opacity: 0.85 }, 
+          { left: 340, opacity: 0, duration: 0.65, ease: "power2.inOut" }, 
+          "-=0.35"
+        )
+        // 9. Crossfade heroPackTransition into KV.png
+        .to(heroPackTransition, {
+          opacity: 0,
+          duration: 0.35,
+          ease: "power1.out",
+          onComplete: () => {
+            heroPackTransition.style.visibility = "hidden";
+            transitionFlash.style.display = "none";
+            finalKV.style.pointerEvents = "auto";
+          }
+        }, "-=0.2");
+      }
+
+      // --- Reset / Play Again ---
+      function resetGame() {
+        gsap.killTweensOf([finalKV, transitionFlash]);
+        finalKV.style.pointerEvents = "none";
+
+        gsap.to(finalKV, {
+          opacity: 0,
+          scale: 1.08,
+          duration: 0.35,
+          ease: "power2.in",
+          onComplete: () => {
+            if (grabbedElement) {
+              grabbedElement.style.visibility = "visible";
+              grabbedElement = null;
+            }
+            grabbedType = null;
+            clawPacketSlot.style.display = "none";
+            clawPacketSlot.style.transform = "translate(-50%, 0)";
+            clawBallSlot.style.display = "none";
+            clawWrap.className = "claw-open";
+            trolleyX = 150;
+            clawX = 150;
+            clawY = RESTING_CLAW_Y;
+            clawVx = 0;
+            clawAngle = 0;
+            hoistElapsed = 0;
+            basePacketTilt = 0;
+            packetShiftX = 0;
+            packetOriginX = 50;
+
+            // Reset ball positions
+            allBalls.forEach(b => gsap.set(b, { x: 0, y: 0, scale: 1 }));
+
+            state = "IDLE";
+            showToast("🎮 GRAB NORIX 1 TO WIN!", 2.0);
+          }
+        });
+      }
+
+      // --- Controls & Listeners ---
+      const bindHoldButton = (btn, onStart, onEnd) => {
+        const start = (e) => {
+          e.preventDefault();
+          btn.classList.add("active");
+          onStart();
+        };
+        const end = (e) => {
+          e.preventDefault();
+          btn.classList.remove("active");
+          onEnd();
+        };
+        btn.addEventListener("mousedown", start);
+        btn.addEventListener("mouseup", end);
+        btn.addEventListener("mouseleave", end);
+        btn.addEventListener("touchstart", start, { passive: false });
+        btn.addEventListener("touchend", end, { passive: false });
+        btn.addEventListener("touchcancel", end, { passive: false });
+      };
+
+      bindHoldButton(btnLeft, () => { isMovingLeft = true; }, () => { isMovingLeft = false; });
+      bindHoldButton(btnRight, () => { isMovingRight = true; }, () => { isMovingRight = false; });
+
+      btnGrab.addEventListener("click", (e) => {
+        e.preventDefault();
+        triggerDrop();
+      });
+
+      // Keyboard Controls
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+          isMovingLeft = true;
+          btnLeft.classList.add("active");
+        } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+          isMovingRight = true;
+          btnRight.classList.add("active");
+        } else if (e.key === "ArrowDown" || e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          btnGrab.classList.add("active");
+          triggerDrop();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+          isMovingLeft = false;
+          btnLeft.classList.remove("active");
+        } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+          isMovingRight = false;
+          btnRight.classList.remove("active");
+        } else if (e.key === "ArrowDown" || e.key === " " || e.key === "Enter") {
+          btnGrab.classList.remove("active");
+        }
+      });
+
+      // Direct Click/Tap on Playfield
+      playfield.addEventListener("click", (e) => {
+        if (state !== "IDLE") return;
+        const rect = playfield.getBoundingClientRect();
+        const targetX = Math.max(MIN_X, Math.min(MAX_X, e.clientX - rect.left));
+        gsap.to({ x: trolleyX }, {
+          x: targetX,
+          duration: 0.35,
+          ease: "power2.out",
+          onUpdate: function() {
+            trolleyX = this.targets()[0].x;
+          }
+        });
+      });
+
+      banner.addEventListener("click", () => banner.focus());
+
+      // Final KV Actions (Direct full banner destination)
+      finalKV.addEventListener("click", () => {
+        window.open("https://www.smc-bd.org/", "_blank");
+      });
+    });
+  </script>
+</body>
+</html>
