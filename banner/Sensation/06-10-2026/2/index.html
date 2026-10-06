@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Sensation Condoms - Spot The Difference - 300x250</title>
+  <!-- Load Google Fonts for Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <!-- Load GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* --- Strict Core Layout Styles --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background-color: #0b0d13;
+      border: 1px solid #1a2233;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ========================================================
+       PHASE 1: SPLIT BED "SPOT THE DIFFERENCE" SCENE
+       ======================================================== */
+    #split-bed-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 10;
+      overflow: hidden;
+      background: #ffffff;
+      will-change: opacity, transform;
+    }
+
+    /* Left & Right Split Panes */
+    .split-side {
+      position: absolute;
+      top: 0;
+      width: 150px;
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+    }
+
+    #split-left {
+      left: 0;
+    }
+
+    #split-right {
+      left: 150px;
+    }
+
+    .bed-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 150px;
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Center Dividing Line with sleek aesthetic */
+    #split-divider {
+      position: absolute;
+      top: 0;
+      left: 149px;
+      width: 2px;
+      height: 250px; /* # BANNER SIZE */
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(200, 220, 255, 0.85) 50%, rgba(255, 255, 255, 0.95) 100%);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.45), 0 0 3px rgba(255, 255, 255, 0.8);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* Phase 1 Top Header (SMC & Sensation Logos) */
+    #phase1-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 100%);
+      z-index: 25;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    #smc-header-logo {
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    }
+
+    #sensation-header-logo {
+      height: 23px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    }
+
+    /* Interactive Tap Hint Prompt */
+    #tap-hint {
+      position: absolute;
+      top: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(14, 26, 48, 0.92);
+      border: 1px solid rgba(255, 215, 64, 0.85);
+      border-radius: 16px;
+      padding: 3px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 26;
+      pointer-events: none;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 10px rgba(255, 215, 64, 0.25);
+      animation: floatHint 2s ease-in-out infinite alternate;
+      will-change: opacity, transform;
+    }
+
+    @keyframes floatHint {
+      0% { transform: translate(-50%, 0); }
+      100% { transform: translate(-50%, -3px); }
+    }
+
+    #tap-hint span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .hand-tap-icon {
+      width: 13px;
+      height: 13px;
+      fill: #ffd152;
+      animation: tapBounce 1.2s infinite ease-in-out;
+    }
+
+    @keyframes tapBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.15); }
+    }
+
+    /* ========================================================
+       THE DIFFERENCE PACKET ON THE RIGHT BED
+       (Naturally resting & organically blended with the bed)
+       ======================================================== */
+    #right-packet-anchor {
+      position: absolute;
+      left: 173px;
+      top: 172px;
+      width: 44px;
+      height: 46px;
+      cursor: pointer;
+      z-index: 18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-12deg);
+      transform-origin: center center;
+    }
+
+    /* Realistic bedsheet contact shadow */
+    #resting-pack-shadow {
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      width: 40px;
+      height: 42px;
+      background: rgba(30, 20, 15, 0.45);
+      filter: blur(4px);
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Soft warm ambient lighting glow on the sheet */
+    #packet-ambient-glow {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 215, 80, 0.45) 0%, rgba(227, 18, 38, 0.28) 42%, transparent 72%);
+      filter: blur(6px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ambientBreathe 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientBreathe {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(1.15);
+        opacity: 0.95;
+      }
+    }
+
+    /* Elegant, subtle golden pulse beacon */
+    .glow-pulse-ring {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 225, 120, 0.85);
+      box-shadow: 0 0 10px rgba(255, 215, 64, 0.6);
+      pointer-events: none;
+      z-index: 2;
+      animation: radarRing 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    @keyframes radarRing {
+      0% {
+        transform: scale(0.7);
+        opacity: 0.95;
+      }
+      60% {
+        transform: scale(1.35);
+        opacity: 0.4;
+      }
+      100% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+    }
+
+    /* The Resting Packet Image */
+    #resting-pack-img {
+      position: relative;
+      width: 42px;
+      height: 43px;
+      object-fit: contain;
+      display: block;
+      z-index: 3;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+      will-change: transform;
+    }
+
+    /* Subtle gleam shimmer across the resting box */
+    #resting-pack-sheen {
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 42px;
+      height: 43px;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(135deg, transparent 35%, rgba(255, 255, 255, 0.65) 50%, transparent 65%);
+      mix-blend-mode: overlay;
+      opacity: 0;
+      animation: packSheen 3.2s ease-in-out infinite;
+    }
+
+    @keyframes packSheen {
+      0%, 65% {
+        opacity: 0;
+        transform: translateX(-20px) translateY(-20px);
+      }
+      80% {
+        opacity: 0.8;
+      }
+      95%, 100% {
+        opacity: 0;
+        transform: translateX(20px) translateY(20px);
+      }
+    }
+
+    /* Snap Sparkle Flash */
+    .snap-flash {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 20%, #ffe066 60%, transparent 85%);
+      pointer-events: none;
+      z-index: 55;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    /* ========================================================
+       PHASE 2 & TRANSITION: HERO PACK & REVEAL COPY
+       (Continuous element transition — exact match with 1/)
+       ======================================================== */
+    /* Dark Luxury Backdrop for Center Phase */
+    #phase2-dark-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: radial-gradient(circle at 50% 36%, #1f0810 0%, #0c080d 50%, #050406 100%);
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* Hero Aura Glow */
+    #hero-aura {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 20, 50, 0.55) 0%, rgba(255, 180, 50, 0.25) 45%, transparent 75%);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      will-change: opacity, transform;
+    }
+
+    /* THE SINGLE CONTINUOUS HERO PACK */
+    #hero-pack {
+      position: absolute;
+      z-index: 40;
+      pointer-events: none;
+      visibility: hidden;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+      will-change: transform, left, top, width, height, opacity;
+      transform-origin: center center;
+    }
+
+    #hero-pack img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    #pack-gleam {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, transparent 30%, rgba(255, 255, 255, 0.8) 50%, transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: overlay;
+    }
+
+    /* Single Reveal Copy (appears under hero pack at center) */
+    #reveal-copy {
+      position: absolute;
+      top: 116px;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      padding: 0 16px;
+      will-change: opacity, transform;
+    }
+
+    .reveal-badge {
+      background: linear-gradient(135deg, #a70c1d 0%, #680510 100%);
+      color: #ffd84d;
+      border: 1px solid rgba(255, 215, 64, 0.75);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Branded Copy Asset */
+    #reveal-copy-img {
+      width: 136px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(255, 45, 80, 0.35));
+    }
+
+    .reveal-variant {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffd6dc;
+      margin-top: 3px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      letter-spacing: 0.3px;
+    }
+
+    /* ========================================================
+       PHASE 3: FINAL KEY VISUAL (KV)
+       (Positioned accurately to leave 'Jaguk Shiharan' unobstructed)
+       ======================================================== */
+    #kv-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* COMPANION PACK (condom_blue.png slides in to join hero pack at bottom right) */
+    #companion-pack {
+      position: absolute;
+      z-index: 38;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+      will-change: transform, left, top, width, height, opacity;
+      transform-origin: center center;
+    }
+
+    #companion-pack img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Pixel-perfect composite both-condom at bottom right (clear of text) */
+    #both-packs-composite {
+      position: absolute;
+      top: 194px;
+      left: 202px;
+      width: 94px;
+      height: 53px;
+      z-index: 42;
+      opacity: 0;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    #both-packs-composite img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Gentle pulsing highlight on final packs */
+    .composite-sheen {
+      position: absolute;
+      top: 194px;
+      left: 202px;
+      width: 94px;
+      height: 53px;
+      z-index: 43;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%);
+      mix-blend-mode: overlay;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+
+    <!-- Dark Luxury Transition Backdrop -->
+    <div id="phase2-dark-bg"></div>
+
+    <!-- Final KV Background Image (cross-fades seamlessly) -->
+    <img id="kv-bg" src="kv.png" alt="Sensation KV" />
+
+    <!-- ========================================================
+         PHASE 1: SPLIT BED "SPOT THE DIFFERENCE" STAGE
+         ======================================================== -->
+    <div id="split-bed-stage">
+      <!-- Left Bed (No packet) -->
+      <div id="split-left" class="split-side">
+        <img class="bed-img" src="split_bed.png" alt="Bed Left" />
+      </div>
+
+      <!-- Center Divider -->
+      <div id="split-divider"></div>
+
+      <!-- Right Bed (With packet) -->
+      <div id="split-right" class="split-side">
+        <img class="bed-img" src="split_bed.png" alt="Bed Right" />
+      </div>
+
+      <!-- Interactive Glowing Difference Packet on Right Bed -->
+      <div id="right-packet-anchor">
+        <div id="resting-pack-shadow"></div>
+        <div class="glow-pulse-ring"></div>
+        <div id="packet-ambient-glow"></div>
+        <img id="resting-pack-img" src="condom_red.png" alt="Sensation Strawberry Pack" />
+        <div id="resting-pack-sheen"></div>
+      </div>
+    </div>
+
+    <!-- Phase 1 Top Brand Header -->
+    <div id="phase1-header">
+      <img src="smc_logo.png" id="smc-header-logo" alt="SMC Logo" />
+      <img src="sensation_logo.png" id="sensation-header-logo" alt="Sensation Condoms" />
+    </div>
+
+    <!-- Interactive Tap Hint Prompt -->
+    <div id="tap-hint">
+      <svg class="hand-tap-icon" viewBox="0 0 24 24">
+        <path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74 0-2.49-2.01-4.5-4.5-4.5S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.09-.35-.14-.54-.17V7.5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v10.74l-3.43-.72c-.08-.02-.17-.02-.26-.02-.36 0-.7.15-.94.39l-.81.82 4.93 4.93c.39.39.92.61 1.47.61h6.63c1.03 0 1.9-.76 2.03-1.78l.68-5.32c.11-.85-.31-1.69-1.02-2.04z"/>
+      </svg>
+      <span>পার্থক্যটি খুঁজে বের করুন</span>
+    </div>
+
+    <!-- Click Sparkle Flash -->
+    <div id="snap-flash" class="snap-flash"></div>
+
+    <!-- Hero Aura Glow -->
+    <div id="hero-aura"></div>
+
+    <!-- ========================================================
+         THE CONTINUOUS HERO PACK
+         (One uninterrupted element from bed to center to KV)
+         ======================================================== -->
+    <div id="hero-pack">
+      <img id="hero-pack-img" src="condom_red.png" alt="Sensation Strawberry Pack" />
+      <div id="pack-gleam"></div>
+    </div>
+
+    <!-- COMPANION PACK (Slides in beside hero pack at bottom right) -->
+    <div id="companion-pack">
+      <img id="companion-pack-img" src="condom_blue.png" alt="Sensation Classic Pack" />
+    </div>
+
+    <!-- Bottom-right composite both-condom for final crispness -->
+    <div id="both-packs-composite">
+      <img src="both-condom.png" alt="Both Condoms" />
+    </div>
+    <div id="composite-sheen" class="composite-sheen"></div>
+
+    <!-- Single Reveal Copy (appears under hero pack at center) -->
+    <div id="reveal-copy">
+      <span class="reveal-badge">১০০% আসল প্রটেকশন</span>
+      <img src="black_white.png" id="reveal-copy-img" alt="ক্লিকেই জাগে সেনসেশন" />
+      <p class="reveal-variant">স্ট্রবেরি • সুপার ডটেড</p>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Elements
+      const banner = document.getElementById("banner");
+      const splitBedStage = document.getElementById("split-bed-stage");
+      const phase1Header = document.getElementById("phase1-header");
+      const tapHint = document.getElementById("tap-hint");
+      const rightPacketAnchor = document.getElementById("right-packet-anchor");
+      const restingPackImg = document.getElementById("resting-pack-img");
+      const snapFlash = document.getElementById("snap-flash");
+      const phase2DarkBg = document.getElementById("phase2-dark-bg");
+      const heroAura = document.getElementById("hero-aura");
+      const heroPack = document.getElementById("hero-pack");
+      const heroPackImg = document.getElementById("hero-pack-img");
+      const packGleam = document.getElementById("pack-gleam");
+      const companionPack = document.getElementById("companion-pack");
+      const bothPacksComposite = document.getElementById("both-packs-composite");
+      const compositeSheen = document.getElementById("composite-sheen");
+      const revealCopy = document.getElementById("reveal-copy");
+      const kvBg = document.getElementById("kv-bg");
+
+      let isInteracted = false;
+      let masterActionTl = null;
+
+      // Initialize initial state cleanly
+      function initState() {
+        gsap.set(kvBg, { opacity: 0 });
+        gsap.set(phase2DarkBg, { opacity: 0 });
+        gsap.set(phase1Header, { opacity: 1 });
+        gsap.set(tapHint, { opacity: 1, y: 0 });
+        gsap.set(heroPack, { visibility: "hidden", opacity: 0 });
+        gsap.set(companionPack, { opacity: 0 });
+        gsap.set(bothPacksComposite, { opacity: 0 });
+        gsap.set(compositeSheen, { opacity: 0 });
+        gsap.set(revealCopy, { opacity: 0, y: 16 });
+        gsap.set(heroAura, { opacity: 0 });
+        gsap.set(splitBedStage, { opacity: 1, scale: 1 });
+      }
+      initState();
+
+      // ========================================================
+      // UNIFIED CONTINUOUS INTERACTION (SAME AS 1/)
+      // Governs: Packet Click -> Center Stage Hero Reveal -> Slide to Final KV
+      // ========================================================
+      function startUnifiedInteraction() {
+        if (isInteracted) return;
+        isInteracted = true;
+
+        // Exact starting coordinate of the glowing difference packet
+        const bannerRect = banner.getBoundingClientRect();
+        const packRect = restingPackImg.getBoundingClientRect();
+        const startX = packRect.left - bannerRect.left;
+        const startY = packRect.top - bannerRect.top;
+        const startW = packRect.width;
+        const startH = packRect.height;
+
+        // Instantly hide the resting packet inside Phase 1 stage
+        rightPacketAnchor.style.visibility = "hidden";
+
+        // Hand over seamlessly to the SINGLE #hero-pack element at exact pixel position
+        heroPackImg.src = "condom_red.png";
+        gsap.set(heroPack, {
+          left: startX,
+          top: startY,
+          width: startW,
+          height: startH,
+          rotation: -12,
+          opacity: 1,
+          visibility: "visible"
+        });
+
+        // Click flash sparkle burst
+        snapFlash.style.left = (startX + startW / 2) + "px";
+        snapFlash.style.top = (startY + startH / 2) + "px";
+        gsap.timeline()
+          .set(snapFlash, { opacity: 1, scale: 0.3 })
+          .to(snapFlash, { scale: 1.9, opacity: 0, duration: 0.35, ease: "power2.out" });
+
+        // Fade out tap hint and phase 1 header smoothly
+        gsap.to(tapHint, { opacity: 0, y: -10, duration: 0.3 });
+        gsap.to(phase1Header, { opacity: 0, duration: 0.4 });
+
+        // Position aura at center
+        heroAura.style.left = "150px";
+        heroAura.style.top = "68px";
+
+        // Target coordinates in Final KV (Placed clear of 'Jaguk Shiharan' logo):
+        // Total composite at (left: 202px, top: 194px, width: 94px, height: 53px)
+        // Red Strawberry slot: x=206, y=194, w=46, h=50
+        // Blue Classic slot:   x=250, y=194, w=45, h=50
+        const primaryTargetX = 206;
+        const primaryTargetW = 46;
+        const secondaryTargetX = 250;
+        const secondaryTargetW = 45;
+        const secondaryStartX = 310;
+
+        // ========================================================
+        // SINGLE MASTER GSAP TIMELINE:
+        // 1. Zoom/swoop packet to center stage (Hero Reveal)
+        // 2. Smooth reveal of official copy ("ক্লিকেই জাগে সেনসেশন")
+        // 3. Glide smoothly to bottom-right resting position in final KV
+        // 4. Blue companion pack joins it smoothly
+        // 5. Final composite cross-fade
+        // ========================================================
+        masterActionTl = gsap.timeline();
+
+        // Cross-fade split bed stage to dark luxury background
+        masterActionTl.to(splitBedStage, {
+          opacity: 0,
+          scale: 1.04,
+          duration: 0.6,
+          ease: "power2.inOut"
+        }, 0);
+
+        masterActionTl.to(phase2DarkBg, {
+          opacity: 1,
+          duration: 0.6,
+          ease: "power2.inOut"
+        }, 0);
+
+        // --- STEP 1: SWOOP PACKET UP TO CENTER STAGE ---
+        masterActionTl.to(heroPack, {
+          left: 109,
+          top: 24,
+          width: 82,
+          height: 84,
+          rotation: 0,
+          duration: 0.8,
+          ease: "back.out(1.2)"
+        }, 0.05);
+
+        // Hero Aura expands behind center pack
+        masterActionTl.fromTo(heroAura,
+          { scale: 0.2, opacity: 0 },
+          { scale: 1.15, opacity: 1, duration: 0.65, ease: "power2.out" },
+          "-=0.55"
+        );
+
+        // Specular gleam across the hero pack
+        masterActionTl.fromTo(packGleam,
+          { opacity: 0 },
+          { opacity: 0.85, duration: 0.25 }
+        ).to(packGleam, { opacity: 0, duration: 0.4 });
+
+        // --- STEP 2: REVEAL COPY UNDER HERO PACK ---
+        masterActionTl.fromTo(revealCopy,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
+          "-=0.4"
+        );
+
+        // --- READING BEAT (Smooth hold ~1.3s) ---
+        masterActionTl.to({}, { duration: 1.3 });
+
+        // --- STEP 3: CONTINUOUS MOVE TO FINAL KV AT BOTTOM RIGHT ---
+        // Fade out reveal copy, hero aura and dark background
+        masterActionTl.to([revealCopy, heroAura, phase2DarkBg], {
+          opacity: 0,
+          y: -8,
+          duration: 0.4,
+          ease: "power2.in"
+        });
+
+        // Cross-fade Final KV background smoothly underneath
+        masterActionTl.to(kvBg, {
+          opacity: 1,
+          duration: 0.65,
+          ease: "power1.inOut"
+        }, "<");
+
+        // The SAME Hero Pack glides smoothly from center to its bottom-right resting position in KV!
+        masterActionTl.to(heroPack, {
+          left: primaryTargetX,
+          top: 194,
+          width: primaryTargetW,
+          height: 50,
+          y: 0,
+          duration: 0.85,
+          ease: "power2.inOut"
+        }, "<");
+
+        // Companion pack (condom_blue.png) slides in smoothly beside it
+        masterActionTl.fromTo(companionPack,
+          {
+            left: secondaryStartX,
+            top: 220,
+            width: secondaryTargetW,
+            height: 50,
+            opacity: 0,
+            scale: 0.7,
+            rotation: 15
+          },
+          {
+            left: secondaryTargetX,
+            top: 194,
+            width: secondaryTargetW,
+            height: 50,
+            opacity: 1,
+            scale: 1,
+            rotation: 0,
+            duration: 0.75,
+            ease: "back.out(1.4)"
+          },
+          "-=0.45"
+        );
+
+        // Cross-fade composite duo for maximum pixel clarity
+        masterActionTl.to(bothPacksComposite, {
+          opacity: 1,
+          duration: 0.35,
+          ease: "power1.out"
+        }, "+=0.05");
+
+        // Hide individual transit packs underneath composite
+        masterActionTl.set([heroPack, companionPack], {
+          opacity: 0
+        });
+
+        // Final subtle sheen sweep across products
+        masterActionTl.fromTo(compositeSheen,
+          { opacity: 0, x: -25 },
+          { opacity: 0.85, x: 25, duration: 0.7, ease: "power2.out" }
+        ).to(compositeSheen, { opacity: 0, duration: 0.3 });
+      }
+
+      // Event listener for clicking the difference packet
+      rightPacketAnchor.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startUnifiedInteraction();
+      });
+
+      rightPacketAnchor.addEventListener("touchstart", (e) => {
+        e.stopPropagation();
+        startUnifiedInteraction();
+      }, { passive: true });
+
+      // Click anywhere on split stage if not yet found
+      splitBedStage.addEventListener("click", (e) => {
+        if (isInteracted) return;
+        // Subtle hint pulse if clicked elsewhere
+        gsap.timeline()
+          .to(tapHint, { scale: 1.08, duration: 0.15, yoyo: true, repeat: 1 })
+          .to(rightPacketAnchor, { scale: 1.15, duration: 0.2, yoyo: true, repeat: 2 }, 0);
+      });
+
+      // Banner click handlers (clickTAG)
+      banner.addEventListener("click", () => {
+        if (isInteracted && masterActionTl && masterActionTl.progress() > 0.8) {
+          console.log("Banner clicked - ClickTAG triggered!");
+        }
+      });
+
+      // Automated visual verification support via URL parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has("seek")) {
+        const seekTime = parseFloat(urlParams.get("seek"));
+        startUnifiedInteraction();
+        if (masterActionTl) {
+          masterActionTl.seek(seekTime);
+          masterActionTl.pause();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
