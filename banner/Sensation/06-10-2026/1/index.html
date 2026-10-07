@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Sensation Condoms - 300x250</title>
+  <!-- Load Google Fonts for Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Load GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* --- Strict Core Layout Styles --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Keep body background pure white and isolated to banner dimensions */
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff; /* Clean white publisher canvas */
+      overflow: hidden;
+      font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background-color: #2786db;
+      border: 1px solid #1460ad;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Real Sky Background for Phase 1 */
+    #sky-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Final KV Background (kv_without_product.png) */
+    #kv-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    /* Phase 1 Header (Official logos) */
+    #phase1-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      z-index: 20;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    #smc-header-logo {
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    #sensation-header-logo {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Interactive Tap Hint */
+    #tap-hint {
+      position: absolute;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 45, 98, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
+      padding: 3px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 25;
+      pointer-events: none;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      animation: floatHint 2s ease-in-out infinite alternate;
+      will-change: opacity, transform;
+    }
+
+    @keyframes floatHint {
+      0% { transform: translate(-50%, 0); }
+      100% { transform: translate(-50%, -3px); }
+    }
+
+    #tap-hint span {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .hand-tap-icon {
+      width: 13px;
+      height: 13px;
+      fill: #ffd152;
+      animation: tapBounce 1.2s infinite ease-in-out;
+    }
+
+    @keyframes tapBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.15); }
+    }
+
+    /* Floating Balloons Container */
+    #balloons-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: visible;
+      z-index: 10;
+    }
+
+    .balloon-unit {
+      position: absolute;
+      width: 62px;
+      height: 155px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: 50% 30px;
+      will-change: transform;
+    }
+
+    .balloon-img-wrap {
+      width: 48px;
+      height: 64px;
+      position: relative;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
+      transform-origin: 50% 100%;
+      will-change: transform;
+    }
+
+    .balloon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .string-svg-wrap {
+      width: 16px;
+      height: 44px;
+      position: relative;
+      margin-top: -3px;
+      z-index: 5;
+    }
+
+    .string-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .dangling-pack-wrap {
+      width: 44px;
+      height: 44px;
+      position: relative;
+      margin-top: -2px;
+      transform-origin: 50% 0%;
+      will-change: transform;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+    }
+
+    .dangling-pack-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Snap Sparkle */
+    .snap-flash {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 20%, #ffe066 60%, transparent 85%);
+      pointer-events: none;
+      z-index: 55;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    /* Aura glow behind hero pack during center reveal */
+    #hero-aura {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 220, 100, 0.25) 45%, transparent 75%);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      will-change: opacity, transform;
+    }
+
+    /* THE SINGLE HERO PACK (Drops -> Swoops to Center -> Glides to Bottom Right) */
+    #hero-pack {
+      position: absolute;
+      z-index: 40;
+      pointer-events: none;
+      visibility: hidden;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+      will-change: transform, left, top, width, height, opacity;
+      transform-origin: center center;
+    }
+
+    #hero-pack img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    #pack-gleam {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: overlay;
+    }
+
+    /* COMPANION PACK (Slides in to join hero pack at bottom right) */
+    #companion-pack {
+      position: absolute;
+      z-index: 38;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+      will-change: transform, left, top, width, height, opacity;
+      transform-origin: center center;
+    }
+
+    #companion-pack img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Pixel-perfect composite both-condom at bottom right */
+    #both-packs-composite {
+      position: absolute;
+      top: 188px;
+      left: 191px;
+      width: 106px;
+      height: 59px;
+      z-index: 42;
+      opacity: 0;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    #both-packs-composite img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Single Reveal Copy (reveals under hero pack at center) */
+    #reveal-copy {
+      position: absolute;
+      top: 150px;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      padding: 0 16px;
+      will-change: opacity, transform;
+    }
+
+    .reveal-badge {
+      background: #003e85;
+      color: #ffd84d;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .reveal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .reveal-title span {
+      color: #fff176;
+    }
+
+    .reveal-variant {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e3f2fd;
+      margin-top: 3px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Real Sky Background for Phase 1 -->
+    <img id="sky-bg" src="sky_bg.jpg" alt="Sky Background" />
+
+    <!-- Final KV Background Image (cross-fades seamlessly) -->
+    <img id="kv-bg" src="kv_without_product.png" alt="Sensation KV" />
+
+    <!-- Phase 1 Top Brand Header -->
+    <div id="phase1-header">
+      <img src="smc_logo.png" id="smc-header-logo" alt="SMC Logo" />
+      <img src="sensation_logo.png" id="sensation-header-logo" alt="Sensation Condoms" />
+    </div>
+
+    <!-- Interactive Tap Hint -->
+    <div id="tap-hint">
+      <svg class="hand-tap-icon" viewBox="0 0 24 24">
+        <path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74 0-2.49-2.01-4.5-4.5-4.5S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.09-.35-.14-.54-.17V7.5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v10.74l-3.43-.72c-.08-.02-.17-.02-.26-.02-.36 0-.7.15-.94.39l-.81.82 4.93 4.93c.39.39.92.61 1.47.61h6.63c1.03 0 1.9-.76 2.03-1.78l.68-5.32c.11-.85-.31-1.69-1.02-2.04z"/>
+      </svg>
+      <span>একটি বেলুনে ট্যাপ করুন</span>
+    </div>
+
+    <!-- Floating Balloons Layer -->
+    <div id="balloons-container"></div>
+
+    <!-- Tie Snap Sparkle Flash -->
+    <div id="snap-flash" class="snap-flash"></div>
+
+    <!-- Hero Aura Glow -->
+    <div id="hero-aura"></div>
+
+    <!-- THE CONTINUOUS HERO PACK (One uninterrupted element from drop to final KV) -->
+    <div id="hero-pack">
+      <img id="hero-pack-img" src="condom_red.png" alt="Sensation Pack" />
+      <div id="pack-gleam"></div>
+    </div>
+
+    <!-- COMPANION PACK (Slides in beside hero pack at bottom right) -->
+    <div id="companion-pack">
+      <img id="companion-pack-img" src="condom_blue.png" alt="Sensation Pack" />
+    </div>
+
+    <!-- Bottom-right composite both-condom -->
+    <div id="both-packs-composite">
+      <img src="both-condom.png" alt="Both Condoms" />
+    </div>
+
+    <!-- Single Reveal Copy (appears under hero pack at center) -->
+    <div id="reveal-copy">
+      <span id="reveal-badge-text" class="reveal-badge">১০০% আসল প্রটেকশন</span>
+      <h2 id="reveal-title-text" class="reveal-title">ব্যবহার করুন <span>আসল সেনসেশন</span></h2>
+      <p id="reveal-variant-text" class="reveal-variant">স্ট্রবেরি • সুপার ডটেড</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Elements
+      const banner = document.getElementById("banner");
+      const kvBg = document.getElementById("kv-bg");
+      const phase1Header = document.getElementById("phase1-header");
+      const tapHint = document.getElementById("tap-hint");
+      const balloonsContainer = document.getElementById("balloons-container");
+      const snapFlash = document.getElementById("snap-flash");
+      const heroAura = document.getElementById("hero-aura");
+      const heroPack = document.getElementById("hero-pack");
+      const heroPackImg = document.getElementById("hero-pack-img");
+      const packGleam = document.getElementById("pack-gleam");
+      const companionPack = document.getElementById("companion-pack");
+      const companionPackImg = document.getElementById("companion-pack-img");
+      const bothPacksComposite = document.getElementById("both-packs-composite");
+      const revealCopy = document.getElementById("reveal-copy");
+      const revealTitleText = document.getElementById("reveal-title-text");
+      const revealVariantText = document.getElementById("reveal-variant-text");
+      const revealBadgeText = document.getElementById("reveal-badge-text");
+
+      // Two Campaign Colors Config (Using official photographic balloon assets!)
+      const BALLOON_CONFIGS = [
+        {
+          id: "red",
+          name: "Strawberry",
+          balloonImg: "balloon_red.png",
+          packImg: "condom_red.png",
+          otherPackImg: "condom_blue.png",
+          stringColor: "#ffffff",
+          auraColor: "rgba(227, 18, 38, 0.4)",
+          titleBangla: "ব্যবহার করুন <span>আসল সেনসেশন</span>",
+          variantBangla: "স্ট্রবেরি • সুপার ডটেড",
+          badgeBangla: "আসল সেনসেশন স্ট্রবেরি"
+        },
+        {
+          id: "blue",
+          name: "Classic",
+          balloonImg: "balloon_blue.png",
+          packImg: "condom_blue.png",
+          otherPackImg: "condom_red.png",
+          stringColor: "#ffffff",
+          auraColor: "rgba(11, 78, 162, 0.45)",
+          titleBangla: "ব্যবহার করুন <span>আসল সেনসেশন</span>",
+          variantBangla: "ক্লাসিক • ডটেড",
+          badgeBangla: "আসল সেনসেশন ক্লাসিক"
+        }
+      ];
+
+      let activeBalloons = [];
+      let isInteracted = false;
+      let masterActionTl = null;
+
+      function generateStringSVG(stringColor) {
+        return `
+          <svg class="string-svg" viewBox="0 0 16 46">
+            <path class="string-path" 
+                  d="M 8,0 Q 11,23 8,46" 
+                  stroke="${stringColor}" 
+                  stroke-width="1.3" 
+                  stroke-linecap="round" 
+                  fill="none" 
+                  opacity="0.9" />
+          </svg>
+        `;
+      }
+
+      function spawnBalloon(index, xPos, startDelay, duration, scale) {
+        const config = BALLOON_CONFIGS[index % BALLOON_CONFIGS.length];
+
+        const unit = document.createElement("div");
+        unit.className = "balloon-unit";
+        unit.id = `balloon-unit-${index}`;
+
+        unit.innerHTML = `
+          <div class="balloon-img-wrap">
+            <img class="balloon-img" src="${config.balloonImg}" alt="Balloon" />
+          </div>
+          <div class="string-svg-wrap">
+            ${generateStringSVG(config.stringColor)}
+          </div>
+          <div class="dangling-pack-wrap">
+            <img class="dangling-pack-img" src="${config.packImg}" alt="Sensation Pack" />
+          </div>
+        `;
+
+        balloonsContainer.appendChild(unit);
+
+        const balloonWrap = unit.querySelector(".balloon-img-wrap");
+        const stringPath = unit.querySelector(".string-path");
+        const packWrap = unit.querySelector(".dangling-pack-wrap");
+
+        gsap.set(unit, {
+          x: xPos,
+          y: 270,
+          scale: scale,
+          visibility: "visible"
+        });
+
+        const floatTl = gsap.timeline({
+          repeat: -1,
+          delay: startDelay,
+          onRepeat: () => {
+            if (isInteracted) {
+              floatTl.kill();
+              return;
+            }
+            const newX = Math.max(20, Math.min(235, xPos + (Math.random() * 26 - 13)));
+            gsap.set(unit, { x: newX, y: 270 });
+          }
+        });
+
+        floatTl.to(unit, {
+          y: -190,
+          duration: duration,
+          ease: "none"
+        });
+
+        const swayTween = gsap.to(unit, {
+          x: `+=${Math.random() * 14 + 10}`,
+          duration: 1.6 + Math.random() * 0.5,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        const tiltTween = gsap.to(balloonWrap, {
+          rotation: (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 3),
+          duration: 1.5 + Math.random() * 0.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        const packSwingTween = gsap.to(packWrap, {
+          rotation: (Math.random() > 0.5 ? -1 : 1) * (12 + Math.random() * 5),
+          duration: 1.2 + Math.random() * 0.3,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: 0.15
+        });
+
+        const stringTween = gsap.to(stringPath, {
+          attr: { d: "M 8,0 Q 5,23 8,46" },
+          duration: 1.3,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        const balloonObj = {
+          element: unit,
+          balloonWrap,
+          packWrap,
+          stringWrap: unit.querySelector(".string-svg-wrap"),
+          floatTl,
+          swayTween,
+          tiltTween,
+          packSwingTween,
+          stringTween,
+          config
+        };
+        activeBalloons.push(balloonObj);
+
+        unit.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isInteracted) return;
+          startUnifiedInteraction(balloonObj);
+        });
+
+        unit.addEventListener("touchstart", (e) => {
+          e.stopPropagation();
+          if (isInteracted) return;
+          startUnifiedInteraction(balloonObj);
+        }, { passive: true });
+      }
+
+      function initBalloons() {
+        if (masterActionTl) masterActionTl.kill();
+        activeBalloons.forEach(b => {
+          b.floatTl && b.floatTl.kill();
+          b.swayTween && b.swayTween.kill();
+          b.tiltTween && b.tiltTween.kill();
+          b.packSwingTween && b.packSwingTween.kill();
+          b.stringTween && b.stringTween.kill();
+        });
+        activeBalloons = [];
+        balloonsContainer.innerHTML = "";
+        isInteracted = false;
+
+        // Reset visual layers cleanly
+        gsap.set(kvBg, { opacity: 0 });
+        gsap.set(phase1Header, { opacity: 1 });
+        gsap.set(tapHint, { opacity: 1, y: 0 });
+        gsap.set(heroPack, { visibility: "hidden", opacity: 0, scale: 1 });
+        gsap.set(companionPack, { opacity: 0, scale: 1 });
+        gsap.set(bothPacksComposite, { opacity: 0 });
+        gsap.set(revealCopy, { opacity: 0, y: 0 });
+        gsap.set(heroAura, { opacity: 0 });
+
+        // Spawn 4 lanes (Red, Blue, Red, Blue)
+        spawnBalloon(0, 30,  0.0, 7.0, 0.96);
+        spawnBalloon(1, 105, 1.6, 6.8, 1.04);
+        spawnBalloon(2, 178, 0.8, 7.4, 0.92);
+        spawnBalloon(3, 235, 3.0, 6.9, 1.00);
+      }
+      initBalloons();
+
+      // ========================================================
+      // UNIFIED CONTINUOUS INTERACTION (NO CUT SCENES)
+      // Single timeline governs Drop -> Center Hero Reveal -> Glide to KV
+      // ========================================================
+      function startUnifiedInteraction(clickedObj) {
+        if (isInteracted) return;
+        isInteracted = true;
+        const config = clickedObj.config;
+
+        // Freeze and kill loops on clicked balloon
+        clickedObj.floatTl.kill();
+        clickedObj.swayTween.kill();
+        clickedObj.tiltTween.kill();
+        clickedObj.packSwingTween.kill();
+        clickedObj.stringTween.kill();
+
+        // Exact starting coordinate of the clicked packet
+        const bannerRect = banner.getBoundingClientRect();
+        const packRect = clickedObj.packWrap.getBoundingClientRect();
+        const startX = packRect.left - bannerRect.left;
+        const startY = packRect.top - bannerRect.top;
+        const startW = packRect.width;
+        const startH = packRect.height;
+        const startRot = clickedObj.packWrap._gsap ? clickedObj.packWrap._gsap.rotation : 0;
+
+        // Hide the pack inside the balloon unit
+        clickedObj.packWrap.style.visibility = "hidden";
+
+        // Hand over seamlessly to the SINGLE #hero-pack element at exact pixel position
+        heroPackImg.src = config.packImg;
+        gsap.set(heroPack, {
+          left: startX,
+          top: startY,
+          width: startW,
+          height: startH,
+          rotation: startRot,
+          opacity: 1,
+          visibility: "visible"
+        });
+
+        // String snap tie flash
+        snapFlash.style.left = (startX + startW / 2) + "px";
+        snapFlash.style.top = startY + "px";
+        gsap.timeline()
+          .set(snapFlash, { opacity: 1, scale: 0.4 })
+          .to(snapFlash, { scale: 1.8, opacity: 0, duration: 0.35, ease: "power2.out" });
+
+        // String disappears & clicked balloon shoots UP rapidly off-screen
+        gsap.to(clickedObj.stringWrap, { opacity: 0, scaleY: 0, duration: 0.15 });
+        gsap.to(clickedObj.balloonWrap, {
+          y: -340,
+          scale: 1.15,
+          duration: 0.7,
+          ease: "power3.in"
+        });
+
+        // Remaining balloons smoothly float away off the top
+        activeBalloons.forEach((b, idx) => {
+          if (b !== clickedObj && b.element.parentNode) {
+            b.floatTl && b.floatTl.kill();
+            b.swayTween && b.swayTween.kill();
+            b.tiltTween && b.tiltTween.kill();
+            b.packSwingTween && b.packSwingTween.kill();
+            b.stringTween && b.stringTween.kill();
+
+            gsap.to(b.element, {
+              y: -360,
+              opacity: 0.3,
+              duration: 0.65 + idx * 0.1,
+              ease: "power2.in"
+            });
+          }
+        });
+
+        // Hide hint
+        gsap.to(tapHint, { opacity: 0, y: -10, duration: 0.3 });
+
+        // Setup reveal copy & aura colors
+        revealTitleText.innerHTML = config.titleBangla;
+        revealVariantText.textContent = config.variantBangla;
+        revealBadgeText.textContent = config.badgeBangla;
+        heroAura.style.background = `radial-gradient(circle, ${config.auraColor} 0%, rgba(255, 255, 255, 0.4) 40%, transparent 75%)`;
+        heroAura.style.left = "150px";
+        heroAura.style.top = "95px";
+
+        // Setup companion pack image and target coordinates in Final KV
+        companionPackImg.src = config.otherPackImg;
+
+        // Slot coordinates in Final KV:
+        // Left slot: x=196, y=188, w=52, h=56 (Strawberry Red)
+        // Right slot: x=246, y=188, w=50, h=56 (Classic Blue)
+        const isRed = (config.id === "red");
+        const primaryTargetX = isRed ? 196 : 246;
+        const primaryTargetW = isRed ? 52 : 50;
+
+        const secondaryTargetX = isRed ? 246 : 196;
+        const secondaryTargetW = isRed ? 50 : 52;
+        const secondaryStartX = isRed ? 310 : 140;
+
+        // ========================================================
+        // SINGLE MASTER GSAP TIMELINE:
+        // 1. Drop down with gravity
+        // 2. Swoop up to center hero position with single copy reveal
+        // 3. Glide smoothly to bottom-right resting position in final KV
+        // 4. Companion pack joins it smoothly
+        // ========================================================
+        masterActionTl = gsap.timeline();
+
+        // --- STEP 1: DROP DOWN WITH GRAVITY ---
+        masterActionTl.to(heroPack, {
+          top: 255,
+          rotation: (startRot > 0 ? "+=35" : "-=35"),
+          duration: 0.55,
+          ease: "power2.in"
+        });
+
+        // --- STEP 2: SWOOP UP TO CENTER STAGE (HERO REVEAL) ---
+        masterActionTl.to(heroPack, {
+          left: 106,
+          top: 50,
+          width: 88,
+          height: 90,
+          rotation: 0,
+          duration: 0.8,
+          ease: "back.out(1.2)"
+        });
+
+        // Aura expands behind center pack
+        masterActionTl.fromTo(heroAura,
+          { scale: 0.2, opacity: 0 },
+          { scale: 1.1, opacity: 1, duration: 0.65, ease: "power2.out" },
+          "-=0.6"
+        );
+
+        // Single copy reveals smoothly underneath center pack
+        masterActionTl.fromTo(revealCopy,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
+          "-=0.4"
+        );
+
+        // Pack specular gleam sweep
+        masterActionTl.fromTo(packGleam,
+          { opacity: 0 },
+          { opacity: 0.8, duration: 0.25 }
+        ).to(packGleam, { opacity: 0, duration: 0.4 });
+
+        // --- READING BEAT (Smooth hold ~1.2s) ---
+        masterActionTl.to({}, { duration: 1.2 });
+
+        // --- STEP 3: CONTINUOUS MOVE TO FINAL KV AT BOTTOM RIGHT ---
+        // Fade out reveal copy and aura
+        masterActionTl.to([revealCopy, heroAura], {
+          opacity: 0,
+          y: -8,
+          duration: 0.35,
+          ease: "power2.in"
+        });
+
+        // Cross-fade Final KV background smoothly underneath
+        masterActionTl.to(kvBg, {
+          opacity: 1,
+          duration: 0.6,
+          ease: "power1.inOut"
+        }, "<");
+
+        // Fade out Phase 1 header
+        masterActionTl.to(phase1Header, {
+          opacity: 0,
+          duration: 0.4
+        }, "<");
+
+        // The SAME Hero Pack glides smoothly from center to its bottom-right resting position!
+        masterActionTl.to(heroPack, {
+          left: primaryTargetX,
+          top: 188,
+          width: primaryTargetW,
+          height: 56,
+          duration: 0.85,
+          ease: "power2.inOut"
+        }, "<");
+
+        // Companion pack slides in smoothly beside it ("with another one")
+        masterActionTl.fromTo(companionPack,
+          {
+            left: secondaryStartX,
+            top: 220,
+            width: secondaryTargetW,
+            height: 56,
+            opacity: 0,
+            scale: 0.7,
+            rotation: (isRed ? 15 : -15)
+          },
+          {
+            left: secondaryTargetX,
+            top: 188,
+            width: secondaryTargetW,
+            height: 56,
+            opacity: 1,
+            scale: 1,
+            rotation: 0,
+            duration: 0.75,
+            ease: "back.out(1.4)"
+          },
+          "-=0.45"
+        );
+
+        // Cross-fade composite duo for maximum pixel clarity
+        masterActionTl.to(bothPacksComposite, {
+          opacity: 1,
+          duration: 0.3,
+          ease: "power1.out"
+        }, "+=0.05");
+
+        // Hide individual transit packs underneath composite
+        masterActionTl.set([heroPack, companionPack], {
+          opacity: 0
+        });
+      }
+
+      // Banner click handlers (clickTAG)
+      banner.addEventListener("click", () => {
+        console.log("Banner clicked - ClickTAG triggered!");
+      });
+    });
+  </script>
+</body>
+</html>
