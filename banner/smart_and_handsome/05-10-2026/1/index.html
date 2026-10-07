@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Smart & Handsome - 300x250</title>
+  <style>
+    /* --- Core Reset & Strict Banner Layout --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: transparent;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #03142e;
+    }
+
+    /* --- Consistent Sky Canvas (Clean sky, no pre-existing sun) --- */
+    #sky-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+      visibility: hidden; /* Prevent FOUC */
+    }
+
+    /* Night Atmospheric Veil (Smoothly darkens sky for night without image swapping) */
+    #night-veil {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: radial-gradient(circle at 75% 20%, rgba(15, 23, 42, 0.8) 0%, rgba(2, 10, 28, 0.92) 100%);
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Night Stars */
+    #stars-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 5px 1.5px rgba(255, 255, 255, 0.95), 0 0 10px 2.5px rgba(56, 189, 248, 0.7);
+      animation: starTwinkle 2.8s infinite ease-in-out alternate;
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.3; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* --- Celestial Arc System --- */
+    #celestial-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 4;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* Simple, Clean, Brilliant Round Daylight Sun (Pure white, zero orange) */
+    #sun-wrapper {
+      position: absolute;
+      top: 22px;
+      left: 206px;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+
+    #sun-core {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 60%, #fffdf0 80%, #fef9c3 100%);
+      box-shadow: 
+        0 0 16px 6px #ffffff,
+        0 0 32px 12px rgba(255, 255, 255, 0.95),
+        0 0 55px 20px rgba(254, 240, 138, 0.5);
+      z-index: 2;
+    }
+
+    /* Pure Daylight White Sun Ray Bloom (Cinematic light beams, zero orange) */
+    #sun-rays-burst {
+      position: absolute;
+      top: -63px;
+      left: -63px;
+      width: 170px;
+      height: 170px;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: center center;
+      mix-blend-mode: screen;
+      z-index: 1;
+    }
+
+    #sun-rays-burst img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Simple, Clean, Luminous Round Moon */
+    #moon-wrapper {
+      position: absolute;
+      top: 24px;
+      left: 208px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      pointer-events: none;
+      transform-origin: center center;
+      opacity: 0;
+      box-shadow: 
+        0 0 10px 2px rgba(255, 255, 255, 0.85),
+        0 0 22px 6px rgba(186, 230, 253, 0.75),
+        0 0 40px 12px rgba(56, 189, 248, 0.45);
+      overflow: hidden;
+    }
+
+    #moon-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    /* --- The Model (Shifted slightly left for natural balance) --- */
+    #model {
+      position: absolute;
+      top: 0;
+      left: -16px;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 10;
+      pointer-events: none;
+      visibility: hidden;
+      transition: filter 1s ease;
+      filter: brightness(1.05) contrast(1.02) saturate(1.06) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+    }
+
+    #model.night-lighting {
+      filter: brightness(0.68) contrast(1.15) saturate(0.85) drop-shadow(-4px 6px 16px rgba(2, 6, 23, 0.9));
+    }
+
+    /* --- Brand Logo (Top-Left) --- */
+    #logo {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 44px;
+      height: auto;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      visibility: hidden;
+    }
+
+    /* --- Daytime Copy Container --- */
+    #copy-container {
+      position: absolute;
+      right: 18px;
+      top: 94px;
+      width: 122px;
+      height: auto;
+      z-index: 22;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    #copy-img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    /* --- Nighttime Product Showcase Rig (Comfortably positioned away from edges with soft glow) --- */
+    #product-container {
+      position: absolute;
+      right: 66px;
+      bottom: 45px;
+      width: 56px;
+      height: 118px;
+      z-index: 25;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .prod-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.75)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+    }
+
+    #product-shadow {
+      position: absolute;
+      bottom: -4px;
+      left: 3px;
+      width: 50px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0) 70%);
+      pointer-events: none;
+      z-index: 24;
+    }
+
+    /* --- Theme Toggle Slider (Bottom-Right) --- */
+    #theme-toggle {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 54px;
+      height: 28px;
+      border-radius: 20px;
+      cursor: pointer;
+      z-index: 50;
+      box-sizing: border-box;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+      visibility: hidden;
+      overflow: hidden;
+    }
+
+    #theme-toggle.night-mode {
+      background: linear-gradient(135deg, #090d16 0%, #1e293b 100%);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Track decorations */
+    .toggle-decor-day {
+      position: absolute;
+      right: 6px;
+      top: 9px;
+      width: 14px;
+      height: 8px;
+      opacity: 0.95;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toggle-decor-night {
+      position: absolute;
+      left: 7px;
+      top: 7px;
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    #theme-toggle.night-mode .toggle-decor-day { opacity: 0; }
+    #theme-toggle.night-mode .toggle-decor-night { opacity: 0.95; }
+
+    /* The Slider Knob (Smooth GSAP sliding) */
+    #toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fffbeb 0%, #f59e0b 100%);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #theme-toggle.night-mode #toggle-knob {
+      background: linear-gradient(135deg, #f0f9ff 0%, #7dd3fc 100%);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+    }
+
+    .knob-icon {
+      width: 13px;
+      height: 13px;
+      position: absolute;
+      transition: opacity 0.25s ease;
+    }
+
+    #icon-sun { opacity: 1; }
+    #icon-moon { opacity: 0; }
+    #theme-toggle.night-mode #icon-sun { opacity: 0; }
+    #theme-toggle.night-mode #icon-moon { opacity: 1; }
+
+    /* Interactive Tap Cue Ring */
+    #toggle-pulse {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border-radius: 24px;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    #theme-toggle:hover {
+      transform: scale(1.05);
+    }
+    #theme-toggle:active {
+      transform: scale(0.96);
+    }
+
+    /* --- Hand Tap Indicator for Toggle Slider --- */
+    #hand-cue {
+      position: absolute;
+      bottom: 0px;
+      right: 42px;
+      width: 26px;
+      height: 26px;
+      z-index: 60;
+      pointer-events: none;
+      visibility: hidden;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+      transform-origin: 48% 10%;
+    }
+
+    .hand-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #hand-tap-ripple {
+      position: absolute;
+      top: -2px;
+      left: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Single Consistent Sky Canvas (Clean sky, no pre-existing sun) -->
+    <img src="day-sky.png" id="sky-bg" alt="Day Sky" />
+
+    <!-- Night Atmospheric Veil (Darkens ambient sky into midnight blue) -->
+    <div id="night-veil"></div>
+
+    <!-- Night Stars Flare Accents -->
+    <div id="stars-container">
+      <div class="star" style="left: 42px; top: 18px; width: 3px; height: 3px; animation-delay: 0s;"></div>
+      <div class="star" style="left: 80px; top: 32px; width: 4px; height: 4px; animation-delay: 0.8s;"></div>
+      <div class="star" style="left: 125px; top: 16px; width: 3px; height: 3px; animation-delay: 1.4s;"></div>
+      <div class="star" style="left: 160px; top: 28px; width: 3.5px; height: 3.5px; animation-delay: 0.4s;"></div>
+      <div class="star" style="left: 188px; top: 12px; width: 3px; height: 3px; animation-delay: 1.8s;"></div>
+      <div class="star" style="left: 250px; top: 16px; width: 4px; height: 4px; animation-delay: 0.2s;"></div>
+      <div class="star" style="left: 280px; top: 30px; width: 3px; height: 3px; animation-delay: 1.1s;"></div>
+      <div class="star" style="left: 265px; top: 62px; width: 3.5px; height: 3.5px; animation-delay: 1.6s;"></div>
+      <div class="star" style="left: 282px; top: 82px; width: 3px; height: 3px; animation-delay: 0.7s;"></div>
+      <div class="star" style="left: 175px; top: 52px; width: 3px; height: 3.5px; animation-delay: 1.9s;"></div>
+    </div>
+
+    <!-- Celestial Arc System -->
+    <div id="celestial-container">
+      <!-- Simple Bright Round Sun with Pure White Daylight Ray Bloom -->
+      <div id="sun-wrapper">
+        <div id="sun-core"></div>
+        <div id="sun-rays-burst">
+          <img src="sun-burst.png" alt="Sun Rays" />
+        </div>
+      </div>
+
+      <!-- Simple Luminous Round Moon -->
+      <div id="moon-wrapper">
+        <img src="moon.png" alt="Moon" />
+      </div>
+    </div>
+
+    <!-- Model (Shifted slightly left for natural proportion) -->
+    <img src="model.png" id="model" alt="Smart and Handsome Model" />
+
+    <!-- Brand Logo (Top-Left) -->
+    <img src="logo.png" id="logo" alt="Smart & Handsome Logo" />
+
+    <!-- Daytime Copy ("Sunproof, Brighter Look Up To 7 Hrs") -->
+    <div id="copy-container">
+      <img src="copy-tight.png" id="copy-img" alt="Sunproof Brighter Look" />
+    </div>
+
+    <!-- Nighttime Product Showcase Rig (Comfortably centered on right with moonlight glow) -->
+    <div id="product-container">
+      <div id="product-shadow"></div>
+      <img src="Instant-Radiance.png" id="prod-0" class="prod-item" alt="Instant Radiance" />
+      <img src="Charcoal.png" id="prod-1" class="prod-item" alt="Charcoal" />
+      <img src="Oil-Control.png" id="prod-2" class="prod-item" alt="Oil Control" />
+      <img src="Pimple-care.png" id="prod-3" class="prod-item" alt="Pimple Care" />
+    </div>
+
+    <!-- Interactive Theme Toggle Slider Button (Bottom-Right) -->
+    <div id="theme-toggle">
+      <div id="toggle-pulse"></div>
+
+      <!-- Cloud decor for day mode -->
+      <svg class="toggle-decor-day" viewBox="0 0 24 14" fill="#ffffff">
+        <path d="M19 14H4.5C2 14 0 12 0 9.5C0 7.2 1.6 5.3 3.8 5C4.7 2.1 7.4 0 10.5 0C14.3 0 17.4 3 17.5 6.8C17.9 6.7 18.5 6.6 19 6.6C21.8 6.6 24 8.8 24 11.5C24 12.9 23.4 14 22.5 14H19Z"/>
+      </svg>
+
+      <!-- Star decor for night mode -->
+      <svg class="toggle-decor-night" viewBox="0 0 24 24" fill="#fde047">
+        <path d="M12 0L14 9.5L24 12L14 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z"/>
+      </svg>
+
+      <!-- Sliding Knob / Thumb -->
+      <div id="toggle-knob">
+        <!-- Sun icon -->
+        <svg id="icon-sun" class="knob-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5" fill="#fef08a"/>
+          <g stroke="#ffffff" stroke-width="1.8" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="4"/>
+            <line x1="12" y1="20" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="4" y2="12"/>
+            <line x1="20" y1="12" x2="22" y2="12"/>
+            <line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/>
+            <line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/>
+            <line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/>
+            <line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/>
+          </g>
+        </svg>
+
+        <!-- Moon icon -->
+        <svg id="icon-moon" class="knob-icon" viewBox="0 0 24 24">
+          <path d="M19 13.5A7.5 7.5 0 0 1 10.5 5A7.6 7.6 0 0 0 4 12A7.5 7.5 0 0 0 11.5 19.5A7.6 7.6 0 0 0 19 13.5Z" fill="#ffffff" filter="drop-shadow(0 0 2px #38bdf8)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Animated Hand Pointer Indicator -->
+    <div id="hand-cue">
+      <div id="hand-tap-ripple"></div>
+      <img src="hand.svg" class="hand-svg" alt="Tap to Switch" />
+    </div>
+  </div>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // DOM Elements
+      const banner = document.getElementById("banner");
+      const skyBg = document.getElementById("sky-bg");
+      const nightVeil = document.getElementById("night-veil");
+      const starsContainer = document.getElementById("stars-container");
+      const celestialContainer = document.getElementById("celestial-container");
+      const sunWrapper = document.getElementById("sun-wrapper");
+      const sunRaysBurst = document.getElementById("sun-rays-burst");
+      const moonWrapper = document.getElementById("moon-wrapper");
+      const model = document.getElementById("model");
+      const logo = document.getElementById("logo");
+      const copyContainer = document.getElementById("copy-container");
+      const productContainer = document.getElementById("product-container");
+      const themeToggle = document.getElementById("theme-toggle");
+      const toggleKnob = document.getElementById("toggle-knob");
+      const togglePulse = document.getElementById("toggle-pulse");
+      const handCue = document.getElementById("hand-cue");
+      const handTapRipple = document.getElementById("hand-tap-ripple");
+
+      // Products Array (4 items: Instant-Radiance, Charcoal, Oil-Control, Pimple-care)
+      const productElements = [
+        document.getElementById("prod-0"),
+        document.getElementById("prod-1"),
+        document.getElementById("prod-2"),
+        document.getElementById("prod-3")
+      ];
+
+      // State Management
+      let isDay = true;
+      let activeProductIndex = 0; // Starts with Instant Radiance
+      let cycleTimer = null;
+      let isTransitioning = false;
+      let userHasInteracted = false;
+      let handTapTL = null;
+
+      // Knob slider travel distance (54px track - 20px knob - 4px margins = 26px)
+      const KNOB_TRAVEL_X = 26;
+
+      // Prevent FOUC: reveal initial setup
+      gsap.set([skyBg, nightVeil, starsContainer, celestialContainer, model, logo, copyContainer, productContainer, themeToggle, handCue], {
+        visibility: "visible"
+      });
+
+      // Initial state: Day mode with Copy visible, Product hidden
+      gsap.set(copyContainer, { opacity: 1, y: 0, scale: 1 });
+      gsap.set(productContainer, { opacity: 0 });
+      gsap.set(productElements[0], { display: "block", opacity: 1, y: 0 });
+
+      // Idle Tap Pulse cue on theme toggle
+      gsap.timeline({ repeat: -1, repeatDelay: 1.4 })
+        .fromTo(togglePulse, { scale: 0.85, opacity: 0.9 }, { scale: 1.25, opacity: 0, duration: 0.85, ease: "power2.out" });
+
+      // --- HAND ANIMATION GUIDANCE SYSTEM ---
+      function startHandAnimation() {
+        if (userHasInteracted || !handCue) return;
+        if (handTapTL) handTapTL.kill();
+
+        handTapTL = gsap.timeline({ repeat: -1, repeatDelay: 1.0 });
+        handTapTL
+          // Finger presses upward into the toggle knob
+          .to(handCue, { y: -5, scale: 0.9, duration: 0.22, ease: "power2.out" })
+          // Tap ripple expands from the fingertip
+          .fromTo(handTapRipple, { scale: 0.2, opacity: 0.95 }, { scale: 2.8, opacity: 0, duration: 0.45, ease: "power2.out" }, "<0.06")
+          // Knob gives a responsive micro-bounce
+          .to(toggleKnob, { scale: 0.92, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, "<")
+          // Hand releases back to resting position
+          .to(handCue, { y: 0, scale: 1, duration: 0.32, ease: "back.out(2)" }, ">")
+          // Brief pause before next tap
+          .to({}, { duration: 0.6 });
+      }
+
+      function dismissHandCue() {
+        if (userHasInteracted) return;
+        userHasInteracted = true;
+        if (handTapTL) {
+          handTapTL.kill();
+          handTapTL = null;
+        }
+        if (handCue) {
+          gsap.to(handCue, {
+            opacity: 0,
+            scale: 0.5,
+            y: 8,
+            duration: 0.3,
+            ease: "power2.in",
+            onComplete: () => {
+              handCue.style.display = "none";
+            }
+          });
+        }
+      }
+
+      // --- CELESTIAL ARC CURVE MOTION HELPER ---
+      // Sweeps up smoothly along parabolic curve from dawn/horizon (-185, 90) into resting zenith (0, 0)
+      function curveRise(element, isEntering) {
+        const tl = gsap.timeline();
+        if (isEntering) {
+          // Horizontal sweeps with smooth momentum deceleration
+          tl.fromTo(element, 
+            { x: -185, opacity: 0, scale: 0.75 }, 
+            { x: 0, opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 
+            0
+          );
+          // Vertical rises steadily into place
+          tl.fromTo(element, 
+            { y: 90 }, 
+            { y: 0, duration: 1.2, ease: "power1.out" }, 
+            0
+          );
+        } else {
+          // Sets downward into the horizon smoothly
+          tl.to(element, {
+            x: 55,
+            y: 48,
+            scale: 0.7,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.in"
+          }, 0);
+        }
+        return tl;
+      }
+
+      // --- THEME CYCLE EXECUTION ---
+      function applyTheme(toDay) {
+        if (isDay === toDay && isTransitioning) return;
+        isDay = toDay;
+        isTransitioning = true;
+
+        const mainTL = gsap.timeline({
+          onComplete: () => {
+            isTransitioning = false;
+          }
+        });
+
+        // 1. Theme Slider Knob Translation (Guaranteed smooth GSAP slide)
+        if (isDay) {
+          themeToggle.classList.remove("night-mode");
+          gsap.to(toggleKnob, {
+            x: 0,
+            duration: 0.45,
+            ease: "back.out(1.6)"
+          });
+          if (!userHasInteracted && handCue) {
+            gsap.to(handCue, { x: 0, duration: 0.45, ease: "back.out(1.6)" });
+          }
+        } else {
+          themeToggle.classList.add("night-mode");
+          gsap.to(toggleKnob, {
+            x: KNOB_TRAVEL_X,
+            duration: 0.45,
+            ease: "back.out(1.6)"
+          });
+          if (!userHasInteracted && handCue) {
+            gsap.to(handCue, { x: KNOB_TRAVEL_X, duration: 0.45, ease: "back.out(1.6)" });
+          }
+        }
+
+        // 2. Day / Night Transitions
+        if (isDay) {
+          // --- TRANSITION TO DAY ---
+
+          // Night veil fades out smoothly (sky never switches!)
+          mainTL.to(nightVeil, { opacity: 0, duration: 1.1, ease: "power2.inOut" }, 0);
+          mainTL.to(starsContainer, { opacity: 0, duration: 0.4, ease: "power2.out" }, 0);
+
+          // Moon sets
+          mainTL.add(curveRise(moonWrapper, false), 0);
+
+          // Sun arcs up into position (clean sky with no pre-existing sun!)
+          mainTL.add(curveRise(sunWrapper, true), 0.1);
+
+          // Pure white daylight ray bloom when sun locks into place
+          mainTL.fromTo(sunRaysBurst, 
+            { opacity: 0, scale: 0.6 }, 
+            { opacity: 1, scale: 1, duration: 0.65, ease: "power2.out" }, 
+            0.85
+          );
+
+          // Model warms to natural daylight
+          model.classList.remove("night-lighting");
+
+          // Product fades out cleanly
+          mainTL.to(productContainer, { opacity: 0, y: 10, duration: 0.35, ease: "power2.in" }, 0);
+
+          // While hidden, increment to next product for upcoming night (never mid-animation on screen!)
+          mainTL.call(() => {
+            activeProductIndex = (activeProductIndex + 1) % productElements.length;
+            productElements.forEach((p, idx) => {
+              if (idx === activeProductIndex) {
+                p.style.display = "block";
+                gsap.set(p, { opacity: 1, y: 0 });
+              } else {
+                p.style.display = "none";
+              }
+            });
+          }, null, 0.4);
+
+          // Copy reveals smoothly during Day
+          mainTL.fromTo(copyContainer, 
+            { opacity: 0, y: 12 }, 
+            { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 
+            0.3
+          );
+
+        } else {
+          // --- TRANSITION TO NIGHT ---
+
+          // Night veil darkens ambient sky naturally into midnight blue
+          mainTL.to(nightVeil, { opacity: 0.88, duration: 1.1, ease: "power2.inOut" }, 0);
+          mainTL.to(starsContainer, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0.2);
+
+          // Sun rays fade and Sun sets
+          mainTL.to(sunRaysBurst, { opacity: 0, duration: 0.3, ease: "power2.in" }, 0);
+          mainTL.add(curveRise(sunWrapper, false), 0);
+
+          // Moon arcs up into position
+          mainTL.add(curveRise(moonWrapper, true), 0.1);
+
+          // Model shifts to cool nighttime ambiance
+          model.classList.add("night-lighting");
+
+          // Daytime Copy fades out smoothly
+          mainTL.to(copyContainer, { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" }, 0);
+
+          // Current Night's Product glides in with radiant moonlight glow (stays constant all night!)
+          mainTL.fromTo(productContainer, 
+            { opacity: 0, y: 14 }, 
+            { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 
+            0.25
+          );
+        }
+      }
+
+      // --- AUTO CYCLE TIMER (4 SECONDS) ---
+      function resetCycleTimer() {
+        if (cycleTimer) clearInterval(cycleTimer);
+        cycleTimer = setInterval(() => {
+          applyTheme(!isDay);
+        }, 4000);
+      }
+
+      // --- INTRO ENTRANCE ANIMATION ---
+      function playIntro() {
+        const introTL = gsap.timeline({
+          onComplete: () => {
+            resetCycleTimer();
+          }
+        });
+
+        // Background entrance
+        introTL.fromTo(skyBg, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+
+        // Sun arcs up into position (clean sky with no pre-existing sun!)
+        introTL.add(curveRise(sunWrapper, true), 0.05);
+
+        // Pure white daylight ray bloom bursts out as sun locks into place
+        introTL.fromTo(sunRaysBurst, 
+          { opacity: 0, scale: 0.6 }, 
+          { opacity: 1, scale: 1, duration: 0.65, ease: "power2.out" }, 
+          0.75
+        );
+
+        // Model fades in at natural offset x: -16
+        introTL.fromTo(model, { opacity: 0, x: -30 }, { opacity: 1, x: -16, duration: 0.7, ease: "power2.out" }, 0.2);
+
+        // Brand logo drops in
+        introTL.fromTo(logo, { opacity: 0, y: -15 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, 0.35);
+
+        // Daytime Copy appears on the right
+        introTL.fromTo(copyContainer, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.45);
+
+        // Theme Toggle Slider appears at bottom-right
+        introTL.fromTo(themeToggle, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 0.6);
+
+        // Hand Cue glides up into place and starts rhythmic tap guidance
+        introTL.fromTo(handCue, 
+          { opacity: 0, y: 15, scale: 0.7 }, 
+          { 
+            opacity: 1, 
+            y: 0, 
+            scale: 1, 
+            duration: 0.45, 
+            ease: "back.out(1.8)",
+            onComplete: () => {
+              startHandAnimation();
+            }
+          }, 
+          0.85
+        );
+      }
+
+      // --- USER INTERACTION: MANUAL THEME SWITCH ---
+      themeToggle.addEventListener("click", (e) => {
+        e.stopPropagation(); // Don't trigger ad click-through
+        dismissHandCue();    // Dismiss hand once user interacts
+        applyTheme(!isDay);
+        resetCycleTimer();   // Restart 4s timer on user manual interaction
+      });
+
+      // Banner click-through
+      banner.addEventListener("click", () => {
+        window.open("https://fairandhandsome.net/", "_blank");
+      });
+
+      // Start banner experience
+      playIntro();
+    });
+  </script>
+</body>
+</html>
