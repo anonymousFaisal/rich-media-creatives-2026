@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Aygaz Banner - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #ffffff;
+      }
+
+      /* --- Asset Styling Standards --- */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      /* Z-Index Sandwich */
+      #bg {
+        z-index: 1;
+      }
+
+      #text {
+        z-index: 2;
+        visibility: hidden; /* FOUC Prevention */
+      }
+
+      #button {
+        z-index: 3;
+        visibility: hidden; /* FOUC Prevention */
+        transform-origin: 148px 192px; /* Optical center of button */
+      }
+
+      #hand {
+        position: absolute;
+        left: 190px;
+        top: 186px;
+        width: 38px;
+        height: 38px;
+        z-index: 4;
+        visibility: hidden; /* FOUC Prevention */
+        pointer-events: none;
+        transform-origin: 44% 12%; /* Anchor at fingertip */
+        transform: rotate(-12deg);
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <img src="bg.png" id="bg" class="asset" alt="Background" />
+      <img src="text.png" id="text" class="asset" alt="Text" />
+      <img src="button.png" id="button" class="asset" alt="Button" />
+      <img src="hand.svg" id="hand" alt="Hand pointer" />
+    </div>
+
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        
+        // Landing page redirect URL
+        const redirectUrl = "https://creative.reachableads.com/aygaz/07-10-2026/1_ai_scanner/";
+
+        banner.addEventListener("click", () => {
+          if (redirectUrl) {
+            window.open(redirectUrl, "_blank");
+          }
+        });
+
+        // Prevent FOUC: reveal animated assets right before GSAP execution
+        gsap.set(["#text", "#button", "#hand"], { visibility: "visible" });
+        gsap.set("#hand", { rotation: -12 });
+
+        // Master Entrance Timeline
+        const tl = gsap.timeline({
+          defaults: { ease: "power2.out" },
+          onComplete: () => {
+            // Tactile hand-tap and button-press loop
+            const pressTl = gsap.timeline({
+              repeat: -1,
+              repeatDelay: 0.7
+            });
+
+            pressTl
+              // Anticipation: slight lift / hover
+              .to("#hand", {
+                y: -4,
+                rotation: -14,
+                duration: 0.25,
+                ease: "power1.out"
+              })
+              // Press down: fingertip presses into the button
+              .to("#hand", {
+                y: 1,
+                rotation: -10,
+                scale: 0.88,
+                duration: 0.16,
+                ease: "power2.in"
+              })
+              // Button depresses simultaneously under the finger
+              .to("#button", {
+                scale: 0.95,
+                duration: 0.16,
+                ease: "power2.in"
+              }, "<")
+              // Release: finger springs back up
+              .to("#hand", {
+                y: 0,
+                rotation: -12,
+                scale: 1,
+                duration: 0.28,
+                ease: "back.out(2)"
+              })
+              // Button springs back to resting scale
+              .to("#button", {
+                scale: 1,
+                duration: 0.28,
+                ease: "back.out(2)"
+              }, "<");
+          }
+        });
+
+        tl.from("#text", {
+          duration: 0.8,
+          y: 20,
+          opacity: 0,
+          ease: "back.out(1.2)"
+        })
+        .from("#button", {
+          duration: 0.6,
+          scale: 0.6,
+          opacity: 0,
+          ease: "back.out(1.7)"
+        }, "-=0.3")
+        .from("#hand", {
+          duration: 0.6,
+          x: 25,
+          y: 25,
+          opacity: 0,
+          ease: "power2.out"
+        }, "-=0.2");
+      });
+    </script>
+  </body>
+</html>
