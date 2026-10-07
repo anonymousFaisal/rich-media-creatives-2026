@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Banner Ad - 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #ffffff;
+      }
+
+      #banner.playing {
+        cursor: default;
+      }
+
+      /* --- Asset Styling Standards --- */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+      }
+
+      #main-video {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        top: 0;
+        left: 0;
+        object-fit: cover;
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <video id="main-video" muted autoplay playsinline class="asset">
+        <source src="./video.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const video = document.getElementById("main-video");
+
+        banner.addEventListener("click", () => {
+          console.log("Banner clicked!");
+        });
+      });
+    </script>
+  </body>
+</html>
