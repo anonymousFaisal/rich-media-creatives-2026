@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Prime Bank - 300x250 Difference Slider</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #0b1e38;
+      }
+
+      /* --- Common Asset Styles --- */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+      }
+
+      /* FOUC Prevention */
+      #banner-container {
+        visibility: hidden;
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+      }
+
+      /* --- Comparison Slider Layers --- */
+      #screen-slider {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+      }
+
+      /* Layer 1: Sad / Before Face (Bottom base) */
+      #scene-sad {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background: linear-gradient(135deg, #1b263b 0%, #0d1b2a 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      /* Layer 2: Happy / After Face (Clipped container on top) */
+      #scene-happy-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 50%; /* Controlled dynamically via GSAP / Pointer drag */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        z-index: 2;
+      }
+
+      #scene-happy {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE - Keep full width so contents do not squish */
+        height: 250px; /* # BANNER SIZE */
+        background: linear-gradient(135deg, #003366 0%, #001f3f 50%, #d9531e 130%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      /* Image Replacement Target Class */
+      .asset-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        z-index: 1;
+      }
+
+      /* --- Prototype Graphics & Shapes --- */
+      .proto-art {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding-top: 5px;
+      }
+
+      .face-circle {
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        transition: transform 0.2s ease;
+      }
+
+      .sad-circle {
+        background: radial-gradient(circle at 35% 35%, #5a6b82 0%, #2f3e52 100%);
+        border: 2px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .happy-circle {
+        background: radial-gradient(circle at 35% 35%, #ff8c42 0%, #e65100 80%, #b73e00 100%);
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 8px 24px rgba(230, 81, 0, 0.45);
+      }
+
+      .face-svg {
+        width: 58px;
+        height: 58px;
+      }
+
+      .proto-tag {
+        margin-top: 10px;
+        padding: 3px 10px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        border-radius: 12px;
+      }
+
+      .sad-tag {
+        background: rgba(255, 255, 255, 0.1);
+        color: #9cb3cb;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .happy-tag {
+        background: #002d62;
+        color: #ff9d5c;
+        border: 1px solid #ff7b29;
+      }
+
+      .proto-title {
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 5px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      }
+
+      .proto-sub {
+        color: #adc1d6;
+        font-size: 10px;
+        margin-top: 2px;
+      }
+
+      /* Subtle background grid pattern */
+      .bg-grid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-size: 20px 20px;
+        opacity: 0.08;
+        pointer-events: none;
+        background-image: 
+          linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+      }
+
+      /* --- Draggable Slider Handle --- */
+      #slider-divider {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 2px;
+        height: 250px; /* # BANNER SIZE */
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+        z-index: 10;
+        touch-action: none;
+        cursor: ew-resize;
+      }
+
+      #slider-thumb {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-10deg);
+        width: 52px;
+        height: 33px;
+        background: linear-gradient(135deg, #091a30 0%, #002d62 55%, #0d417d 100%);
+        border-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
+        cursor: grab;
+        touch-action: none;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        overflow: hidden;
+      }
+
+      #slider-thumb:hover {
+        transform: translate(-50%, -50%) rotate(-8deg) scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 106, 0, 0.4);
+      }
+
+      #slider-thumb:active {
+        cursor: grabbing;
+        transform: translate(-50%, -50%) rotate(-4deg) scale(1.1);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 12px rgba(255, 106, 0, 0.6);
+      }
+
+      .card-face {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 4px 5px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+
+      /* Diagonal card gloss overlay */
+      .card-face::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(125deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.05) 45%, transparent 50%);
+        pointer-events: none;
+      }
+
+      .card-chip {
+        position: absolute;
+        top: 5px;
+        left: 6px;
+        width: 9px;
+        height: 7px;
+        background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%);
+        border-radius: 1.5px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .card-contactless {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        font-size: 6px;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.65);
+        letter-spacing: -1px;
+      }
+
+      .card-arrows {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #ff9d5c;
+        font-size: 8px;
+        font-weight: 900;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+
+      .card-number {
+        position: absolute;
+        bottom: 4px;
+        left: 6px;
+        font-size: 5.5px;
+        font-family: monospace;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: rgba(255, 255, 255, 0.85);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      }
+
+      .card-brand {
+        position: absolute;
+        bottom: 3.5px;
+        right: 5px;
+        font-size: 5.5px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #ff8c3b;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      }
+
+      .card-thumb-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+
+      /* Interactive Hint Pill */
+      #drag-hint {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        background: rgba(0, 45, 98, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(4px);
+        color: #ffffff;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      #drag-hint .pulse-dot {
+        width: 6px;
+        height: 6px;
+        background-color: #ff7b29;
+        border-radius: 50%;
+        animation: hintPulse 1.4s infinite ease-in-out;
+      }
+
+      @keyframes hintPulse {
+        0%, 100% { transform: scale(0.9); opacity: 0.6; }
+        50% { transform: scale(1.3); opacity: 1; }
+      }
+
+      /* --- Happy Face Copy Overlay Stage --- */
+      #happy-copy-overlay {
+        position: absolute;
+        bottom: 18px;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        text-align: center;
+        z-index: 15;
+        padding: 0 16px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      .happy-copy-title {
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 800;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        line-height: 1.25;
+      }
+
+      .happy-copy-title span {
+        color: #ff9d5c;
+      }
+
+      .happy-copy-sub {
+        color: #f0f4f8;
+        font-size: 11px;
+        margin-top: 3px;
+        opacity: 0.95;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      /* --- Final KV Screen --- */
+      #screen-kv {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background: linear-gradient(135deg, #001f3f 0%, #002d62 60%, #0b3c75 100%);
+        z-index: 20;
+        opacity: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 14px 14px 14px;
+        overflow: hidden;
+      }
+
+      #screen-kv.active {
+        pointer-events: auto;
+      }
+
+      /* Brand Header */
+      .kv-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .bank-logo-icon {
+        width: 20px;
+        height: 20px;
+        background: #ff6a00;
+        clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        display: inline-block;
+      }
+
+      .bank-brand-name {
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+      }
+
+      /* KV Hero Graphic Card */
+      .kv-hero-card {
+        width: 220px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        backdrop-filter: blur(8px);
+        padding: 10px 14px;
+        position: relative;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      .kv-chip {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        width: 22px;
+        height: 16px;
+        background: linear-gradient(135deg, #ffd700 0%, #e6a100 100%);
+        border-radius: 3px;
+        opacity: 0.9;
+      }
+
+      .kv-headline {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-top: 4px;
+      }
+
+      .kv-headline span {
+        color: #ff9d5c;
+      }
+
+      .kv-tagline {
+        color: #d1e2f2;
+        font-size: 10.5px;
+        margin-top: 4px;
+        font-weight: 400;
+      }
+
+      /* KV CTA and Footer */
+      .kv-footer {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .kv-cta-btn {
+        background: linear-gradient(90deg, #ff6a00 0%, #ff8c1a 100%);
+        color: #ffffff;
+        border: none;
+        outline: none;
+        padding: 7px 24px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 20px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 4px 14px rgba(255, 106, 0, 0.4);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kv-cta-btn::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -60%;
+        width: 40%;
+        height: 200%;
+        background: rgba(255, 255, 255, 0.4);
+        transform: rotate(25deg);
+        animation: btnSheen 3.2s infinite ease-in-out;
+      }
+
+      @keyframes btnSheen {
+        0%, 70% { left: -60%; }
+        100% { left: 140%; }
+      }
+
+      .kv-legal {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 8.5px;
+        letter-spacing: 0.3px;
+      }
+
+      /* Background glowing ambient orbs */
+      .glow-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(35px);
+        pointer-events: none;
+      }
+
+      .orb-1 {
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 106, 0, 0.22);
+        top: -30px;
+        right: -30px;
+      }
+
+      .orb-2 {
+        width: 140px;
+        height: 140px;
+        background: rgba(0, 91, 187, 0.35);
+        bottom: -40px;
+        left: -40px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <div id="banner-container">
+        
+        <!-- Screen 1: Difference Comparison Slider -->
+        <div id="screen-slider">
+          
+          <!-- BASE LAYER: SAD / BEFORE SCENE -->
+          <div id="scene-sad" class="asset">
+            <div class="bg-grid"></div>
+            
+            <!-- ============================================================
+                 ASSET SWAP SLOT (SAD / BEFORE):
+                 When final image is ready, uncomment below and remove .proto-art:
+                 <img id="img-sad" src="sad.png" class="asset-img" alt="Before Prime Bank" />
+                 ============================================================ -->
+            <div id="proto-sad-content" class="proto-art">
+              <div class="face-circle sad-circle" id="sad-face-avatar">
+                <svg class="face-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Sad Face Expression -->
+                  <circle cx="23" cy="25" r="3.5" fill="#c3d1e0"/>
+                  <circle cx="41" cy="25" r="3.5" fill="#c3d1e0"/>
+                  <path d="M19 18C22 16 26 18 26 18" stroke="#a0b3c8" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M45 18C42 16 38 18 38 18" stroke="#a0b3c8" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Downward Curving Sad Mouth -->
+                  <path d="M22 43C27 36 37 36 42 43" stroke="#e0e8f0" stroke-width="3.2" stroke-linecap="round"/>
+                  <!-- Teardrop/Sweat -->
+                  <path d="M46 29C46 31 44.5 33 43.5 33C42.5 33 41.5 31 42.5 29C43.5 27 46 29 46 29Z" fill="#759dc5"/>
+                </svg>
+              </div>
+              <div class="proto-tag sad-tag">WITHOUT PRIME BANK</div>
+              <div class="proto-title">Financial Worries?</div>
+              <div class="proto-sub">Hidden fees &amp; endless queues</div>
+            </div>
+          </div>
+
+          <!-- OVERLAY LAYER: HAPPY / AFTER SCENE (Controlled width) -->
+          <div id="scene-happy-wrapper">
+            <div id="scene-happy" class="asset">
+              <div class="bg-grid"></div>
+              
+              <!-- ============================================================
+                   ASSET SWAP SLOT (HAPPY / AFTER):
+                   When final image is ready, uncomment below and remove .proto-art:
+                   <img id="img-happy" src="happy.png" class="asset-img" alt="With Prime Bank" />
+                   ============================================================ -->
+              <div id="proto-happy-content" class="proto-art">
+                <div class="face-circle happy-circle" id="happy-face-avatar">
+                  <svg class="face-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Happy Cheerful Face Expression -->
+                    <circle cx="22" cy="24" r="4" fill="#ffffff"/>
+                    <circle cx="42" cy="24" r="4" fill="#ffffff"/>
+                    <path d="M18 16C22 14 26 15 26 15" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M46 16C42 14 38 15 38 15" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Wide Radiant Smile -->
+                    <path d="M20 34C24 45 40 45 44 34" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Rosy Cheeks -->
+                    <circle cx="16" cy="30" r="3" fill="#ffb084" opacity="0.6"/>
+                    <circle cx="48" cy="30" r="3" fill="#ffb084" opacity="0.6"/>
+                  </svg>
+                </div>
+                <div class="proto-tag happy-tag">WITH PRIME BANK</div>
+                <div class="proto-title">Seamless Happiness</div>
+                <div class="proto-sub">Instant solutions &amp; true freedom</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Divider Handle with Tilted Credit Card -->
+          <div id="slider-divider">
+            <div id="slider-thumb" aria-label="Slide to compare">
+              <!-- ============================================================
+                   CARD ASSET SWAP SLOT:
+                   If you have card.png, uncomment:
+                   <img id="img-card-thumb" src="card.png" class="card-thumb-img" alt="Card Handle" />
+                   ============================================================ -->
+              <div id="proto-card-face" class="card-face">
+                <div class="card-chip"></div>
+                <div class="card-contactless">)))</div>
+                <div class="card-arrows">
+                  <span>&#9664;</span>
+                  <span>&#9654;</span>
+                </div>
+                <div class="card-number">&bull;&bull;&bull;&bull; 2026</div>
+                <div class="card-brand">PRIME</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drag Prompt Callout -->
+          <div id="drag-hint">
+            <span class="pulse-dot"></span>
+            <span>SLIDE TO COMPARE</span>
+          </div>
+
+          <!-- Happy Reveal Headline / Copy (Fades in over full happy face) -->
+          <div id="happy-copy-overlay">
+            <div class="happy-copy-title">Turn Every Stress Into <span>Pure Joy</span></div>
+            <div class="happy-copy-sub">Experience banking designed around your life</div>
+          </div>
+
+        </div>
+
+        <!-- Screen 2: Final Key Visual (KV) Screen -->
+        <div id="screen-kv">
+          <!-- Ambient Glows -->
+          <div class="glow-orb orb-1"></div>
+          <div class="glow-orb orb-2"></div>
+          <div class="bg-grid"></div>
+
+          <!-- ============================================================
+               ASSET SWAP SLOT (KEY VISUAL / KV):
+               When final KV asset is ready, you can place:
+               <img id="img-kv" src="kv.png" class="asset-img" alt="Prime Bank KV" />
+               ============================================================ -->
+          
+          <!-- KV Brand Bar -->
+          <div class="kv-header" id="kv-header">
+            <span class="bank-logo-icon"></span>
+            <span class="bank-brand-name">PRIME BANK</span>
+          </div>
+
+          <!-- KV Center Card / Hero Illustration -->
+          <div class="kv-hero-card" id="kv-hero-card">
+            <div class="kv-chip"></div>
+            <div class="kv-headline">Smart Banking.<br><span>Infinite Smiles.</span></div>
+            <div class="kv-tagline">Open accounts, save &amp; transfer in seconds.</div>
+          </div>
+
+          <!-- KV Action Footer -->
+          <div class="kv-footer" id="kv-footer">
+            <button class="kv-cta-btn" id="kv-cta-btn" type="button">
+              <span>Apply Now</span>
+              <span style="font-size: 13px;">&rarr;</span>
+            </button>
+            <div class="kv-legal">Regulated by Bangladesh Bank</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- Element References ---
+        const banner = document.getElementById("banner");
+        const bannerContainer = document.getElementById("banner-container");
+        const sceneHappyWrapper = document.getElementById("scene-happy-wrapper");
+        const sliderDivider = document.getElementById("slider-divider");
+        const sliderThumb = document.getElementById("slider-thumb");
+        const dragHint = document.getElementById("drag-hint");
+        const happyCopyOverlay = document.getElementById("happy-copy-overlay");
+        const screenKv = document.getElementById("screen-kv");
+        const kvHeader = document.getElementById("kv-header");
+        const kvHeroCard = document.getElementById("kv-hero-card");
+        const kvFooter = document.getElementById("kv-footer");
+        const kvCtaBtn = document.getElementById("kv-cta-btn");
+        const sadAvatar = document.getElementById("sad-face-avatar");
+        const happyAvatar = document.getElementById("happy-face-avatar");
+
+        const BANNER_WIDTH = 300; // # BANNER SIZE
+
+        // State tracker
+        const sliderState = {
+          percent: 50, // 0 to 100
+          isDragging: false,
+          userInteracted: false,
+          inInteractivePhase: true
+        };
+
+        // Render current slider position
+        function updateSlider(val) {
+          const clamped = Math.max(0, Math.min(100, val));
+          sliderState.percent = clamped;
+          sceneHappyWrapper.style.width = clamped + "%";
+          sliderDivider.style.left = clamped + "%";
+        }
+
+        // Initialize FOUC clearance
+        gsap.set(bannerContainer, { visibility: "visible" });
+        updateSlider(50);
+
+        // --- Master Storyline Timeline ---
+        let storyTl = gsap.timeline();
+        let loopTimeoutId = null;
+
+        function buildStoryTimeline() {
+          // Clear any pending timer
+          if (loopTimeoutId) {
+            clearTimeout(loopTimeoutId);
+            loopTimeoutId = null;
+          }
+
+          if (storyTl) {
+            storyTl.kill();
+          }
+
+          // Reset all states
+          sliderState.inInteractivePhase = true;
+          sliderState.userInteracted = false;
+          sliderDivider.style.display = "block";
+          screenKv.classList.remove("active");
+
+          gsap.set([sliderDivider, dragHint], { opacity: 1 });
+          gsap.set(happyCopyOverlay, { opacity: 0, y: 12 });
+          gsap.set(screenKv, { opacity: 0 });
+          gsap.set([kvHeader, kvHeroCard, kvFooter], { opacity: 0, y: 15 });
+          updateSlider(50);
+
+          storyTl = gsap.timeline();
+
+          // Step 1: Teaser Auto-Sway (shows user that it's a slider)
+          storyTl
+            .fromTo(dragHint, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" })
+            .to(sliderState, {
+              percent: 68,
+              duration: 0.75,
+              ease: "power2.inOut",
+              onUpdate: () => updateSlider(sliderState.percent)
+            }, "+=0.3")
+            .to(sliderState, {
+              percent: 32,
+              duration: 0.85,
+              ease: "power2.inOut",
+              onUpdate: () => updateSlider(sliderState.percent)
+            })
+            .to(sliderState, {
+              percent: 50,
+              duration: 0.65,
+              ease: "power2.out",
+              onUpdate: () => updateSlider(sliderState.percent)
+            });
+
+          // Step 2: Interactive Window (Hold 3 seconds for user interaction)
+          storyTl.to({}, { duration: 3.2 });
+
+          // Step 3: Happy Face Full Reveal & Copy
+          storyTl.call(() => {
+            sliderState.inInteractivePhase = false;
+          });
+
+          // Slide handle smoothly all the way to 100% to fully reveal happy face
+          storyTl
+            .to(dragHint, { opacity: 0, duration: 0.35, ease: "power2.in" })
+            .to(sliderDivider, { opacity: 0, duration: 0.35, ease: "power2.in" }, "<")
+            .to(sliderState, {
+              percent: 100,
+              duration: 1.1,
+              ease: "power3.inOut",
+              onUpdate: () => updateSlider(sliderState.percent)
+            }, "<")
+            .to(happyAvatar, {
+              scale: 1.12,
+              duration: 0.5,
+              yoyo: true,
+              repeat: 1,
+              ease: "power2.out"
+            }, "-=0.3")
+            .to(happyCopyOverlay, {
+              opacity: 1,
+              y: 0,
+              duration: 0.7,
+              ease: "power2.out"
+            }, "-=0.2");
+
+          // Step 4: Hold Happy Copy for 2.4s
+          storyTl.to({}, { duration: 2.4 });
+
+          // Step 5: Smooth Transition into Final Key Visual (KV)
+          storyTl
+            .call(() => {
+              screenKv.classList.add("active");
+            })
+            .to(screenKv, {
+              opacity: 1,
+              duration: 0.8,
+              ease: "power2.inOut"
+            })
+            .to([kvHeader, kvHeroCard, kvFooter], {
+              opacity: 1,
+              y: 0,
+              stagger: 0.15,
+              duration: 0.65,
+              ease: "back.out(1.4)"
+            }, "-=0.4")
+            .to(kvCtaBtn, {
+              scale: 1.05,
+              duration: 0.45,
+              yoyo: true,
+              repeat: 1,
+              ease: "power1.inOut"
+            }, "+=0.2");
+
+          // Step 6: Display KV for ~4.5 seconds, then repeat animation seamlessly
+          storyTl.to({}, { duration: 4.5 });
+
+          storyTl.call(() => {
+            // Fade out KV to transition cleanly back to start
+            gsap.to(screenKv, {
+              opacity: 0,
+              duration: 0.6,
+              ease: "power2.inOut",
+              onComplete: () => {
+                buildStoryTimeline();
+              }
+            });
+          });
+        }
+
+        // --- Drag & Touch Interaction Logic ---
+        function calculatePosition(clientX) {
+          const rect = banner.getBoundingClientRect();
+          const offsetX = clientX - rect.left;
+          const pct = (offsetX / rect.width) * 100;
+          return Math.max(5, Math.min(95, pct));
+        }
+
+        function onPointerStart(e) {
+          if (!sliderState.inInteractivePhase) return;
+          sliderState.isDragging = true;
+          sliderState.userInteracted = true;
+          
+          // Pause timeline while user is in active manual control
+          storyTl.pause();
+          gsap.to(dragHint, { opacity: 0, duration: 0.25 });
+
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          updateSlider(calculatePosition(clientX));
+
+          if (e.target.setPointerCapture && e.pointerId !== undefined) {
+            try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        }
+
+        function onPointerMove(e) {
+          if (!sliderState.isDragging || !sliderState.inInteractivePhase) return;
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          updateSlider(calculatePosition(clientX));
+        }
+
+        function onPointerEnd() {
+          if (!sliderState.isDragging) return;
+          sliderState.isDragging = false;
+
+          // After user releases slider, give them 2.2 seconds to admire, then advance to Happy reveal
+          if (loopTimeoutId) clearTimeout(loopTimeoutId);
+          loopTimeoutId = setTimeout(() => {
+            if (sliderState.inInteractivePhase) {
+              // Fast-forward or resume directly to Happy Reveal
+              sliderState.inInteractivePhase = false;
+              
+              const advanceTl = gsap.timeline();
+              advanceTl
+                .to(sliderDivider, { opacity: 0, duration: 0.35 })
+                .to(sliderState, {
+                  percent: 100,
+                  duration: 0.9,
+                  ease: "power3.inOut",
+                  onUpdate: () => updateSlider(sliderState.percent)
+                }, "<")
+                .to(happyAvatar, {
+                  scale: 1.12,
+                  duration: 0.45,
+                  yoyo: true,
+                  repeat: 1,
+                  ease: "power2.out"
+                }, "-=0.2")
+                .to(happyCopyOverlay, {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.6,
+                  ease: "power2.out"
+                }, "-=0.2")
+                .to({}, { duration: 2.2 })
+                .call(() => {
+                  screenKv.classList.add("active");
+                })
+                .to(screenKv, {
+                  opacity: 1,
+                  duration: 0.8,
+                  ease: "power2.inOut"
+                })
+                .to([kvHeader, kvHeroCard, kvFooter], {
+                  opacity: 1,
+                  y: 0,
+                  stagger: 0.15,
+                  duration: 0.6,
+                  ease: "back.out(1.4)"
+                }, "-=0.4")
+                .to({}, { duration: 4.5 })
+                .call(() => {
+                  gsap.to(screenKv, {
+                    opacity: 0,
+                    duration: 0.6,
+                    ease: "power2.inOut",
+                    onComplete: () => {
+                      buildStoryTimeline();
+                    }
+                  });
+                });
+            }
+          }, 2200);
+        }
+
+        // Attach pointer listeners to the divider and stage
+        sliderDivider.addEventListener("pointerdown", onPointerStart);
+        banner.addEventListener("pointerdown", (e) => {
+          // If in interactive phase and clicked outside KV
+          if (sliderState.inInteractivePhase && !screenKv.classList.contains("active")) {
+            onPointerStart(e);
+          }
+        });
+
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerEnd);
+        window.addEventListener("pointercancel", onPointerEnd);
+
+        // Click-through action
+        banner.addEventListener("click", (e) => {
+          // If clicked the CTA button or banner when KV is displayed
+          if (screenKv.classList.contains("active") || e.target.closest("#kv-cta-btn")) {
+            console.log("Prime Bank Banner Clicked: Redirecting to landing page");
+            // window.open("https://www.primebank.com.bd", "_blank");
+          }
+        });
+
+        // Start the storytelling experience
+        buildStoryTimeline();
+      });
+    </script>
+  </body>
+</html>
