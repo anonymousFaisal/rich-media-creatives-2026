@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Prime Bank - Numberless Cards Cinematic Floating Ad</title>
+
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* # BANNER SIZE */
+    html, body {
+      width: 250px;
+      height: 450px;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: var(--font-main);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* ================= 3D MOBILE DEVICE CONTAINER (250x450) ================= */
+    .phone-wrapper {
+      position: relative;
+      width: 242px;
+      height: 442px;
+      will-change: transform;
+    }
+
+    /* Metallic Phone Chassis */
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #2b2f38 0%, #151820 50%, #090a0e 100%);
+      padding: 4px;
+      box-shadow: 
+        0 16px 32px rgba(0, 0, 0, 0.65),
+        0 4px 12px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Hardware Buttons */
+    .phone-btn-power {
+      position: absolute;
+      right: -3px;
+      top: 85px;
+      width: 3px;
+      height: 38px;
+      background: linear-gradient(to right, #1a1c22, #3c404a);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phone-btn-vol-up {
+      position: absolute;
+      left: -3px;
+      top: 75px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    .phone-btn-vol-down {
+      position: absolute;
+      left: -3px;
+      top: 112px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* Screen Viewport - Natural Daylight Sky */
+    .screen-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #5b9cf6 0%, #7db8f8 35%, #9ecdfa 70%, #c4e4ff 100%);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+      cursor: default;
+    }
+
+    /* Top Hardware Status Bar */
+    .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .status-time { letter-spacing: -0.2px; }
+    .status-icons { display: flex; align-items: center; gap: 4px; font-size: 8px; }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 12px;
+      background: #000000;
+      border-radius: 12px;
+      z-index: 85;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .island-camera-dot {
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: #081524;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Home Indicator Bar */
+    .home-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 55px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 2px;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    /* ================= CREATIVE CONTAINER ================= */
+    .container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Parallax Sky Clouds Layer */
+    .clouds-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2200px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      will-change: transform;
+    }
+
+    .cloud-elem {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.35));
+    }
+
+    #cloud-intro {
+      top: 36px;
+      left: -15px;
+      width: 240px;
+      opacity: 0.38;
+    }
+
+    #cloud-track-1 {
+      top: 40px;
+      left: 360px;
+      width: 260px;
+      opacity: 0.42;
+    }
+
+    #cloud-track-2 {
+      bottom: 25px;
+      left: 540px;
+      width: 300px;
+      opacity: 0.38;
+    }
+
+    #cloud-track-3 {
+      top: 35px;
+      left: 800px;
+      width: 270px;
+      opacity: 0.45;
+    }
+
+    #cloud-track-4 {
+      bottom: 20px;
+      left: 1080px;
+      width: 310px;
+      opacity: 0.4;
+    }
+
+    /* ================= CONTINUOUS HORIZONTAL CAMERA WORLD ================= */
+    .camera-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1400px;
+      height: 100%;
+      z-index: 15;
+      will-change: transform;
+    }
+
+    /* ================= STATION 0: CENTERED EMOJIS SCREEN ================= */
+    .station-intro {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 234px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 32px;
+      z-index: 20;
+    }
+
+    .copy-banner {
+      width: 195px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.22));
+      display: block;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Persistent Prime Bank Logo at bottom empty space of phone */
+    .prime-bank-bottom-logo {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 95px;
+      height: auto;
+      object-fit: contain;
+      z-index: 45;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Centered Emojis Sky Arena */
+    .emojis-scatter-area {
+      position: relative;
+      width: 234px;
+      height: 320px;
+      margin-top: 15px;
+      z-index: 25;
+    }
+
+    /* OPTICALLY BALANCED EMOJIS (Perceptually Identical Visual Size) */
+    .scattered-emoji {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+      will-change: transform, opacity;
+      z-index: 26;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Phoenix (Fire): narrow aspect ratio (96x118) balanced to 52x64 */
+    .scattered-emoji[data-theme="phoenix"] {
+      width: 52px;
+      height: 64px;
+    }
+
+    /* Aurora (Galaxy): circular aspect ratio (104x107) balanced to 56x56 */
+    .scattered-emoji[data-theme="aurora"] {
+      width: 56px;
+      height: 56px;
+    }
+
+    /* Stealth (Ninja): padded canvas (96x100) balanced to 62x64 */
+    .scattered-emoji[data-theme="stealth"] {
+      width: 62px;
+      height: 64px;
+    }
+
+    .scattered-emoji img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Interactive Tap Guide Hand */
+    .tap-hand-guide {
+      position: absolute;
+      left: 140px;
+      top: 140px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+      will-change: transform, opacity;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .tap-hand-guide img {
+      width: 28px;
+      height: 28px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .tap-pulse-ring {
+      position: absolute;
+      top: -2px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      animation: tapRippleAnim 1.6s infinite ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes tapRippleAnim {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ================= SVG STRINGS: HARMONIC STREAM (6.5px) ================= */
+    #track-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1400px;
+      height: 442px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .cable-string-shadow {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 9;
+      stroke: rgba(0, 15, 40, 0.16);
+      transform: translate(0, 2.5px);
+    }
+
+    .cable-string-main {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 6.5;
+    }
+
+    .cable-string-highlight {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      stroke: rgba(255, 255, 255, 0.45);
+      transform: translate(0, -1px);
+    }
+
+    /* ================= AUTHENTIC BANK CARD STATIONS (172x246) ================= */
+    .station-card {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Station 1: Center x = 481px */
+    #station-card-1 {
+      left: 395px;
+      width: 172px;
+    }
+
+    /* Station 2: Center x = 841px */
+    #station-card-2 {
+      left: 755px;
+      width: 172px;
+    }
+
+    /* Station 3: Center x = 1201px */
+    #station-card-3 {
+      left: 1115px;
+      width: 172px;
+    }
+
+    /* Hero Bank Card 3D Box (172x246px) */
+    .bank-card-3d {
+      position: relative;
+      width: 172px;
+      height: 246px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      filter: drop-shadow(0 18px 30px rgba(10, 25, 60, 0.4)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .card-face.card-front {
+      transform: rotateY(0deg);
+    }
+
+    .card-face.card-back {
+      transform: rotateY(180deg);
+    }
+
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Pill Badges below Cards */
+    .card-name-pill {
+      margin-top: 14px;
+      padding: 5px 20px;
+      border-radius: 16px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #ffffff;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .pill-aurora { background: rgba(107, 33, 168, 0.95); }
+    .pill-phoenix { background: rgba(194, 65, 12, 0.95); }
+    .pill-stealth { background: rgba(30, 41, 59, 0.95); }
+
+    /* ================= SCENE 4: CLEAN KV REVEAL ================= */
+    #scene-kv {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 60;
+      display: none;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .kv-iris-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 62;
+      pointer-events: none;
+      clip-path: circle(0% at 50% 50%);
+      will-change: clip-path;
+    }
+
+    .kv-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      will-change: transform;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Mobile Mockup Wrapper -->
+  <div class="phone-wrapper" id="phoneWrapper">
+    <div class="phone-chassis">
+      <!-- Hardware Buttons -->
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <!-- Screen Viewport -->
+      <div class="screen-viewport" id="screenViewport">
+
+        <!-- Top Hardware Status Bar -->
+        <div class="phone-status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-camera-dot"></div>
+        </div>
+
+        <!-- Home Indicator Bar -->
+        <div class="home-bar"></div>
+
+        <!-- Creative Container -->
+        <div class="container" id="container">
+
+          <!-- Parallax Sky Clouds Layer -->
+          <div class="clouds-layer" id="cloudsLayer">
+            <img src="./clouds.png" class="cloud-elem" id="cloud-intro" alt="Cloud Intro" />
+            <img src="./clouds.png" class="cloud-elem" id="cloud-track-1" alt="Cloud Track 1" />
+            <img src="./clouds.png" class="cloud-elem" id="cloud-track-2" alt="Cloud Track 2" />
+            <img src="./clouds.png" class="cloud-elem" id="cloud-track-3" alt="Cloud Track 3" />
+            <img src="./clouds.png" class="cloud-elem" id="cloud-track-4" alt="Cloud Track 4" />
+          </div>
+
+          <!-- Continuous Camera World Track -->
+          <div class="camera-world" id="cameraWorld">
+
+            <!-- ================= STATION 0: INTRO SCREEN ================= -->
+            <div class="station-intro" id="stationIntro">
+              <img src="./copy.png" class="copy-banner" id="copyBanner" alt="Pick an Emoji to find your numberless card" />
+
+              <!-- Emojis Layout: Optically Matched Proportions -->
+              <div class="emojis-scatter-area" id="emojisArea">
+
+                <!-- Fire (Phoenix) - Top Right/Center (52x64) -->
+                <div class="scattered-emoji" id="btn-phoenix" data-theme="phoenix" style="left: 130px; top: 32px;">
+                  <img src="./fire_emoji.png" alt="Fire Emoji" />
+                </div>
+
+                <!-- Galaxy (Aurora) - Mid Left (56x56) -->
+                <div class="scattered-emoji" id="btn-aurora" data-theme="aurora" style="left: 45px; top: 115px;">
+                  <img src="./galaxy_emoji.png" alt="Galaxy Emoji" />
+                </div>
+
+                <!-- Ninja (Stealth) - Bottom Right/Center (62x64) -->
+                <div class="scattered-emoji" id="btn-stealth" data-theme="stealth" style="left: 125px; top: 200px;">
+                  <img src="./ninja_emoji.png" alt="Ninja Emoji" />
+                </div>
+
+                <!-- Interactive Tap Guide Hand -->
+                <div class="tap-hand-guide" id="tapHandGuide">
+                  <img src="./hand.svg" alt="Tap to choose" />
+                  <div class="tap-pulse-ring"></div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ================= SVG 3 CABLES: FLUID ORGANIC STREAM ================= -->
+            <svg id="track-svg" viewBox="0 0 1400 442" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Coral String (Fire / Phoenix) -->
+              <g id="grp-coral">
+                <path id="str-coral-shadow" class="cable-string-shadow" d="" />
+                <path id="str-coral-main" class="cable-string-main" stroke="#f09a78" d="" />
+                <path id="str-coral-hl" class="cable-string-highlight" d="" />
+              </g>
+
+              <!-- Purple String (Galaxy / Aurora) -->
+              <g id="grp-purple">
+                <path id="str-purple-shadow" class="cable-string-shadow" d="" />
+                <path id="str-purple-main" class="cable-string-main" stroke="#b56fe8" d="" />
+                <path id="str-purple-hl" class="cable-string-highlight" d="" />
+              </g>
+
+              <!-- Dark String (Ninja / Stealth) -->
+              <g id="grp-dark">
+                <path id="str-dark-shadow" class="cable-string-shadow" d="" />
+                <path id="str-dark-main" class="cable-string-main" stroke="#343840" d="" />
+                <path id="str-dark-hl" class="cable-string-highlight" d="" />
+              </g>
+            </svg>
+
+            <!-- ================= STATION 1: FIRST CARD SHOWCASE (x: 481) ================= -->
+            <div class="station-card" id="station-card-1">
+              <div class="bank-card-3d" id="card3d-1">
+                <div class="card-flipper" id="flipper-1">
+                  <div class="card-face card-front">
+                    <img id="img-card-1-front" src="./aurora_front.png" alt="Bank Card Front" />
+                  </div>
+                  <div class="card-face card-back">
+                    <img id="img-card-1-back" src="./aurora_back.png" alt="Bank Card Back" />
+                  </div>
+                </div>
+              </div>
+              <div class="card-name-pill pill-aurora" id="pill-1">AURORA</div>
+            </div>
+
+            <!-- ================= STATION 2: SECOND CARD SHOWCASE (x: 841) ================= -->
+            <div class="station-card" id="station-card-2">
+              <div class="bank-card-3d" id="card3d-2">
+                <div class="card-flipper" id="flipper-2">
+                  <div class="card-face card-front">
+                    <img id="img-card-2-front" src="./stealth_front.png" alt="Bank Card Front" />
+                  </div>
+                  <div class="card-face card-back">
+                    <img id="img-card-2-back" src="./stealth_back.png" alt="Bank Card Back" />
+                  </div>
+                </div>
+              </div>
+              <div class="card-name-pill pill-stealth" id="pill-2">STEALTH</div>
+            </div>
+
+            <!-- ================= STATION 3: SELECTED CARD DESTINATION (x: 1201) ================= -->
+            <div class="station-card" id="station-card-3">
+              <div class="bank-card-3d" id="card3d-3">
+                <div class="card-flipper" id="flipper-3">
+                  <div class="card-face card-front">
+                    <img id="img-card-3-front" src="./phoenix_front.png" alt="Selected Card Front" />
+                  </div>
+                  <div class="card-face card-back">
+                    <img id="img-card-3-back" src="./phoenix_back.png" alt="Selected Card Back" />
+                  </div>
+                </div>
+              </div>
+              <div class="card-name-pill pill-phoenix" id="pill-3">PHOENIX</div>
+            </div>
+
+          </div>
+
+          <!-- Persistent Prime Bank Logo at bottom empty space during card screens -->
+          <img src="./logo_2.png" class="prime-bank-bottom-logo" id="logoCardsBottom" alt="Prime Bank" />
+
+          <!-- ================= SCENE 4: CLEAN KV REVEAL ================= -->
+          <div id="scene-kv">
+            <div class="kv-iris-overlay" id="kvIris">
+              <img src="./kv.png" class="kv-img" id="kvImg" alt="Prime Bank Numberless Card Key Visual" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Card Registry
+      const CARDS = {
+        aurora: {
+          id: "aurora",
+          name: "AURORA",
+          pillClass: "pill-aurora",
+          front: "./aurora_front.png",
+          back: "./aurora_back.png"
+        },
+        phoenix: {
+          id: "phoenix",
+          name: "PHOENIX",
+          pillClass: "pill-phoenix",
+          front: "./phoenix_front.png",
+          back: "./phoenix_back.png"
+        },
+        stealth: {
+          id: "stealth",
+          name: "STEALTH",
+          pillClass: "pill-stealth",
+          front: "./stealth_front.png",
+          back: "./stealth_back.png"
+        }
+      };
+
+      // Elements
+      const phoneWrapper = document.getElementById("phoneWrapper");
+      const container = document.getElementById("container");
+      const cameraWorld = document.getElementById("cameraWorld");
+      const cloudsLayer = document.getElementById("cloudsLayer");
+
+      const stationIntro = document.getElementById("stationIntro");
+      const logoBottom = document.getElementById("logoCardsBottom");
+      const copyBanner = document.getElementById("copyBanner");
+      const emojisArea = document.getElementById("emojisArea");
+      const emojiItems = document.querySelectorAll(".scattered-emoji");
+      const tapHandGuide = document.getElementById("tapHandGuide");
+
+      // Strings
+      const strCoralPaths = [
+        document.getElementById("str-coral-shadow"),
+        document.getElementById("str-coral-main"),
+        document.getElementById("str-coral-hl")
+      ];
+      const strPurplePaths = [
+        document.getElementById("str-purple-shadow"),
+        document.getElementById("str-purple-main"),
+        document.getElementById("str-purple-hl")
+      ];
+      const strDarkPaths = [
+        document.getElementById("str-dark-shadow"),
+        document.getElementById("str-dark-main"),
+        document.getElementById("str-dark-hl")
+      ];
+
+      // Stations
+      const imgCard1Front = document.getElementById("img-card-1-front");
+      const imgCard1Back = document.getElementById("img-card-1-back");
+      const card3d1 = document.getElementById("card3d-1");
+      const flipper1 = document.getElementById("flipper-1");
+      const pill1 = document.getElementById("pill-1");
+
+      const imgCard2Front = document.getElementById("img-card-2-front");
+      const imgCard2Back = document.getElementById("img-card-2-back");
+      const card3d2 = document.getElementById("card3d-2");
+      const flipper2 = document.getElementById("flipper-2");
+      const pill2 = document.getElementById("pill-2");
+
+      const imgCard3Front = document.getElementById("img-card-3-front");
+      const imgCard3Back = document.getElementById("img-card-3-back");
+      const card3d3 = document.getElementById("card3d-3");
+      const flipper3 = document.getElementById("flipper-3");
+      const pill3 = document.getElementById("pill-3");
+
+      const sceneKv = document.getElementById("scene-kv");
+      const kvIris = document.getElementById("kvIris");
+      const kvImg = document.getElementById("kvImg");
+
+      let isAnimating = false;
+      let idleHandAnim = null;
+      let autoplayTimer = null;
+
+      function clearAutoplayTimer() {
+        if (autoplayTimer) {
+          clearTimeout(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+
+      // 1. Initial Intro Entrance (Silky Buoyant Float-In, Zero FOUC, Full Settlement)
+      function initCreativeIntro() {
+        clearAutoplayTimer();
+        gsap.set(cameraWorld, { x: 0 });
+        gsap.set(cloudsLayer, { x: 0 });
+        gsap.set(sceneKv, { display: "none", opacity: 0 });
+
+        // Reset string paths
+        [strCoralPaths, strPurplePaths, strDarkPaths].forEach(grp => {
+          grp.forEach(p => p.setAttribute("d", ""));
+        });
+
+        // Set visibility of elements before animating to guarantee zero FOUC
+        gsap.set([copyBanner, emojiItems, tapHandGuide, logoBottom], { visibility: "visible", opacity: 0 });
+
+        // Master intro sequence
+        const introTl = gsap.timeline({
+          onComplete: startFloatingAndHand
+        });
+
+        // 1. Phone glides into the viewport smoothly and docks
+        introTl.from(phoneWrapper, {
+          x: 260,
+          duration: 0.8,
+          ease: "power3.out"
+        })
+        // 2. Headline glides down gently once the phone docks (luxurious, no bounce)
+        .fromTo(copyBanner,
+          { y: -16, opacity: 0, scale: 0.96 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" },
+          "+=0.05"
+        )
+        // 3. Persistent Prime Bank logo fades in at the bottom of the phone
+        .fromTo(logoBottom,
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" },
+          "<"
+        )
+        // 4. Emojis float up buoyantly into the sky, staggered gracefully
+        .fromTo(emojiItems,
+          { y: 22, opacity: 0, scale: 0.82 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.65, stagger: 0.1, ease: "power2.out" },
+          "-=0.3"
+        )
+        // 5. Tap hand guide floats in gently pointing to the emoji
+        .fromTo(tapHandGuide,
+          { y: 14, opacity: 0, scale: 0.8 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" },
+          "-=0.2"
+        );
+
+        // Gentle ambient cloud drift
+        gsap.to("#cloud-intro", {
+          x: 20,
+          duration: 6,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+      }
+
+      // Organic idle floating for emojis & hand guide
+      function startFloatingAndHand() {
+        // Guarantee all emojis are strictly settled at scale 1.0 and resting position
+        gsap.set(emojiItems, { scale: 1, opacity: 1, y: 0 });
+
+        // Fire (Phoenix) gentle sine float
+        gsap.to("#btn-phoenix", {
+          y: -6,
+          rotation: -2.5,
+          duration: 2.2,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+        // Aurora (Galaxy) gentle sine float
+        gsap.to("#btn-aurora", {
+          y: -5,
+          rotation: 2.5,
+          duration: 2.5,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+        // Stealth (Ninja) gentle sine float
+        gsap.to("#btn-stealth", {
+          y: -5.5,
+          rotation: 2,
+          duration: 2.8,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        // Hand guide subtle breathing/tap hint
+        idleHandAnim = gsap.timeline({ repeat: -1 });
+        idleHandAnim.to(tapHandGuide, {
+          y: -5,
+          scale: 1.08,
+          duration: 0.7,
+          ease: "sine.inOut"
+        })
+        .to(tapHandGuide, {
+          y: 0,
+          scale: 1.0,
+          duration: 0.7,
+          ease: "sine.inOut"
+        });
+
+        // Autoplay fallback: if user does not interact within 3 seconds, autoplay using Phoenix
+        clearAutoplayTimer();
+        autoplayTimer = setTimeout(() => {
+          if (!isAnimating) {
+            const phoenixElem = document.getElementById("btn-phoenix");
+            runCameraFlythrough("phoenix", phoenixElem);
+          }
+        }, 3000);
+      }
+
+      // Interactive Emojis: Hover & Click
+      emojiItems.forEach(item => {
+        item.addEventListener("mouseenter", () => {
+          if (!isAnimating) {
+            gsap.to(item, { scale: 1.12, duration: 0.22, ease: "power2.out" });
+          }
+        });
+        item.addEventListener("mouseleave", () => {
+          if (!isAnimating) {
+            gsap.to(item, { scale: 1.0, duration: 0.22, ease: "power2.out" });
+          }
+        });
+        item.addEventListener("click", () => {
+          clearAutoplayTimer();
+          if (isAnimating) return;
+          const chosenTheme = item.getAttribute("data-theme");
+          runCameraFlythrough(chosenTheme, item);
+        });
+      });
+
+      // 2. Cinematic Fly-Through Journey with Smooth Sweeping Fluid Arcs
+      function runCameraFlythrough(themeKey, clickedItem) {
+        clearAutoplayTimer();
+        isAnimating = true;
+
+        // Stop idle animations
+        gsap.killTweensOf(emojiItems);
+        if (idleHandAnim) idleHandAnim.kill();
+        gsap.to(tapHandGuide, { opacity: 0, duration: 0.25 });
+
+        // Stations assignment:
+        const selected = CARDS[themeKey];
+        const otherKeys = Object.keys(CARDS).filter(k => k !== themeKey);
+        const card1 = CARDS[otherKeys[0]];
+        const card2 = CARDS[otherKeys[1]];
+
+        // Assign images and pills to stations
+        imgCard1Front.src = card1.front;
+        imgCard1Back.src = card1.back;
+        pill1.textContent = card1.name;
+        pill1.className = `card-name-pill ${card1.pillClass}`;
+
+        imgCard2Front.src = card2.front;
+        imgCard2Back.src = card2.back;
+        pill2.textContent = card2.name;
+        pill2.className = `card-name-pill ${card2.pillClass}`;
+
+        imgCard3Front.src = selected.front;
+        imgCard3Back.src = selected.back;
+        pill3.textContent = selected.name;
+        pill3.className = `card-name-pill ${selected.pillClass}`;
+
+        // Destination stations for each color:
+        const getDestStation = (id) => {
+          if (id === themeKey) return 3;
+          if (id === otherKeys[0]) return 1;
+          return 2;
+        };
+
+        const destCoral = getDestStation("phoenix");
+        const destPurple = getDestStation("aurora");
+        const destDark = getDestStation("stealth");
+
+        // =====================================================================
+        // PURE FLUID CUBIC BÉZIER SPLINES: ZERO HARSH BENDS
+        // Lines converge smoothly & cross near x=240, spread gracefully near x=360,
+        // and glide with natural momentum into each destination.
+        // Every knot has continuous horizontal tangents (dy/dx = 0).
+        // =====================================================================
+
+        // 1. CORAL (Fire / Phoenix - starts at 155, 140)
+        let coralD = "M 155 140";
+        // Converges down smoothly to cross at x=240, y=215
+        coralD += " C 190 140, 205 215, 240 215";
+        // Spreads out gracefully to x=360, y=230
+        coralD += " C 275 215, 320 230, 360 230";
+        if (destCoral === 1) {
+          coralD += " C 400 230, 440 205, 481 205";
+        } else {
+          coralD += " C 400 230, 440 225, 481 225";
+          // Between Station 1 & 2: weaves to upper crest at x=630, y=175, spreads to x=740, y=165
+          coralD += " C 530 225, 580 175, 630 175";
+          coralD += " C 680 175, 700 165, 740 165";
+          if (destCoral === 2) {
+            coralD += " C 780 165, 810 205, 841 205";
+          } else {
+            coralD += " C 780 165, 810 180, 841 180";
+            // Between Station 2 & 3: sweeping grand arc arching into Card 3
+            coralD += " C 890 180, 930 220, 980 220";
+            coralD += " C 1030 220, 1070 150, 1120 150";
+            coralD += " C 1160 150, 1180 120, 1201 120";
+            coralD += " C 1225 120, 1240 160, 1235 190";
+            coralD += " C 1230 210, 1215 205, 1201 205";
+          }
+        }
+
+        // 2. PURPLE (Galaxy / Aurora - starts at 75, 215)
+        let purpleD = "M 75 215";
+        // Glides across midline to cross at x=240, y=195
+        purpleD += " C 130 215, 190 195, 240 195";
+        // Glides smoothly through midline at x=360, y=195
+        purpleD += " C 280 195, 320 195, 360 195";
+        if (destPurple === 1) {
+          purpleD += " C 400 195, 440 205, 481 205";
+        } else {
+          purpleD += " C 400 195, 440 190, 481 190";
+          // Between Station 1 & 2:
+          purpleD += " C 530 190, 580 215, 630 215";
+          purpleD += " C 680 215, 700 225, 740 225";
+          if (destPurple === 2) {
+            purpleD += " C 780 225, 810 205, 841 205";
+          } else {
+            purpleD += " C 780 225, 810 180, 841 180";
+            // Between Station 2 & 3:
+            purpleD += " C 890 180, 930 220, 980 220";
+            purpleD += " C 1030 220, 1070 150, 1120 150";
+            purpleD += " C 1160 150, 1180 120, 1201 120";
+            purpleD += " C 1225 120, 1240 160, 1235 190";
+            purpleD += " C 1230 210, 1215 205, 1201 205";
+          }
+        }
+
+        // 3. DARK (Ninja / Stealth - starts at 155, 290)
+        let darkD = "M 155 290";
+        // Converges up smoothly to cross at x=240, y=175
+        darkD += " C 190 290, 205 175, 240 175";
+        // Spreads out gracefully to x=360, y=160
+        darkD += " C 275 175, 320 160, 360 160";
+        if (destDark === 1) {
+          darkD += " C 400 160, 440 205, 481 205";
+        } else {
+          darkD += " C 400 160, 440 175, 481 175";
+          // Between Station 1 & 2:
+          darkD += " C 530 175, 580 175, 630 175";
+          darkD += " C 680 175, 700 165, 740 165";
+          if (destDark === 2) {
+            darkD += " C 780 165, 810 205, 841 205";
+          } else {
+            darkD += " C 780 165, 810 180, 841 180";
+            // Between Station 2 & 3:
+            darkD += " C 890 180, 930 220, 980 220";
+            darkD += " C 1030 220, 1070 150, 1120 150";
+            darkD += " C 1160 150, 1180 120, 1201 120";
+            darkD += " C 1225 120, 1240 160, 1235 190";
+            darkD += " C 1230 210, 1215 205, 1201 205";
+          }
+        }
+
+        strCoralPaths.forEach(p => p.setAttribute("d", coralD));
+        strPurplePaths.forEach(p => p.setAttribute("d", purpleD));
+        strDarkPaths.forEach(p => p.setAttribute("d", darkD));
+
+        const lenCoral = strCoralPaths[1].getTotalLength();
+        const lenPurple = strPurplePaths[1].getTotalLength();
+        const lenDark = strDarkPaths[1].getTotalLength();
+
+        strCoralPaths.forEach(p => { p.style.strokeDasharray = lenCoral; p.style.strokeDashoffset = lenCoral; });
+        strPurplePaths.forEach(p => { p.style.strokeDasharray = lenPurple; p.style.strokeDashoffset = lenPurple; });
+        strDarkPaths.forEach(p => { p.style.strokeDasharray = lenDark; p.style.strokeDashoffset = lenDark; });
+
+        // Initial 3D angles
+        gsap.set("#card3d-1", { rotateZ: -10, rotateX: 10 });
+        gsap.set(flipper1, { rotateY: 180 });
+
+        gsap.set("#card3d-2", { rotateZ: 8, rotateX: -8 });
+        gsap.set(flipper2, { rotateY: -180 });
+
+        gsap.set("#card3d-3", { rotateZ: -8, rotateX: 0 });
+        gsap.set(flipper3, { rotateY: -270, rotateX: 18 });
+
+        const trackState = {
+          camX: 0,
+          p1: 0,
+          p2: 0,
+          p3: 0
+        };
+
+        const updateTrackAndLines = () => {
+          const pCoral = destCoral === 1 ? trackState.p1 : (destCoral === 2 ? trackState.p2 : trackState.p3);
+          const pPurple = destPurple === 1 ? trackState.p1 : (destPurple === 2 ? trackState.p2 : trackState.p3);
+          const pDark = destDark === 1 ? trackState.p1 : (destDark === 2 ? trackState.p2 : trackState.p3);
+
+          strCoralPaths.forEach(p => p.style.strokeDashoffset = lenCoral - Math.min(lenCoral, pCoral * lenCoral));
+          strPurplePaths.forEach(p => p.style.strokeDashoffset = lenPurple - Math.min(lenPurple, pPurple * lenPurple));
+          strDarkPaths.forEach(p => p.style.strokeDashoffset = lenDark - Math.min(lenDark, pDark * lenDark));
+
+          gsap.set(cameraWorld, { x: -trackState.camX });
+          gsap.set(cloudsLayer, { x: -trackState.camX * 0.42 });
+        };
+
+        const masterTl = gsap.timeline();
+
+        // -----------------------------------------------------------------
+        // ACT 1: EMOJI SELECTION (0s - 0.35s)
+        // -----------------------------------------------------------------
+        masterTl.to(clickedItem, {
+          scale: 1.18,
+          duration: 0.28,
+          ease: "power2.out"
+        })
+        .to(copyBanner, {
+          opacity: 0,
+          y: -15,
+          duration: 0.28,
+          ease: "power2.in"
+        }, "<")
+        .to(Array.from(emojiItems).filter(el => el !== clickedItem), {
+          opacity: 0.2,
+          scale: 0.88,
+          duration: 0.28,
+          ease: "power2.in"
+        }, "<");
+
+        // -----------------------------------------------------------------
+        // ACT 2: BUTTERY-SMOOTH TRAVEL TO CARD 1 (0.4s - 2.8s)
+        // -----------------------------------------------------------------
+        masterTl.to(trackState, {
+          camX: 364,
+          p1: 1.0,  // Line 1 smoothly connects into Card 1
+          p2: 0.55,
+          p3: 0.38,
+          duration: 1.6,
+          ease: "power2.inOut",
+          onUpdate: updateTrackAndLines
+        })
+        // Card 1 rotates smoothly 180 deg back to front
+        .to(flipper1, {
+          rotateY: 360,
+          duration: 1.2,
+          ease: "power1.out"
+        }, "-=0.4")
+        .fromTo(pill1,
+          { scale: 0.9 },
+          { scale: 1.05, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" },
+          "<"
+        );
+
+        // -----------------------------------------------------------------
+        // ACT 3: BUTTERY-SMOOTH TRAVEL TO CARD 2 (2.8s - 5.0s)
+        // -----------------------------------------------------------------
+        masterTl.to(trackState, {
+          camX: 724,
+          p2: 1.0,  // Line 2 smoothly connects into Card 2
+          p3: 0.72,
+          duration: 1.6,
+          ease: "power2.inOut",
+          onUpdate: updateTrackAndLines
+        })
+        // Card 2 rotates smoothly 180 deg back to front
+        .to(flipper2, {
+          rotateY: 0,
+          duration: 1.2,
+          ease: "power1.out"
+        }, "-=0.4")
+        .fromTo(pill2,
+          { scale: 0.9 },
+          { scale: 1.05, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" },
+          "<"
+        );
+
+        // -----------------------------------------------------------------
+        // ACT 4: SELECTED LINE CONVERGES TO SELECTED CARD (5.0s - 7.5s)
+        // -----------------------------------------------------------------
+        masterTl.to(trackState, {
+          camX: 1084,
+          p3: 1.0, // Line loops and connects into Card 3
+          duration: 1.8,
+          ease: "power2.inOut",
+          onUpdate: updateTrackAndLines
+        })
+        // Card 3 performs clean 3D tumble flip and settles
+        .fromTo(flipper3,
+          { rotateY: -270, rotateX: 18 },
+          { rotateY: 360, rotateX: 0, duration: 1.4, ease: "power2.out" },
+          "-=0.5"
+        )
+        .to("#card3d-3", {
+          y: -5,
+          duration: 0.8,
+          ease: "sine.inOut"
+        });
+
+        // -----------------------------------------------------------------
+        // ACT 5: CLEAN KV REVEAL (7.5s - 8.8s)
+        // -----------------------------------------------------------------
+        masterTl.add(() => {
+          revealKeyVisual();
+        }, "+=0.3");
+      }
+
+      // Clean, Elegant Key Visual Reveal
+      function revealKeyVisual() {
+        gsap.to(logoBottom, { opacity: 0, duration: 0.25 });
+        gsap.set(sceneKv, { display: "block", opacity: 1 });
+
+        const kvTl = gsap.timeline();
+
+        // Smooth expanding circular iris unmasks kv.png from card center outward
+        kvTl.fromTo(kvIris,
+          { clipPath: "circle(0% at 50% 50%)" },
+          { clipPath: "circle(150% at 50% 50%)", duration: 1.05, ease: "power2.inOut" }
+        )
+        .fromTo(kvImg,
+          { scale: 1.08 },
+          { scale: 1.0, duration: 1.15, ease: "power2.out" },
+          "<"
+        );
+      }
+
+      // Start on page load
+      initCreativeIntro();
+
+      // Click Tag on Key Visual
+      sceneKv.addEventListener("click", () => {
+        window.open("https://www.primebank.com.bd/", "_blank");
+      });
+    });
+  </script>
+</body>
+</html>
