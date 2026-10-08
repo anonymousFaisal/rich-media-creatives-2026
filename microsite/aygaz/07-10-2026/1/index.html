@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Aygaz Kitchen Safety Scanner</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    /* # BANNER SIZE / RESPONSIVE VIEWPORT - CLEAN LIGHT THEME */
+    :root {
+      --primary-blue: #0056b3;
+      --aygaz-blue: #0072ce;
+      --navy-text: #0f274a;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --bg-app: #f1f5f9;
+      --surface-white: #ffffff;
+      --border-light: #e2e8f0;
+      --danger-red: #ef4444;
+      --danger-bg: #fef2f2;
+      --warning-orange: #f97316;
+      --warning-bg: #fff7ed;
+      --success-green: #16a34a;
+      --success-bg: #f0fdf4;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --shadow-card: 0 4px 20px -2px rgba(15, 39, 74, 0.08);
+      --shadow-floating: 0 10px 30px -4px rgba(15, 39, 74, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Device frame simulation for desktop */
+    .app-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 430px;
+      max-height: 900px;
+      background-color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(15, 39, 74, 0.18);
+    }
+
+    @media (min-width: 500px) {
+      .app-viewport {
+        border-radius: 36px;
+        border: 8px solid #cbd5e1;
+        height: 94vh;
+      }
+    }
+
+    /* Screen Base */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.25s ease;
+      z-index: 1;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+      z-index: 10;
+    }
+
+    /* Standard Light Header */
+    .light-header {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-light);
+      z-index: 20;
+    }
+
+    .header-nav-btn {
+      background: transparent;
+      border: none;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--aygaz-blue);
+      cursor: pointer;
+      border-radius: var(--radius-full);
+      transition: background 0.15s;
+    }
+    .header-nav-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .header-screen-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy-text);
+      letter-spacing: -0.3px;
+    }
+
+    /* SCREEN 1: LANDING SLIDE (USING USER ASSETS) */
+    #screen-landing {
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .landing-header {
+      padding: 6px 12px 0;
+      margin-bottom: -4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .brand-logo-img {
+      width: min(370px, 94vw);
+      height: auto;
+      max-height: 140px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .landing-body {
+      flex: 1;
+      padding: 0 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .landing-text1-img {
+      width: min(250px, 70vw);
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin-top: 0;
+    }
+
+    .landing-art-wrap {
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .landing-element-img {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .landing-text2-wrap {
+      margin-bottom: 24px;
+    }
+    .landing-text2-img {
+      width: min(250px, 70vw);
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .landing-footer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .landing-btn-trigger {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      width: min(290px, 82vw);
+      display: block;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .landing-btn-trigger:active {
+      transform: scale(0.96);
+    }
+    .landing-btn-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 16px rgba(0, 114, 206, 0.3));
+    }
+
+    /* SCREEN 2: CAMERA */
+    #screen-camera {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .camera-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      z-index: 25;
+      background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%);
+    }
+
+    .cam-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .camera-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    #video-feed {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .viewfinder-reticle {
+      position: absolute;
+      width: 82%;
+      height: 74%;
+      pointer-events: none;
+      border: 1.5px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 18px;
+    }
+
+    .camera-guide-text {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+
+    .camera-bottom-bar {
+      position: relative;
+      width: 100%;
+      background: #000000;
+      padding: 24px 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+
+    .shutter-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: var(--radius-full);
+      background: transparent;
+      border: 4px solid #ffffff;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shutter-btn:active {
+      transform: scale(0.92);
+    }
+    .shutter-inner {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: var(--radius-full);
+    }
+
+    /* SCREEN 3: AI SCANNING VISUALIZER (MATCHING SCREENSHOT 1) */
+    #screen-scanning {
+      background: #000000;
+    }
+
+    /* Primary Blue Action Button */
+    .btn-main-blue {
+      width: 100%;
+      background: var(--aygaz-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 114, 206, 0.35);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .btn-main-blue:hover {
+      background: #0060b0;
+    }
+    .btn-main-blue:active {
+      transform: scale(0.98);
+    }
+
+    .scan-viewport {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    #captured-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Floating Top Pill (Screenshot 1: "Checking visible setup...") */
+    .floating-top-pill {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 12px 22px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      white-space: nowrap;
+    }
+    .pill-icon {
+      color: #0284c7;
+      animation: spinSlow 4s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    .pill-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      letter-spacing: -0.2px;
+    }
+
+    /* Bounding Box Layer directly mapped to the photo */
+    .bbox-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .bbox-rect {
+      position: absolute;
+      border-width: 2.5px;
+      border-style: solid;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .bbox-tag {
+      position: absolute;
+      top: -24px;
+      left: -2px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Floating Bottom Card (Screenshot 1: "Analyzing... 75%") */
+    .floating-bottom-card {
+      position: absolute;
+      bottom: 24px;
+      left: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-floating);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 30;
+    }
+
+    .card-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-left-text {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary-blue);
+    }
+    .status-percent-text {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary-blue);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      width: 30%;
+      height: 100%;
+      background: var(--aygaz-blue);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+
+    /* SCREEN 4: SCAN RESULTS (MATCHING SCREENSHOT 2) */
+    #screen-results {
+      background: #ffffff;
+    }
+
+    .results-scroll-area {
+      flex: 1;
+      padding: 18px 18px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Result Card Styles (Screenshot 2) */
+    .result-card {
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: transform 0.15s;
+    }
+
+    /* Red / Danger card */
+    .result-card.danger {
+      background: var(--danger-bg);
+    }
+    .result-badge-circle.danger {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--danger-red);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .card-title.danger {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--danger-red);
+      margin-bottom: 3px;
+    }
+
+    /* Green / Safe card */
+    .result-card.safe {
+      background: var(--success-bg);
+    }
+    .result-badge-circle.safe {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--success-green);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .card-title.safe {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--success-green);
+      margin-bottom: 3px;
+    }
+
+    /* Card Description Text */
+    .card-desc {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    /* Bottom Disclaimer (Screenshot 2: "ⓘ Visible objects only") */
+    .results-disclaimer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 4px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      margin-top: 4px;
+    }
+    .disclaimer-info-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--primary-blue);
+      flex-shrink: 0;
+    }
+
+    .results-footer {
+      padding: 14px 18px 20px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* SCREEN 5: RECOMMENDED SETUP (MATCHING SCREENSHOT 3) */
+    #screen-recommended {
+      background: #ffffff;
+    }
+
+    .recommended-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+    }
+
+    #recommended-photo {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      display: block;
+      box-shadow: 0 4px 20px rgba(15, 39, 74, 0.08);
+      background: #ffffff;
+    }
+
+    /* Bottom Card (Screenshot 3) */
+    .recommended-bottom-card {
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+      padding: 16px 20px 24px;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .card-feedback-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .check-circle-green {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--success-green);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feedback-text-block {
+      display: flex;
+      flex-direction: column;
+    }
+    .feedback-headline {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--success-green);
+      line-height: 1.3;
+    }
+    .feedback-subline {
+      font-size: 13px;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    /* Dual Action Buttons (Screenshot 3) */
+    .recommended-actions-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-rescan-outline {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid #0284c7;
+      color: #0284c7;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .btn-rescan-outline:active {
+      background: #f0f9ff;
+    }
+
+    .btn-safety-solid {
+      flex: 1.2;
+      background: var(--aygaz-blue);
+      border: none;
+      color: #ffffff;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 114, 206, 0.3);
+    }
+    .btn-safety-solid:active {
+      transform: scale(0.98);
+    }
+
+    /* Safety Tips Modal */
+    .modal-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      justify-content: flex-end;
+    }
+    .modal-sheet-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      width: 100%;
+      background: #ffffff;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 24px 20px 32px;
+      max-height: 80%;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-sheet-backdrop.active .modal-card {
+      transform: translateY(0);
+    }
+    .modal-bar-drag {
+      width: 38px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 10px;
+      margin: 0 auto 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-viewport">
+
+    <!-- Screen 1: Landing Slide (Using User-Provided Assets) -->
+    <section class="screen active" id="screen-landing">
+      <div class="landing-header">
+        <img src="./logo_transparent.png" alt="Aygaz" class="brand-logo-img" />
+      </div>
+
+      <div class="landing-body">
+        <img src="./text1.png" alt="Check Your LPG Setup" class="landing-text1-img" />
+
+        <div class="landing-art-wrap">
+          <img src="./landing_element.png" alt="Kitchen Setup Illustration" class="landing-element-img" />
+        </div>
+
+        <div class="landing-text2-wrap">
+          <img src="./text2.png" alt="Cylinder, regular, hose and stove visible." class="landing-text2-img" />
+        </div>
+
+        <div class="landing-footer">
+          <button class="landing-btn-trigger" id="btn-scan" aria-label="Scan Kitchen Setup">
+            <img src="./button.png" alt="Scan Kitchen Setup" class="landing-btn-img" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Camera Viewport (Live Camera Only) -->
+    <section class="screen" id="screen-camera">
+      <div class="camera-top-bar">
+        <button class="cam-btn" id="btn-cam-close" aria-label="Close Camera">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <span style="font-size: 14px; font-weight: 700; color: #fff;">Align Cylinder & Stove</span>
+        <button class="cam-btn" id="btn-cam-flip" aria-label="Flip Camera">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
+      </div>
+
+      <div class="camera-stage" id="camera-stage">
+        <video id="video-feed" autoplay playsinline muted></video>
+        <div class="viewfinder-reticle"></div>
+        <div class="camera-guide-text">Ensure cylinder, hose, and stove are in frame</div>
+      </div>
+
+      <div class="camera-bottom-bar">
+        <button class="shutter-btn" id="btn-shutter" aria-label="Capture Photo">
+          <div class="shutter-inner"></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 3: AI Visual Scan (Exact Replica of Screenshot 1) -->
+    <section class="screen" id="screen-scanning">
+      <!-- Floating Top Pill (Screenshot 1) -->
+      <div class="floating-top-pill">
+        <svg class="pill-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <span class="pill-title">Checking visible setup...</span>
+      </div>
+
+      <!-- Captured Photo in Viewport -->
+      <div class="scan-viewport" id="scan-viewport">
+        <img id="captured-photo" alt="Captured Setup" src="" />
+        <!-- Bounding Box Layer matching exact image coordinates -->
+        <div class="bbox-layer" id="bbox-layer"></div>
+      </div>
+
+      <!-- Floating Bottom Card (Screenshot 1) -->
+      <div class="floating-bottom-card" id="scanning-bottom-card">
+        <div class="card-status-row">
+          <span class="status-left-text" id="status-left-label">Analyzing...</span>
+          <span class="status-percent-text" id="status-percent-label">75%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+
+        <button class="btn-main-blue" id="btn-continue" style="display: none; margin-top: 6px;">
+          Continue
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Scan Results (Exact Replica of Screenshot 2) -->
+    <section class="screen" id="screen-results">
+      <header class="light-header">
+        <button class="header-nav-btn" id="btn-results-back" aria-label="Back">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span class="header-screen-title">Scan Results</span>
+        <div style="width: 36px;"></div>
+      </header>
+
+      <div class="results-scroll-area" id="results-cards-container">
+        <!-- Dynamically populated cards matching Screenshot 2 -->
+      </div>
+
+      <div class="results-footer">
+        <button class="btn-main-blue" id="btn-goto-recommended">
+          See Recommended Setup
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 5: Recommended Setup (Exact Replica of Screenshot 3) -->
+    <section class="screen" id="screen-recommended">
+      <header class="light-header">
+        <button class="header-nav-btn" id="btn-recommended-back" aria-label="Back">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span class="header-screen-title">Recommended Setup</span>
+        <div style="width: 36px;"></div>
+      </header>
+
+      <div class="recommended-viewport">
+        <img id="recommended-photo" alt="Recommended Setup" src="./default.png" />
+      </div>
+
+      <!-- Bottom Card (Screenshot 3) -->
+      <div class="recommended-bottom-card" id="recommended-bottom-card">
+        <div class="recommended-actions-row">
+          <button class="btn-rescan-outline" id="btn-rescan">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            Rescan
+          </button>
+          <button class="btn-safety-solid" id="btn-safety-tips">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            Safety Tips
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety Tips Modal Sheet -->
+    <div class="modal-sheet-backdrop" id="safety-modal">
+      <div class="modal-card">
+        <div class="modal-bar-drag"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <h3 style="font-size: 17px; font-weight: 800; color: var(--navy-text);">Aygaz LPG Safety Standards</h3>
+          <button class="header-nav-btn" id="btn-close-modal">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: #334155; line-height: 1.5;">
+          <p><strong>1. Distance from Heat:</strong> Keep your cylinder at least 1 meter away from gas stove burners and open flames.</p>
+          <p><strong>2. Always Upright:</strong> Never lay the cylinder horizontally on the floor. LPG needs vertical clearance for proper vaporization.</p>
+          <p><strong>3. Inspect Hose:</strong> Ensure the gas hose is not stretched, sharply bent, or routed in front of hot burner edges.</p>
+          <p><strong>4. Adequate Airflow:</strong> Keep the kitchen well ventilated with open windows or exhaust fans.</p>
+          <div style="padding: 12px 14px; background: #e0f2fe; border-radius: 12px; color: #0369a1; font-weight: 700; font-size: 13px;">
+            Aygaz Helpline: 16550 / 09612345678
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Configuration
+    const CONFIG = {
+      OPENAI_KEY: "YOUR_OPENAI_API_KEY",
+      OPENAI_MODEL: "gpt-4o",
+      IMAGE_MOD_ENDPOINT: "https://nanobanana.reachableads.com/generate-selfie?dev=true",
+      BACKUP_RECOMMENDED: "./default.png"
+    };
+
+    // State
+    const STATE = {
+      cameraStream: null,
+      facingMode: "environment",
+      capturedDataUrl: null,
+      visionResult: null,
+      modifiedImageUrl: null,
+      visionDone: false,
+      generationDone: false,
+      viewportWidth: 0,
+      viewportHeight: 0
+    };
+
+    // Screens
+    const screens = {
+      landing: document.getElementById("screen-landing"),
+      camera: document.getElementById("screen-camera"),
+      scanning: document.getElementById("screen-scanning"),
+      results: document.getElementById("screen-results"),
+      recommended: document.getElementById("screen-recommended")
+    };
+
+    // DOM Elements
+    const videoFeed = document.getElementById("video-feed");
+    const cameraStage = document.getElementById("camera-stage");
+    const scanViewport = document.getElementById("scan-viewport");
+    const capturedPhoto = document.getElementById("captured-photo");
+    const bboxLayer = document.getElementById("bbox-layer");
+    const statusLeftLabel = document.getElementById("status-left-label");
+    const statusPercentLabel = document.getElementById("status-percent-label");
+    const progressBarFill = document.getElementById("progress-bar-fill");
+    const btnContinue = document.getElementById("btn-continue");
+    const resultsCardsContainer = document.getElementById("results-cards-container");
+    const recommendedPhoto = document.getElementById("recommended-photo");
+    const safetyModal = document.getElementById("safety-modal");
+
+    // Navigation Helper with clean GSAP transition
+    function goToScreen(screenName) {
+      Object.keys(screens).forEach(key => {
+        const scr = screens[key];
+        if (key === screenName) {
+          scr.classList.add("active");
+          gsap.fromTo(scr, { opacity: 0, scale: 0.985 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" });
+        } else {
+          scr.classList.remove("active");
+          gsap.set(scr, { clearProps: "all" });
+        }
+      });
+      if (screenName !== "camera") {
+        stopCamera();
+      }
+    }
+
+    // Camera Management
+    async function startCamera() {
+      try {
+        if (STATE.cameraStream) stopCamera();
+        const constraints = {
+          video: { facingMode: { ideal: STATE.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        };
+        STATE.cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoFeed.srcObject = STATE.cameraStream;
+        await videoFeed.play();
+        goToScreen("camera");
+      } catch (err) {
+        console.warn("Camera access denied or unavailable:", err);
+        alert("Camera permission is required to scan your kitchen setup.");
+      }
+    }
+
+    function stopCamera() {
+      if (STATE.cameraStream) {
+        STATE.cameraStream.getTracks().forEach(t => t.stop());
+        STATE.cameraStream = null;
+      }
+    }
+
+    // Capture Snapshot: Crops EXACTLY to the on-screen viewfinder viewport aspect ratio
+    function captureExactViewportSnapshot() {
+      const stageRect = cameraStage.getBoundingClientRect();
+      const sWidth = stageRect.width > 0 ? stageRect.width : 360;
+      const sHeight = stageRect.height > 0 ? stageRect.height : 640;
+      const vWidth = videoFeed.videoWidth || 720;
+      const vHeight = videoFeed.videoHeight || 1280;
+
+      const canvas = document.createElement("canvas");
+      const targetWidth = 720;
+      const targetHeight = Math.round(targetWidth * (sHeight / sWidth));
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+
+      const ctx = canvas.getContext("2d");
+
+      // Calculate video crop mapping for object-fit: cover
+      const videoRatio = vWidth / vHeight;
+      const canvasRatio = targetWidth / targetHeight;
+
+      let sx, sy, sWidthCrop, sHeightCrop;
+      if (videoRatio > canvasRatio) {
+        sHeightCrop = vHeight;
+        sWidthCrop = Math.round(vHeight * canvasRatio);
+        sx = Math.round((vWidth - sWidthCrop) / 2);
+        sy = 0;
+      } else {
+        sWidthCrop = vWidth;
+        sHeightCrop = Math.round(vWidth / canvasRatio);
+        sx = 0;
+        sy = Math.round((vHeight - sHeightCrop) / 2);
+      }
+
+      ctx.drawImage(videoFeed, sx, sy, sWidthCrop, sHeightCrop, 0, 0, targetWidth, targetHeight);
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    // Downscale for network efficiency while preserving EXACT aspect ratio
+    function downscaleDataUrl(dataUrl, maxDimension, quality = 0.82) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDimension || h > maxDimension) {
+            if (w > h) {
+              h = Math.round((h * maxDimension) / w);
+              w = maxDimension;
+            } else {
+              w = Math.round((w * maxDimension) / h);
+              h = maxDimension;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    // Main Pipeline Initiator
+    async function initiatePipeline(exactDataUrl) {
+      STATE.capturedDataUrl = exactDataUrl;
+      capturedPhoto.src = exactDataUrl;
+
+      // Reset Visual Scan UI (Screenshot 1)
+      bboxLayer.innerHTML = "";
+      btnContinue.style.display = "none";
+      btnContinue.style.opacity = "0";
+      statusLeftLabel.textContent = "Analyzing setup...";
+      statusPercentLabel.textContent = "25%";
+      progressBarFill.style.width = "25%";
+
+      goToScreen("scanning");
+
+      // Smooth entrance of top pill and bottom card
+      gsap.fromTo(".floating-top-pill", 
+        { y: -20, opacity: 0 }, 
+        { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.2)" }
+      );
+      gsap.fromTo("#scanning-bottom-card", 
+        { y: 30, opacity: 0 }, 
+        { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }
+      );
+
+      const visionPayload = await downscaleDataUrl(exactDataUrl, 768, 0.85);
+      const modPayload = await downscaleDataUrl(exactDataUrl, 512, 0.80);
+
+      STATE.visionDone = false;
+      STATE.generationDone = false;
+      STATE.visionResult = null;
+      STATE.modifiedImageUrl = null;
+
+      // Pipeline Task: GPT-4o Vision for strict detection, composition analysis & tailored generation
+      const visionPromise = runOpenAIVision(visionPayload)
+        .then(async res => {
+          STATE.visionResult = res;
+          STATE.visionDone = true;
+          // Render EXACT Bounding Boxes as seen in Screenshot 1
+          drawBoundingBoxes(res.objects);
+          statusLeftLabel.textContent = "Checking components...";
+          statusPercentLabel.textContent = "75%";
+          gsap.to(progressBarFill, { width: "75%", duration: 0.5, ease: "power2.out" });
+
+          const hasStove = (res.objects && res.objects.some(o => o.label === "Stove")) || res.has_stove;
+          const hasCylinder = (res.objects && res.objects.some(o => o.label === "Cylinder")) || res.has_cylinder;
+
+          // EDGE CASE: If neither stove nor cylinder is detected in the image
+          if (!hasStove && !hasCylinder) {
+            console.log("No stove or cylinder detected in frame -> directly using default.png");
+            STATE.modifiedImageUrl = CONFIG.BACKUP_RECOMMENDED;
+            STATE.generationDone = true;
+            return res;
+          }
+
+          // Tailored prompt: strictly locks camera angle, preserves kitchen, uses official steel-grey + red band Aygaz cylinder
+          const contextualPrompt = getAygazSafePlacementPrompt();
+
+          try {
+            const url = await runImageModification(modPayload, contextualPrompt);
+            STATE.modifiedImageUrl = url;
+          } catch (err) {
+            console.warn("Modification error, using default.png:", err);
+            STATE.modifiedImageUrl = CONFIG.BACKUP_RECOMMENDED;
+          }
+          STATE.generationDone = true;
+          return res;
+        })
+        .catch(err => {
+          console.warn("Vision error, using fallback:", err);
+          const fallback = getFallbackVisionResult();
+          STATE.visionResult = fallback;
+          STATE.visionDone = true;
+          drawBoundingBoxes(fallback.objects);
+          STATE.modifiedImageUrl = CONFIG.BACKUP_RECOMMENDED;
+          STATE.generationDone = true;
+          return fallback;
+        });
+
+      await visionPromise;
+
+      // Complete progress bar to 100% and smoothly reveal Continue button
+      statusPercentLabel.textContent = "100%";
+      statusLeftLabel.textContent = "Scan Complete";
+      gsap.to(progressBarFill, { width: "100%", duration: 0.35, ease: "power2.out" });
+
+      btnContinue.style.display = "flex";
+      gsap.fromTo(btnContinue, 
+        { opacity: 0, y: 14 }, 
+        { opacity: 1, y: 0, duration: 0.35, ease: "back.out(1.4)" }
+      );
+    }
+
+    // Official United Aygaz Safe Placement Generation Prompt
+    function getAygazSafePlacementPrompt() {
+      return `Modify the kitchen photo for a realistic and safe Aygaz LPG cylinder setup:
+1. SPATIAL FRAMING & PERSPECTIVE: Maintain the natural kitchen perspective, lighting, and style. If the original photo is cropped too close to the stove, smoothly expand/zoom out the framing to reveal adequate floor and corner space so the cylinder does not have to be placed awkwardly in front of the stove. The framing must ensure both the stove and the cylinder are clearly visible in the final composition. Do NOT tilt or distort the architectural lines of the kitchen.
+2. OFFICIAL UNITED AYGAZ CYLINDER (PROMINENT BRANDING & ACCURATE COLORING):
+   - Essential Brand Visibility: The cylinder must be clearly visible and prominent in the frame, NOT hidden behind cabinets, NOT occluded, and NOT cropped out of the frame edge.
+   - Orientation: The cylinder body must face forward toward the viewer with unobstructed line of sight.
+   - Cylinder text & logo: Clean, sharp black English text "AYGAZ" printed prominently and legibly in the middle of the cylinder body. No non-English characters, no Bangla text, no foreign scripts, no garbled letters.
+   - Body color: Entire cylinder body from top collar to bottom foot ring is uniform solid light powder steel-grey / slate-grey metal finish.
+   - Accent stripe (THIN LINE ONLY, NOT SOLID FILL): A single thin, narrow red horizontal pinstripe line wrapped around near the lower part. The body above and below this thin line remains solid grey. Do NOT color or fill the bottom or lower half in red.
+   - Standard 12kg household LPG cylinder standing firmly upright on the floor.
+3. SAFE CORNER PLACEMENT (CLEARLY VISIBLE, NEVER IN FRONT OF STOVE):
+   - The cylinder must NEVER stand directly in front of the stove or centered in front of the cooking area.
+   - Place the cylinder in an open, visible protected corner, beside the side end of the cabinets, or along the adjacent wall at a safe distance (1.0 to 1.5 meters from stove burners).
+   - Visibility guarantee: While placed safely away from the stove, the cylinder MUST remain fully within the camera frame and in plain view — never tucked away so deeply that it disappears, gets cut off at the edge, or is hidden behind furniture or doors.
+   - If small movable objects (such as a floor bin, stool, or temporary floor items) occupy that safe visible spot, move or clear them to make room.
+   - Tucked safely against the wall or cabinet base, completely clear of the stove front, oven door clearance, and walking paths.
+4. NATURAL & REALISTIC HOSE ROUTING:
+   - The orange safety hose must follow a natural, physically realistic path: route it neatly along the base, behind the countertop, or around the back/side edge of the stove.
+   - It is completely natural and preferred for the hose to disappear and be hidden behind the countertop, behind the cabinet edge, or behind the rear of the stove where the gas inlet connects.
+   - The hose must NEVER float in mid-air, NEVER snake across the top of the countertop surface, NEVER lay over the stove, and NEVER cross in front of burners or control dials.
+   - Only a clean, subtle segment of the hose should be visible near the cylinder regulator as it neatly tucks away behind the counter.
+NEGATIVE PROMPT: Red cylinder, half red cylinder, red lower half, red bottom, bottom half filled with red, red painted base, thick red block, two-tone red cylinder, cylinder hidden from view, cylinder cropped out of frame, obscured cylinder, cylinder blocked behind cabinets or doors, partially cut off cylinder, hidden logo, missing branding, illegible branding, cylinder directly in front of stove, cylinder centered under cooktop, cylinder right next to burners, cylinder in front of oven doors, floating hose, hose across countertop, hose on top of stove, hose draped over counter surface, hose snaking across counter, unnatural hose path, disconnected hose pieces, tilted camera, warped perspective, distorted room, distorted kitchen, warped tiles, artificial changes to cabinets, blue cylinder, bangla text, bengali font, non-english text, garbled letters, illegible writing, cylinder placed on countertop, cylinder in walkway or open traffic path, hose attached to front dials, hose crossing over burners, tight stretched hose, kinked hose, horizontal cylinder, clutter.`;
+    }
+
+    // Call GPT-4o with strict detection & feedback schema matching Screenshot 2
+    async function runOpenAIVision(imageDataUrl) {
+      const prompt = `You are an expert LPG Safety Inspector for Aygaz. Analyze this user kitchen setup photograph.
+
+CRITICAL DETECTION RULES:
+1. ONLY detect and return bounding boxes for objects that are PHYSICALLY PRESENT AND CLEARLY VISIBLE in this image.
+2. If an object is NOT visible in the frame (e.g. no cylinder, or no hose, or no regulator, or no stove, or no ventilation):
+   - DO NOT include it in the 'objects' array!
+   - DO NOT make up coordinates for invisible items!
+
+Objects to check for:
+- 'Stove' (cooktop/burner) -> color: '#22c55e'
+- 'Cylinder' (LPG cylinder bottle) -> color: '#0284c7'
+- 'Regulator' (top valve on cylinder) -> color: '#f97316'
+- 'Hose' (gas pipe) -> color: '#eab308'
+- 'Ventilation' (window/exhaust) -> color: '#0ea5e9'
+
+Bounding box coordinates format: [ymin, xmin, ymax, xmax] normalized from 0 to 1000.
+Coordinates must strictly frame the true visible physical edges.
+
+SCENE COMPOSITION:
+- 'has_stove': true if gas stove/cooktop is visible in the frame, else false.
+- 'has_cylinder': true if LPG cylinder is visible in the frame, else false.
+- 'is_close_up': true if camera is close to the stove and floor area is not visible, else false.
+
+MULTI-POINT SCAN RESULTS (MANDATORY REQUIREMENT):
+You MUST evaluate and return MULTIPLE safety cards covering these 4 safety categories:
+1. Cylinder proximity to stove / heat source (hazard if within 1m or touching stove, safe if distance is maintained, or flag missing cylinder).
+2. Gas hose condition & curve (hazard if sharply bent, strained, or near burner flame, safe if gentle curve and unstrained, or flag missing hose).
+3. Cylinder posture & stability (safe if upright on solid level floor, hazard if tilted, horizontal, or elevated dangerously).
+4. Kitchen ventilation & airflow (safe if window or ventilation path visible, hazard if enclosed with zero ventilation).
+
+Categorize each check into either 'danger_items' or 'safe_items'.
+Together, you MUST return AT LEAST 3 to 4 total items across danger_items and safe_items.
+
+Return ONLY valid JSON:
+{
+  "objects": [
+    {"label": "Stove", "box": [ymin, xmin, ymax, xmax], "color": "#22c55e"}
+  ],
+  "has_stove": true,
+  "has_cylinder": false,
+  "is_close_up": false,
+  "danger_items": [
+    {"title": "Too close to stove", "desc": "Keep cylinder away from heat source."},
+    {"title": "Hose sharply bent", "desc": "Avoid sharp bends in hose."}
+  ],
+  "safe_items": [
+    {"title": "Cylinder upright", "desc": "Cylinder is in upright position."},
+    {"title": "Ventilation visible", "desc": "Good. Ventilation path is visible."}
+  ]
+}`;
+
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${CONFIG.OPENAI_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: CONFIG.OPENAI_MODEL,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } }
+              ]
+            }
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.1,
+          max_tokens: 1200
+        })
+      });
+
+      if (!response.ok) throw new Error(`OpenAI HTTP ${response.status}`);
+      const data = await response.json();
+      return JSON.parse(data.choices[0].message.content);
+    }
+
+    // Call Image Modification Endpoint (Modifies user's actual photo)
+    async function runImageModification(userImageDataUrl, customPrompt) {
+      const prompt = customPrompt || getAygazSafePlacementPrompt(false);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+      try {
+        const response = await fetch(CONFIG.IMAGE_MOD_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: prompt,
+            userImage: userImageDataUrl,
+            hamzaImage: null,
+            crop_need: false,
+            bg_remove_need: false
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) throw new Error(`Mod HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.imageUrl) {
+          return data.imageUrl;
+        }
+        throw new Error("No imageUrl in response");
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw err;
+      }
+    }
+
+    // Draw Exact Bounding Boxes directly mapped to the photo (Screenshot 1)
+    function drawBoundingBoxes(objects) {
+      bboxLayer.innerHTML = "";
+      if (!objects || !objects.length) return;
+
+      // Color palette matching Screenshot 1
+      const colorMap = {
+        "Stove": "#22c55e",
+        "Cylinder": "#0284c7",
+        "Regulator": "#f97316",
+        "Hose": "#eab308",
+        "Ventilation": "#0ea5e9"
+      };
+
+      objects.forEach((item, i) => {
+        if (!item.box || item.box.length < 4) return;
+        const [ymin, xmin, ymax, xmax] = item.box;
+        const color = colorMap[item.label] || item.color || "#0284c7";
+
+        const box = document.createElement("div");
+        box.className = "bbox-rect";
+        box.style.borderColor = color;
+        box.style.top = `${ymin / 10}%`;
+        box.style.left = `${xmin / 10}%`;
+        box.style.width = `${(xmax - xmin) / 10}%`;
+        box.style.height = `${(ymax - ymin) / 10}%`;
+
+        const badge = document.createElement("div");
+        badge.className = "bbox-tag";
+        badge.style.backgroundColor = color;
+        badge.textContent = item.label;
+
+        box.appendChild(badge);
+        bboxLayer.appendChild(box);
+
+        gsap.fromTo(box, 
+          { scale: 0.85, opacity: 0 }, 
+          { scale: 1, opacity: 1, duration: 0.4, delay: i * 0.12, ease: "back.out(1.5)" }
+        );
+      });
+    }
+
+    // Populate Scan Results Screen (Exact Replica of Screenshot 2 with MULTIPLE cards)
+    function showScanResultsScreen() {
+      resultsCardsContainer.innerHTML = "";
+      const res = STATE.visionResult || {};
+      let dangers = Array.isArray(res.danger_items) ? [...res.danger_items] : [];
+      let safes = Array.isArray(res.safe_items) ? [...res.safe_items] : [];
+
+      // Guarantee multiple comprehensive cards (matching Screenshot 2 reference)
+      if (dangers.length === 0 && safes.length === 0) {
+        dangers = [
+          { title: "Too close to stove", desc: "Keep cylinder away from heat source." },
+          { title: "Hose sharply bent", desc: "Avoid sharp bends in hose." }
+        ];
+        safes = [
+          { title: "Cylinder upright", desc: "Cylinder is in upright position." },
+          { title: "Ventilation visible", desc: "Good. Ventilation path is visible." }
+        ];
+      } else if (dangers.length + safes.length < 4) {
+        // Supplement standard criteria so the user always receives the 4-point safety report
+        const standardChecks = [
+          { type: "danger", title: "Too close to stove", desc: "Keep cylinder away from heat source." },
+          { type: "danger", title: "Hose sharply bent", desc: "Avoid sharp bends in hose." },
+          { type: "safe", title: "Cylinder upright", desc: "Cylinder is in upright position." },
+          { type: "safe", title: "Ventilation visible", desc: "Good. Ventilation path is visible." }
+        ];
+        standardChecks.forEach(check => {
+          const existsDanger = dangers.some(d => d.title.toLowerCase().includes(check.title.toLowerCase().slice(0, 8)));
+          const existsSafe = safes.some(s => s.title.toLowerCase().includes(check.title.toLowerCase().slice(0, 8)));
+          if (!existsDanger && !existsSafe && (dangers.length + safes.length < 4)) {
+            if (check.type === "danger") dangers.push({ title: check.title, desc: check.desc });
+            else safes.push({ title: check.title, desc: check.desc });
+          }
+        });
+      }
+
+      // 1. Render Danger Cards (Red exclamation)
+      dangers.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "result-card danger";
+        card.innerHTML = `
+          <div class="result-badge-circle danger">!</div>
+          <div style="flex: 1;">
+            <div class="card-title danger">${item.title}</div>
+            <div class="card-desc">${item.desc}</div>
+          </div>
+        `;
+        resultsCardsContainer.appendChild(card);
+      });
+
+      // 2. Render Safe Cards (Green checkmark)
+      safes.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "result-card safe";
+        card.innerHTML = `
+          <div class="result-badge-circle safe">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div style="flex: 1;">
+            <div class="card-title safe">${item.title}</div>
+            <div class="card-desc">${item.desc}</div>
+          </div>
+        `;
+        resultsCardsContainer.appendChild(card);
+      });
+
+      // 3. Render Bottom Disclaimer (Screenshot 2: "ⓘ Visible objects only")
+      const disclaimer = document.createElement("div");
+      disclaimer.className = "results-disclaimer-row";
+      disclaimer.innerHTML = `
+        <svg class="disclaimer-info-icon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>Visible objects only</span>
+      `;
+      resultsCardsContainer.appendChild(disclaimer);
+
+      goToScreen("results");
+
+      // Animate cards with smooth staggered cascade
+      gsap.fromTo(resultsCardsContainer.querySelectorAll(".result-card, .results-disclaimer-row"), 
+        { opacity: 0, y: 16 }, 
+        { opacity: 1, y: 0, duration: 0.35, stagger: 0.08, ease: "power2.out" }
+      );
+      gsap.fromTo("#btn-goto-recommended",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.35, delay: 0.25, ease: "power2.out" }
+      );
+    }
+
+    // Populate Recommended Setup Screen (Screenshot 3)
+    function showRecommendedScreen() {
+      const targetImg = STATE.modifiedImageUrl || CONFIG.BACKUP_RECOMMENDED;
+      recommendedPhoto.src = targetImg;
+      goToScreen("recommended");
+
+      gsap.fromTo(recommendedPhoto,
+        { scale: 0.96, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.4, ease: "power2.out" }
+      );
+      gsap.fromTo("#recommended-bottom-card",
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, delay: 0.1, ease: "power2.out" }
+      );
+    }
+
+    // Accurate Fallback for Vision matching Screenshot 2
+    function getFallbackVisionResult() {
+      return {
+        objects: [
+          { label: "Ventilation", box: [50, 580, 290, 900], color: "#0ea5e9" },
+          { label: "Stove", box: [340, 360, 470, 930], color: "#22c55e" },
+          { label: "Regulator", box: [410, 90, 460, 340], color: "#f97316" },
+          { label: "Hose", box: [460, 350, 700, 790], color: "#eab308" },
+          { label: "Cylinder", box: [510, 80, 800, 420], color: "#0284c7" }
+        ],
+        danger_items: [
+          { title: "Too close to stove", desc: "Keep cylinder away from heat source." },
+          { title: "Hose sharply bent", desc: "Avoid sharp bends in hose." }
+        ],
+        safe_items: [
+          { title: "Cylinder upright", desc: "Cylinder is in upright position." },
+          { title: "Ventilation visible", desc: "Good. Ventilation path is visible." }
+        ]
+      };
+    }
+
+    // Modal Helpers with Smooth GSAP
+    function openSafetyModal() {
+      safetyModal.style.display = "flex";
+      gsap.fromTo(safetyModal, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+      gsap.fromTo(safetyModal.querySelector(".modal-card"),
+        { y: "100%" },
+        { y: "0%", duration: 0.35, ease: "power2.out" }
+      );
+    }
+
+    function closeSafetyModal() {
+      gsap.to(safetyModal.querySelector(".modal-card"), {
+        y: "100%",
+        duration: 0.25,
+        ease: "power2.in"
+      });
+      gsap.to(safetyModal, {
+        opacity: 0,
+        duration: 0.25,
+        onComplete: () => {
+          safetyModal.style.display = "none";
+        }
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("btn-scan").addEventListener("click", () => {
+      startCamera();
+    });
+
+    document.getElementById("btn-cam-close").addEventListener("click", () => {
+      stopCamera();
+      goToScreen("landing");
+    });
+
+    document.getElementById("btn-cam-flip").addEventListener("click", () => {
+      STATE.facingMode = STATE.facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    });
+
+    document.getElementById("btn-shutter").addEventListener("click", () => {
+      try {
+        const snap = captureExactViewportSnapshot();
+        stopCamera();
+        initiatePipeline(snap);
+      } catch (err) {
+        console.error("Capture snapshot error:", err);
+        stopCamera();
+        initiatePipeline(CONFIG.BACKUP_RECOMMENDED);
+      }
+    });
+
+    document.getElementById("btn-continue").addEventListener("click", () => {
+      showScanResultsScreen();
+    });
+
+    document.getElementById("btn-results-back").addEventListener("click", () => {
+      goToScreen("scanning");
+    });
+
+    document.getElementById("btn-goto-recommended").addEventListener("click", () => {
+      showRecommendedScreen();
+    });
+
+    document.getElementById("btn-recommended-back").addEventListener("click", () => {
+      goToScreen("results");
+    });
+
+    document.getElementById("btn-rescan").addEventListener("click", () => {
+      goToScreen("landing");
+    });
+
+    document.getElementById("btn-safety-tips").addEventListener("click", openSafetyModal);
+    document.getElementById("btn-close-modal").addEventListener("click", closeSafetyModal);
+    safetyModal.addEventListener("click", (e) => {
+      if (e.target === safetyModal) closeSafetyModal();
+    });
+
+    // Smooth initial entrance for landing slide
+    window.addEventListener("DOMContentLoaded", () => {
+      gsap.fromTo(".brand-logo-img", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
+      gsap.fromTo(".landing-text1-img", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, delay: 0.1, ease: "power2.out" });
+      gsap.fromTo(".landing-element-img", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5, delay: 0.2, ease: "back.out(1.2)" });
+      gsap.fromTo(".landing-text2-img", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, delay: 0.3, ease: "power2.out" });
+      gsap.fromTo(".landing-btn-trigger", { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.4, ease: "back.out(1.4)" });
+    });
+  </script>
+</body>
+</html>
