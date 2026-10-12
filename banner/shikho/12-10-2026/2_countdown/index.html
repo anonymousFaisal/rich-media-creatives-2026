@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>পরীক্ষার কাউন্টডাউন - Shikho (300x250)</title>
+  <!-- Google Fonts: Hind Siliguri (Bangla) & Poppins (Numbers & Highlights) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Strict Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --pink: #CF278D;
+      --pink-dark: #AC1D73;
+      --pink-glow: rgba(207, 39, 141, 0.4);
+      --navy: #354894;
+      --navy-dark: #223069;
+      --yellow: #EFAD1E;
+      --green: #0E9F6E;
+      --dark: #1E2348;
+      --soft: #636987;
+      --border: #DFDCEB;
+      --font-bn: 'Hind Siliguri', sans-serif;
+      --font-en: 'Poppins', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: #ffffff;
+      font-family: var(--font-bn);
+      color: var(--dark);
+      overflow: hidden;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background: #FBF9FD;
+      border: 1px solid rgba(53, 72, 148, 0.16);
+      box-sizing: border-box;
+    }
+
+    /* Ambient Background Layer */
+    .bg-mesh {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(120% 90% at 0% 0%, #FEE8F3 0%, rgba(254, 232, 243, 0) 65%),
+        radial-gradient(100% 70% at 100% 10%, #E8EEFB 0%, rgba(232, 238, 251, 0) 60%),
+        radial-gradient(80% 60% at 50% 100%, #FFF4DE 0%, rgba(255, 244, 222, 0) 60%),
+        linear-gradient(180deg, #FDFBFE 0%, #F3F0F9 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Multi-layered Ambient Particle & Sparkle System */
+    .particles-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+
+    /* 4-Pointed Star Sparkles */
+    .sparkle-star {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+
+    .sparkle-star svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 5px rgba(239, 173, 30, 0.6));
+    }
+
+    /* Glowing light orbs */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* Top Bar: Clean Branding Only */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      padding: 5px 12px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(5px);
+      border-bottom: 1px solid rgba(223, 220, 235, 0.7);
+      transition: opacity 0.3s ease;
+    }
+
+    .top-bar[hidden] {
+      display: none !important;
+    }
+
+    .brand-logo {
+      height: 19px;
+      width: auto;
+      display: block;
+    }
+
+    /* Stage Area */
+    .stage {
+      position: absolute;
+      top: 32px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .stage[hidden] {
+      display: none !important;
+    }
+
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .scene[hidden] {
+      display: none !important;
+    }
+
+    /* ================= SCENE 1: HOOK (BOTH SSC & HSC) ================= */
+    .hook-content-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 9px;
+    }
+
+    .dual-program-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .program-chip {
+      background: #FFFFFF;
+      color: var(--navy);
+      border: 1px solid rgba(53, 72, 148, 0.2);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-family: var(--font-en);
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(30, 43, 99, 0.06);
+    }
+
+    .chip-divider {
+      font-size: 11px;
+      color: var(--soft);
+      font-weight: 700;
+    }
+
+    .hook-main-heading {
+      font-size: 18.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--dark);
+    }
+
+    .hook-main-heading span.highlight-pink {
+      color: var(--pink);
+    }
+
+    .hook-main-heading span.highlight-navy {
+      color: var(--navy);
+    }
+
+    .hook-sub-desc {
+      font-size: 11.5px;
+      color: var(--soft);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Shared Pink Action Button */
+    .action-btn-pink {
+      width: 100%;
+      height: 35px;
+      background: linear-gradient(135deg, #E62A9D 0%, var(--pink) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 18px;
+      font-family: var(--font-bn);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(207, 39, 141, 0.38);
+      outline: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .action-btn-pink:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn-pink::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: btnShine 2.6s infinite;
+    }
+
+    @keyframes btnShine {
+      0% { left: -60%; }
+      30%, 100% { left: 140%; }
+    }
+
+    .btn-arrow-icon {
+      width: 19px;
+      height: 19px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    /* ================= SCENE 2: CALENDAR COUNTDOWN & FLOATING BADGE ================= */
+    .countdown-middle {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Container for calendar slider view */
+    .calendar-stage-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .countdown-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .countdown-title-row b {
+      color: var(--pink);
+      font-family: var(--font-en);
+      font-size: 13px;
+    }
+
+    /* Floating HSC? / SSC? text floating beside the calendar (no card/box) */
+    .floating-exam-tag {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      z-index: 45;
+      padding: 10px 10px;
+      display: block;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    /* Inner animated element: inherits hover without shifting the click boundary */
+    .floating-tag-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transform-origin: center center;
+      animation: smoothOrbitalFloat 3.8s ease-in-out infinite;
+      pointer-events: none; /* Let parent capture clicks reliably */
+    }
+
+    /* Smoother organic floating flow with continuous 3D tilt & rotation sway */
+    @keyframes smoothOrbitalFloat {
+      0% {
+        transform: rotate(0deg) scale(1);
+      }
+      25% {
+        transform: translateY(-5px) rotate(8deg) scale(1.05);
+      }
+      50% {
+        transform: translateY(3px) rotate(-6deg) scale(0.97);
+      }
+      75% {
+        transform: translateY(-3px) rotate(6deg) scale(1.03);
+      }
+      100% {
+        transform: rotate(0deg) scale(1);
+      }
+    }
+
+    /* Ring-ring telephone / bell vibration animation on hover */
+    @keyframes ringVibrate {
+      0% { transform: scale(1.15) rotate(0deg); }
+      15% { transform: scale(1.18) rotate(-16deg); }
+      30% { transform: scale(1.18) rotate(14deg); }
+      45% { transform: scale(1.16) rotate(-12deg); }
+      60% { transform: scale(1.16) rotate(10deg); }
+      75% { transform: scale(1.15) rotate(-6deg); }
+      90% { transform: scale(1.15) rotate(4deg); }
+      100% { transform: scale(1.15) rotate(0deg); }
+    }
+
+    .floating-exam-tag:hover .floating-tag-inner {
+      animation: ringVibrate 0.5s ease-in-out infinite;
+    }
+
+    .floating-tag-text {
+      font-family: var(--font-en);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--pink);
+      line-height: 1;
+      text-shadow: 0 1px 4px rgba(207, 39, 141, 0.28);
+      letter-spacing: 0.5px;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .floating-exam-tag:hover .floating-tag-text {
+      color: var(--pink-dark);
+      text-shadow: 0 0 10px rgba(207, 39, 141, 0.6), 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .floating-tag-hint {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--soft);
+      line-height: 1;
+      opacity: 0.75;
+      transition: opacity 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .floating-exam-tag:hover .floating-tag-hint {
+      opacity: 1;
+      color: var(--navy);
+      transform: scale(1.05);
+    }
+
+    /* Flip Board Display */
+    .flip-board-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      position: relative;
+    }
+
+    /* 
+      Authentic Split-Flap Mechanism (74px x 56px)
+    */
+    .flip-unit {
+      position: relative;
+      width: 56px;
+      height: 74px;
+      perspective: 350px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(30, 43, 99, 0.18), 0 1px 3px rgba(0,0,0,0.1);
+      background: #1E2348;
+    }
+
+    /* Groove cut line in the exact middle */
+    .flip-unit::before {
+      content: '';
+      position: absolute;
+      top: calc(50% - 1px);
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 25;
+      box-shadow: 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Mechanical Side Pegs */
+    .flip-unit::after {
+      content: '';
+      position: absolute;
+      top: calc(50% - 4px);
+      left: -2px;
+      width: 4px;
+      height: 8px;
+      background: #D9DEEB;
+      border-radius: 2px;
+      z-index: 26;
+      box-shadow: 56px 0 0 #D9DEEB;
+    }
+
+    /* Half Cards */
+    .half-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 37px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FC 100%);
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .half-card.top {
+      top: 0;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid #D6DCEE;
+      border-bottom: 0.5px solid #CCD2E5;
+      transform-origin: bottom center;
+    }
+
+    .half-card.bottom {
+      bottom: 0;
+      border-radius: 0 0 8px 8px;
+      border: 1px solid #D6DCEE;
+      border-top: 0.5px solid #CCD2E5;
+      transform-origin: top center;
+    }
+
+    .half-card span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 74px;
+      font-family: var(--font-bn);
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 74px;
+      display: block;
+      text-align: center;
+    }
+
+    .half-card.top span {
+      top: 0;
+    }
+
+    .half-card.bottom span {
+      top: -37px;
+    }
+
+    /* Moving Flap Leaf Layers for 3D Split-Flip */
+    .flap-moving-top {
+      z-index: 15;
+      backface-visibility: hidden;
+    }
+
+    .flap-moving-bottom {
+      z-index: 10;
+      backface-visibility: hidden;
+      transform: rotateX(90deg);
+    }
+
+    /* Days Chip */
+    .countdown-days-chip {
+      background: linear-gradient(135deg, rgba(207, 39, 141, 0.12) 0%, rgba(207, 39, 141, 0.04) 100%);
+      border: 1px solid rgba(207, 39, 141, 0.28);
+      border-radius: 12px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink);
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ================= SCENE 3: TODAY'S PLAN (STEPS) ================= */
+    .plan-card-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      box-shadow: 0 3px 8px rgba(30, 43, 99, 0.05);
+      margin-bottom: 6px;
+    }
+
+    .plan-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ECE9F5;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+
+    .plan-main-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .plan-timer-note {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--pink);
+      background: rgba(207, 39, 141, 0.08);
+      padding: 1.5px 5px;
+      border-radius: 5px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FAF8FD;
+      border: 1px solid #EAE6F3;
+      border-radius: 6px;
+      padding: 4px 7px;
+      opacity: 0;
+      transform: translateX(-15px);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .task-emoji {
+      font-size: 12px;
+    }
+
+    .task-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--dark);
+      line-height: 1.15;
+    }
+
+    .task-label b {
+      color: var(--navy);
+    }
+
+    .task-check-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #E2E4EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-check-circle svg {
+      width: 9px;
+      height: 9px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: none;
+    }
+
+    .task-item.checked {
+      background: #F0FDF6;
+      border-color: #B8EBD0;
+    }
+
+    .task-item.checked .task-check-circle {
+      background: var(--green);
+      transform: scale(1.1);
+    }
+
+    .task-item.checked .task-check-circle svg {
+      display: block;
+    }
+
+    .auto-progress-bar {
+      width: 100%;
+      height: 3px;
+      background: #EBE8F3;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 2px;
+    }
+
+    .auto-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--pink));
+      border-radius: 2px;
+    }
+
+    /* ================= SCENE 4: FINAL KV (FULL-BLEED OFFICIAL 300x250) ================= */
+    #scene-kv {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 250px;
+      padding: 0;
+      margin: 0;
+      z-index: 99; /* Higher than top-bar and stage to ensure full-bleed display */
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    #scene-kv[hidden] {
+      display: none !important;
+    }
+
+    .kv-full-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 250px;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Subtle shimmer shine sweep over KV */
+    .kv-shine-sweep {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: skewX(-25deg);
+      pointer-events: none;
+      animation: kvSweep 3.5s 0.8s infinite;
+    }
+
+    @keyframes kvSweep {
+      0% { left: -100%; }
+      35%, 100% { left: 160%; }
+    }
+
+    .final-hero-header {
+      background: linear-gradient(135deg, #24336E 0%, var(--navy) 100%);
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: #ffffff;
+      text-align: center;
+      border-bottom: 2px solid var(--pink);
+    }
+
+    .final-sub-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--yellow);
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .final-main-line {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .final-main-line span {
+      color: #FF72BB;
+    }
+
+    .final-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+      margin: 4px 0;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FBF9FD;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3.5px 7px;
+      font-size: 10px;
+      line-height: 1.15;
+    }
+
+    .benefit-item:nth-child(1) { border-left: 3px solid var(--pink); }
+    .benefit-item:nth-child(2) { border-left: 3px solid var(--navy); }
+    .benefit-item:nth-child(3) { border-left: 3px solid var(--yellow); }
+
+    .benefit-item b {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .final-hotline-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 9.5px;
+      color: var(--soft);
+      font-weight: 600;
+    }
+
+    .final-hotline-strip span {
+      color: var(--pink);
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Ambient Background Layer -->
+    <div class="bg-mesh"></div>
+
+    <!-- Multi-layered Ambient Particles & Sparkles -->
+    <div class="particles-layer">
+      <!-- 4-Pointed SVG Star Sparkles -->
+      <div class="sparkle-star" style="top: 38px; left: 18px;">
+        <svg viewBox="0 0 24 24"><path fill="#EFAD1E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="top: 86px; right: 22px; transform: scale(0.85);">
+        <svg viewBox="0 0 24 24"><path fill="#CF278D" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="bottom: 50px; left: 24px; transform: scale(0.9);">
+        <svg viewBox="0 0 24 24"><path fill="#EFAD1E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="bottom: 80px; right: 28px; transform: scale(0.75);">
+        <svg viewBox="0 0 24 24"><path fill="#354894" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+
+      <!-- Glowing Micro-Dots & Dust -->
+      <div class="sparkle" style="top: 60px; left: 32px; width: 4px; height: 4px; background: #EFAD1E; color: #EFAD1E;"></div>
+      <div class="sparkle" style="top: 130px; left: 14px; width: 3px; height: 3px; background: #CF278D; color: #CF278D; opacity: 0.8;"></div>
+      <div class="sparkle" style="top: 145px; right: 16px; width: 5px; height: 5px; background: #EFAD1E; color: #EFAD1E; opacity: 0.7;"></div>
+      <div class="sparkle" style="bottom: 35px; right: 45px; width: 3.5px; height: 3.5px; background: #354894; color: #354894; opacity: 0.6;"></div>
+      <div class="sparkle" style="top: 45px; right: 40px; width: 3px; height: 3px; background: #CF278D; color: #CF278D;"></div>
+
+      <!-- Soft Glowing Orbs -->
+      <div class="glow-orb" style="top: 75px; left: 10px; width: 8px; height: 8px; background: rgba(239, 173, 30, 0.45);"></div>
+      <div class="glow-orb" style="bottom: 60px; right: 18px; width: 10px; height: 10px; background: rgba(207, 39, 141, 0.35);"></div>
+    </div>
+
+    <!-- Top Bar: Logo Only -->
+    <header class="top-bar" id="top-bar">
+      <img src="logo.png" alt="Shikho" class="brand-logo" id="brand-logo" />
+    </header>
+
+    <!-- Interactive Scenes Container -->
+    <main class="stage" id="stage">
+      
+      <!-- ================= SCENE 1: HOOK (SSC & HSC TOGETHER) ================= -->
+      <section class="scene" id="scene-hook">
+        <div class="hook-content-wrap">
+          <div class="dual-program-chips">
+            <span class="program-chip">SSC 27</span>
+            <span class="chip-divider">&</span>
+            <span class="program-chip">HSC 28</span>
+          </div>
+
+          <h1 class="hook-main-heading">
+            জানো <span class="highlight-pink">SSC</span> ও <span class="highlight-navy">HSC</span> পরীক্ষার<br />
+            আর কতদিন বাকি?
+          </h1>
+
+          <p class="hook-sub-desc">
+            আজকের সময়ই নির্ধারণ করবে তোমার ফলাফল
+          </p>
+        </div>
+
+        <button type="button" class="action-btn-pink" id="btn-hook-reveal">
+          <span>জানতে ক্লিক করো</span>
+          <div class="btn-arrow-icon">➔</div>
+        </button>
+      </section>
+
+
+      <!-- ================= SCENE 2: CALENDAR COUNTDOWN ================= -->
+      <section class="scene" id="scene-countdown" hidden>
+        <div class="countdown-middle">
+          
+          <!-- Calendar slide view wrapper -->
+          <div class="calendar-stage-wrapper" id="calendar-slider">
+            <div class="countdown-title-row">
+              <span>পরীক্ষার বাকি মাত্র</span>
+              <b id="countdown-exam-badge">SSC 27</b>
+            </div>
+
+            <!-- Flip Board -->
+            <div class="flip-board-container" id="flip-board">
+              <!-- Tens Unit -->
+              <div class="flip-unit" id="unit-tens">
+                <div class="half-card top" id="tens-bg-top"><span id="tens-bg-top-txt">০</span></div>
+                <div class="half-card bottom" id="tens-bg-bot"><span id="tens-bg-bot-txt">০</span></div>
+                <div class="half-card top flap-moving-top" id="tens-flap-top"><span id="tens-flap-top-txt">০</span></div>
+                <div class="half-card bottom flap-moving-bottom" id="tens-flap-bot"><span id="tens-flap-bot-txt">০</span></div>
+              </div>
+
+              <!-- Units Unit -->
+              <div class="flip-unit" id="unit-units">
+                <div class="half-card top" id="units-bg-top"><span id="units-bg-top-txt">০</span></div>
+                <div class="half-card bottom" id="units-bg-bot"><span id="units-bg-bot-txt">০</span></div>
+                <div class="half-card top flap-moving-top" id="units-flap-top"><span id="units-flap-top-txt">০</span></div>
+                <div class="half-card bottom flap-moving-bottom" id="units-flap-bot"><span id="units-flap-bot-txt">০</span></div>
+              </div>
+            </div>
+
+            <!-- Days Chip -->
+            <div class="countdown-days-chip">
+              <span>দিন বাকি</span>
+              <span>⚡</span>
+            </div>
+          </div>
+
+          <!-- Floating Clean Text beside the calendar in the body (No card / No box) -->
+          <div class="floating-exam-tag" id="floating-exam-tag" title="ক্লিক করে পরিবর্তন করো">
+            <div class="floating-tag-inner">
+              <span class="floating-tag-text" id="floating-tag-label">HSC?</span>
+              <span class="floating-tag-hint">ক্লিক করো</span>
+            </div>
+          </div>
+
+        </div>
+
+        <button type="button" class="action-btn-pink" id="btn-show-plan">
+          <span>আজকের প্ল্যান দেখো</span>
+          <div class="btn-arrow-icon">➔</div>
+        </button>
+      </section>
+
+
+      <!-- ================= SCENE 3: TODAY'S PLAN (STEPS) ================= -->
+      <section class="scene" id="scene-plan" hidden>
+        <div class="plan-card-box">
+          <div class="plan-header-row">
+            <span class="plan-main-title">🎯 আজকের ৩টি টার্গেট</span>
+            <span class="plan-timer-note" id="plan-exam-target">SSC 27</span>
+          </div>
+
+          <div class="task-list">
+            <div class="task-item" id="task-1">
+              <div class="task-left">
+                <span class="task-emoji">📖</span>
+                <span class="task-label"><b>১টি অধ্যায়</b> রিভিশন দাও</span>
+              </div>
+              <div class="task-check-circle">
+                <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+            </div>
+
+            <div class="task-item" id="task-2">
+              <div class="task-left">
+                <span class="task-emoji">✏️</span>
+                <span class="task-label"><b>১০টি MCQ</b> প্র্যাকটিস করো</span>
+              </div>
+              <div class="task-check-circle">
+                <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+            </div>
+
+            <div class="task-item" id="task-3">
+              <div class="task-left">
+                <span class="task-emoji">🎥</span>
+                <span class="task-label"><b>১টি লাইভ ক্লাস</b> সম্পন্ন করো</span>
+              </div>
+              <div class="task-check-circle">
+                <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Second Auto Progression Bar -->
+        <div class="auto-progress-bar">
+          <div class="auto-progress-fill" id="plan-progress"></div>
+        </div>
+
+        <button type="button" class="action-btn-pink" id="btn-goto-final">
+          <span>এ প্লাস প্রস্তুতি নিতে শিখো-তে দেখো</span>
+          <div class="btn-arrow-icon">➔</div>
+        </button>
+      </section>
+    </main>
+
+    <!-- ================= SCENE 4: FINAL KV (FULL 300x250 BLEED) ================= -->
+    <section id="scene-kv" hidden>
+      <!-- Dynamic Full-Bleed 300x250 KV Image (Matches Active SSC or HSC Program) -->
+      <img src="kv_1.png" alt="Shikho Academic Program" class="kv-full-image" id="final-kv-img" />
+      <div class="kv-shine-sweep"></div>
+    </section>
+  </div>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Bangla Digit Converter
+      const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      function toBangla(val) {
+        return String(val).split('').map(d => BN_DIGITS[d] !== undefined ? BN_DIGITS[d] : d).join('');
+      }
+
+      // Target Reference Exam Dates & Matching Key Visuals
+      const EXAMS = {
+        ssc: {
+          code: "SSC 27",
+          toggleNext: "HSC?",
+          nextCode: "hsc",
+          kvImage: "kv_1.png", // 1 এর ভেতরে 2 / ২০২৭ + ২০২৬ সালের কোর্স অফার
+          target: new Date("2027-02-15T00:00:00")
+        },
+        hsc: {
+          code: "HSC 28",
+          toggleNext: "SSC?",
+          nextCode: "ssc",
+          kvImage: "kv_2.png", // Enjoy করো কলেজ লাইফ, HSC 28 একাডেমিক প্রোগ্রাম
+          target: new Date("2027-05-18T00:00:00")
+        }
+      };
+
+      let currentExam = "ssc";
+      let progressTween = null;
+      let isSwitching = false;
+
+      // DOM Elements
+      const topBar = document.getElementById("top-bar");
+      const mainStage = document.getElementById("stage");
+      const sceneHook = document.getElementById("scene-hook");
+      const sceneCountdown = document.getElementById("scene-countdown");
+      const scenePlan = document.getElementById("scene-plan");
+      const sceneKv = document.getElementById("scene-kv");
+
+      const btnHookReveal = document.getElementById("btn-hook-reveal");
+      const btnShowPlan = document.getElementById("btn-show-plan");
+      const btnGotoFinal = document.getElementById("btn-goto-final");
+      const btnFinalCta = document.getElementById("btn-final-cta");
+
+      const calendarSlider = document.getElementById("calendar-slider");
+      const countdownExamBadge = document.getElementById("countdown-exam-badge");
+      const floatingExamTag = document.getElementById("floating-exam-tag");
+      const floatingTagLabel = document.getElementById("floating-tag-label");
+
+      const planExamTarget = document.getElementById("plan-exam-target");
+      const planProgress = document.getElementById("plan-progress");
+
+      // Flip card text elements
+      const tensBgTopTxt = document.getElementById("tens-bg-top-txt");
+      const tensBgBotTxt = document.getElementById("tens-bg-bot-txt");
+      const tensFlapTop = document.getElementById("tens-flap-top");
+      const tensFlapTopTxt = document.getElementById("tens-flap-top-txt");
+      const tensFlapBot = document.getElementById("tens-flap-bot");
+      const tensFlapBotTxt = document.getElementById("tens-flap-bot-txt");
+
+      const unitsBgTopTxt = document.getElementById("units-bg-top-txt");
+      const unitsBgBotTxt = document.getElementById("units-bg-bot-txt");
+      const unitsFlapTop = document.getElementById("units-flap-top");
+      const unitsFlapTopTxt = document.getElementById("units-flap-top-txt");
+      const unitsFlapBot = document.getElementById("units-flap-bot");
+      const unitsFlapBotTxt = document.getElementById("units-flap-bot-txt");
+
+      function calculateDays(targetDate) {
+        const now = new Date();
+        const diffMs = targetDate.getTime() - now.getTime();
+        if (diffMs <= 0) return 0;
+        return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      }
+
+      function getExamDigits(examKey) {
+        const days = calculateDays(EXAMS[examKey].target);
+        const daysStr = days < 10 ? `0${days}` : `${days}`;
+        return {
+          tens: toBangla(daysStr[daysStr.length - 2]),
+          units: toBangla(daysStr[daysStr.length - 1])
+        };
+      }
+
+      // Single Half-cut 3D Flap
+      function flipCard(prefix, newChar, dur = 0.16, callback) {
+        const bgTop = document.getElementById(`${prefix}-bg-top-txt`);
+        const bgBot = document.getElementById(`${prefix}-bg-bot-txt`);
+        const flapTop = document.getElementById(`${prefix}-flap-top`);
+        const flapTopTxt = document.getElementById(`${prefix}-flap-top-txt`);
+        const flapBot = document.getElementById(`${prefix}-flap-bot`);
+        const flapBotTxt = document.getElementById(`${prefix}-flap-bot-txt`);
+
+        const oldChar = flapTopTxt.textContent;
+        if (oldChar === newChar) {
+          if (callback) callback();
+          return;
+        }
+
+        bgTop.textContent = newChar;
+        bgBot.textContent = oldChar;
+        flapTopTxt.textContent = oldChar;
+        flapBotTxt.textContent = newChar;
+
+        gsap.set(flapTop, { rotationX: 0 });
+        gsap.set(flapBot, { rotationX: 90 });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            bgBot.textContent = newChar;
+            flapTopTxt.textContent = newChar;
+            gsap.set(flapTop, { rotationX: 0 });
+            gsap.set(flapBot, { rotationX: 90 });
+            if (callback) callback();
+          }
+        });
+
+        tl.to(flapTop, {
+          duration: dur,
+          rotationX: -90,
+          ease: "power2.in"
+        })
+        .to(flapBot, {
+          duration: dur,
+          rotationX: 0,
+          ease: "back.out(1.8)"
+        });
+      }
+
+      // Asynchronous / Un-synced realistic mechanical digit cascade
+      function runAsyncMechanicalCascade(targetTens, targetUnits, onDone) {
+        let tensDone = false;
+        let unitsDone = false;
+
+        function checkFinished() {
+          if (tensDone && unitsDone) {
+            isSwitching = false;
+            if (onDone) onDone();
+          }
+        }
+
+        // Safety fallback timer so it never gets locked
+        setTimeout(() => {
+          if (isSwitching) {
+            isSwitching = false;
+            if (onDone) onDone();
+          }
+        }, 1800);
+
+        // Tens Column: 6 flips, slightly slower cadence
+        let tensStep = 0;
+        const totalTensSteps = 6;
+        function stepTens() {
+          if (tensStep >= totalTensSteps) {
+            flipCard("tens", targetTens, 0.22, () => {
+              tensDone = true;
+              checkFinished();
+            });
+            return;
+          }
+          const randT = BN_DIGITS[Math.floor(Math.random() * 10)];
+          const tSpeed = 0.08 + (tensStep * 0.018);
+          flipCard("tens", randT, tSpeed, () => {
+            tensStep++;
+            // Unsynced organic delay between mechanical teeth rotations
+            setTimeout(stepTens, 20 + Math.random() * 30);
+          });
+        }
+
+        // Units Column: 9 flips, rapid initial tempo then settling
+        let unitsStep = 0;
+        const totalUnitsSteps = 9;
+        function stepUnits() {
+          if (unitsStep >= totalUnitsSteps) {
+            flipCard("units", targetUnits, 0.24, () => {
+              unitsDone = true;
+              checkFinished();
+            });
+            return;
+          }
+          const randU = BN_DIGITS[Math.floor(Math.random() * 10)];
+          const uSpeed = 0.06 + (unitsStep * 0.016);
+          flipCard("units", randU, uSpeed, () => {
+            unitsStep++;
+            // Different unsynced rhythm
+            setTimeout(stepUnits, 10 + Math.random() * 25);
+          });
+        }
+
+        // Launch them independently with slight offset
+        stepTens();
+        setTimeout(stepUnits, 35);
+      }
+
+      // Set numbers statically
+      function setStaticNumbers(t, u) {
+        tensBgTopTxt.textContent = t;
+        tensBgBotTxt.textContent = t;
+        tensFlapTopTxt.textContent = t;
+        tensFlapBotTxt.textContent = t;
+
+        unitsBgTopTxt.textContent = u;
+        unitsBgBotTxt.textContent = u;
+        unitsFlapTopTxt.textContent = u;
+        unitsFlapBotTxt.textContent = u;
+      }
+
+      // Switch Exam Program with sliding calendar transitions
+      function switchCalendarProgram() {
+        if (isSwitching) return;
+        isSwitching = true;
+
+        const nextKey = EXAMS[currentExam].nextCode;
+        const nextInfo = EXAMS[nextKey];
+
+        // 1. Animate floating button click feedback
+        gsap.to(floatingExamTag, {
+          scale: 0.84,
+          rotation: -10,
+          duration: 0.14,
+          yoyo: true,
+          repeat: 1
+        });
+
+        // 2. Robust timeline for calendar transition
+        gsap.killTweensOf(calendarSlider);
+        const tl = gsap.timeline({
+          onComplete: () => {
+            const digits = getExamDigits(currentExam);
+            runAsyncMechanicalCascade(digits.tens, digits.units);
+          }
+        });
+
+        tl.to(calendarSlider, {
+          x: -55,
+          opacity: 0,
+          duration: 0.22,
+          ease: "power2.in"
+        })
+        .call(() => {
+          // Update active exam safely
+          currentExam = nextKey;
+          if (countdownExamBadge) countdownExamBadge.textContent = nextInfo.code;
+          if (floatingTagLabel) floatingTagLabel.textContent = nextInfo.toggleNext;
+          if (planExamTarget) planExamTarget.textContent = nextInfo.code;
+        })
+        .set(calendarSlider, { x: 55, opacity: 0 })
+        .to(calendarSlider, {
+          x: 0,
+          opacity: 1,
+          duration: 0.34,
+          ease: "back.out(1.4)"
+        });
+      }
+
+      floatingExamTag.addEventListener("click", (e) => {
+        e.stopPropagation();
+        switchCalendarProgram();
+      });
+
+      // ================= SCENE PROGRESSIONS =================
+
+      // Scene 1 -> Scene 2: Reveal Countdown
+      btnHookReveal.addEventListener("click", (e) => {
+        e.stopPropagation();
+        gsap.to(sceneHook, {
+          duration: 0.3,
+          opacity: 0,
+          y: -15,
+          ease: "power2.in",
+          onComplete: () => {
+            sceneHook.setAttribute("hidden", "true");
+            sceneCountdown.removeAttribute("hidden");
+
+            gsap.fromTo(sceneCountdown, 
+              { opacity: 0, y: 15 }, 
+              { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }
+            );
+
+            // Pop in the floating tag beside calendar
+            gsap.fromTo(floatingExamTag,
+              { opacity: 0, scale: 0.5, x: 20 },
+              { opacity: 1, scale: 1, x: 0, duration: 0.5, delay: 0.2, ease: "back.out(2)" }
+            );
+
+            // Run asynchronous cascade
+            const digits = getExamDigits(currentExam);
+            runAsyncMechanicalCascade(digits.tens, digits.units);
+          }
+        });
+      });
+
+      // Scene 2 -> Scene 3: Show Today's Plan
+      btnShowPlan.addEventListener("click", (e) => {
+        e.stopPropagation();
+        gsap.to(sceneCountdown, {
+          duration: 0.3,
+          opacity: 0,
+          y: -15,
+          ease: "power2.in",
+          onComplete: () => {
+            sceneCountdown.setAttribute("hidden", "true");
+            scenePlan.removeAttribute("hidden");
+
+            const tasks = [
+              document.getElementById("task-1"),
+              document.getElementById("task-2"),
+              document.getElementById("task-3")
+            ];
+            tasks.forEach(t => {
+              t.classList.remove("checked");
+              gsap.set(t, { opacity: 0, x: -16 });
+            });
+
+            gsap.fromTo(scenePlan, 
+              { opacity: 0, y: 15 }, 
+              { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }
+            );
+
+            tasks.forEach((task, idx) => {
+              gsap.to(task, {
+                opacity: 1,
+                x: 0,
+                duration: 0.28,
+                delay: 0.12 + (idx * 0.16),
+                ease: "back.out(1.5)",
+                onComplete: () => {
+                  setTimeout(() => {
+                    task.classList.add("checked");
+                  }, 100);
+                }
+              });
+            });
+
+            // 4s progress to Final KV
+            if (progressTween) progressTween.kill();
+            gsap.set(planProgress, { width: "0%" });
+            progressTween = gsap.to(planProgress, {
+              width: "100%",
+              duration: 4.0,
+              ease: "none",
+              onComplete: () => {
+                goToFinalKv();
+              }
+            });
+          }
+        });
+      });
+
+      // Scene 3 -> Scene 4: Go to Final KV
+      function goToFinalKv() {
+        if (progressTween) progressTween.kill();
+
+        // Smoothly fade out and hide top bar so KV has completely clear 300x250 full canvas
+        if (topBar) {
+          gsap.to(topBar, {
+            opacity: 0,
+            duration: 0.25,
+            ease: "power2.in",
+            onComplete: () => {
+              topBar.setAttribute("hidden", "true");
+            }
+          });
+        }
+
+        gsap.to(scenePlan, {
+          duration: 0.35,
+          opacity: 0,
+          scale: 0.95,
+          ease: "power2.in",
+          onComplete: () => {
+            scenePlan.setAttribute("hidden", "true");
+            if (mainStage) mainStage.setAttribute("hidden", "true");
+            sceneKv.removeAttribute("hidden");
+            // Dynamically load the matching official KV
+            const finalKvImg = document.getElementById("final-kv-img");
+            if (finalKvImg) {
+              finalKvImg.src = EXAMS[currentExam].kvImage;
+            }
+
+            gsap.fromTo(sceneKv, 
+              { opacity: 0, scale: 0.96 }, 
+              { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }
+            );
+          }
+        });
+      }
+
+      btnGotoFinal.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToFinalKv();
+      });
+
+      // Click on Final KV redirects to Shikho
+      sceneKv.addEventListener("click", (e) => {
+        e.stopPropagation();
+        console.log("KV Clicked -> Redirecting to Shikho");
+        window.open("https://shikho.com", "_blank");
+      });
+
+      // Multi-layered GSAP Particle Choreography
+      // 1. Star Sparkles (Twinkle scale + rotation + opacity)
+      gsap.to(".sparkle-star", {
+        scale: "+=0.35",
+        rotation: "+=45",
+        opacity: 1,
+        duration: 1.8,
+        stagger: {
+          each: 0.3,
+          repeat: -1,
+          yoyo: true
+        },
+        ease: "sine.inOut"
+      });
+
+      // 2. Micro Dot Particles (Floating y + subtle fade)
+      gsap.to(".sparkle", {
+        y: "-=8",
+        x: "+=3",
+        opacity: 0.95,
+        duration: 2.2,
+        stagger: {
+          each: 0.25,
+          repeat: -1,
+          yoyo: true
+        },
+        ease: "sine.inOut"
+      });
+
+      // 3. Glowing Orbs (Breathing pulse)
+      gsap.to(".glow-orb", {
+        scale: 1.5,
+        opacity: 0.85,
+        duration: 2.8,
+        stagger: {
+          each: 0.6,
+          repeat: -1,
+          yoyo: true
+        },
+        ease: "sine.inOut"
+      });
+
+      // Initial state
+      const initNums = getExamDigits("ssc");
+      setStaticNumbers(initNums.tens, initNums.units);
+    });
+  </script>
+</body>
+</html>
