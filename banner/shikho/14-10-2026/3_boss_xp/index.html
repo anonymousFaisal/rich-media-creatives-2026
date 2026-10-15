@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বস লেভেল - Shikho (300x250)</title>
+  <!-- Google Fonts: Cinzel (Dark Souls serif), Hind Siliguri (Bangla) & Poppins (Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Hind+Siliguri:wght@500;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Strict CSS Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Official Shikho Brand Palette */
+    :root {
+      --pink: #CF278D;
+      --pink-dark: #AC1D73;
+      --navy: #354894;
+      --navy-dark: #24336E;
+      --yellow: #EFAD1E;
+      --red: #EE3D5E;
+      --green: #0E9F6E;
+      --dark: #1E2348;
+      --border: #DFDCEB;
+      --font-bn: 'Hind Siliguri', sans-serif;
+      --font-en: 'Poppins', sans-serif;
+      --font-ds: 'Cinzel', serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: #FFFFFF;
+      font-family: var(--font-bn);
+      color: var(--dark);
+      overflow: hidden;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      border: 1px solid rgba(53, 72, 148, 0.16);
+      background: #FFFFFF;
+    }
+
+    /* Official Background Asset */
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.55) 0%, rgba(53, 72, 148, 0.16) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* ================= AMBIENT PARTICLES (MATCHES 2_COUNTDOWN) ================= */
+    .particles-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .sparkle-star {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+    }
+
+    .sparkle-star svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 3px rgba(239, 173, 30, 0.5));
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 3px currentColor);
+    }
+
+    /* ================= OPENING BEAT (GAME-TO-STUDY BRIDGE) ================= */
+    #opening-beat {
+      position: absolute;
+      inset: 0;
+      width: 300px;
+      height: 250px;
+      background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F5F7FD 65%, #E9EEFC 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 16px;
+      z-index: 100;
+      cursor: pointer;
+    }
+
+    .beat-line-1 {
+      font-family: var(--font-bn);
+      font-size: 18.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .beat-line-2 {
+      font-family: var(--font-bn);
+      font-size: 22.5px;
+      font-weight: 800;
+      color: var(--pink);
+      line-height: 1.25;
+      margin-top: 5px;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .beat-line-2 .beat-hl {
+      color: var(--navy);
+    }
+
+    /* ================= FLOATING BRAND LOGO ================= */
+    .floating-brand-logo {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      height: 22px;
+      width: auto;
+      z-index: 105;
+      pointer-events: none;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px rgba(53, 72, 148, 0.12));
+    }
+
+    /* ================= MAIN INTERACTIVE BATTLE STAGE ================= */
+    #main-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 42px;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden;
+      transition: filter 0.3s ease;
+    }
+
+    #main-stage.blurred {
+      filter: blur(2.5px) brightness(0.92);
+      pointer-events: none;
+    }
+
+    /* ================= DARK SOULS STYLE BOSS HEALTH BAR (MATCHED TO SHIKHO PALETTE) ================= */
+    .ds-boss-hud {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      right: 68px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--navy);
+      border-radius: 5px;
+      padding: 3px 8px 4px;
+      box-shadow: 0 3px 10px rgba(53, 72, 148, 0.12);
+      z-index: 15; /* Lower than boss-arena so boss paper renders in front */
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-22px);
+      transition: opacity 0.3s ease;
+    }
+
+    .ds-boss-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      line-height: 1;
+      padding: 0 1px;
+    }
+
+    .ds-boss-name {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ds-boss-name .ds-icon {
+      color: var(--red);
+      font-size: 8.5px;
+    }
+
+    .ds-boss-name .ds-sub {
+      font-size: 7px;
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    .ds-boss-hp-val {
+      font-family: var(--font-en);
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 0.3px;
+    }
+
+    /* Dark Souls Dual-Layer HP Bar */
+    .ds-hp-frame {
+      position: relative;
+      width: 100%;
+      height: 6.5px;
+      background: #EEF2F8;
+      border: 1px solid rgba(53, 72, 148, 0.22);
+      border-radius: 2px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    /* Delayed Yellow Ghost / Damage Trail Bar */
+    .ds-hp-ghost-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, #F59E0B 0%, #EFAD1E 100%);
+      box-shadow: 0 0 6px rgba(239, 173, 30, 0.6);
+      z-index: 1;
+    }
+
+    /* Front Crimson / Blood-Red HP bar */
+    .ds-hp-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, #EE3D5E 0%, #FF4D70 100%);
+      box-shadow: 0 0 6px rgba(238, 61, 94, 0.7);
+      z-index: 2;
+    }
+
+    /* Central Boss Exam Paper Arena */
+    .boss-arena {
+      position: absolute;
+      top: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25; /* Higher than health bar (15) */
+    }
+
+    .boss-aura {
+      position: absolute;
+      width: 140px;
+      height: 135px;
+      background: radial-gradient(circle, rgba(238, 61, 94, 0.28) 0%, rgba(207, 39, 141, 0.14) 50%, transparent 75%);
+      border-radius: 50%;
+      filter: blur(8px);
+      opacity: 0;
+      transform: scale(0.3);
+      animation: auraPulse 2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Exam Paper Boss (106px x 116px - Big, Prominent Boss Size) */
+    .exam-paper-boss {
+      position: relative;
+      width: 106px;
+      height: 116px;
+      background: #FFFFFF;
+      border: 1.8px solid #CBD5E1;
+      border-radius: 5px;
+      box-shadow: 
+        0 6px 18px rgba(53, 72, 148, 0.24), 
+        0 0 12px rgba(207, 39, 141, 0.22),
+        2px 2px 0px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3px 5px;
+      transform-origin: center center;
+      z-index: 2;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-110px) scale(0.9);
+    }
+
+    .paper-top-header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 1px dashed rgba(53, 72, 148, 0.25);
+      padding-bottom: 2.5px;
+      margin-bottom: 2px;
+    }
+
+    .paper-header-badge {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--navy);
+      padding: 1.5px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+    }
+
+    .paper-sub-info {
+      font-size: 6.5px;
+      color: #64748B;
+      font-weight: 600;
+      margin-top: 1.5px;
+    }
+
+    .paper-lines-grid {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 3px 2px;
+      opacity: 0.45;
+    }
+
+    .p-ruled-line {
+      height: 1px;
+      background: #94A3B8;
+      border-radius: 1px;
+    }
+
+    /* Menacing Animated Face (Big & Prominent Boss Expression) */
+    .boss-face {
+      position: absolute;
+      top: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .boss-eyes {
+      position: relative;
+      display: flex;
+      gap: 20px;
+    }
+
+    .boss-eye {
+      width: 21px;
+      height: 21px;
+      background: var(--dark);
+      border-radius: 50%;
+      position: relative;
+      border: 2.2px solid var(--red);
+      transform-origin: center center;
+      box-shadow: 0 0 6px rgba(238, 61, 94, 0.4);
+    }
+
+    .boss-eye::after {
+      content: '';
+      position: absolute;
+      width: 6.5px;
+      height: 6.5px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      top: 3.5px;
+      left: 3.5px;
+    }
+
+    .boss-brows {
+      position: absolute;
+      top: -7px;
+      left: -4px;
+      right: -4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .brow-l {
+      width: 19px;
+      height: 4.5px;
+      background: var(--red);
+      transform: rotate(26deg);
+      border-radius: 2px;
+    }
+
+    .brow-r {
+      width: 19px;
+      height: 4.5px;
+      background: var(--red);
+      transform: rotate(-26deg);
+      border-radius: 2px;
+    }
+
+    .boss-mouth {
+      width: 26px;
+      height: 7px;
+      border-top: 4px solid var(--dark);
+      border-radius: 10px 10px 0 0;
+      transition: all 0.2s ease;
+    }
+
+    .red-fail-stamp {
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--red);
+      transform: rotate(14deg);
+      border: 1.8px solid var(--red);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.9;
+      z-index: 2;
+    }
+
+    .formula-stamp {
+      position: absolute;
+      bottom: 4px;
+      left: 5px;
+      font-size: 7.5px;
+      font-weight: 700;
+      color: var(--navy);
+      opacity: 0.8;
+      z-index: 2;
+    }
+
+    /* Attack Projectiles fired by boss */
+    .boss-projectile {
+      position: absolute;
+      font-family: var(--font-en);
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+    }
+
+    .proj-q { color: var(--red); font-size: 24px; text-shadow: 0 0 10px rgba(238, 61, 94, 0.8); }
+    .proj-e { color: var(--yellow); font-size: 26px; text-shadow: 0 0 10px rgba(239, 173, 30, 0.8); }
+
+    /* Clean Dialogue Bar */
+    .game-dialogue-bar {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      right: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--navy);
+      border-radius: 6px;
+      padding: 4px 8px;
+      box-shadow: 0 4px 12px rgba(53, 72, 148, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 26;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: auto;
+    }
+
+    .dialogue-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0px;
+    }
+
+    .dialogue-title {
+      font-size: 7px;
+      font-weight: 800;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .dialogue-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.15;
+    }
+
+    .dialogue-bag-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #FFFFFF;
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(53, 72, 148, 0.3);
+      animation: bagPulse 1.2s infinite ease-in-out;
+      border: 1px solid #7388D9;
+      white-space: nowrap;
+    }
+
+    @keyframes bagPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* ================= AUTHENTIC RPG HUD CONSOLE (MATCHED TO SHIKHO PALETTE) ================= */
+    .xp-console {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 42px;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1.5px solid rgba(53, 72, 148, 0.22);
+      box-shadow: 0 -3px 12px rgba(53, 72, 148, 0.08);
+      padding: 4px 10px 5px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      z-index: 25;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(35px);
+    }
+
+    /* Game Level Gem / Crest */
+    .hud-level-crest {
+      width: 30px;
+      height: 30px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      border: 1.5px solid var(--pink);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(53, 72, 148, 0.25);
+      transform: rotate(45deg);
+      transition: all 0.3s ease;
+    }
+
+    .hud-crest-inner {
+      transform: rotate(-45deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .hud-crest-tag {
+      font-size: 5.5px;
+      font-weight: 800;
+      color: var(--yellow);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .hud-crest-num {
+      font-family: var(--font-en);
+      font-size: 13px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      line-height: 1;
+    }
+
+    /* Center Segmented EXP Gauge */
+    .hud-gauge-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .hud-gauge-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .hud-gauge-title {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      letter-spacing: 0.2px;
+    }
+
+    .hud-gauge-title span {
+      color: var(--pink);
+    }
+
+    .hud-exp-counter {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+
+    .hud-exp-pct {
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--pink);
+      line-height: 1;
+    }
+
+    .hud-exp-lbl {
+      font-family: var(--font-en);
+      font-size: 6.5px;
+      font-weight: 800;
+      color: #64748B;
+      letter-spacing: 0.4px;
+    }
+
+    /* Recessed Beveled Track with Segmented HUD hashes */
+    .hud-bar-frame {
+      width: 100%;
+      height: 9.5px;
+      background: #EEF2F8;
+      border: 1px solid rgba(53, 72, 148, 0.25);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .hud-fill-glow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink) 0%, #E0267E 50%, var(--yellow) 100%);
+      border-radius: 3px;
+      box-shadow: 0 0 8px rgba(207, 39, 141, 0.4);
+      transform-origin: left center;
+      z-index: 1;
+    }
+
+    .hud-fill-glow::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: xpScan 1.3s infinite;
+    }
+
+    .hud-grid-ticks {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(53, 72, 148, 0.12) 18px, rgba(53, 72, 148, 0.12) 19px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes xpScan {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* ================= INTERACTION LAYER: 2x2 CARD + INVENTORY ================= */
+    #interaction-layer {
+      position: absolute;
+      inset: 0;
+      top: 0;
+      bottom: 42px;
+      z-index: 35;
+      pointer-events: none;
+    }
+
+    /* Clean 2x2 Paper Bundle Card */
+    .paper-bundle-card {
+      position: absolute;
+      left: -65px;
+      top: 40px;
+      width: 52px;
+      height: 52px;
+      cursor: pointer;
+      touch-action: none;
+      z-index: 45;
+      pointer-events: auto;
+      border-radius: 4px;
+      box-shadow: 0 4px 14px rgba(53, 72, 148, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .paper-bundle-card:hover {
+      transform: scale(1.05);
+    }
+
+    .paper-bundle-card:active {
+      transform: scale(1.08);
+      cursor: grabbing;
+    }
+
+    .sheet-stack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sheet-layer-b {
+      position: absolute;
+      inset: 3px 0 0 3px;
+      background: #E2E8F0;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      transform: rotate(5deg);
+    }
+
+    .sheet-layer-m {
+      position: absolute;
+      inset: 1.5px 0 0 1.5px;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      transform: rotate(-3deg);
+    }
+
+    .sheet-layer-f {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      border: 1.5px solid var(--pink);
+      border-radius: 3px;
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 8px rgba(207, 39, 141, 0.35);
+      overflow: hidden;
+    }
+
+    .paperclip-svg {
+      position: absolute;
+      top: -2px;
+      right: 6px;
+      width: 7px;
+      height: 13px;
+      border: 1.5px solid #EFAD1E;
+      border-radius: 3px;
+      background: transparent;
+      z-index: 5;
+    }
+
+    .formula-card-lines {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 2px;
+    }
+
+    .f-eq-line {
+      font-size: 6.5px;
+      font-family: var(--font-en);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--navy);
+    }
+
+    .f-eq-line.pink {
+      color: var(--pink);
+    }
+
+    .bundle-tag {
+      position: absolute;
+      bottom: -4px;
+      right: -3px;
+      font-family: var(--font-bn);
+      font-size: 7px;
+      font-weight: 800;
+      color: #FFF;
+      background: var(--pink);
+      padding: 1px 4px;
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Clean RPG Inventory Window */
+    .inventory-window {
+      position: absolute;
+      right: 8px;
+      top: 24px;
+      width: 148px;
+      background: #FFFFFF;
+      border: 2px solid var(--navy);
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(53, 72, 148, 0.3);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      pointer-events: auto;
+      transform: scale(0);
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .window-header {
+      height: 18px;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+
+    .window-title {
+      font-size: 8px;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .window-close-btn {
+      width: 11px;
+      height: 11px;
+      background: var(--pink);
+      border: 1px solid #FFF;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 7px;
+      line-height: 1;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tab-strip {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 6px;
+      background: #F8FAFC;
+      border-bottom: 1px solid rgba(53, 72, 148, 0.15);
+      font-size: 6px;
+      color: #64748B;
+      font-weight: 700;
+    }
+
+    .tab-item.active {
+      color: var(--pink);
+    }
+
+    /* 5x5 Grid Cells */
+    .rpg-grid-body {
+      display: grid;
+      grid-template-columns: repeat(5, 24px);
+      grid-template-rows: repeat(5, 22px);
+      gap: 2px;
+      padding: 4px;
+      background: #F1F5F9;
+      justify-content: center;
+      position: relative;
+    }
+
+    .grid-cell {
+      width: 24px;
+      height: 22px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 2px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .grid-cell.has-item {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+    }
+
+    .item-sprite {
+      font-size: 11px;
+      line-height: 1;
+      display: block;
+    }
+
+    .item-count {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      font-family: var(--font-en);
+      font-size: 5.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    /* Highlight state when dragging over any valid 2x2 target slot */
+    .grid-cell.highlight-target {
+      background: rgba(207, 39, 141, 0.22) !important;
+      border-color: var(--pink) !important;
+    }
+
+    /* Placed 2x2 Paper inside the Grid - Dynamically aligned to cell boundaries */
+    .grid-2x2-placed-paper {
+      position: absolute;
+      background: #FFFFFF;
+      border: 1.5px solid var(--pink);
+      border-radius: 3px;
+      box-shadow: 0 0 10px rgba(207, 39, 141, 0.6);
+      padding: 2.5px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+      box-sizing: border-box;
+    }
+
+    .window-footer {
+      height: 13px;
+      background: #F8FAFC;
+      border-top: 1px solid rgba(53, 72, 148, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 0 6px;
+      font-family: var(--font-en);
+      font-size: 6px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Animated Hand Guide */
+    .hand-guide {
+      position: absolute;
+      left: 45px;
+      top: 60px;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 50;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+      opacity: 0;
+    }
+
+    /* Glowing Power Particles */
+    .power-particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 52;
+    }
+
+    /* ================= POWER UP EFFECT (UP ARROWS & SLEEK TOAST) ================= */
+    .powerup-fx-wrap {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 45px;
+      pointer-events: none;
+      z-index: 48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .up-arrow {
+      position: absolute;
+      color: #0E9F6E;
+      font-size: 14px;
+      opacity: 0;
+      filter: drop-shadow(0 0 6px #10B981);
+    }
+
+    .arrow-1 { left: 20px; }
+    .arrow-2 { left: 62px; font-size: 18px; color: #EFAD1E; filter: drop-shadow(0 0 8px #FFD700); }
+    .arrow-3 { right: 20px; }
+
+    .levelup-toast {
+      position: absolute;
+      background: linear-gradient(135deg, #EFAD1E 0%, #CF278D 100%);
+      border: 1.5px solid #FFFFFF;
+      border-radius: 12px;
+      padding: 3px 12px;
+      color: #FFFFFF;
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 0 16px rgba(239, 173, 30, 0.8), 0 3px 8px rgba(0, 0, 0, 0.25);
+      letter-spacing: 0.5px;
+      opacity: 0;
+      transform: scale(0.5);
+      white-space: nowrap;
+    }
+
+    /* ================= PROMINENT ATTACK BUTTON (ABOVE XP CONSOLE) ================= */
+    .attack-prompt-wrap {
+      position: absolute;
+      bottom: 48px; /* Sits cleanly above 42px console */
+      left: 50%;
+      transform: translateX(-50%) scale(0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .player-attack-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--red) 0%, var(--pink) 50%, var(--yellow) 100%);
+      border: 1.5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: var(--font-bn);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(238, 61, 94, 0.85), 0 3px 8px rgba(0, 0, 0, 0.25);
+      animation: attackBtnPulse 1.2s infinite ease-in-out;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @keyframes attackBtnPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(238, 61, 94, 0.75); }
+      50% { transform: scale(1.06); box-shadow: 0 0 24px rgba(239, 173, 30, 0.95); }
+    }
+
+    .atk-hand-guide {
+      position: absolute;
+      bottom: -10px;
+      right: -8px;
+      width: 20px;
+      height: 20px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+      pointer-events: none;
+      animation: tapBounce 0.75s infinite alternate ease-in-out;
+    }
+
+    @keyframes tapBounce {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-3px, -4px) scale(0.9); }
+    }
+
+    /* Screen Flash */
+    #screenFlash {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    /* ================= THROWING EQUATIONS ATTACK SYSTEM ================= */
+    .attack-equations-arena {
+      position: absolute;
+      inset: 0;
+      top: 0;
+      bottom: 42px;
+      pointer-events: none;
+      z-index: 34;
+    }
+
+    .eq-rune {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #FFFFFF;
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 11px;
+      box-shadow: 0 0 14px currentColor, 0 3px 8px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.4);
+      white-space: nowrap;
+      z-index: 35;
+    }
+
+    .eq-rune.eq-1 {
+      background: linear-gradient(135deg, #CF278D 0%, #FF2E93 100%);
+      border: 1.5px solid #FFA8DC;
+    }
+
+    .eq-rune.eq-2 {
+      background: linear-gradient(135deg, #EFAD1E 0%, #FFC837 100%);
+      border: 1.5px solid #FFF275;
+      color: #1E2348;
+    }
+
+    .eq-rune.eq-3 {
+      background: linear-gradient(135deg, #00C6FF 0%, #0072FF 100%);
+      border: 1.5px solid #80D0C7;
+    }
+
+    /* Combat Floating Damage Numbers */
+    .combat-dmg-num {
+      position: absolute;
+      font-family: var(--font-en);
+      font-weight: 900;
+      font-size: 13px;
+      color: #FFD700;
+      text-shadow: 0 0 6px #EE3D5E, 0 0 12px #CF278D, 1px 1px 0 #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 38;
+      transform: scale(0.5);
+    }
+
+    .combat-dmg-num.crit {
+      font-size: 15px;
+      color: #FFFFFF;
+      text-shadow: 0 0 10px #FF0055, 0 0 20px #FFD700;
+    }
+
+    /* Laser Cut Seam on Boss Paper */
+    .laser-cut-seam {
+      position: absolute;
+      top: 48%;
+      left: -22px;
+      width: 150px;
+      height: 4px;
+      background: #FFFFFF;
+      box-shadow: 0 0 12px #FFFFFF, 0 0 24px #EFAD1E, 0 0 35px #CF278D;
+      transform: rotate(-18deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      border-radius: 2px;
+    }
+
+    /* Boss Clean Split Slices (106px x 116px) */
+    .boss-split-slice {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 106px;
+      height: 116px;
+      background: #FFFFFF;
+      border: 1.8px solid #CBD5E1;
+      border-radius: 5px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: 0 6px 18px rgba(53, 72, 148, 0.25);
+      overflow: hidden;
+    }
+
+    .boss-slice-top {
+      clip-path: polygon(0 0, 100% 0, 100% 42%, 0 68%);
+      background: linear-gradient(180deg, #FFFFFF 70%, #F1F5F9 100%);
+    }
+
+    .boss-slice-bot {
+      clip-path: polygon(0 68%, 100% 42%, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 30%);
+    }
+
+    .burst-flare {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, #FFFFFF 0%, rgba(239, 173, 30, 0.85) 35%, rgba(207, 39, 141, 0.75) 60%, transparent 80%);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 28;
+    }
+
+    .paper-shard {
+      position: absolute;
+      background: #FFFFFF;
+      border: 1.5px solid var(--red);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 22;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ================= CUSTOM LAST SCENE (MATCHES 1_QUIZ AND 2_COUNTDOWN) ================= */
+    #scene-end {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 250px;
+      padding: 30px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(130% 90% at 0% 0%, #FEEAF3 0%, rgba(254, 234, 243, 0) 65%),
+                  radial-gradient(90% 70% at 100% 10%, #E8EEFB 0%, rgba(232, 238, 251, 0) 60%),
+                  linear-gradient(180deg, #FBF8FD 0%, #F1EEF8 100%);
+    }
+
+    /* Result Card: Exactly 68px tall matching 1_quiz */
+    .result-card {
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      box-shadow: 0 2px 6px rgba(30, 43, 99, 0.05);
+      position: relative;
+      flex-shrink: 0;
+      height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--pink), var(--yellow), var(--navy));
+      border-radius: 8px 8px 0 0;
+    }
+
+    .result-badge-pill {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--pink);
+      background: rgba(207, 39, 141, 0.08);
+      padding: 1px 7px;
+      border-radius: 8px;
+      line-height: 1.15;
+    }
+
+    .result-match-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      margin: 1px 0;
+      line-height: 1;
+    }
+
+    .result-match-num {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 23px;
+      line-height: 1;
+      color: var(--pink);
+    }
+
+    .result-match-pct {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--navy);
+      opacity: 0.85;
+    }
+
+    .result-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* ================= 3 TARGET PILLS (MATCHES 2_COUNTDOWN) ================= */
+    .benefits-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .target-pill-card {
+      width: 100%;
+      height: 25px;
+      border-radius: 12px;
+      background: #F1FFFA;
+      border: 1px solid #A8ECD6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 12px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(14, 159, 110, 0.06);
+    }
+
+    .target-pill-content {
+      font-family: var(--font-bn);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .target-pill-content b {
+      color: var(--pink);
+    }
+
+    .target-check-badge {
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ================= SINGLE HIGH-CONVERTING PORTAL CTA BUTTON ================= */
+    .phase-cta-btn {
+      width: 100%;
+      height: 30px;
+      border: 1.2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #CF278E 0%, #9F166B 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+      box-shadow: 0 4px 14px rgba(207, 39, 142, 0.4), 0 0 8px rgba(239, 173, 30, 0.25);
+      font-family: var(--font-bn);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.25s ease, border-color 0.25s ease;
+      will-change: transform, box-shadow;
+      -webkit-font-smoothing: antialiased;
+      z-index: 10;
+    }
+
+    .btn-arrow-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
+
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -100%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: btnShimmerSweep 5.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    @keyframes btnShimmerSweep {
+      0% { left: -100%; opacity: 0; }
+      4% { opacity: 1; }
+      20% { left: 160%; opacity: 1; }
+      21%, 100% { left: 160%; opacity: 0; }
+    }
+
+    .en-bold {
+      font-family: var(--font-en);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="banner">
+    <!-- Official Background Image -->
+    <img src="./bg.png" alt="Background" class="bg-layer" />
+    <div class="bg-overlay"></div>
+
+    <!-- Ambient Particles Layer (Sparkles & Stars) -->
+    <div id="particles-layer" class="particles-layer">
+      <!-- 4-Pointed SVG Star Sparkles -->
+      <div class="sparkle-star" style="top: 36px; left: 14px;">
+        <svg viewBox="0 0 24 24"><path fill="#EFAD1E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="top: 72px; right: 14px; transform: scale(0.85);">
+        <svg viewBox="0 0 24 24"><path fill="#CF278D" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="bottom: 46px; left: 16px; transform: scale(0.9);">
+        <svg viewBox="0 0 24 24"><path fill="#EFAD1E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="bottom: 52px; right: 20px; transform: scale(0.75);">
+        <svg viewBox="0 0 24 24"><path fill="#354894" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+
+      <!-- Glowing Micro-Dots -->
+      <div class="sparkle-dot" style="top: 52px; left: 28px; width: 4px; height: 4px; background: #EFAD1E; color: #EFAD1E;"></div>
+      <div class="sparkle-dot" style="top: 120px; left: 10px; width: 3px; height: 3px; background: #CF278D; color: #CF278D; opacity: 0.85;"></div>
+      <div class="sparkle-dot" style="top: 130px; right: 12px; width: 4px; height: 4px; background: #EFAD1E; color: #EFAD1E; opacity: 0.75;"></div>
+    </div>
+
+    <!-- Official Floating Brand Logo -->
+    <img src="./logo.png" alt="Shikho" class="floating-brand-logo" />
+
+    <!-- ================= OPENING BEAT (GAME-TO-STUDY BRIDGE) ================= -->
+    <div id="opening-beat">
+      <div class="beat-line-1" id="beatLine1">গেমের বস তো অনেক হারালে...</div>
+      <div class="beat-line-2" id="beatLine2">এবার <span class="beat-hl">টেস্ট পেপার বসকে</span> হারাতে পারবে?</div>
+    </div>
+
+    <!-- Screen Flash -->
+    <div id="screenFlash"></div>
+
+    <!-- Main Interactive Stage -->
+    <div id="main-stage">
+      <!-- Dark Souls Style Boss Health Bar -->
+      <div class="ds-boss-hud" id="bossHud">
+        <div class="ds-boss-meta">
+          <div class="ds-boss-name">
+            <span class="ds-icon">⚔️</span>
+            <span>টেস্ট পেপার বস</span>
+            <span class="ds-sub">· SSC ও HSC</span>
+          </div>
+          <div class="ds-boss-hp-val" id="bossHpVal">HP 100%</div>
+        </div>
+        <div class="ds-hp-frame">
+          <div class="ds-hp-ghost-bar" id="bossHpGhostBar"></div>
+          <div class="ds-hp-bar" id="bossHpBar"></div>
+        </div>
+      </div>
+
+      <!-- Boss Paper Arena -->
+      <div class="boss-arena">
+        <div class="boss-aura"></div>
+
+        <!-- Fully Visible Exam Paper Boss -->
+        <div class="exam-paper-boss" id="bossAsset">
+          <div class="paper-top-header">
+            <span class="paper-header-badge">SSC ও HSC বোর্ড পরীক্ষা</span>
+            <span class="paper-sub-info">পদার্থবিজ্ঞান</span>
+          </div>
+
+          <div class="paper-lines-grid">
+            <div class="p-ruled-line"></div>
+            <div class="p-ruled-line"></div>
+            <div class="p-ruled-line"></div>
+            <div class="p-ruled-line"></div>
+          </div>
+
+          <div class="boss-face">
+            <div class="boss-eyes">
+              <div class="boss-brows">
+                <div class="brow-l"></div>
+                <div class="brow-r"></div>
+              </div>
+              <div class="boss-eye"></div>
+              <div class="boss-eye"></div>
+            </div>
+            <div class="boss-mouth" id="bossMouth"></div>
+          </div>
+
+          <div class="red-fail-stamp">!</div>
+          <div class="formula-stamp">F = ma | E = mc²</div>
+          <div class="laser-cut-seam" id="laserCutSeam"></div>
+        </div>
+
+        <!-- Physical Sliced Halves of Boss Paper -->
+        <div class="boss-split-slice boss-slice-top" id="bossSliceTop">
+          <div class="paper-top-header">
+            <span class="paper-header-badge">SSC ও HSC বোর্ড পরীক্ষা</span>
+          </div>
+          <div class="paper-lines-grid">
+            <div class="p-ruled-line"></div>
+            <div class="p-ruled-line"></div>
+            <div class="p-ruled-line"></div>
+          </div>
+        </div>
+        <div class="boss-split-slice boss-slice-bot" id="bossSliceBot">
+          <div class="paper-lines-grid">
+            <div class="p-ruled-line"></div>
+            <div class="p-ruled-line"></div>
+          </div>
+          <div class="red-fail-stamp">!</div>
+        </div>
+
+        <!-- Projectiles fired by boss -->
+        <div class="boss-projectile proj-q" id="projQ">?</div>
+        <div class="boss-projectile proj-e" id="projE">!</div>
+
+        <!-- Slash Flare & Sparks -->
+        <div class="burst-flare" id="burstFlare"></div>
+
+        <!-- Paper Shards -->
+        <div class="paper-shard" id="shard1" style="width:20px;height:24px;top:15px;left:15px;"></div>
+        <div class="paper-shard" id="shard2" style="width:24px;height:20px;top:15px;right:15px;"></div>
+        <div class="paper-shard" id="shard3" style="width:26px;height:22px;top:40px;left:20px;"></div>
+        <div class="paper-shard" id="shard4" style="width:22px;height:25px;top:40px;right:20px;"></div>
+        <div class="paper-shard" id="shard5" style="width:25px;height:20px;bottom:15px;left:18px;"></div>
+        <div class="paper-shard" id="shard6" style="width:24px;height:22px;bottom:15px;right:18px;"></div>
+        <div class="paper-shard" id="shard7" style="width:18px;height:18px;top:30px;left:40px;"></div>
+        <div class="paper-shard" id="shard8" style="width:18px;height:18px;bottom:30px;right:40px;"></div>
+      </div>
+
+      <!-- Dialogue Bar -->
+      <div class="game-dialogue-bar" id="dialogueBox">
+        <div class="dialogue-text-wrap">
+          <span class="dialogue-title">SYSTEM NOTICE</span>
+          <span class="dialogue-sub">বসকে হারাতে <span>ফর্মুলা শিট দরকার!</span></span>
+        </div>
+
+        <div class="dialogue-bag-btn" id="bagBtn">
+          <span>🎒</span>
+          <span>ইনভেন্টরি</span>
+        </div>
+      </div>
+
+      <!-- Throwing Equations Attack System -->
+      <div class="attack-equations-arena" id="equationsArena">
+        <div class="eq-rune eq-1" id="eqRune1"><span>💥</span> E = mc²</div>
+        <div class="eq-rune eq-2" id="eqRune2"><span>⚡</span> F = ma</div>
+        <div class="eq-rune eq-3" id="eqRune3"><span>🌀</span> v = u + at</div>
+
+        <!-- Floating Combat Damage Numbers -->
+        <div class="combat-dmg-num" id="dmg1">-320 ⚡</div>
+        <div class="combat-dmg-num" id="dmg2">-280 🌀</div>
+        <div class="combat-dmg-num crit" id="dmg3">CRITICAL 999! 🏆</div>
+      </div>
+    </div>
+
+    <!-- Power Up Upward Arrows & Toast -->
+    <div class="powerup-fx-wrap" id="powerupFxWrap">
+      <div class="up-arrow arrow-1">▲</div>
+      <div class="up-arrow arrow-2">▲</div>
+      <div class="up-arrow arrow-3">▲</div>
+      <div class="levelup-toast" id="levelUpToast">🌟 LEVEL UP! 🌟</div>
+    </div>
+
+    <!-- PROMINENT PLAYER ATTACK PROMPT (POSITIONED ABOVE XP CONSOLE, Z-INDEX 45) -->
+    <div class="attack-prompt-wrap" id="attackPromptWrap">
+      <button class="player-attack-btn" id="playerAttackBtn">
+        <span>⚡</span>
+        <span>ফর্মুলা ব্লাস্ট স্ট্রাইক!</span>
+      </button>
+      <img src="./hand.svg" alt="Tap" class="atk-hand-guide" id="atkHandGuide" />
+    </div>
+
+    <!-- Fixed Bottom Authentic RPG HUD Console -->
+    <div class="xp-console" id="xpConsole">
+      <!-- Glowing Hexagonal Level Gem / Crest -->
+      <div class="hud-level-crest" id="hudLevelCrest">
+        <div class="hud-crest-inner">
+          <span class="hud-crest-tag">LV</span>
+          <span class="hud-crest-num" id="hudLevelNum">1</span>
+        </div>
+      </div>
+
+      <!-- Center Segmented EXP Gauge -->
+      <div class="hud-gauge-wrap">
+        <div class="hud-gauge-meta">
+          <span class="hud-gauge-title"><span>⚡</span> পদার্থবিজ্ঞান প্রস্তুতি EXP</span>
+          <div class="hud-exp-counter">
+            <span class="hud-exp-pct" id="xpText">০%</span>
+            <span class="hud-exp-lbl">EXP</span>
+          </div>
+        </div>
+        <div class="hud-bar-frame">
+          <div class="hud-fill-glow" id="xpFill"></div>
+          <div class="hud-grid-ticks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interaction Layer: Clean 2x2 Paper Bundle + Brand RPG Grid -->
+    <div id="interaction-layer">
+      <!-- Clean 2x2 Paper Bundle Card -->
+      <div class="paper-bundle-card" id="dragItem">
+        <div class="sheet-stack">
+          <div class="sheet-layer-b"></div>
+          <div class="sheet-layer-m"></div>
+          <div class="sheet-layer-f">
+            <div class="paperclip-svg"></div>
+            <div class="formula-card-lines">
+              <div class="f-eq-line pink">E = mc²</div>
+              <div class="f-eq-line">F = ma</div>
+              <div class="f-eq-line">v = u + at</div>
+              <div class="f-eq-line pink">W = Fs</div>
+            </div>
+          </div>
+        </div>
+        <span class="bundle-tag">২×২ শিট</span>
+      </div>
+
+      <!-- Brand RPG Grid Inventory Window -->
+      <div class="inventory-window" id="invWindow">
+        <div class="window-header">
+          <span class="window-title">ইনভেন্টরি</span>
+          <div class="window-close-btn" id="windowCloseBtn">✕</div>
+        </div>
+        <div class="tab-strip">
+          <span class="tab-item active">● সব</span>
+          <span class="tab-item">উপকরণ</span>
+          <span class="tab-item">শিট</span>
+        </div>
+
+        <!-- 5x5 Grid with Dynamic 2x2 Slot Snapping -->
+        <div class="rpg-grid-body" id="gridBody">
+          <!-- Row 1 -->
+          <div class="grid-cell has-item"><span class="item-sprite">🖊️</span><span class="item-count">3</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">🔢</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">📏</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">✏️</span><span class="item-count">2</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">📐</span></div>
+
+          <!-- Row 2 -->
+          <div class="grid-cell has-item"><span class="item-sprite">📘</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">🧪</span><span class="item-count">5</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">🔋</span><span class="item-count">12</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">⭐</span></div>
+          <div class="grid-cell" id="c25"></div>
+
+          <!-- Row 3 -->
+          <div class="grid-cell has-item"><span class="item-sprite">💡</span></div>
+          <div class="grid-cell has-item"><span class="item-sprite">📄</span><span class="item-count">2</span></div>
+          <div class="grid-cell" id="c33"></div>
+          <div class="grid-cell" id="c34"></div>
+          <div class="grid-cell" id="c35"></div>
+
+          <!-- Row 4 -->
+          <div class="grid-cell" id="c41"></div>
+          <div class="grid-cell" id="c42"></div>
+          <div class="grid-cell" id="c43"></div>
+          <div class="grid-cell" id="c44"></div>
+          <div class="grid-cell" id="c45"></div>
+
+          <!-- Row 5 -->
+          <div class="grid-cell" id="c51"></div>
+          <div class="grid-cell" id="c52"></div>
+          <div class="grid-cell" id="c53"></div>
+          <div class="grid-cell" id="c54"></div>
+          <div class="grid-cell" id="c55"></div>
+
+          <!-- Slotted 2x2 Paper - Placed dynamically with DOM cell coordinates -->
+          <div class="grid-2x2-placed-paper" id="gridPlacedPaper">
+            <div class="paperclip-svg" style="top:-2px; right:4px;"></div>
+            <div class="formula-card-lines">
+              <div class="f-eq-line pink">E = mc²</div>
+              <div class="f-eq-line">F = ma</div>
+              <div class="f-eq-line">v = u + at</div>
+              <div class="f-eq-line pink">W = Fs</div>
+            </div>
+            <span class="bundle-tag" style="bottom:-3px; right:-2px; font-size:6px;">২×২ ফিট</span>
+          </div>
+        </div>
+
+        <div class="window-footer">
+          <span>800 ✪</span>
+          <span>15,494 🪙</span>
+        </div>
+      </div>
+
+      <!-- Animated Hand Guide -->
+      <img src="./hand.svg" alt="Guide" class="hand-guide" id="handGuide" />
+
+      <!-- Particle Container for equip FX -->
+      <div id="particleContainer"></div>
+    </div>
+
+    <!-- ================= HIGH-CONVERTING PORTAL END SCENE ================= -->
+    <section id="scene-end">
+      <!-- Result Card -->
+      <div class="result-card">
+        <span class="result-badge-pill">বোর্ড পরীক্ষা বস সম্পন্ন! 🏆</span>
+        <div class="result-match-row">
+          <span class="result-match-num">১০০</span>
+          <span class="result-match-pct">%</span>
+        </div>
+        <div class="result-title">টেস্ট পরীক্ষার বস কুপোকাত!</div>
+      </div>
+
+      <!-- 3 Target Achievement Pills (Mint green + SVG checkmarks matching 2_countdown) -->
+      <div class="benefits-box">
+        <div class="target-pill-card" id="target-pill-1">
+          <div class="target-pill-content">
+            <span>টেস্ট পেপারের <b>স্মার্ট সলিউশন</b></span>
+          </div>
+          <div class="target-check-badge">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0E9F6E"/>
+              <path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="target-pill-card" id="target-pill-2">
+          <div class="target-pill-content">
+            <span>টপ টিচারদের সাথে <b>রিভিশন</b></span>
+          </div>
+          <div class="target-check-badge">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0E9F6E"/>
+              <path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="target-pill-card" id="target-pill-3">
+          <div class="target-pill-content">
+            <span>কমপ্লিট কোর্সের <b>ফ্রি ট্রায়াল</b></span>
+          </div>
+          <div class="target-check-badge">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0E9F6E"/>
+              <path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single Portal-Directed CTA Button (No phone number 16780, matching 2_countdown) -->
+      <a class="phase-cta-btn btn-shimmer btn-idle-pulse" id="btnCta" href="https://shikho-acquisition-portal.vercel.app/?angle=boss" target="_blank" rel="noopener">
+        <span><span class="en-bold">SSC & HSC</span> ফ্রি কোর্স নাও</span>
+        <svg class="btn-arrow-svg" width="15" height="13" viewBox="0 0 16 14" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 7h13M8.5 1.5L14 7l-5.5 5.5"/>
+        </svg>
+      </a>
+    </section>
+  </div>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const mainStage = document.getElementById("main-stage");
+      const bossAsset = document.getElementById("bossAsset");
+      const bossHpBar = document.getElementById("bossHpBar");
+      const bossHpGhostBar = document.getElementById("bossHpGhostBar");
+      const bossHpVal = document.getElementById("bossHpVal");
+      const projQ = document.getElementById("projQ");
+      const projE = document.getElementById("projE");
+      const dialogueBox = document.getElementById("dialogueBox");
+      const bagBtn = document.getElementById("bagBtn");
+      const xpFill = document.getElementById("xpFill");
+      const xpText = document.getElementById("xpText");
+      const hudLevelCrest = document.getElementById("hudLevelCrest");
+      const hudLevelNum = document.getElementById("hudLevelNum");
+      const dragItem = document.getElementById("dragItem");
+      const invWindow = document.getElementById("invWindow");
+      const gridBody = document.getElementById("gridBody");
+      const gridPlacedPaper = document.getElementById("gridPlacedPaper");
+      const handGuide = document.getElementById("handGuide");
+      const particleContainer = document.getElementById("particleContainer");
+      const levelUpToast = document.getElementById("levelUpToast");
+      const attackPromptWrap = document.getElementById("attackPromptWrap");
+      const playerAttackBtn = document.getElementById("playerAttackBtn");
+      const sceneEnd = document.getElementById("scene-end");
+      const laserCutSeam = document.getElementById("laserCutSeam");
+      const bossSliceTop = document.getElementById("bossSliceTop");
+      const bossSliceBot = document.getElementById("bossSliceBot");
+      const burstFlare = document.getElementById("burstFlare");
+      const screenFlash = document.getElementById("screenFlash");
+
+      const openingBeat = document.getElementById("opening-beat");
+      const beatLine1 = document.getElementById("beatLine1");
+      const beatLine2 = document.getElementById("beatLine2");
+
+      let isEquipped = false;
+      let isAttacked = false;
+      let userInteracted = false;
+      let handTween = null;
+      let autoTimer = null;
+      let attackAutoTimer = null;
+      let bossIdleTl = null;
+      let eyeBlinkTl = null;
+      let battleStarted = false;
+      let beatTimeout = null;
+
+      // ================= AMBIENT PARTICLES CHOREOGRAPHY (MATCHES 2_COUNTDOWN) =================
+      gsap.to(".sparkle-star", {
+        scale: 1.25,
+        rotation: 45,
+        duration: 3.2,
+        stagger: { each: 0.5, repeat: -1, yoyo: true },
+        ease: "sine.inOut"
+      });
+
+      gsap.to(".sparkle-dot", {
+        y: -5,
+        duration: 2.8,
+        stagger: { each: 0.4, repeat: -1, yoyo: true },
+        ease: "sine.inOut"
+      });
+
+      // Click redirect to portal when end scene is active
+      sceneEnd.addEventListener("click", () => {
+        window.open("https://shikho-acquisition-portal.vercel.app/?angle=boss", "_blank");
+      });
+
+      // 1. Natural Boss Idle Animation
+      function startBossIdleAnimation() {
+        if (bossIdleTl) bossIdleTl.kill();
+        if (eyeBlinkTl) eyeBlinkTl.kill();
+
+        bossIdleTl = gsap.timeline({ repeat: -1, yoyo: true });
+        bossIdleTl
+          .to(bossAsset, {
+            y: -4,
+            rotation: -1.5,
+            duration: 1.6,
+            ease: "sine.inOut"
+          })
+          .to(bossAsset, {
+            y: 3,
+            rotation: 1.5,
+            duration: 1.6,
+            ease: "sine.inOut"
+          });
+
+        // Lifelike Double-Blink (Eyes stay fully open, briefly blink twice every 3.5s)
+        eyeBlinkTl = gsap.timeline({ repeat: -1, repeatDelay: 3.5 });
+        eyeBlinkTl
+          .to(".boss-eye", { scaleY: 0.1, duration: 0.07, ease: "power1.in" })
+          .to(".boss-eye", { scaleY: 1, duration: 0.07, ease: "power1.out" })
+          .to({}, { duration: 0.12 })
+          .to(".boss-eye", { scaleY: 0.1, duration: 0.07, ease: "power1.in" })
+          .to(".boss-eye", { scaleY: 1, duration: 0.07, ease: "power1.out" });
+
+        // Red Stamp Glow Pulse
+        gsap.to(".red-fail-stamp", {
+          boxShadow: "0 0 10px #EE3D5E",
+          duration: 0.9,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+      }
+
+      // Reveal Opening Beat immediately via GSAP without FOUC
+      gsap.set(["#beatLine1", "#beatLine2"], { visibility: "visible" });
+
+      // Launch Opening Beat Reveal Sequence (Clean & punchy 2-line bridge)
+      const beatTl = gsap.timeline();
+      beatTl
+        .fromTo(beatLine1,
+          { y: -14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }
+        )
+        .fromTo(beatLine2,
+          { scale: 0.88, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" },
+          "-=0.15"
+        )
+        .call(() => {
+          // 1.5s reading hold, then transitions into battle
+          beatTimeout = setTimeout(() => {
+            startBattle();
+          }, 1500);
+        });
+
+      // ================= DRAMATIC BATTLE REVEAL TIMELINE (ZERO FOUC, SMOOTH TRANSITION) =================
+      function startBattle() {
+        if (battleStarted) return;
+        battleStarted = true;
+        if (beatTimeout) clearTimeout(beatTimeout);
+
+        const storyTl = gsap.timeline();
+
+        // 1. Opening beat smoothly zooms out and fades
+        storyTl
+          .to(openingBeat, {
+            opacity: 0,
+            scale: 1.06,
+            duration: 0.38,
+            ease: "power2.inOut",
+            onComplete: () => {
+              gsap.set(openingBeat, { display: "none" });
+            }
+          })
+          // 2. Main Stage and XP Console become visible cleanly as the beat dissolves
+          .set(["#main-stage", "#xpConsole"], { visibility: "visible", opacity: 1 }, "-=0.25")
+          
+          // 3. Boss Health HUD slides down from top with RPG entrance
+          .fromTo("#bossHud",
+            { y: -24, opacity: 0, visibility: "visible" },
+            { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" },
+            "-=0.25"
+          )
+          // 4. Fixed Bottom XP Console slides up into position
+          .fromTo("#xpConsole",
+            { y: 38, opacity: 0, visibility: "visible" },
+            { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" },
+            "-=0.35"
+          )
+          // 5. Boss Aura flares up from center
+          .fromTo(".boss-aura",
+            { scale: 0.3, opacity: 0 },
+            { scale: 1, opacity: 0.85, duration: 0.5, ease: "power2.out" },
+            "-=0.2"
+          )
+          // 6. Boss paper drops in from top with imposing heavy weight & tilt
+          .fromTo(bossAsset, 
+            { y: -110, rotation: -8, scale: 1.15, opacity: 0, visibility: "visible" },
+            { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.65, ease: "back.out(1.4)" },
+            "-=0.35"
+          )
+          // 7. Ground impact shudder & fail stamp shockwave
+          .to(mainStage, { y: 2.5, duration: 0.05, repeat: 2, yoyo: true })
+          .fromTo(".red-fail-stamp", 
+            { scale: 0.5, opacity: 0 }, 
+            { scale: 1, opacity: 0.9, duration: 0.25, ease: "back.out(2)" }, 
+            "-=0.1"
+          )
+          .call(startBossIdleAnimation)
+
+          // 8. Boss fires Question mark & Exclamation projectiles
+          .fromTo(projQ, 
+            { x: -10, y: -10, scale: 0.4, opacity: 0 },
+            { x: -35, y: 35, scale: 1.25, opacity: 1, duration: 0.4, ease: "power2.out" }
+          )
+          .fromTo(projE, 
+            { x: 10, y: -10, scale: 0.4, opacity: 0 },
+            { x: 35, y: 38, scale: 1.3, opacity: 1, duration: 0.4, ease: "power2.out" },
+            "-=0.25"
+          )
+          .to([projQ, projE], { opacity: 0, scale: 0.7, duration: 0.3 })
+          
+          // 9. Preparation score fills smoothly from 0% to exactly 78% in HUD
+          .to({ val: 0 }, {
+            val: 78,
+            duration: 1.4,
+            ease: "power1.inOut",
+            onUpdate: function() {
+              const v = Math.round(this.targets()[0].val);
+              xpText.innerText = v + "%";
+              xpFill.style.width = v + "%";
+            }
+          })
+
+          // STALLS AT 78%! Noticeable warning shake indicating need for formula boost
+          .to(xpFill, { x: 2, duration: 0.08, repeat: 3, yoyo: true, onComplete: () => gsap.set(xpFill, { x: 0 }) })
+          .to(xpText, { color: "var(--red)", scale: 1.15, duration: 0.2, yoyo: true, repeat: 2 }, "-=0.4")
+
+          // Dialogue Box pops in smoothly
+          .to(dialogueBox, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" })
+
+          // Backpack button pulses
+          .to(bagBtn, { scale: 1.1, duration: 0.25, repeat: 2, yoyo: true, delay: 1.0 })
+
+          // Automatic opening after generous time if user hasn't tapped
+          .call(() => {
+            autoTimer = setTimeout(() => {
+              if (!userInteracted && !isEquipped) {
+                openBackpackAndInventory();
+              }
+            }, 3000);
+          });
+      }
+
+      openingBeat.addEventListener("click", startBattle);
+
+      // User clicks the bag button
+      bagBtn.addEventListener("click", () => {
+        userInteracted = true;
+        clearTimeout(autoTimer);
+        openBackpackAndInventory();
+      });
+
+      // Inventory opens on right, background blurs, formula sheet slides in from left
+      function openBackpackAndInventory() {
+        gsap.to(dialogueBox, { scale: 0, opacity: 0, duration: 0.25 });
+
+        // Blur background stage
+        mainStage.classList.add("blurred");
+
+        // Open Inventory Window
+        gsap.to(invWindow, {
+          scale: 1,
+          opacity: 1,
+          duration: 0.45,
+          ease: "back.out(1.6)"
+        });
+
+        // 2x2 Formula Paper Bundle SLIDES IN FROM THE LEFT INTO VIEW!
+        gsap.fromTo(dragItem,
+          { left: -65, opacity: 0, scale: 0.8 },
+          {
+            left: 18,
+            opacity: 1,
+            scale: 1,
+            duration: 0.55,
+            ease: "back.out(1.5)",
+            onComplete: () => {
+              gsap.to(dragItem, {
+                boxShadow: "0 0 16px rgba(207, 39, 141, 0.75), 0 4px 14px rgba(53, 72, 148, 0.35)",
+                duration: 0.75,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+              });
+
+              revealHandGuideOnCard();
+
+              autoTimer = setTimeout(() => {
+                if (!isEquipped) {
+                  const defaultSlot = get2x2SlotByIndex(0);
+                  triggerSmoothEquipAnimation(defaultSlot);
+                }
+              }, 5500);
+            }
+          }
+        );
+      }
+
+      // Hand guide directly on Formula Paper Card
+      function revealHandGuideOnCard() {
+        const itemRect = dragItem.getBoundingClientRect();
+        const bannerRect = document.getElementById("banner").getBoundingClientRect();
+        const targetLeft = (itemRect.left - bannerRect.left) + 26;
+        const targetTop = (itemRect.top - bannerRect.top) + 26;
+
+        gsap.set(handGuide, { left: targetLeft, top: targetTop, scale: 0.6, opacity: 0 });
+        gsap.to(handGuide, {
+          scale: 1,
+          opacity: 0.95,
+          duration: 0.35,
+          ease: "back.out(2)",
+          onComplete: () => {
+            handTween = gsap.to(handGuide, {
+              y: -5,
+              x: -3,
+              duration: 0.65,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          }
+        });
+      }
+
+      // ================= DYNAMIC 2x2 GRID SLOTS SYSTEM =================
+      const valid2x2Slots = [
+        { name: "Slot-R34-C34", ids: ["c33", "c34", "c43", "c44"] },
+        { name: "Slot-R34-C45", ids: ["c34", "c35", "c44", "c45"] },
+        { name: "Slot-R45-C12", ids: ["c41", "c42", "c51", "c52"] },
+        { name: "Slot-R45-C23", ids: ["c42", "c43", "c52", "c53"] },
+        { name: "Slot-R45-C34", ids: ["c43", "c44", "c53", "c54"] },
+        { name: "Slot-R45-C45", ids: ["c44", "c45", "c54", "c55"] }
+      ];
+
+      function get2x2SlotByIndex(idx) {
+        return calculateSlotGeometry(valid2x2Slots[idx]);
+      }
+
+      function calculateSlotGeometry(slotDef) {
+        const gridRect = gridBody.getBoundingClientRect();
+        const tlEl = document.getElementById(slotDef.ids[0]);
+        const brEl = document.getElementById(slotDef.ids[3]);
+
+        if (!tlEl || !brEl) return null;
+
+        const tlRect = tlEl.getBoundingClientRect();
+        const brRect = brEl.getBoundingClientRect();
+
+        return {
+          slotDef: slotDef,
+          left: tlRect.left - gridRect.left,
+          top: tlRect.top - gridRect.top,
+          width: brRect.right - tlRect.left,
+          height: brRect.bottom - tlRect.top,
+          centerX: (tlRect.left + brRect.right) / 2,
+          centerY: (tlRect.top + brRect.bottom) / 2,
+          cellElements: slotDef.ids.map(id => document.getElementById(id))
+        };
+      }
+
+      function findClosest2x2Slot(screenX, screenY) {
+        let bestSlot = null;
+        let bestDist = Infinity;
+
+        for (let i = 0; i < valid2x2Slots.length; i++) {
+          const geom = get2x2SlotByIndex(i);
+          if (!geom) continue;
+
+          const dx = geom.centerX - screenX;
+          const dy = geom.centerY - screenY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestSlot = geom;
+          }
+        }
+        return bestSlot;
+      }
+
+      function highlightSlotCells(geom) {
+        document.querySelectorAll(".grid-cell.highlight-target").forEach(el => el.classList.remove("highlight-target"));
+        if (geom && geom.cellElements) {
+          geom.cellElements.forEach(el => el && el.classList.add("highlight-target"));
+        }
+      }
+
+      // ================= DRAG & DROP + TAP INTERACTION =================
+      let isDragging = false;
+      let startX = 0, startY = 0;
+      let currentX = 0, currentY = 0;
+      let activeHoverSlot = null;
+
+      function onPointerDown(e) {
+        if (isEquipped) return;
+        userInteracted = true;
+        clearTimeout(autoTimer);
+        isDragging = true;
+
+        if (handTween) handTween.pause();
+        gsap.to(handGuide, { opacity: 0, duration: 0.15 });
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        startX = clientX - currentX;
+        startY = clientY - currentY;
+
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("touchmove", onTouchMove, { passive: false });
+        window.addEventListener("touchend", onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        handleDrag(e.clientX, e.clientY);
+      }
+
+      function onTouchMove(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        handleDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }
+
+      function handleDrag(clientX, clientY) {
+        currentX = clientX - startX;
+        currentY = clientY - startY;
+        gsap.set(dragItem, { x: currentX, y: currentY });
+
+        const itemRect = dragItem.getBoundingClientRect();
+        const winRect = invWindow.getBoundingClientRect();
+        const isHovering = !(
+          itemRect.right < winRect.left ||
+          itemRect.left > winRect.right ||
+          itemRect.bottom < winRect.top ||
+          itemRect.top > winRect.bottom
+        );
+
+        if (isHovering) {
+          const itemCenterX = itemRect.left + itemRect.width / 2;
+          const itemCenterY = itemRect.top + itemRect.height / 2;
+          activeHoverSlot = findClosest2x2Slot(itemCenterX, itemCenterY);
+          highlightSlotCells(activeHoverSlot);
+        } else {
+          activeHoverSlot = null;
+          highlightSlotCells(null);
+        }
+      }
+
+      function onPointerUp(e) {
+        if (!isDragging) return;
+        isDragging = false;
+
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onPointerUp);
+
+        highlightSlotCells(null);
+
+        const itemRect = dragItem.getBoundingClientRect();
+        const winRect = invWindow.getBoundingClientRect();
+        const isDroppedInInventory = !(
+          itemRect.right < winRect.left ||
+          itemRect.left > winRect.right ||
+          itemRect.bottom < winRect.top ||
+          itemRect.top > winRect.bottom
+        );
+
+        if (isDroppedInInventory && activeHoverSlot) {
+          triggerSmoothEquipAnimation(activeHoverSlot);
+        } else if (Math.abs(currentX) < 8 && Math.abs(currentY) < 8) {
+          const defaultSlot = get2x2SlotByIndex(0);
+          triggerSmoothEquipAnimation(defaultSlot);
+        } else {
+          gsap.to(dragItem, {
+            x: 0,
+            y: 0,
+            duration: 0.35,
+            ease: "back.out(2)",
+            onComplete: () => {
+              currentX = 0;
+              currentY = 0;
+              if (handTween) handTween.resume();
+              gsap.to(handGuide, { opacity: 0.95, duration: 0.2 });
+            }
+          });
+        }
+      }
+
+      dragItem.addEventListener("pointerdown", onPointerDown);
+
+      // SMOOTH GSAP FLIGHT & 100% PIXEL-PERFECT CELL ALIGNMENT
+      function triggerSmoothEquipAnimation(targetSlot) {
+        if (isEquipped) return;
+        isEquipped = true;
+        clearTimeout(autoTimer);
+
+        if (handTween) handTween.kill();
+        gsap.to(handGuide, { opacity: 0, duration: 0.1 });
+
+        const slotGeom = targetSlot || get2x2SlotByIndex(0);
+        const itemRect = dragItem.getBoundingClientRect();
+        const currentCenterX = itemRect.left + itemRect.width / 2;
+        const currentCenterY = itemRect.top + itemRect.height / 2;
+
+        const deltaX = (currentX || 0) + (slotGeom.centerX - currentCenterX);
+        const deltaY = (currentY || 0) + (slotGeom.centerY - currentCenterY);
+
+        gridPlacedPaper.style.left = slotGeom.left + "px";
+        gridPlacedPaper.style.top = slotGeom.top + "px";
+        gridPlacedPaper.style.width = slotGeom.width + "px";
+        gridPlacedPaper.style.height = slotGeom.height + "px";
+
+        gsap.to(dragItem, {
+          x: deltaX,
+          y: deltaY,
+          width: slotGeom.width,
+          height: slotGeom.height,
+          duration: 0.45,
+          ease: "power2.out",
+          onComplete: () => {
+            gsap.set(dragItem, { opacity: 0, display: "none" });
+            gsap.to(gridPlacedPaper, {
+              opacity: 1,
+              scale: 1,
+              duration: 0.22,
+              ease: "back.out(1.8)"
+            });
+
+            spawnSlotParticles(slotGeom.centerX, slotGeom.centerY);
+
+            setTimeout(() => {
+              gsap.to(invWindow, {
+                scale: 0,
+                opacity: 0,
+                duration: 0.35,
+                ease: "back.in(1.5)",
+                onComplete: () => {
+                  mainStage.classList.remove("blurred");
+                  triggerClassicXpLevelUp();
+                }
+              });
+            }, 600);
+          }
+        });
+      }
+
+      function spawnSlotParticles(cx, cy) {
+        const colors = ["#CF278D", "#EFAD1E", "#354894", "#0E9F6E", "#FFFFFF"];
+        for (let i = 0; i < 20; i++) {
+          const p = document.createElement("div");
+          p.className = "power-particle";
+          p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          p.style.left = (cx - 10) + "px";
+          p.style.top = (cy - 35) + "px";
+          particleContainer.appendChild(p);
+
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 18 + Math.random() * 34;
+          const x = Math.cos(angle) * dist;
+          const y = Math.sin(angle) * dist;
+
+          gsap.to(p, {
+            x: x,
+            y: y,
+            scale: Math.random() * 1.5 + 0.6,
+            opacity: 0,
+            duration: 0.55,
+            ease: "power2.out",
+            onComplete: () => p.remove()
+          });
+        }
+      }
+
+      // ================= CLASSIC RPG XP LEVEL UP & REFILL ANIMATION =================
+      function triggerClassicXpLevelUp() {
+        const scoreObj = { val: 78 };
+        xpText.style.color = "var(--pink)";
+
+        // 1. Bar fills smoothly from 78% to 100%
+        gsap.to(scoreObj, {
+          val: 100,
+          duration: 0.8,
+          ease: "power2.out",
+          onUpdate: () => {
+            const v = Math.round(scoreObj.val);
+            xpText.innerText = v + "%";
+            xpFill.style.width = v + "%";
+          },
+          onComplete: () => {
+            gsap.to(xpFill, {
+              boxShadow: "0 0 20px #EFAD1E, 0 0 30px #CF278D",
+              duration: 0.15,
+              yoyo: true,
+              repeat: 2
+            });
+
+            playPowerUpBoostFx();
+
+            // 2. Crest & Level updates to Level 2!
+            hudLevelNum.innerText = "2";
+            gsap.fromTo(hudLevelCrest, 
+              { scale: 0.8, boxShadow: "0 0 24px #EFAD1E, 0 0 35px #CF278D" }, 
+              { scale: 1.15, duration: 0.35, yoyo: true, repeat: 1, ease: "back.out(2)" }
+            );
+
+            // 3. TRUE RPG XP MECHANIC: Bar resets to 0% and starts filling again!
+            setTimeout(() => {
+              gsap.set(xpFill, { width: "0%", background: "linear-gradient(90deg, var(--pink) 0%, #0E9F6E 50%, var(--yellow) 100%)" });
+              xpText.innerText = "০%";
+              xpText.style.color = "var(--pink)";
+
+              const secondFillObj = { val: 0 };
+              gsap.to(secondFillObj, {
+                val: 30,
+                duration: 0.75,
+                ease: "power2.out",
+                onUpdate: () => {
+                  const v = Math.round(secondFillObj.val);
+                  xpText.innerText = v + "%";
+                  xpFill.style.width = v + "%";
+                },
+                onComplete: () => {
+                  revealAttackButton();
+                }
+              });
+            }, 350);
+          }
+        });
+      }
+
+      function playPowerUpBoostFx() {
+        const arrows = document.querySelectorAll(".up-arrow");
+        arrows.forEach((arr, i) => {
+          gsap.fromTo(arr,
+            { y: 15, opacity: 0, scale: 0.5 },
+            {
+              y: -32,
+              opacity: 1,
+              scale: 1.25,
+              duration: 0.6,
+              delay: i * 0.1,
+              ease: "power2.out",
+              onComplete: () => {
+                gsap.to(arr, { opacity: 0, duration: 0.2 });
+              }
+            }
+          );
+        });
+
+        gsap.fromTo(levelUpToast,
+          { scale: 0.4, opacity: 0, y: 10 },
+          {
+            scale: 1.05,
+            opacity: 1,
+            y: -10,
+            duration: 0.4,
+            ease: "back.out(2)",
+            onComplete: () => {
+              gsap.to(levelUpToast, {
+                y: -24,
+                opacity: 0,
+                duration: 0.35,
+                delay: 0.65,
+                ease: "power2.in"
+              });
+            }
+          }
+        );
+      }
+
+      // ================= PROMINENT ATTACK BUTTON REVEAL =================
+      function revealAttackButton() {
+        attackPromptWrap.style.display = "flex";
+        attackPromptWrap.style.pointerEvents = "auto";
+        playerAttackBtn.style.pointerEvents = "auto";
+
+        gsap.fromTo(attackPromptWrap,
+          { scale: 0.4, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.4,
+            ease: "back.out(2)"
+          }
+        );
+
+        // Auto strike after 4.5s if untouched
+        attackAutoTimer = setTimeout(() => {
+          if (!isAttacked) executeFinalAttack();
+        }, 4500);
+      }
+
+      function onAttackTrigger(e) {
+        if (!isEquipped || isAttacked) return;
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        clearTimeout(attackAutoTimer);
+        executeFinalAttack();
+      }
+
+      playerAttackBtn.addEventListener("click", onAttackTrigger);
+      playerAttackBtn.addEventListener("pointerdown", onAttackTrigger);
+      attackPromptWrap.addEventListener("click", onAttackTrigger);
+
+      // ================= PREMIUM CINEMATIC ATTACK SEQUENCE =================
+      function executeFinalAttack() {
+        if (!isEquipped || isAttacked) return;
+        isAttacked = true;
+        clearTimeout(attackAutoTimer);
+
+        // Disable and hide attack button immediately with smooth fade
+        attackPromptWrap.style.pointerEvents = "none";
+        playerAttackBtn.style.pointerEvents = "none";
+        gsap.to(attackPromptWrap, {
+          scale: 0.6,
+          opacity: 0,
+          duration: 0.2,
+          ease: "power2.in",
+          onComplete: () => {
+            attackPromptWrap.style.display = "none";
+          }
+        });
+
+        // Stop boss idle & periodic blink during attack sequence
+        if (bossIdleTl) bossIdleTl.pause();
+        if (eyeBlinkTl) eyeBlinkTl.pause();
+
+        const bossRect = bossAsset.getBoundingClientRect();
+        const bannerRect = document.getElementById("banner").getBoundingClientRect();
+        const bossCenterX = bossRect.left - bannerRect.left + bossRect.width / 2;
+        const bossCenterY = bossRect.top - bannerRect.top + bossRect.height / 2;
+
+        const rune1 = document.getElementById("eqRune2"); // F = ma (Gold)
+        const rune2 = document.getElementById("eqRune3"); // v = u + at (Cyan)
+        const rune3 = document.getElementById("eqRune1"); // E = mc² (Neon Magenta Finisher!)
+
+        const dmg1 = document.getElementById("dmg1"); // -320 ⚡
+        const dmg2 = document.getElementById("dmg2"); // -280 🌀
+        const dmg3 = document.getElementById("dmg3"); // CRITICAL 999! 🏆
+
+        const attackTl = gsap.timeline();
+
+        // --- STRIKE 1: F = ma (Gold Lightning) ---
+        attackTl
+          .fromTo(rune1,
+            { left: 35, top: 185, scale: 0.5, opacity: 0 },
+            {
+              left: bossCenterX - 30,
+              top: bossCenterY - 14,
+              scale: 1.35,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power2.out"
+            }
+          )
+          // IMPACT 1 (Dark Souls Delayed Ghost Bar Drain)
+          .call(() => {
+            gsap.to(bossAsset, { y: -5, rotation: -3, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" });
+            
+            // Boss closes eyes tightly upon getting hit!
+            gsap.to(".boss-eye", { scaleY: 0.08, duration: 0.06, ease: "power2.in" });
+            gsap.to(".boss-eye", { scaleY: 1, duration: 0.12, delay: 0.26, ease: "power1.out" });
+
+            // Red bar drops fast
+            gsap.to(bossHpBar, { width: "65%", duration: 0.2, ease: "power2.out" });
+            // Yellow ghost bar lingers, then catches up
+            gsap.to(bossHpGhostBar, { width: "65%", duration: 0.45, delay: 0.25, ease: "power1.out" });
+            bossHpVal.innerText = "HP 65%";
+
+            // Floating damage
+            gsap.fromTo(dmg1,
+              { left: bossCenterX - 15, top: bossCenterY - 20, scale: 0.5, opacity: 0 },
+              { left: bossCenterX - 35, top: bossCenterY - 45, scale: 1.2, opacity: 1, duration: 0.35, ease: "back.out(2)" }
+            );
+            gsap.to(dmg1, { opacity: 0, y: -15, duration: 0.3, delay: 0.35 });
+            gsap.to(rune1, { scale: 1.8, opacity: 0, duration: 0.18 });
+          })
+          .to({}, { duration: 0.35 })
+
+        // --- STRIKE 2: v = u + at (Plasma Cyan) ---
+          .fromTo(rune2,
+            { left: 165, top: 185, scale: 0.5, opacity: 0 },
+            {
+              left: bossCenterX - 35,
+              top: bossCenterY - 14,
+              scale: 1.35,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power2.out"
+            }
+          )
+          // IMPACT 2
+          .call(() => {
+            gsap.to(bossAsset, { y: -5, rotation: 3, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" });
+
+            // Boss closes eyes tightly upon getting hit!
+            gsap.to(".boss-eye", { scaleY: 0.08, duration: 0.06, ease: "power2.in" });
+            gsap.to(".boss-eye", { scaleY: 1, duration: 0.12, delay: 0.26, ease: "power1.out" });
+
+            // Red bar drops fast
+            gsap.to(bossHpBar, { width: "25%", duration: 0.2, ease: "power2.out" });
+            // Yellow ghost bar lingers, then catches up
+            gsap.to(bossHpGhostBar, { width: "25%", duration: 0.45, delay: 0.25, ease: "power1.out" });
+            bossHpVal.innerText = "HP 25%";
+
+            // Floating damage
+            gsap.fromTo(dmg2,
+              { left: bossCenterX - 15, top: bossCenterY - 20, scale: 0.5, opacity: 0 },
+              { left: bossCenterX + 10, top: bossCenterY - 45, scale: 1.25, opacity: 1, duration: 0.35, ease: "back.out(2)" }
+            );
+            gsap.to(dmg2, { opacity: 0, y: -15, duration: 0.3, delay: 0.35 });
+            gsap.to(rune2, { scale: 1.8, opacity: 0, duration: 0.18 });
+          })
+          .to({}, { duration: 0.4 })
+
+        // --- STRIKE 3: E = mc² (Hyper Magenta Ultimate Finisher!) ---
+          .fromTo(rune3,
+            { left: bossCenterX - 35, top: 185, scale: 0.6, opacity: 0 },
+            {
+              left: bossCenterX - 35,
+              top: bossCenterY - 18,
+              scale: 1.5,
+              opacity: 1,
+              duration: 0.5,
+              ease: "power3.in"
+            }
+          )
+          // CRITICAL FINISHER IMPACT
+          .call(() => {
+            gsap.to(bossAsset, {
+              x: 6,
+              duration: 0.04,
+              repeat: 5,
+              yoyo: true
+            });
+
+            // Boss shuts eyes tight in defeat / KO!
+            gsap.to(".boss-eye", { scaleY: 0.05, duration: 0.06, ease: "power2.in" });
+
+            // Red bar drains to 0%
+            gsap.to(bossHpBar, { width: "0%", duration: 0.22, ease: "power4.out" });
+            // Yellow ghost bar drains to 0%
+            gsap.to(bossHpGhostBar, { width: "0%", duration: 0.55, delay: 0.2, ease: "power2.out" });
+            bossHpVal.innerText = "HP 0%";
+            bossHpVal.style.color = "var(--red)";
+
+            // Huge Critical Damage Pop
+            gsap.fromTo(dmg3,
+              { left: bossCenterX - 45, top: bossCenterY - 20, scale: 0.6, opacity: 0 },
+              { left: bossCenterX - 45, top: bossCenterY - 55, scale: 1.4, opacity: 1, duration: 0.4, ease: "back.out(2.5)" }
+            );
+            gsap.to(dmg3, { opacity: 0, y: -15, duration: 0.35, delay: 0.45 });
+            gsap.to(rune3, { scale: 2.2, opacity: 0, duration: 0.2 });
+
+            const bossMouthEl = document.getElementById("bossMouth");
+            if (bossMouthEl) {
+              bossMouthEl.style.borderRadius = "50%";
+              bossMouthEl.style.height = "14px";
+              bossMouthEl.style.borderTop = "none";
+              bossMouthEl.style.background = "var(--dark)";
+            }
+          })
+          .to({}, { duration: 0.45 })
+
+        // --- THE GRAND FINALE CUTSCENE ---
+          .call(() => {
+            gsap.fromTo(laserCutSeam,
+              { opacity: 0, scaleX: 0 },
+              { opacity: 1, scaleX: 1.4, duration: 0.22, ease: "power4.out" }
+            );
+
+            gsap.to(screenFlash, { opacity: 0.85, duration: 0.08, yoyo: true, repeat: 1 });
+
+            gsap.fromTo(burstFlare,
+              { scale: 0.2, opacity: 1 },
+              { scale: 2.0, opacity: 0, duration: 0.5, ease: "power2.out" }
+            );
+
+            gsap.set(bossAsset, { opacity: 0 });
+            gsap.set([bossSliceTop, bossSliceBot], { opacity: 1 });
+
+            gsap.to(bossSliceTop, {
+              x: 34,
+              y: -26,
+              rotation: 16,
+              opacity: 0,
+              duration: 0.7,
+              ease: "power2.out"
+            });
+
+            gsap.to(bossSliceBot, {
+              x: -32,
+              y: 28,
+              rotation: -14,
+              opacity: 0,
+              duration: 0.7,
+              ease: "power2.out"
+            });
+
+            for (let i = 1; i <= 8; i++) {
+              const shard = document.getElementById("shard" + i);
+              if (shard) {
+                const angle = (i / 8) * Math.PI * 2;
+                const dist = 36 + (i % 3) * 16;
+                gsap.fromTo(shard,
+                  { x: 0, y: 0, scale: 0.5, opacity: 1, rotation: 0 },
+                  {
+                    x: Math.cos(angle) * dist,
+                    y: Math.sin(angle) * dist,
+                    scale: 0.9,
+                    rotation: 180 + i * 40,
+                    opacity: 0,
+                    duration: 0.75,
+                    ease: "power2.out"
+                  }
+                );
+              }
+            }
+
+            setTimeout(() => {
+              // Smoothly fade out battle stage elements as end scene takes over
+              gsap.to(["#main-stage", "#xpConsole"], {
+                opacity: 0,
+                duration: 0.35,
+                ease: "power2.inOut"
+              });
+
+              // Prepare initial states of all final scene elements
+              gsap.set(sceneEnd, { opacity: 1, pointerEvents: "auto" });
+              gsap.set(".result-card", { scale: 0.85, y: -18, opacity: 0 });
+              gsap.set(".result-match-row", { scale: 0.4, opacity: 0 });
+              gsap.set(".target-pill-card", { x: -25, opacity: 0 });
+              gsap.set(".target-check-badge", { scale: 0, opacity: 0 });
+              gsap.set("#btnCta", { y: 18, opacity: 0, scale: 0.92 });
+
+              const endTl = gsap.timeline();
+
+              // 1. Result Card drops in with juicy bounce
+              endTl.to(".result-card", {
+                scale: 1,
+                y: 0,
+                opacity: 1,
+                duration: 0.45,
+                ease: "back.out(1.8)"
+              })
+              // 2. Score number (১০০%) pops with victory impact
+              .to(".result-match-row", {
+                scale: 1,
+                opacity: 1,
+                duration: 0.35,
+                ease: "back.out(2.5)"
+              }, "-=0.2")
+              // 3. Mint Target pills slide in smoothly staggered from the left, checkmarks pop
+              .to("#target-pill-1", {
+                x: 0,
+                opacity: 1,
+                duration: 0.3,
+                ease: "power2.out"
+              }, "-=0.15")
+              .to("#target-pill-1 .target-check-badge", {
+                scale: 1,
+                opacity: 1,
+                duration: 0.28,
+                ease: "back.out(2.2)"
+              }, "-=0.12")
+              .to("#target-pill-2", {
+                x: 0,
+                opacity: 1,
+                duration: 0.3,
+                ease: "power2.out"
+              }, "+=0.04")
+              .to("#target-pill-2 .target-check-badge", {
+                scale: 1,
+                opacity: 1,
+                duration: 0.28,
+                ease: "back.out(2.2)"
+              }, "-=0.12")
+              .to("#target-pill-3", {
+                x: 0,
+                opacity: 1,
+                duration: 0.3,
+                ease: "power2.out"
+              }, "+=0.04")
+              .to("#target-pill-3 .target-check-badge", {
+                scale: 1,
+                opacity: 1,
+                duration: 0.28,
+                ease: "back.out(2.2)"
+              }, "-=0.12")
+              // 4. Single Portal CTA button springs up from the bottom
+              .to("#btnCta", {
+                y: 0,
+                opacity: 1,
+                scale: 1,
+                duration: 0.4,
+                ease: "back.out(1.8)",
+                onComplete: () => {
+                  initCtaHoverAndIdleAnimation();
+                }
+              }, "+=0.06");
+            }, 550);
+          });
+      }
+
+      // ================= PREMIUM INTERACTIVE CTA HOVER & IDLE ANIMATION =================
+      function initCtaHoverAndIdleAnimation() {
+        const btn = document.getElementById("btnCta");
+        if (!btn) return;
+
+        const arrow = btn.querySelector(".btn-arrow-svg");
+        let idleTween = null;
+        let isHovered = false;
+
+        function startIdle() {
+          if (isHovered) return;
+          if (idleTween) idleTween.kill();
+          idleTween = gsap.to(btn, {
+            y: -3.5,
+            duration: 1.15,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+          });
+        }
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+
+        startIdle();
+
+        btn.addEventListener("mouseenter", () => {
+          isHovered = true;
+          if (idleTween) idleTween.pause();
+
+          gsap.to(btn, {
+            scale: 1.05,
+            y: -4,
+            boxShadow: "0 8px 25px rgba(207, 39, 142, 0.85), 0 0 16px rgba(239, 173, 30, 0.6)",
+            background: "linear-gradient(135deg, #E62A9D 0%, #B81878 100%)",
+            borderColor: "rgba(255, 255, 255, 0.95)",
+            duration: 0.22,
+            ease: "back.out(2)"
+          });
+
+          if (arrow) {
+            gsap.to(arrow, {
+              x: 5,
+              duration: 0.22,
+              ease: "back.out(2)"
+            });
+          }
+        });
+
+        btn.addEventListener("mouseleave", () => {
+          isHovered = false;
+
+          gsap.to(btn, {
+            scale: 1,
+            y: 0,
+            boxShadow: "0 4px 14px rgba(207, 39, 142, 0.4), 0 0 8px rgba(239, 173, 30, 0.25)",
+            background: "linear-gradient(135deg, #CF278E 0%, #9F166B 100%)",
+            borderColor: "rgba(255, 255, 255, 0.45)",
+            duration: 0.25,
+            ease: "power2.out",
+            onComplete: () => {
+              startIdle();
+            }
+          });
+
+          if (arrow) {
+            gsap.to(arrow, {
+              x: 0,
+              duration: 0.2,
+              ease: "power2.out"
+            });
+          }
+        });
+
+        btn.addEventListener("pointerdown", () => {
+          gsap.to(btn, {
+            scale: 0.96,
+            y: -1.5,
+            boxShadow: "0 2px 8px rgba(207, 39, 142, 0.5)",
+            duration: 0.1,
+            ease: "power1.out"
+          });
+        });
+
+        btn.addEventListener("pointerup", () => {
+          if (isHovered) {
+            gsap.to(btn, {
+              scale: 1.05,
+              y: -4,
+              duration: 0.15,
+              ease: "back.out(2)"
+            });
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
