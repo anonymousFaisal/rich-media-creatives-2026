@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Saidur Rahaman" />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 250px;
+        width: 300px;
+        overflow: hidden;
+      }
+      .container {
+        height: 250px;
+        width: 300px;
+        overflow: hidden;
+        position: relative;
+      }
+      .bg,
+      .scane1,
+      .scane2,
+      .scane3 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 250px;
+        width: 300px;
+        object-fit: contain;
+      }
+
+      .scane1,
+      .scane2,
+      .scane3 {
+        z-index: 2;
+      }
+
+      .scane1_text,
+      .scane2_text,
+      .scane3_text,
+      .scane3_button,
+      .scane3_logo {
+        position: absolute;
+        top: 90px;
+        right: 10px;
+        width: 150px;
+        object-fit: contain;
+      }
+
+      .scane1_text,
+      .scane2_text,
+      .scane3_text,
+      .scane3_button,
+      .scane3_logo {
+        z-index: 1;
+      }
+
+      .scane2_text {
+        width: 130px;
+        right: 150px;
+      }
+
+      .scane3_logo {
+        top: 55px;
+        width: 80px;
+      }
+
+      .scane3_text {
+        top: 100px;
+        width: 120px;
+      }
+
+      .scane3_button {
+        top: 180px;
+        width: 40px;
+        right: 30px;
+      }
+
+      .scane1,
+      .scane2,
+      .scane3,
+      .scane1_text,
+      .scane2_text,
+      .scane3_text,
+      .scane3_button,
+      .scane3_logo {
+        visibility: hidden;
+        will-change: transform, opacity;
+      }
+    </style>
+    <script type="text/javascript">
+      var clickTag = "https://shikho-acquisition-portal.vercel.app/?angle=home";
+    </script>
+  </head>
+  <body>
+    <a href="javascript:void(window.open(clickTag))">
+      <div class="container">
+        <img src="./BG.png" alt="" class="bg" />
+        <img src="./text-1.png" alt="" class="scane1_text" />
+        <img src="./A.png" alt="" class="scane1" />
+        <img src="./text-2.png" alt="" class="scane2_text" />
+        <img src="./B.png" alt="" class="scane2" />
+        <img src="./Logo.png" alt="" class="scane3_logo" />
+        <img src="./text-3.png" alt="" class="scane3_text" />
+        <img src="./Swipe-Right.png" alt="" class="scane3_button" />
+        <img src="./C.png" alt="" class="scane3" />
+      </div>
+    </a>
+    <script>
+      const scane1 = document.querySelector(".scane1");
+      const scane1_text = document.querySelector(".scane1_text");
+      const scane2 = document.querySelector(".scane2");
+      const scane2_text = document.querySelector(".scane2_text");
+      const scane3 = document.querySelector(".scane3");
+      const scane3_logo = document.querySelector(".scane3_logo");
+      const scane3_text = document.querySelector(".scane3_text");
+      const scane3_button = document.querySelector(".scane3_button");
+
+      const animatedElements = [
+        scane1,
+        scane1_text,
+        scane2,
+        scane2_text,
+        scane3,
+        scane3_logo,
+        scane3_text,
+        scane3_button,
+      ];
+
+      gsap.set(animatedElements, {
+        autoAlpha: 0,
+        force3D: true,
+      });
+
+      const scene3Elements = [scane3, scane3_logo, scane3_text, scane3_button];
+      const buttonPulse = gsap.to(scane3_button, {
+        x: 6,
+        scale: 1.08,
+        repeat: -1,
+        yoyo: true,
+        duration: 0.35,
+        repeatDelay: 0.3,
+        ease: "sine.inOut",
+        paused: true,
+      });
+
+      const tl = gsap.timeline({
+        repeat: -1,
+        repeatDelay: 3,
+        onRepeat: () => {
+          buttonPulse.pause(0);
+          gsap.set([scane1_text, scane2_text], { zIndex: 1 });
+          gsap.to(scene3Elements, {
+            autoAlpha: 0,
+            duration: 0.5,
+            ease: "power1.in",
+          });
+        },
+        defaults: {
+          ease: "power2.out",
+        },
+      });
+
+      tl.addLabel("scene1")
+        .set(scane1_text, { zIndex: 3 }, "scene1")
+        .fromTo(
+          scane1,
+          { x: -300, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.9,
+          },
+          "scene1",
+        )
+        .fromTo(
+          scane1_text,
+          { x: 45, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.65,
+          },
+          "scene1+=0.2",
+        )
+        .addLabel("scene1Exit", "scene1+=2")
+        .set(scane1_text, { zIndex: 1 }, "scene1Exit")
+        .set(scane2_text, { zIndex: 3 }, "scene1Exit+=0.2")
+        .fromTo(
+          scane2,
+          { x: 300, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.9,
+          },
+          "scene1Exit",
+        )
+        .to(
+          scane1,
+          {
+            duration: 0.9,
+            x: -300,
+            autoAlpha: 0,
+            ease: "power2.in",
+          },
+          "scene1Exit",
+        )
+        .to(
+          scane1_text,
+          {
+            duration: 0.65,
+            x: 45,
+            ease: "power2.in",
+          },
+          "scene1Exit",
+        )
+        .to(
+          scane1_text,
+          {
+            duration: 0.25,
+            autoAlpha: 0,
+            ease: "power1.in",
+          },
+          "scene1Exit",
+        )
+        .fromTo(
+          scane2_text,
+          { x: -40, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.65,
+          },
+          "scene1Exit+=0.2",
+        )
+        .addLabel("scene2Exit", "scene1Exit+=2")
+        .set(scane2_text, { zIndex: 1 }, "scene2Exit")
+        .fromTo(
+          scane3,
+          { x: -300, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.9,
+          },
+          "scene2Exit",
+        )
+        .to(
+          scane2,
+          {
+            duration: 0.9,
+            x: 300,
+            autoAlpha: 0,
+            ease: "power2.in",
+          },
+          "scene2Exit",
+        )
+        .to(
+          scane2_text,
+          {
+            duration: 0.65,
+            x: -300,
+            ease: "power2.in",
+          },
+          "scene2Exit",
+        )
+        .to(
+          scane2_text,
+          {
+            duration: 0.25,
+            autoAlpha: 0,
+            ease: "power1.in",
+          },
+          "scene2Exit",
+        )
+        .addLabel("scene3Details", "scene2Exit+=0.65")
+        .fromTo(
+          scane3_logo,
+          { scale: 0.85, autoAlpha: 0 },
+          {
+            scale: 1,
+            autoAlpha: 1,
+            duration: 0.5,
+          },
+          "scene3Details",
+        )
+        .fromTo(
+          scane3_text,
+          { x: 35, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.6,
+          },
+          "scene3Details+=0.15",
+        )
+        .fromTo(
+          scane3_button,
+          { x: 20, autoAlpha: 0 },
+          {
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.5,
+            onComplete: () => buttonPulse.play(0),
+          },
+          "scene3Details+=0.55",
+        );
+    </script>
+  </body>
+</html>

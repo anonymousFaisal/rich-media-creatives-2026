@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>নিউটনের সূত্র কুইজ - Shikho (300x250)</title>
+  <!-- Google Fonts: Hind Siliguri (Bangla), Noto Sans Bengali (for numeral 1), & Poppins (Numbers/English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Custom font-face for Bengali numeral 1 (১ / U+09E7) using Noto Sans Bengali */
+    @font-face {
+      font-family: 'Noto Sans Bengali 1';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('https://fonts.gstatic.com/s/notosansbengali/v33/Cn-fJsCGWQxOjaGwMQ6fIiMywrNJIky6nvd8BjzVMvJx2mc4I3mYvNY.woff2') format('woff2');
+      unicode-range: U+09E7;
+    }
+
+    /* Strict CSS Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --pink: #CF278D;
+      --pink-dark: #AC1D73;
+      --navy: #354894;
+      --navy-dark: #24336E;
+      --yellow: #EFAD1E;
+      --good: #0E9F6E;
+      --good-bg: #E3F8EE;
+      --bad: #E02424;
+      --bad-bg: #FEEBEB;
+      --dark: #1E2348;
+      --soft: #636987;
+      --border: #DFDCEB;
+      --card: #FFFFFF;
+      --font-bn: 'Noto Sans Bengali 1', 'Hind Siliguri', sans-serif;
+      --font-en: 'Poppins', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: #ffffff;
+      font-family: var(--font-bn);
+      color: var(--dark);
+      overflow: hidden;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(130% 90% at 0% 0%, #FEEAF3 0%, rgba(254, 234, 243, 0) 65%),
+                  radial-gradient(90% 70% at 100% 10%, #E8EEFB 0%, rgba(232, 238, 251, 0) 60%),
+                  linear-gradient(180deg, #FBF8FD 0%, #F1EEF8 100%);
+      border: 1px solid rgba(53, 72, 148, 0.15);
+      box-sizing: border-box;
+    }
+
+    /* Fixed Shikho Brand Logo in Top-Right Corner across all phases */
+    #shikho-logo-wrap {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      width: 52px;
+      height: 20px;
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    #shikho-logo {
+      height: 16px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Opening Hook Beat (Universal for Game, Truecaller, imo - Clean no top part) */
+    #intro-hook-beat {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(130% 90% at 0% 0%, #FEEAF3 0%, rgba(254, 234, 243, 0) 65%),
+                  radial-gradient(90% 70% at 100% 10%, #E8EEFB 0%, rgba(232, 238, 251, 0) 60%),
+                  #ffffff;
+      z-index: 40;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .hook-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+      margin-bottom: 5px;
+    }
+
+    .hook-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--soft);
+      line-height: 1.25;
+    }
+
+    /* Flash of Unstyled Content (FOUC) Protection */
+    #scene-intro .intro-tag,
+    #scene-intro .intro-header-card,
+    #scene-intro .intro-student,
+    #scene-intro .intro-pill,
+    #scene-intro .intro-action-btn,
+    #scene-end .score-card,
+    #scene-end .benefit-row,
+    #scene-end #btn-cta {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Active Scenes: Seamless full 250px canvas */
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .scene[hidden] {
+      display: none !important;
+    }
+
+    /* ================= SCENE 1: INTRO ================= */
+    #scene-intro {
+      justify-content: flex-start;
+      padding: 10px 12px;
+    }
+
+    .intro-tag {
+      position: absolute;
+      top: 9px;
+      left: 12px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--pink);
+      padding: 2px 8px;
+      background: rgba(207, 39, 142, 0.08);
+      border-radius: 8px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .intro-header-card {
+      margin-top: 25px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 8px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(53, 72, 148, 0.2);
+      border-bottom: 2px solid var(--pink);
+    }
+
+    .intro-badge-text {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #FFE600; /* Vibrant bright yellow for high visibility */
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .intro-hero-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .intro-hero-title span {
+      color: #FF72BB;
+    }
+
+    .intro-mid {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      margin: 6px 0 0;
+    }
+
+    .intro-student {
+      position: absolute;
+      left: -8px;
+      bottom: -4px;
+      width: 148px;
+      height: auto;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 100%), linear-gradient(0deg, #000 85%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(90deg, #000 80%, transparent 100%), linear-gradient(0deg, #000 85%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .intro-list {
+      position: absolute;
+      right: 0;
+      top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 142px;
+    }
+
+    .intro-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--pink);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.15;
+      box-shadow: 0 1px 3px rgba(30, 43, 99, 0.05);
+    }
+
+    .intro-pill:nth-child(2) { border-left-color: var(--navy); }
+    .intro-pill:nth-child(3) { border-left-color: var(--yellow); }
+
+    .intro-pill b { color: var(--pink); font-weight: 700; }
+    .intro-pill:nth-child(2) b { color: var(--navy); }
+    .intro-pill:nth-child(3) b { color: #D98200; }
+
+    .intro-action-btn {
+      position: absolute;
+      right: 0;
+      bottom: 8px;
+      width: 142px;
+      height: 35px;
+      background: linear-gradient(135deg, #E62A9D 0%, var(--pink) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 17.5px;
+      font-family: var(--font-bn);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(207, 39, 141, 0.35);
+      outline: none;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.4, 1), box-shadow 0.2s ease;
+    }
+
+    .intro-action-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 5px 14px rgba(207, 39, 141, 0.45);
+    }
+
+    .intro-btn-arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .intro-action-btn:hover .intro-btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .intro-action-btn::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: rotate(25deg);
+      animation: btnShimmer 3s infinite ease-in-out;
+    }
+
+    @keyframes btnShimmer {
+      0% { left: -60%; }
+      30% { left: 140%; }
+      100% { left: 140%; }
+    }
+
+    /* ================= SCENE 2: QUIZ ================= */
+    #scene-q {
+      justify-content: flex-start;
+      padding: 0 12px;
+    }
+
+    .q-status-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      height: 22px;
+      padding-right: 60px;
+      flex-shrink: 0;
+    }
+
+    .q-step-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .q-step-badge span {
+      background: rgba(53, 72, 148, 0.1);
+      color: var(--navy);
+      padding: 1px 5px;
+      border-radius: 8px;
+      font-family: var(--font-en);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .dots-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dots-row i {
+      display: block;
+      width: 16px;
+      height: 3.5px;
+      border-radius: 2px;
+      background: #D9D6EA;
+      transition: background 0.25s;
+    }
+
+    .dots-row i.active { background: var(--pink); }
+    .dots-row i.ok { background: var(--good); }
+    .dots-row i.bad { background: var(--bad); }
+
+    .q-card {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 36px 6px 10px;
+      position: relative;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(30, 43, 99, 0.04);
+      flex-shrink: 0;
+    }
+
+    .q-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--dark);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      padding: 1px 0;
+    }
+
+    .timer-ring {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--pink) calc(var(--p, 1) * 360deg), #E6E4F0 0);
+      flex-shrink: 0;
+    }
+
+    .timer-ring::before {
+      content: "";
+      position: absolute;
+      inset: 2.6px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .timer-num {
+      position: relative;
+      font-family: var(--font-en);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    .opts-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .opt-item {
+      appearance: none;
+      position: relative;
+      width: 100%;
+      height: 33px;
+      background: #ffffff;
+      border: 1.2px solid var(--border);
+      border-radius: 7px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-bn);
+      cursor: pointer;
+      text-align: left;
+      outline: none;
+      overflow: hidden;
+      transform-origin: center left;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.4, 1);
+    }
+
+    .opt-item:not(:disabled):hover {
+      border-color: var(--navy);
+      background-color: #F8F9FE;
+      transform: translateX(3px) scale(1.01);
+      box-shadow: 0 2px 6px rgba(53, 72, 148, 0.12);
+    }
+
+    .opt-item:not(:disabled):hover .opt-tag {
+      background: var(--navy);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .opt-tag {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #EEF0FA;
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .opt-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.45;
+      padding: 2px 0 1px;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .opt-check {
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .opt-item:disabled { cursor: default; }
+
+    .opt-item.bad {
+      background: var(--bad-bg) !important;
+      border-color: var(--bad) !important;
+      color: #991B1B !important;
+      box-shadow: 0 0 0 1px var(--bad);
+    }
+
+    .opt-item.bad .opt-tag { background: var(--bad); color: #fff; }
+
+    .opt-item.ok {
+      background: var(--good-bg) !important;
+      border-color: var(--good) !important;
+      color: #065F46 !important;
+      box-shadow: 0 0 8px rgba(14, 159, 110, 0.35);
+    }
+
+    .opt-item.ok .opt-tag { background: var(--good); color: #fff; }
+
+    .opt-item.dim { opacity: 0.38; filter: grayscale(0.2); }
+
+    .feedback-box {
+      margin-top: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .fb-text {
+      font-size: 10.5px;
+      line-height: 1.35;
+      padding: 2px 0 1px;
+      color: var(--soft);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fb-text b { font-weight: 700; margin-right: 3px; }
+    .fb-text b.ok { color: var(--good); }
+    .fb-text b.bad { color: var(--bad); }
+
+    .btn-next-action {
+      flex: none;
+      height: 24px;
+      padding: 0 8px 0 6px;
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-bn);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      outline: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-next-action:hover {
+      background: #25336E;
+      transform: scale(1.02);
+    }
+
+    .next-pie-wrap {
+      width: 13px;
+      height: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .next-pie-wrap svg {
+      width: 13px;
+      height: 13px;
+      transform: rotate(-90deg);
+    }
+
+    .next-pie-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.25);
+      stroke-width: 2.2;
+    }
+
+    .next-pie-fg {
+      fill: none;
+      stroke: var(--yellow);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 38;
+      stroke-dashoffset: 0;
+    }
+
+    /* ================= SCENE 3: END / RESULT (SEAMLESS 250px) ================= */
+    #scene-end {
+      justify-content: flex-start;
+      padding: 0 12px;
+    }
+
+    /* Score Card: Exactly 62px tall with comfortable padding */
+    .score-card {
+      margin-top: 26px;
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      box-shadow: 0 2px 6px rgba(30, 43, 99, 0.05);
+      position: relative;
+      flex-shrink: 0;
+      height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .score-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--pink), var(--yellow), var(--navy));
+      border-radius: 8px 8px 0 0;
+    }
+
+    .score-badge-pill {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--pink);
+      background: rgba(207, 39, 141, 0.08);
+      padding: 1.5px 6px;
+      border-radius: 8px;
+      line-height: 1.2;
+    }
+
+    .score-row-match {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+      margin: 1px 0;
+      line-height: 1;
+    }
+
+    .score-match-num {
+      display: inline-block;
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 22px;
+      line-height: 1.1;
+      color: var(--pink);
+      transform-origin: center center;
+    }
+
+    .score-match-slash {
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 22px;
+      line-height: 1.1;
+      color: var(--navy);
+      opacity: 0.85;
+    }
+
+    .score-match-denom {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 22px;
+      line-height: 1.1;
+      color: var(--navy);
+    }
+
+    .score-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.35;
+      white-space: nowrap;
+      margin-top: 1px;
+      padding: 1px 0;
+    }
+
+    /* Benefits Box: 3 x 28px + 2 x 6px gaps = 96px total height */
+    .benefits-box {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .benefit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F1FFFA;
+      border: 1px solid #A8ECD6;
+      border-radius: 14px;
+      padding: 0 10px 0 12px;
+      height: 28px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 1px 2px rgba(14, 159, 110, 0.05);
+    }
+
+    .benefit-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.35;
+      padding: 2px 0;
+    }
+
+    .benefit-left .pink-txt { color: var(--pink); font-weight: 700; }
+    .benefit-left .navy-txt { color: var(--navy); font-weight: 700; }
+
+    .check-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* End Bottom Bar: Single full-width clean CTA */
+    .end-bottom-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .cta-main-btn {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      background: linear-gradient(135deg, #E62A9D 0%, var(--pink) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 18px;
+      font-family: var(--font-bn);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(207, 39, 141, 0.38);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.4, 1), box-shadow 0.2s ease;
+    }
+
+    .cta-main-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 6px 16px rgba(207, 39, 141, 0.48);
+    }
+
+    .cta-main-btn::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: rotate(25deg);
+      animation: btnShimmer 3s infinite ease-in-out;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 250px;
+      pointer-events: none;
+      z-index: 45;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner" role="region" aria-label="নিউটনের সূত্র কুইজ ব্যানার">
+    
+    <!-- Fixed Brand Logo in Top-Right Corner across all phases (Always visible from start) -->
+    <div id="shikho-logo-wrap">
+      <img id="shikho-logo" src="logo.png" alt="Shikho" />
+    </div>
+
+    <!-- Universal Micro-Break Opening Beat (Clean, no top clutter) -->
+    <div id="intro-hook-beat">
+      <div class="hook-title">১০ সেকেন্ড সময় হবে?</div>
+      <div class="hook-sub">তোমার ব্রেইন কতটা শার্প যাচাই করো!</div>
+    </div>
+
+    <!-- Canvas for Confetti & Burst Animations -->
+    <canvas id="confetti-canvas" width="300" height="250"></canvas>
+
+    <!-- SCENE 1: INTRO -->
+    <section class="scene" id="scene-intro">
+      <div class="intro-tag">⚡ ১০ সেকেন্ডের কুইজ</div>
+      <div class="intro-header-card">
+        <span class="intro-badge-text">টেস্ট পরীক্ষার প্রস্তুতি</span>
+        <div class="intro-hero-title">নিউটনের সূত্র নিয়ে <span>৩টি প্রশ্ন</span> পারবে?</div>
+      </div>
+
+      <div class="intro-mid">
+        <img class="intro-student" src="student.jpg" alt="Student" />
+        
+        <div class="intro-list">
+          <div class="intro-pill">⏱ প্রতি প্রশ্নে: <b>১০ সেকেন্ড</b></div>
+          <div class="intro-pill">🎯 ৩টি স্পেশাল <b>চ্যালেঞ্জ</b></div>
+          <div class="intro-pill">🎁 শেষে থাকছে <b>ফ্রি গিফট</b></div>
+        </div>
+
+        <button class="intro-action-btn" id="btn-start" type="button">
+          <span>চ্যালেঞ্জ শুরু করো</span>
+          <svg class="intro-btn-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 2: QUIZ -->
+    <section class="scene" id="scene-q" hidden>
+      <div class="q-status-row">
+        <div class="q-step-badge">
+          প্রশ্ন <span id="q-counter">1/3</span>
+        </div>
+        <div class="dots-row" id="dots-wrap">
+          <i id="dot-0"></i>
+          <i id="dot-1"></i>
+          <i id="dot-2"></i>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-title" id="question-text">লোড হচ্ছে...</div>
+        <div class="timer-ring" id="timer-ring" style="--p: 1">
+          <span class="timer-num" id="timer-num">10</span>
+        </div>
+      </div>
+
+      <div class="opts-wrap" id="options-wrap">
+        <!-- Injected dynamically -->
+      </div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="fb-text" id="feedback-text">সঠিক উত্তরটি নির্বাচন করো</div>
+        
+        <button class="btn-next-action" id="btn-next" type="button" style="display: none;">
+          <div class="next-pie-wrap">
+            <svg viewBox="0 0 16 16">
+              <circle class="next-pie-bg" cx="8" cy="8" r="6"></circle>
+              <circle class="next-pie-fg" id="next-pie-fg" cx="8" cy="8" r="6"></circle>
+            </svg>
+          </div>
+          <span id="btn-next-text">পরবর্তী</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 3: RESULT -->
+    <section class="scene" id="scene-end" hidden>
+      <div class="score-card">
+        <span class="score-badge-pill">কুইজ ফলাফল</span>
+        
+        <div class="score-row-match">
+          <span class="score-match-num" id="score-num">0</span>
+          <span class="score-match-slash">/</span>
+          <span class="score-match-denom">3</span>
+        </div>
+
+        <div class="score-title" id="score-title">দারুণ প্রচেষ্টা!</div>
+      </div>
+
+      <div class="benefits-box">
+        <div class="benefit-row">
+          <div class="benefit-left">
+            <span class="pink-txt">১টি অধ্যায়</span> <span class="navy-txt">ফ্রি ট্রায়াল</span>
+          </div>
+          <svg class="check-svg" width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0E9F6E"/><path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="benefit-row">
+          <div class="benefit-left">
+            <span class="navy-txt">কঠিন টপিকের</span> <span class="pink-txt">স্মার্ট সলিউশন</span>
+          </div>
+          <svg class="check-svg" width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0E9F6E"/><path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="benefit-row">
+          <div class="benefit-left">
+            <span class="pink-txt">কুইজ গিফট</span> <span class="navy-txt">আনলক</span>
+          </div>
+          <svg class="check-svg" width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#0E9F6E"/><path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="end-bottom-bar">
+        <a class="cta-main-btn" id="btn-cta" href="https://shikho-acquisition-portal.vercel.app/?angle=quiz" target="_blank" rel="noopener">
+          <span>তোমার জন্য সারপ্রাইজ</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- GSAP 3 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script>
+    // Exactly 10 Questions Database (SSC Physics Ch. 3 - বল / Newton's Laws)
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        q: "২ kg ভরের বস্তুর ত্বরণ 3 m/s² হলে প্রযুক্ত বল কত?",
+        o: ["6 N", "5 N", "1.5 N"],
+        a: 0,
+        why: "F = ma: বল = ২ × ৩ = ৬ N"
+      },
+      {
+        id: 2,
+        q: "বাস ব্রেক করলে যাত্রীরা সামনে ঝুঁকে পড়ে কেন?",
+        o: ["অভিকর্ষ বলের কারণে", "গতি জড়তার কারণে", "ঘর্ষণ বলের জন্য"],
+        a: 1,
+        why: "১ম সূত্র: শরীর গতিশীল বেগ ধরে রাখতে চায়"
+      },
+      {
+        id: 3,
+        q: "নৌকা থেকে লাফ দিলে নৌকা পেছনে সরে যায় কেন?",
+        o: ["ক্রিয়া ও প্রতিক্রিয়ার জন্য", "স্থিতি জড়তার কারণে", "ভরবেগ হ্রাসের জন্য"],
+        a: 0,
+        why: "৩য় সূত্র: সমান ও বিপরীত প্রতিক্রিয়া আছে"
+      },
+      {
+        id: 4,
+        q: "বস্তুর ওপর নিট বাহ্যিক বল শূন্য হলে ত্বরণ কত?",
+        o: ["0 m/s²", "9.8 m/s²", "ধ্রুব বেগ হবে না"],
+        a: 0,
+        why: "১ম সূত্র: F = 0 হলে কোনো ত্বরণ থাকে না"
+      },
+      {
+        id: 5,
+        q: "বন্দুক ছুড়লে পেছনে ধাক্কা দেয়— এটি কোন সূত্র?",
+        o: ["১ম সূত্র", "২য় সূত্র", "৩য় সূত্র"],
+        a: 2,
+        why: "৩য় সূত্র: গুলির বিপরীতে বন্দুকের প্রতিক্রিয়া"
+      },
+      {
+        id: 6,
+        q: "৫ kg ভরের বস্তুতে 20 N বল দিলে ত্বরণ কত?",
+        o: ["4 m/s²", "100 m/s²", "15 m/s²"],
+        a: 0,
+        why: "a = F / m = ২০ / ৫ = ৪ m/s²"
+      },
+      {
+        id: 7,
+        q: "থেমে থাকা বাস চললে যাত্রীরা পেছনে হেলে পড়ে কেন?",
+        o: ["গতি জড়তা", "স্থিতি জড়তা", "অভিকর্ষজ ত্বরণ"],
+        a: 1,
+        why: "১ম সূত্র: স্থির শরীর স্থির থাকতে চায়"
+      },
+      {
+        id: 8,
+        q: "বল ও ত্বরণের সম্পর্ক নির্দেশ করে কোন সূত্র?",
+        o: ["১ম সূত্র", "২য় সূত্র (F = ma)", "৩য় সূত্র"],
+        a: 1,
+        why: "২য় সূত্র থেকেই বলের সমীকরণ F = ma আসে"
+      },
+      {
+        id: 9,
+        q: "রকেটের মহাকাশে চলার পেছনে মূল নীতি কোনটি?",
+        o: ["অভিকর্ষ বল", "নিউটনের ৩য় সূত্র", "বাতাসের ঘর্ষণ"],
+        a: 1,
+        why: "৩য় সূত্র: নির্গত গ্যাস সম্মুখ ধাক্কা সৃষ্টি করে"
+      },
+      {
+        id: 10,
+        q: "ভরবেগ পরিবর্তনের হার প্রযুক্ত বলের কী রকম?",
+        o: ["সমানুপাতিক", "ব্যস্তানুপাতিক", "সমান কিন্তু ঋণাত্মক"],
+        a: 0,
+        why: "২য় সূত্র: ভরবেগের পরিবর্তনের হার প্রযুক্ত বলের সমানুপাতিক"
+      }
+    ];
+
+    // DOM Elements
+    const scenes = {
+      intro: document.getElementById('scene-intro'),
+      q: document.getElementById('scene-q'),
+      end: document.getElementById('scene-end')
+    };
+
+    const qCounter = document.getElementById('q-counter');
+    const questionText = document.getElementById('question-text');
+    const optionsWrap = document.getElementById('options-wrap');
+    const feedbackText = document.getElementById('feedback-text');
+    const btnNext = document.getElementById('btn-next');
+    const btnNextText = document.getElementById('btn-next-text');
+    const nextPieFg = document.getElementById('next-pie-fg');
+    const timerRing = document.getElementById('timer-ring');
+    const timerNum = document.getElementById('timer-num');
+
+    const scoreNum = document.getElementById('score-num');
+    const scoreTitle = document.getElementById('score-title');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    const TOTAL_QUIZ = 3;
+    const TIME_LIMIT = 10000;
+    const AUTO_NEXT_DURATION_MS = 4000;
+
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answersStatus = [];
+    let isLocked = false;
+    let qStartTime = 0;
+    let timerRaf = null;
+
+    let autoNextStartTime = 0;
+    let autoNextRaf = null;
+
+    // Dynamic Particle Engine
+    let particles = [];
+    let particleRaf = null;
+
+    function triggerSuccessBurst(x, y) {
+      const colors = ['#0E9F6E', '#10B981', '#34D399', '#EFAD1E', '#CF278D', '#FFFFFF'];
+      for (let i = 0; i < 20; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4 + 1.2;
+        particles.push({
+          x: x || 150,
+          y: y || 140,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 3.5 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 15,
+          gravity: 0.1,
+          alpha: 1,
+          decay: 0.025
+        });
+      }
+
+      if (particleRaf) cancelAnimationFrame(particleRaf);
+      renderParticles();
+    }
+
+    function triggerConfetti() {
+      const colors = ['#CF278D', '#354894', '#EFAD1E', '#0E9F6E', '#FF72BB', '#4FACFE'];
+      for (let i = 0; i < 50; i++) {
+        particles.push({
+          x: 150 + (Math.random() - 0.5) * 80,
+          y: 65 + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -Math.random() * 5.5 - 2,
+          size: Math.random() * 4 + 2.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.16,
+          alpha: 1,
+          decay: 0.012
+        });
+      }
+
+      if (particleRaf) cancelAnimationFrame(particleRaf);
+      renderParticles();
+    }
+
+    function renderParticles() {
+      confettiCtx.clearRect(0, 0, 300, 250);
+      let active = false;
+
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.vy += p.gravity;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+        p.alpha -= p.decay;
+
+        if (p.alpha > 0 && p.y < 250) {
+          active = true;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, p.alpha);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          confettiCtx.restore();
+        }
+      });
+
+      if (active) {
+        particleRaf = requestAnimationFrame(renderParticles);
+      } else {
+        particles = [];
+        confettiCtx.clearRect(0, 0, 300, 250);
+      }
+    }
+
+    // Scene Switcher with GSAP
+    function transitionTo(targetScene) {
+      Object.keys(scenes).forEach(k => {
+        scenes[k].hidden = k !== targetScene;
+      });
+
+      const el = scenes[targetScene];
+      gsap.fromTo(el, 
+        { opacity: 0 }, 
+        { opacity: 1, duration: 0.35, ease: "power2.out" }
+      );
+    }
+
+    // Pick 3 random questions out of 10
+    function pickQuestions() {
+      const copy = [...QUESTION_BANK];
+      const res = [];
+      for (let i = 0; i < TOTAL_QUIZ; i++) {
+        const rand = Math.floor(Math.random() * copy.length);
+        res.push(copy.splice(rand, 1)[0]);
+      }
+      return res;
+    }
+
+    // Start Quiz
+    function startQuiz() {
+      if (startBtnFloat) {
+        startBtnFloat.kill();
+        startBtnFloat = null;
+      }
+      if (autoNextRaf) cancelAnimationFrame(autoNextRaf);
+      selectedQuestions = pickQuestions();
+      currentIndex = 0;
+      score = 0;
+      answersStatus = [null, null, null];
+
+      gsap.to(scenes.intro, {
+        opacity: 0,
+        duration: 0.22,
+        ease: "power2.inOut",
+        onComplete: () => {
+          scenes.intro.hidden = true;
+          scenes.q.hidden = false;
+          scenes.q.style.opacity = '1';
+          renderQuestion();
+        }
+      });
+    }
+
+    // Render Question & Animate Options
+    function renderQuestion() {
+      isLocked = false;
+      if (autoNextRaf) cancelAnimationFrame(autoNextRaf);
+
+      const item = selectedQuestions[currentIndex];
+      qCounter.textContent = `${currentIndex + 1}/${TOTAL_QUIZ}`;
+      questionText.textContent = item.q;
+
+      gsap.fromTo(questionText, 
+        { opacity: 0, y: -6 }, 
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }
+      );
+
+      for (let i = 0; i < TOTAL_QUIZ; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        dot.className = '';
+        if (i < currentIndex) {
+          dot.classList.add(answersStatus[i] ? 'ok' : 'bad');
+        } else if (i === currentIndex) {
+          dot.classList.add('active');
+        }
+      }
+
+      const labels = ['ক', 'খ', 'গ'];
+      optionsWrap.innerHTML = item.o.map((opt, idx) => `
+        <button class="opt-item" type="button" data-idx="${idx}">
+          <span class="opt-tag">${labels[idx]}</span>
+          <span class="opt-text">${opt}</span>
+          <span class="opt-check"></span>
+        </button>
+      `).join('');
+
+      const btns = optionsWrap.querySelectorAll('.opt-item');
+      btns.forEach(b => {
+        b.onclick = (e) => onSelectAnswer(parseInt(b.dataset.idx, 10), e);
+      });
+
+      feedbackText.innerHTML = `সঠিক উত্তরটি নির্বাচন করো`;
+      btnNext.style.display = 'none';
+
+      gsap.fromTo(btns,
+        { opacity: 0, y: 8, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.38, stagger: 0.08, ease: "power2.out" }
+      );
+
+      qStartTime = performance.now();
+      stepTimer();
+    }
+
+    function stepTimer() {
+      const elapsed = performance.now() - qStartTime;
+      const left = Math.max(0, TIME_LIMIT - elapsed);
+      const ratio = left / TIME_LIMIT;
+
+      timerRing.style.setProperty('--p', ratio);
+      timerNum.textContent = Math.ceil(left / 1000);
+
+      if (left <= 0) {
+        onSelectAnswer(-1);
+        return;
+      }
+      timerRaf = requestAnimationFrame(stepTimer);
+    }
+
+    function onSelectAnswer(choice, e) {
+      if (isLocked) return;
+      isLocked = true;
+      cancelAnimationFrame(timerRaf);
+
+      const item = selectedQuestions[currentIndex];
+      const isRight = choice === item.a;
+      const isTimeout = choice === -1;
+
+      answersStatus[currentIndex] = isRight;
+      if (isRight) score++;
+
+      const btns = optionsWrap.querySelectorAll('.opt-item');
+      btns.forEach(btn => btn.disabled = true);
+
+      if (isRight) {
+        const rightBtn = btns[item.a];
+        rightBtn.classList.add('ok');
+        rightBtn.querySelector('.opt-check').textContent = '✓';
+
+        const rect = rightBtn.getBoundingClientRect();
+        const bannerRect = document.getElementById('banner').getBoundingClientRect();
+        const burstX = rect.left - bannerRect.left + rect.width / 2;
+        const burstY = rect.top - bannerRect.top + rect.height / 2;
+        triggerSuccessBurst(burstX, burstY);
+
+        gsap.timeline()
+          .to(rightBtn, { scale: 1.04, duration: 0.14, ease: "power2.out" })
+          .to(rightBtn, { scale: 1, duration: 0.25, ease: "elastic.out(1.2, 0.4)" });
+
+        btns.forEach((b, idx) => {
+          if (idx !== item.a) b.classList.add('dim');
+        });
+
+        finishAnswerReveal(item, isRight, isTimeout);
+      } else {
+        if (choice >= 0 && choice < btns.length) {
+          const chosenBtn = btns[choice];
+          chosenBtn.classList.add('bad');
+          chosenBtn.querySelector('.opt-check').textContent = '✗';
+          
+          gsap.timeline()
+            .to(chosenBtn, { x: -5, duration: 0.05 })
+            .to(chosenBtn, { x: 5, duration: 0.05 })
+            .to(chosenBtn, { x: -3, duration: 0.05 })
+            .to(chosenBtn, { x: 0, duration: 0.05 });
+        }
+
+        gsap.delayedCall(0.45, () => {
+          const correctBtn = btns[item.a];
+          correctBtn.classList.remove('dim');
+          correctBtn.classList.add('ok');
+          correctBtn.querySelector('.opt-check').textContent = '✓';
+
+          gsap.timeline()
+            .fromTo(correctBtn, 
+              { scale: 0.96 }, 
+              { scale: 1.04, duration: 0.18, ease: "power2.out" }
+            )
+            .to(correctBtn, { scale: 1, duration: 0.3, ease: "elastic.out(1.2, 0.4)" });
+
+          btns.forEach((b, idx) => {
+            if (idx !== item.a && idx !== choice) b.classList.add('dim');
+          });
+
+          finishAnswerReveal(item, isRight, isTimeout);
+        });
+      }
+    }
+
+    function finishAnswerReveal(item, isRight, isTimeout) {
+      const dotEl = document.getElementById(`dot-${currentIndex}`);
+      dotEl.className = isRight ? 'ok' : 'bad';
+      gsap.fromTo(dotEl, { scale: 1.35 }, { scale: 1, duration: 0.35, ease: "back.out(2)" });
+
+      if (isTimeout) {
+        feedbackText.innerHTML = `<b class="bad">সময় শেষ!</b> ${item.why}`;
+      } else if (isRight) {
+        feedbackText.innerHTML = `<b class="ok">দারুণ! সঠিক</b> ${item.why}`;
+      } else {
+        feedbackText.innerHTML = `<b class="bad">ভুল উত্তর!</b> ${item.why}`;
+      }
+
+      btnNextText.textContent = currentIndex < TOTAL_QUIZ - 1 ? 'পরবর্তী' : 'রেজাল্ট';
+      btnNext.style.display = 'flex';
+      btnNext.onclick = () => {
+        if (autoNextRaf) cancelAnimationFrame(autoNextRaf);
+        goNext();
+      };
+
+      gsap.fromTo(btnNext,
+        { scale: 0.7, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.8)" }
+      );
+
+      autoNextStartTime = performance.now();
+      stepAutoNextCountdown();
+    }
+
+    function stepAutoNextCountdown() {
+      const elapsed = performance.now() - autoNextStartTime;
+      const left = Math.max(0, AUTO_NEXT_DURATION_MS - elapsed);
+      const ratio = left / AUTO_NEXT_DURATION_MS;
+
+      const circumference = 38;
+      const offset = circumference * (1 - ratio);
+      nextPieFg.style.strokeDashoffset = offset;
+
+      if (left <= 0) {
+        goNext();
+        return;
+      }
+
+      autoNextRaf = requestAnimationFrame(stepAutoNextCountdown);
+    }
+
+    function goNext() {
+      if (autoNextRaf) cancelAnimationFrame(autoNextRaf);
+
+      const btns = optionsWrap.querySelectorAll('.opt-item');
+      gsap.to(btns, {
+        opacity: 0,
+        y: -6,
+        duration: 0.25,
+        stagger: 0.03,
+        ease: "power2.inOut",
+        onComplete: () => {
+          if (currentIndex < TOTAL_QUIZ - 1) {
+            currentIndex++;
+            renderQuestion();
+          } else {
+            showFinalResult();
+          }
+        }
+      });
+    }
+
+    function showFinalResult() {
+      if (autoNextRaf) cancelAnimationFrame(autoNextRaf);
+
+      if (score === 3) {
+        scoreTitle.textContent = "পারফেক্ট! তুমি তো সুপার ফাস্ট 🎉";
+      } else if (score === 2) {
+        scoreTitle.textContent = "দারুণ! আর একটু রিভিশন দরকার";
+      } else {
+        scoreTitle.textContent = "চিন্তা নেই, শুরু করো নতুন করে!";
+      }
+
+      // Start counter at 0 for smooth numerical roll-up
+      scoreNum.textContent = "0";
+
+      document.getElementById('btn-cta').href =
+        'https://shikho-acquisition-portal.vercel.app/?angle=quiz&r=' +
+        answersStatus.map(function (x) { return x ? '1' : '0'; }).join('');
+
+      transitionTo('end');
+
+      const tl = gsap.timeline();
+
+      // 1. Score Card Entrance (Smooth, deliberate glide-in)
+      tl.fromTo(".score-card",
+        { y: -16, scale: 0.92, autoAlpha: 0 },
+        { y: 0, scale: 1, autoAlpha: 1, duration: 0.55, ease: "power3.out" }
+      )
+      // 2. Score Badge Pill pop
+      .fromTo(".score-badge-pill",
+        { scale: 0.8, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.35, ease: "back.out(1.5)" },
+        "-=0.35"
+      );
+
+      // 3. Roll up score counter smoothly
+      const scoreObj = { val: 0 };
+      tl.to(scoreObj, {
+        val: score,
+        duration: 0.7,
+        ease: "power2.out",
+        onUpdate: () => {
+          scoreNum.textContent = Math.round(scoreObj.val);
+        }
+      }, "-=0.2")
+      // 4. Punchy celebration scale pop on the score number
+      .fromTo(scoreNum,
+        { scale: 1 },
+        {
+          scale: 1.35,
+          duration: 0.22,
+          ease: "power2.out",
+          onComplete: () => {
+            if (score >= 2) triggerConfetti();
+          }
+        },
+        "-=0.1"
+      )
+      .to(scoreNum,
+        { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.4)" }
+      )
+      // 5. Score motivational message slide up
+      .fromTo("#score-title",
+        { y: 8, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out" },
+        "-=0.3"
+      )
+      // 6. Benefits list cascading entry (readable stagger)
+      .fromTo(".benefit-row",
+        { autoAlpha: 0, x: -20 },
+        { autoAlpha: 1, x: 0, duration: 0.45, stagger: 0.12, ease: "power2.out" },
+        "-=0.15"
+      )
+      // 7. Final CTA Button arrival (smooth rising entrance)
+      .fromTo("#btn-cta",
+        { y: 14, scale: 0.9, autoAlpha: 0 },
+        { 
+          y: 0, 
+          scale: 1, 
+          autoAlpha: 1, 
+          duration: 0.5, 
+          ease: "back.out(1.5)",
+          onComplete: () => {
+            if (!endBtnFloat) {
+              endBtnFloat = makeFloatingCTA(document.getElementById('btn-cta'));
+            }
+          }
+        },
+        "-=0.15"
+      );
+    }
+
+    let startBtnFloat = null;
+    let endBtnFloat = null;
+
+    function makeFloatingCTA(el) {
+      if (!el) return null;
+      const tween = gsap.to(el, {
+        y: -3,
+        duration: 1.25,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      el.addEventListener('mouseenter', () => {
+        tween.pause();
+        gsap.to(el, { scale: 1.04, y: -4, duration: 0.18, ease: "power2.out" });
+      });
+
+      el.addEventListener('mouseleave', () => {
+        gsap.to(el, { 
+          scale: 1, 
+          y: -3, 
+          duration: 0.22, 
+          ease: "power2.out", 
+          onComplete: () => tween.resume() 
+        });
+      });
+
+      return tween;
+    }
+
+    document.getElementById('btn-start').onclick = startQuiz;
+
+    function playIntroTimeline() {
+      const tl = gsap.timeline();
+      tl.fromTo("#scene-intro .intro-tag",
+          { autoAlpha: 0, x: -8 },
+          { autoAlpha: 1, x: 0, duration: 0.35, ease: "power2.out" }
+        )
+        .fromTo("#scene-intro .intro-header-card", 
+          { y: -16, autoAlpha: 0 }, 
+          { y: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out" },
+          "-=0.2"
+        )
+        .fromTo("#scene-intro .intro-student", 
+          { x: -22, autoAlpha: 0 }, 
+          { x: 0, autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 
+          "-=0.25"
+        )
+        .fromTo("#scene-intro .intro-pill", 
+          { x: 18, autoAlpha: 0 }, 
+          { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 
+          "-=0.25"
+        )
+        .fromTo("#scene-intro .intro-action-btn", 
+          { scale: 0.88, autoAlpha: 0 }, 
+          { 
+            scale: 1, 
+            autoAlpha: 1, 
+            duration: 0.45, 
+            ease: "back.out(1.5)",
+            onComplete: () => {
+              if (!startBtnFloat) {
+                startBtnFloat = makeFloatingCTA(document.getElementById('btn-start'));
+              }
+            }
+          }, 
+          "-=0.15"
+        );
+      return tl;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const hookBeat = document.getElementById('intro-hook-beat');
+
+      // Step 1: Animate opening hook beat (Clean typography without badge)
+      const hookTl = gsap.timeline();
+      hookTl.fromTo(".hook-title",
+        { y: 10, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }
+      )
+      .fromTo(".hook-sub",
+        { y: 6, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.38, ease: "power2.out" },
+        "-=0.2"
+      );
+
+      let hookDismissed = false;
+      function dismissHook() {
+        if (hookDismissed) return;
+        hookDismissed = true;
+
+        const transTl = gsap.timeline({
+          onComplete: () => {
+            if (hookBeat) hookBeat.style.display = 'none';
+          }
+        });
+
+        // Seamless, continuous cross-fade into first CTA section
+        transTl.to(hookBeat, {
+          opacity: 0,
+          scale: 0.96,
+          duration: 0.38,
+          ease: "power2.inOut"
+        })
+        .add(playIntroTimeline(), "-=0.22");
+      }
+
+      // 1.25s beat hold then transition
+      const hookTimer = setTimeout(dismissHook, 1250);
+
+      // User tap on beat skips delay immediately
+      if (hookBeat) {
+        hookBeat.addEventListener('click', () => {
+          clearTimeout(hookTimer);
+          dismissHook();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
