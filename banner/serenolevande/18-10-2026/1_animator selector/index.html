@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Sereno Levande - 300x250 Banner</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff; /* Clean white publisher background */
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #08101d;
+        visibility: hidden; /* Prevent FOUC */
+      }
+
+      /* --- Room Slices (Full-Bleed 300x250) --- */
+      .room-slice {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        will-change: clip-path;
+        pointer-events: none;
+      }
+
+      #slice-living {
+        z-index: 10;
+      }
+
+      #slice-bedroom {
+        z-index: 9;
+      }
+
+      #slice-kitchen {
+        z-index: 10;
+      }
+
+      .slice-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        object-position: center;
+        filter: brightness(0.95);
+        will-change: transform, filter;
+      }
+
+      .slice-gradient {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background: linear-gradient(
+          180deg,
+          rgba(8, 16, 29, 0.3) 0%,
+          rgba(8, 16, 29, 0) 35%,
+          rgba(8, 16, 29, 0.6) 100%
+        );
+        pointer-events: none;
+      }
+
+      /* --- Diagonal Seam Lines (SVG) --- */
+      #seams-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        pointer-events: none;
+        z-index: 15;
+      }
+
+      .seam-line {
+        stroke: rgba(255, 255, 255, 0.85);
+        stroke-width: 1.25;
+        stroke-linecap: round;
+        filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+      }
+
+      /* --- Clean Minimal Luxury Hover Labels --- */
+      .room-label {
+        position: absolute;
+        bottom: 14px;
+        padding: 6px 14px;
+        background: rgba(8, 16, 29, 0.82);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 20px;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(6px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        z-index: 18;
+        white-space: nowrap;
+        transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #label-living {
+        left: 14px;
+      }
+
+      #label-bedroom {
+        left: 50%;
+        transform: translateX(-50%) translateY(6px);
+      }
+
+      #label-kitchen {
+        right: 14px;
+      }
+
+      /* Active hover label appearance */
+      .room-label.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      #label-bedroom.visible {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* --- Luxury Resting State Editorial Bar (Full width, perfectly centered, zero seam collision) --- */
+      #default-prompt {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        padding: 36px 18px 14px 18px;
+        z-index: 18;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        background: linear-gradient(
+          180deg,
+          rgba(8, 16, 29, 0) 0%,
+          rgba(8, 16, 29, 0.45) 30%,
+          rgba(8, 16, 29, 0.88) 75%,
+          rgba(8, 16, 29, 0.95) 100%
+        );
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+
+      #default-prompt.hidden {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      .prompt-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        margin: 0;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      }
+
+      .prompt-title em {
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        color: #f1f5f9;
+      }
+
+      /* --- Top Persistent Logo --- */
+      #top-header {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        z-index: 25;
+        pointer-events: none;
+      }
+
+      #brand-logo {
+        height: 18px;
+        width: auto;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+      }
+
+      /* --- Invisible Static Trigger Layer (Eliminates Hover Jitter) --- */
+      #trigger-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        z-index: 20;
+        cursor: pointer;
+      }
+
+      /* --- Stylized Luxury Poster (Revealed on Click) --- */
+      #poster-card {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        padding: 30px 18px 18px 18px;
+        z-index: 26;
+        opacity: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        background: linear-gradient(
+          180deg,
+          rgba(8, 16, 29, 0) 0%,
+          rgba(8, 16, 29, 0.55) 25%,
+          rgba(8, 16, 29, 0.92) 75%,
+          rgba(8, 16, 29, 0.98) 100%
+        );
+        transform: translateY(12px);
+      }
+
+      #poster-headline {
+        font-size: 19px;
+        font-weight: 600;
+        color: #ffffff;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+
+      #poster-headline em {
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        color: #f1f5f9;
+      }
+
+      .cta-button {
+        background: #ffffff;
+        color: #08101d;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .cta-button:hover {
+        transform: translateY(-1px) scale(1.02);
+        background: #f8fafc;
+        box-shadow: 0 6px 24px rgba(255, 255, 255, 0.25);
+      }
+
+      .cta-button svg {
+        transition: transform 0.2s ease;
+      }
+
+      .cta-button:hover svg {
+        transform: translateX(2px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <!-- Top Persistent Logo -->
+      <div id="top-header">
+        <img src="logo_white.svg" id="brand-logo" alt="Sereno Levande" />
+      </div>
+
+      <!-- Room 1: Living Space (Left) -->
+      <div class="room-slice" id="slice-living">
+        <img src="room_living.jpg" class="slice-img" id="img-living" alt="Living Room" />
+        <div class="slice-gradient"></div>
+      </div>
+
+      <!-- Room 2: Master Suite (Center) -->
+      <div class="room-slice" id="slice-bedroom">
+        <img src="room_bedroom.jpg" class="slice-img" id="img-bedroom" alt="Master Suite" />
+        <div class="slice-gradient"></div>
+      </div>
+
+      <!-- Room 3: Modular Kitchen (Right) -->
+      <div class="room-slice" id="slice-kitchen">
+        <img src="room_kitchen.jpg" class="slice-img" id="img-kitchen" alt="Kitchen" />
+        <div class="slice-gradient"></div>
+      </div>
+
+      <!-- Visual Diagonal Seam Lines -->
+      <svg id="seams-svg" viewBox="0 0 300 250">
+        <line id="seam-1" class="seam-line" x1="185" y1="0" x2="15" y2="250" />
+        <line id="seam-2" class="seam-line" x1="285" y1="0" x2="115" y2="250" />
+      </svg>
+
+      <!-- Hover Labels (Appear inside room on hover only) -->
+      <div class="room-label" id="label-living">Living Space</div>
+      <div class="room-label" id="label-bedroom">Master Suite</div>
+      <div class="room-label" id="label-kitchen">Modular Kitchen</div>
+
+      <!-- Refined Resting Prompt (Full-width editorial title, perfectly centered, zero seam collision) -->
+      <div id="default-prompt">
+        <h3 class="prompt-title">Choose Your <em>Space</em></h3>
+      </div>
+
+      <!-- Invisible Mathematical Trigger Layer (Eliminates Hover Jitter) -->
+      <div id="trigger-layer"></div>
+
+      <!-- Stylized Luxury Poster (Revealed on First Click) -->
+      <div id="poster-card">
+        <h2 id="poster-headline">Spaces Designed<br><em>for Living</em></h2>
+        <button type="button" class="cta-button" id="poster-cta">
+          <span>Explore Residences</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- GSAP for Smooth Motion -->
+    <script src="gsap.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const sliceLiving = document.getElementById("slice-living");
+        const sliceBedroom = document.getElementById("slice-bedroom");
+        const sliceKitchen = document.getElementById("slice-kitchen");
+
+        const imgLiving = document.getElementById("img-living");
+        const imgBedroom = document.getElementById("img-bedroom");
+        const imgKitchen = document.getElementById("img-kitchen");
+
+        const seam1 = document.getElementById("seam-1");
+        const seam2 = document.getElementById("seam-2");
+        const seamsSvg = document.getElementById("seams-svg");
+
+        const labelLiving = document.getElementById("label-living");
+        const labelBedroom = document.getElementById("label-bedroom");
+        const labelKitchen = document.getElementById("label-kitchen");
+        const defaultPrompt = document.getElementById("default-prompt");
+
+        const triggerLayer = document.getElementById("trigger-layer");
+        const posterCard = document.getElementById("poster-card");
+        const posterHeadline = document.getElementById("poster-headline");
+        const posterCta = document.getElementById("poster-cta");
+
+        const targetUrl = "https://serenolevande.com/all-listings";
+
+        // Minimal Pure Editorial Headlines
+        const copyMatrix = {
+          living: {
+            headline: "Spaces Designed<br><em>for Living</em>"
+          },
+          bedroom: {
+            headline: "A Sanctuary<br><em>of Comfort</em>"
+          },
+          kitchen: {
+            headline: "Crafted for<br><em>Culinary Living</em>"
+          }
+        };
+
+        // --- Core Diagonal State Model ---
+        // Both diagonal lines share the exact same constant slant (SLANT = 85px).
+        // Slanted more to the right (~34.2° from vertical, matching design vision).
+        // Line 1: from (p1 + 85, 0) to (p1 - 85, 250)
+        // Line 2: from (p2 + 85, 0) to (p2 - 85, 250)
+        // Resting: p1 = 100, p2 = 200 (Exact 1/3 equal space each, 25,000 px² per slice)
+        const diagState = { p1: 100, p2: 200 };
+        const SLANT = 85;
+
+        function updateDiagonalCuts() {
+          const p1 = diagState.p1;
+          const p2 = diagState.p2;
+
+          // Slice 1: Everything left of Line 1
+          sliceLiving.style.clipPath = `polygon(0px 0px, ${p1 + SLANT}px 0px, ${p1 - SLANT}px 250px, 0px 250px)`;
+
+          // Slice 2: Everything between Line 1 and Line 2
+          sliceBedroom.style.clipPath = `polygon(${p1 + SLANT}px 0px, ${p2 + SLANT}px 0px, ${p2 - SLANT}px 250px, ${p1 - SLANT}px 250px)`;
+
+          // Slice 3: Everything right of Line 2
+          sliceKitchen.style.clipPath = `polygon(${p2 + SLANT}px 0px, 300px 0px, 300px 250px, ${p2 - SLANT}px 250px)`;
+
+          // Seam Lines directly track the exact cut edges
+          seam1.setAttribute("x1", p1 + SLANT);
+          seam1.setAttribute("y1", 0);
+          seam1.setAttribute("x2", p1 - SLANT);
+          seam1.setAttribute("y2", 250);
+
+          seam2.setAttribute("x1", p2 + SLANT);
+          seam2.setAttribute("y1", 0);
+          seam2.setAttribute("x2", p2 - SLANT);
+          seam2.setAttribute("y2", 250);
+        }
+
+        // Apply resting state immediately
+        updateDiagonalCuts();
+        gsap.set(banner, { visibility: "visible" });
+
+        let currentActiveRoom = null;
+        let currentHoverZone = null;
+
+        // Smooth Diagonal Slide Tween Helper
+        function slideLines(targetP1, targetP2, duration = 0.45) {
+          gsap.to(diagState, {
+            p1: targetP1,
+            p2: targetP2,
+            duration: duration,
+            ease: "power2.out",
+            onUpdate: updateDiagonalCuts,
+            overwrite: "auto"
+          });
+        }
+
+        function setHoverLabel(zone) {
+          labelLiving.classList.toggle("visible", zone === "living");
+          labelBedroom.classList.toggle("visible", zone === "bedroom");
+          labelKitchen.classList.toggle("visible", zone === "kitchen");
+          if (defaultPrompt && !currentActiveRoom) {
+            defaultPrompt.classList.toggle("hidden", zone !== null);
+          }
+        }
+
+        // --- Apply Zone Expansion (Shared by Hover & Auto-Play) ---
+        function applyZone(zone, duration = 0.5) {
+          setHoverLabel(zone);
+
+          if (zone === "living") {
+            // Push living room to ~86% coverage, sliding outer lines further right
+            slideLines(255, 280, duration);
+            gsap.to(imgLiving, { scale: 1.05, filter: "brightness(1)", duration: duration, overwrite: "auto" });
+            gsap.to([imgBedroom, imgKitchen], { scale: 1, filter: "brightness(0.88)", duration: duration, overwrite: "auto" });
+          } else if (zone === "bedroom") {
+            // Push center suite wide open (~90% coverage), leaving only small peek slivers at opposite corners
+            slideLines(-15, 315, duration);
+            gsap.to(imgBedroom, { scale: 1.05, filter: "brightness(1)", duration: duration, overwrite: "auto" });
+            gsap.to([imgLiving, imgKitchen], { scale: 1, filter: "brightness(0.88)", duration: duration, overwrite: "auto" });
+          } else if (zone === "kitchen") {
+            // Push kitchen to ~86% coverage, sliding inner lines further left
+            slideLines(20, 45, duration);
+            gsap.to(imgKitchen, { scale: 1.05, filter: "brightness(1)", duration: duration, overwrite: "auto" });
+            gsap.to([imgLiving, imgBedroom], { scale: 1, filter: "brightness(0.88)", duration: duration, overwrite: "auto" });
+          } else {
+            // Resting state
+            slideLines(100, 200, duration);
+            gsap.to([imgLiving, imgBedroom, imgKitchen], {
+              scale: 1,
+              filter: "brightness(0.95)",
+              duration: duration,
+              overwrite: "auto"
+            });
+          }
+        }
+
+        // --- Determine Hover Zone Mathematically (Zero Hitbox Oscillation) ---
+        // Line equation: x_line(y) = p + SLANT - (2 * SLANT / 250) * y = p + 85 - 0.68 * y
+        // In resting state (p1=100, p2=200):
+        // Line 1: x = 185 - 0.68y
+        // Line 2: x = 285 - 0.68y
+        function getZone(x, y) {
+          const l1 = 185 - 0.68 * y;
+          const l2 = 285 - 0.68 * y;
+          if (x < l1) return "living";
+          if (x <= l2) return "bedroom";
+          return "kitchen";
+        }
+
+        // --- Auto-Play Sequence (Runs when user doesn't interact) ---
+        let autoPlayTl = null;
+        let autoPlayRestartTimer = null;
+        let autoPlayActiveZone = null;
+
+        function startAutoPlay() {
+          if (currentActiveRoom) return;
+          stopAutoPlay();
+
+          autoPlayTl = gsap.timeline({
+            repeat: -1,
+            repeatDelay: 1.0
+          });
+
+          // 1. Living Space preview
+          autoPlayTl.call(() => {
+            autoPlayActiveZone = "living";
+            applyZone("living", 0.6);
+          });
+          autoPlayTl.to({}, { duration: 2.0 });
+
+          // 2. Master Suite preview
+          autoPlayTl.call(() => {
+            autoPlayActiveZone = "bedroom";
+            applyZone("bedroom", 0.6);
+          });
+          autoPlayTl.to({}, { duration: 2.0 });
+
+          // 3. Modular Kitchen preview
+          autoPlayTl.call(() => {
+            autoPlayActiveZone = "kitchen";
+            applyZone("kitchen", 0.6);
+          });
+          autoPlayTl.to({}, { duration: 2.0 });
+
+          // 4. Return to Rest
+          autoPlayTl.call(() => {
+            autoPlayActiveZone = null;
+            applyZone(null, 0.6);
+          });
+          autoPlayTl.to({}, { duration: 2.2 });
+        }
+
+        function stopAutoPlay() {
+          if (autoPlayTl) {
+            autoPlayTl.kill();
+            autoPlayTl = null;
+          }
+          if (autoPlayRestartTimer) {
+            clearTimeout(autoPlayRestartTimer);
+            autoPlayRestartTimer = null;
+          }
+          autoPlayActiveZone = null;
+        }
+
+        // Start auto-play after 3.0s if no user interaction
+        autoPlayRestartTimer = setTimeout(() => {
+          if (!currentActiveRoom && !currentHoverZone) {
+            startAutoPlay();
+          }
+        }, 3000);
+
+        // --- Interactive Mouse Handlers ---
+        triggerLayer.addEventListener("mouseenter", () => {
+          stopAutoPlay();
+        });
+
+        triggerLayer.addEventListener("mousemove", (e) => {
+          if (currentActiveRoom) return;
+          stopAutoPlay();
+
+          const rect = triggerLayer.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          const zone = getZone(x, y);
+          if (zone === currentHoverZone) return;
+          currentHoverZone = zone;
+
+          applyZone(zone, 0.45);
+        });
+
+        triggerLayer.addEventListener("mouseleave", () => {
+          if (currentActiveRoom) return;
+          currentHoverZone = null;
+          applyZone(null, 0.45);
+
+          // Resume auto-play after 3.5s of idle time
+          stopAutoPlay();
+          autoPlayRestartTimer = setTimeout(() => {
+            if (!currentActiveRoom && !currentHoverZone) {
+              startAutoPlay();
+            }
+          }, 3500);
+        });
+
+        // --- First Click Reveals the KV (Lines slide completely away) ---
+        function revealKV(roomKey) {
+          stopAutoPlay();
+          currentActiveRoom = roomKey;
+          currentHoverZone = null;
+          labelLiving.classList.remove("visible");
+          labelBedroom.classList.remove("visible");
+          labelKitchen.classList.remove("visible");
+          if (defaultPrompt) {
+            defaultPrompt.classList.add("hidden");
+          }
+
+          // Disable selector hitboxes
+          triggerLayer.style.pointerEvents = "none";
+
+          const copy = copyMatrix[roomKey];
+          if (copy) {
+            posterHeadline.innerHTML = copy.headline;
+          }
+
+          const tl = gsap.timeline();
+
+          // Reset all image scales to crisp resting state
+          tl.to([imgLiving, imgBedroom, imgKitchen], { scale: 1, filter: "brightness(1)", duration: 0.4 }, 0);
+
+          // Fade out seam lines
+          tl.to(seamsSvg, { opacity: 0, duration: 0.25, ease: "power2.inOut" }, 0);
+
+          // Diagonal lines physically slide completely off-screen
+          if (roomKey === "living") {
+            // Line 1 slides completely off right edge
+            tl.to(
+              diagState,
+              { p1: 400, p2: 450, duration: 0.55, ease: "power2.inOut", onUpdate: updateDiagonalCuts },
+              "-=0.15"
+            );
+          } else if (roomKey === "bedroom") {
+            // Line 1 slides off left, Line 2 slides off right
+            tl.to(
+              diagState,
+              { p1: -100, p2: 400, duration: 0.55, ease: "power2.inOut", onUpdate: updateDiagonalCuts },
+              "-=0.15"
+            );
+          } else if (roomKey === "kitchen") {
+            // Line 2 slides completely off left edge
+            tl.to(
+              diagState,
+              { p1: -150, p2: -100, duration: 0.55, ease: "power2.inOut", onUpdate: updateDiagonalCuts },
+              "-=0.15"
+            );
+          }
+
+          // Stylized KV Poster smoothly slides up
+          tl.to(
+            posterCard,
+            { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", pointerEvents: "auto" },
+            "-=0.2"
+          );
+        }
+
+        // First click triggers KV reveal (does NOT go to site)
+        triggerLayer.addEventListener("click", (e) => {
+          stopAutoPlay();
+          let targetZone = currentHoverZone;
+          if (!targetZone) {
+            const rect = triggerLayer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            targetZone = autoPlayActiveZone || getZone(x, y);
+          }
+          if (!targetZone) return;
+          revealKV(targetZone);
+        });
+
+        // Click on CTA Button (or clicking inside revealed KV) navigates to site
+        posterCta.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.open(targetUrl, "_blank");
+        });
+
+        posterCard.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.open(targetUrl, "_blank");
+        });
+      });
+    </script>
+  </body>
+</html>
