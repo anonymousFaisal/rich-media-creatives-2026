@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="author" content="Creative Studio" />
+  <title>Cracked Glass Takeover - Vaseline Cocoa Glow</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Top-level Viewport */
+    #takeover-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    /* Screen Shake Container */
+    #shake-wrapper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      will-change: transform;
+      transform-style: preserve-3d;
+    }
+
+    /* Responsive Layer Helpers */
+    .asset {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+    }
+
+    .desktop-only {
+      display: block;
+    }
+    .mobile-only {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-only {
+        display: none !important;
+      }
+      .mobile-only {
+        display: block !important;
+      }
+    }
+
+    /* ############################################# */
+    /* 1. DARK AD LAYER (Hidden behind glass)        */
+    /* Vaseline Cocoa Glow Environment               */
+    /* ############################################# */
+    #ad-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      overflow: hidden;
+      background: #1a0e07;
+      /* Default: completely clipped out until shards fall */
+      clip-path: path('M 0 0 Z');
+      -webkit-clip-path: path('M 0 0 Z');
+      perspective: 1200px;
+    }
+
+    .ad-ambient-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 130vmin;
+      height: 130vmin;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(235, 160, 65, 0.25) 0%, rgba(200, 115, 35, 0.06) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Stage 2 Preview Wrapper inside clipped hole */
+    #stage2-preview-wrapper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Ad Content Box (Copy & CTA) */
+    #ad-content-box {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ad-copy-layer {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ad-cta-layer {
+      opacity: 0;
+      cursor: pointer;
+      pointer-events: none;
+      will-change: transform, filter;
+      filter: drop-shadow(0 0 0px rgba(255, 205, 90, 0)) drop-shadow(0 0 0px rgba(255, 235, 160, 0)) brightness(1.0);
+      transition: filter 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .ad-cta-layer.is-hovered {
+      filter: drop-shadow(0 0 22px rgba(255, 205, 90, 0.95)) drop-shadow(0 0 10px rgba(255, 235, 160, 0.85)) brightness(1.22);
+    }
+
+    #cta-desktop {
+      transform-origin: 43.45% 64.22%;
+    }
+
+    #cta-mobile {
+      transform-origin: 33.78% 65.0%;
+    }
+
+    .cta-hitbox {
+      position: absolute;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 60 !important;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow: 0 0 0px rgba(255, 200, 80, 0), inset 0 0 0px rgba(255, 255, 255, 0);
+      transition: box-shadow 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .cta-hitbox.is-hovered,
+    .cta-hitbox:hover {
+      box-shadow: 0 0 22px rgba(255, 200, 80, 0.65), inset 0 0 12px rgba(255, 255, 255, 0.4);
+    }
+
+    .cta-glow-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 40px;
+      background: radial-gradient(ellipse at center, rgba(255, 240, 180, 0.28) 0%, rgba(245, 175, 75, 0.12) 65%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: opacity;
+    }
+
+    .cta-hitbox.is-hovered .cta-glow-overlay,
+    .cta-hitbox:hover .cta-glow-overlay {
+      opacity: 1;
+    }
+
+
+    /* ############################################# */
+    /* POP-OUT HERO PRODUCT (z-index: 45)            */
+    /* Physical pop-out overlapping glass shards     */
+    /* ############################################# */
+    #popout-hero-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 45; /* Physical foreground: ABOVE shards layer (z-index: 20) */
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      transform-style: preserve-3d;
+      perspective: 1200px;
+      transform-origin: 50% 50%; /* Origin at center of screen / crack */
+    }
+
+    .popout-glow-aura {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100vmin;
+      height: 100vmin;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) translateZ(-30px);
+      background: radial-gradient(circle, rgba(245, 175, 75, 0.35) 0%, rgba(215, 130, 45, 0.10) 35%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* ############################################# */
+    /* 2. SHARDS & GLASS DOM LAYER                   */
+    /* ############################################# */
+    #shards-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    .glass-shard {
+      position: absolute;
+      pointer-events: none;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      background: transparent !important;
+      box-shadow: inset 0 0 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .glass-shard.frosted-shard {
+      opacity: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+
+    .shard-facet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .shard-facet.facet-left {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 235, 210, 0.09) 60%, rgba(255, 255, 255, 0.18) 100%);
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.12);
+    }
+
+    .shard-facet.facet-right {
+      background: linear-gradient(225deg, rgba(255, 220, 180, 0.16) 0%, rgba(220, 170, 120, 0.05) 50%, rgba(255, 240, 210, 0.12) 100%);
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.65), inset 0 0 8px rgba(230, 180, 130, 0.08);
+    }
+
+    /* ############################################# */
+    /* 3. SVG CRACK LINES LAYER                      */
+    /* ############################################# */
+    #svg-cracks-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Flash & Shockwave */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .shockwave-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(245, 185, 95, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.1);
+      opacity: 0;
+      z-index: 26;
+    }
+
+    /* ############################################# */
+    /* 4. CANVAS PARTICLES LAYER                     */
+    /* ############################################# */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* ############################################# */
+    /* 5. STAGE 3 PROMPT CALLOUT                     */
+    /* ############################################# */
+    #prompt-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      opacity: 0;
+      visibility: hidden;
+      cursor: pointer;
+    }
+
+    .prompt-gesture-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prompt-touch-target {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 36px;
+      height: 36px;
+      pointer-events: none;
+    }
+
+    .prompt-touch-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 175, 75, 0.85);
+      animation: touchPulse 1.8s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .prompt-touch-ring:nth-child(2) {
+      animation-delay: 0.6s;
+    }
+
+    .prompt-touch-core {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f5b04c 0%, rgba(200, 115, 35, 0.35) 60%, transparent 100%);
+    }
+
+    @keyframes touchPulse {
+      0% {
+        transform: scale(0.35);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .prompt-hand-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      transform-origin: 22% 22%;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(245, 175, 75, 0.5));
+      animation: handTap 1.8s infinite ease-in-out;
+    }
+
+    .prompt-hand-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    @keyframes handTap {
+      0%, 100% {
+        transform: translateY(-5px) scale(1) rotate(0deg);
+      }
+      35% {
+        transform: translateY(7px) scale(0.88) rotate(-7deg);
+      }
+      50% {
+        transform: translateY(-2px) scale(0.98) rotate(-1deg);
+      }
+    }
+
+    .prompt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 24px;
+      background: rgba(26, 13, 6, 0.92);
+      border: 1.5px solid rgba(245, 175, 75, 0.65);
+      border-radius: 25px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 22px rgba(215, 125, 40, 0.4);
+      white-space: nowrap;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .prompt-badge:hover {
+      transform: scale(1.05);
+      border-color: rgba(255, 205, 95, 0.95);
+    }
+
+    .prompt-glow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f5b04c;
+      box-shadow: 0 0 8px #f5b04c;
+      animation: dotPulse 1.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes dotPulse {
+      from { opacity: 0.55; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+  </style>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+  <div id="takeover-viewport">
+    <div id="shake-wrapper">
+
+      <!-- Ad Layer (z-index: 10, clipped inside breach) -->
+      <div id="ad-layer">
+        <!-- Background Assets -->
+        <img src="bg_desktop.png" class="asset desktop-only" id="bg-desktop" alt="Background Desktop" />
+        <img src="bg_mobile.png" class="asset mobile-only" id="bg-mobile" alt="Background Mobile" />
+
+        <div class="ad-ambient-glow"></div>
+
+        <!-- Stage 2 preview placeholder inside the clipped hole -->
+        <div id="stage2-preview-wrapper">
+          <img src="product_desktop.png" class="asset desktop-only" id="stage2-preview-desktop" alt="Vaseline Product Desktop" />
+          <img src="product_mobile.png" class="asset mobile-only" id="stage2-preview-mobile" alt="Vaseline Product Mobile" />
+        </div>
+
+        <!-- Inscribed Ad Content (Copy & CTA) -->
+        <div id="ad-content-box">
+          <img src="copy_desktop.png" class="asset desktop-only ad-copy-layer" id="copy-desktop" alt="Cocoa Glow For Your Skin" />
+          <img src="copy_mobile.png" class="asset mobile-only ad-copy-layer" id="copy-mobile" alt="Cocoa Glow For Your Skin" />
+
+          <img src="cta_desktop.png" class="asset desktop-only ad-cta-layer" id="cta-desktop" alt="Glow Yourself" />
+          <img src="cta_mobile.png" class="asset mobile-only ad-cta-layer" id="cta-mobile" alt="Glow Yourself" />
+        </div>
+      </div>
+
+      <!-- Shard DOM elements placed here (z-index: 20) -->
+      <div id="shards-container"></div>
+
+      <!-- SVG Crack Lines Layer (z-index: 25) -->
+      <svg id="svg-cracks-layer" xmlns="http://www.w3.org/2000/svg">
+        <g id="bevel-facets"></g>
+        <g id="shadow-cracks"></g>
+        <g id="crazing-shadows"></g>
+        <g id="refraction-cracks"></g>
+        <g id="crazing-cores"></g>
+        <g id="core-cracks"></g>
+        <g id="impact-micro-cracks"></g>
+      </svg>
+
+      <!-- Glass Dust & Splinters Canvas (z-index: 30) -->
+      <canvas id="particles-canvas"></canvas>
+
+      <!-- Impact Flash & Shockwaves -->
+      <div id="flash-overlay"></div>
+      <div id="shockwave-ring" class="shockwave-ring"></div>
+
+      <!-- Stage 3 Tap Prompt (z-index: 40 - Hand Tap Gesture & Cocoa Badge) -->
+      <div id="prompt-container">
+        <div class="prompt-gesture-wrap">
+          <div class="prompt-touch-target">
+            <div class="prompt-touch-ring"></div>
+            <div class="prompt-touch-ring"></div>
+            <div class="prompt-touch-core"></div>
+          </div>
+          <div class="prompt-hand-wrap">
+            <img src="hand.svg" class="prompt-hand-img" alt="Tap Gesture" />
+          </div>
+        </div>
+        <div class="prompt-badge" id="prompt-badge">
+          <span class="prompt-glow-dot"></span>
+          <span id="prompt-text">TAP TO REVEAL</span>
+        </div>
+      </div>
+
+      <!-- POP-OUT HERO PRODUCT (z-index: 45 - Physical pop-out overlapping glass shards) -->
+      <div id="popout-hero-container">
+        <div class="popout-glow-aura"></div>
+        <img src="product_desktop.png" class="asset desktop-only" id="popout-hero-desktop" alt="Vaseline Cocoa Glow Product" />
+        <img src="product_mobile.png" class="asset mobile-only" id="popout-hero-mobile" alt="Vaseline Cocoa Glow Product" />
+      </div>
+
+      <!-- FOREGROUND INTERACTIVE CTA HITBOX (z-index: 60 - Topmost interactive layer) -->
+      <div class="cta-hitbox desktop-only" id="cta-hitbox-desktop">
+        <div class="cta-glow-overlay"></div>
+      </div>
+      <div class="cta-hitbox mobile-only" id="cta-hitbox-mobile">
+        <div class="cta-glow-overlay"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIG OBJECT
+       ===================================================================== */
+    const CONFIG = {
+      seed: 20260,
+      impactOffset: { x: 0, y: 0 },
+      timing: {
+        tap1At: 800,
+        tap2At: 1900,
+        shardsFallAt: 2200,
+        promptAt: 3200
+      },
+      sectors: 16,               // 16 sectors with varied widths
+      rings: 5,                 // 5 rings: micro crush, inner daggers, mid layer, wide breach, perimeter frame
+      stage2FallCount: 10,      // 10 shards falling in Phase 2 preview
+      promptText: 'TAP TO REVEAL',
+      clickUrl: 'https://www.vaseline.com'
+    };
+
+    /* =====================================================================
+       PRNG & CORE UTILITIES
+       ===================================================================== */
+    function createPRNG(seed) {
+      let s = seed | 0;
+      return function() {
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* =====================================================================
+       FRACTAL JAGGED CRACK GENERATION (Midpoint Displacement)
+       ===================================================================== */
+    function generateJaggedSegment(p1, p2, depth, roughness, prng) {
+      if (depth <= 0) return [p1, p2];
+      const midX = (p1[0] + p2[0]) / 2;
+      const midY = (p1[1] + p2[1]) / 2;
+      const dx = p2[0] - p1[0];
+      const dy = p2[1] - p1[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 12) return [p1, p2];
+
+      const nx = -dy / len;
+      const ny = dx / len;
+      const disp = (prng() - 0.5) * len * roughness;
+      const mid = [midX + nx * disp, midY + ny * disp];
+
+      const left = generateJaggedSegment(p1, mid, depth - 1, roughness * 0.72, prng);
+      const right = generateJaggedSegment(mid, p2, depth - 1, roughness * 0.72, prng);
+      return left.slice(0, -1).concat(right);
+    }
+
+    /* =====================================================================
+       SUTHERLAND-HODGMAN POLYGON CLIPPING TO VIEWPORT
+       ===================================================================== */
+    function clipPolygonToRect(poly, xmin, ymin, xmax, ymax) {
+      function clipEdge(points, inside, intersect) {
+        const out = [];
+        if (!points || points.length === 0) return out;
+        let prev = points[points.length - 1];
+        let prevInside = inside(prev);
+
+        for (let i = 0; i < points.length; i++) {
+          const curr = points[i];
+          const currInside = inside(curr);
+
+          if (currInside) {
+            if (!prevInside) out.push(intersect(prev, curr));
+            out.push(curr);
+          } else if (prevInside) {
+            out.push(intersect(prev, curr));
+          }
+          prev = curr;
+          prevInside = currInside;
+        }
+        return out;
+      }
+
+      let p = poly;
+      p = clipEdge(p, pt => pt[0] >= xmin, (p1, p2) => [xmin, p1[1] + (p2[1] - p1[1]) * (xmin - p1[0]) / (p2[0] - p1[0])]);
+      p = clipEdge(p, pt => pt[0] <= xmax, (p1, p2) => [xmax, p1[1] + (p2[1] - p1[1]) * (xmax - p1[0]) / (p2[0] - p1[0])]);
+      p = clipEdge(p, pt => pt[1] >= ymin, (p1, p2) => [p1[0] + (p2[0] - p1[0]) * (ymin - p1[1]) / (p2[1] - p1[1]), ymin]);
+      p = clipEdge(p, pt => pt[1] <= ymax, (p1, p2) => [p1[0] + (p2[0] - p1[0]) * (ymax - p1[1]) / (p2[1] - p1[1]), ymax]);
+      return p;
+    }
+
+    function polygonAreaAndCentroid(points) {
+      const n = points.length;
+      if (n < 3) return { area: 0, cx: 0, cy: 0 };
+      let area = 0;
+      let cx = 0;
+      let cy = 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const factor = (points[i][0] * points[j][1] - points[j][0] * points[i][1]);
+        area += factor;
+        cx += (points[i][0] + points[j][0]) * factor;
+        cy += (points[i][1] + points[j][1]) * factor;
+      }
+      area = area / 2;
+      if (Math.abs(area) < 1e-4) return { area: 0, cx: points[0][0], cy: points[0][1] };
+      cx = cx / (6 * area);
+      cy = cy / (6 * area);
+      return { area: Math.abs(area), cx, cy };
+    }
+
+    /* =====================================================================
+       PARTICLE SYSTEM (Glass Splinters, Glints, Dust & Warm Cocoa Vapor)
+       ===================================================================== */
+    class ParticleEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.animating = false;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.resize();
+      }
+
+      resize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.canvas.width = w * this.dpr;
+        this.canvas.height = h * this.dpr;
+        this.ctx.scale(this.dpr, this.dpr);
+      }
+
+      emitBurst(x, y, count, speedMax = 450, isDust = false) {
+        if (prefersReducedMotion) return;
+        const actualCount = Math.min(count, 55);
+        for (let i = 0; i < actualCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * 0.85 + 0.15) * speedMax;
+          const isGlint = !isDust && (Math.random() < 0.28);
+          const size = isDust ? (Math.random() * 2 + 1) : (isGlint ? Math.random() * 6 + 3 : Math.random() * 5 + 2.5);
+          this.particles.push({
+            x: x + (Math.random() * 16 - 8),
+            y: y + (Math.random() * 16 - 8),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isDust ? 10 : 80),
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 14,
+            size,
+            alpha: Math.random() * 0.6 + 0.4,
+            decay: isDust ? (Math.random() * 0.4 + 0.3) : (Math.random() * 0.8 + 0.6),
+            gravity: isDust ? 35 : 780,
+            isDust,
+            isGlint,
+            isVapor: false
+          });
+        }
+        if (!this.animating && this.particles.length > 0) {
+          this.animating = true;
+          this.lastTime = performance.now();
+          requestAnimationFrame(this.loop.bind(this));
+        }
+      }
+
+      emitVapor(x, y, count = 8, speedMax = 35) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * 0.7 + 0.3) * speedMax;
+          this.particles.push({
+            x: x + (Math.random() * 20 - 10),
+            y: y + (Math.random() * 20 - 10),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 16,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 1.5,
+            size: Math.random() * 18 + 14,
+            vsize: Math.random() * 14 + 10,
+            alpha: Math.random() * 0.35 + 0.25,
+            decay: Math.random() * 0.28 + 0.2,
+            gravity: -10, // slight buoyant rise
+            isDust: false,
+            isGlint: false,
+            isVapor: true
+          });
+        }
+        if (!this.animating && this.particles.length > 0) {
+          this.animating = true;
+          this.lastTime = performance.now();
+          requestAnimationFrame(this.loop.bind(this));
+        }
+      }
+
+      loop(time) {
+        const dt = Math.min((time - this.lastTime) / 1000, 0.05);
+        this.lastTime = time;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.ctx.clearRect(0, 0, w, h);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          p.alpha -= p.decay * dt;
+          if (p.isVapor) {
+            p.size += p.vsize * dt;
+          }
+
+          if (p.alpha <= 0 || p.y > h + 40 || (p.isVapor && p.alpha <= 0.01)) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot);
+          this.ctx.globalAlpha = Math.max(0, p.alpha);
+
+          if (p.isVapor) {
+            const rad = p.size;
+            const grad = this.ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+            grad.addColorStop(0, `rgba(235, 160, 65, ${p.alpha * 0.42})`);
+            grad.addColorStop(0.45, `rgba(210, 130, 45, ${p.alpha * 0.18})`);
+            grad.addColorStop(1, 'rgba(235, 160, 65, 0)');
+            this.ctx.fillStyle = grad;
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, rad, 0, Math.PI * 2);
+            this.ctx.fill();
+          } else if (p.isGlint) {
+            // Outer soft golden halo (no CPU shadowBlur)
+            this.ctx.fillStyle = 'rgba(255, 205, 95, 0.35)';
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, p.size * 1.6, 0, Math.PI * 2);
+            this.ctx.fill();
+            // 4-pointed diamond glint
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.beginPath();
+            const s = p.size;
+            this.ctx.moveTo(0, -s);
+            this.ctx.quadraticCurveTo(0, 0, s, 0);
+            this.ctx.quadraticCurveTo(0, 0, 0, s);
+            this.ctx.quadraticCurveTo(0, 0, -s, 0);
+            this.ctx.quadraticCurveTo(0, 0, 0, -s);
+            this.ctx.closePath();
+            this.ctx.fill();
+          } else if (p.isDust) {
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+          } else {
+            // Faceted glass splinter
+            this.ctx.fillStyle = 'rgba(255, 248, 235, 0.88)';
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.lineWidth = 0.8;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-p.size, -p.size * 0.6);
+            this.ctx.lineTo(p.size * 1.1, -p.size * 0.2);
+            this.ctx.lineTo(p.size * 0.4, p.size * 0.85);
+            this.ctx.lineTo(-p.size * 0.85, p.size * 0.4);
+            this.ctx.closePath();
+            this.ctx.fill();
+            this.ctx.stroke();
+          }
+          this.ctx.restore();
+        }
+
+        if (this.particles.length > 0) {
+          requestAnimationFrame(this.loop.bind(this));
+        } else {
+          this.animating = false;
+          this.ctx.clearRect(0, 0, w, h);
+        }
+      }
+    }
+
+    /* =====================================================================
+       CRACKED GLASS ENGINE
+       Authentic Jagged Fractures + Expanded Aspect-Aware Breach
+       ===================================================================== */
+    class CrackedGlassEngine {
+      constructor() {
+        this.viewport = document.getElementById('takeover-viewport');
+        this.shakeWrapper = document.getElementById('shake-wrapper');
+        this.adLayer = document.getElementById('ad-layer');
+        this.shardsContainer = document.getElementById('shards-container');
+        this.svgLayer = document.getElementById('svg-cracks-layer');
+        this.flashEl = document.getElementById('flash-overlay');
+        this.shockwaveEl = document.getElementById('shockwave-ring');
+        this.promptContainer = document.getElementById('prompt-container');
+
+        this.stage2PreviewWrapper = document.getElementById('stage2-preview-wrapper');
+        this.popoutContainer = document.getElementById('popout-hero-container');
+        this.adContentBox = document.getElementById('ad-content-box');
+
+        this.particles = new ParticleEngine(document.getElementById('particles-canvas'));
+
+        this.cells = [];
+        this.edges = [];
+        this.spurs = [];
+        this.fallenCellIds = new Set();
+        this.currentStage = 0;
+        this.isClosed = false;
+
+        this.vw = window.innerWidth;
+        this.vh = window.innerHeight;
+        this.vmin = Math.min(this.vw, this.vh);
+        this.prng = createPRNG(CONFIG.seed);
+
+        this.init();
+      }
+
+      init() {
+        this.setupTextContent();
+        this.updateCtaHitbox();
+        this.buildMesh();
+        this.renderSVGEdges();
+        this.renderShardsDOM();
+        this.bindEvents();
+        this.startLifecycle();
+      }
+
+      setupTextContent() {
+        const pText = document.getElementById('prompt-text');
+        if (pText) pText.innerText = CONFIG.promptText;
+      }
+
+      updateCtaHitbox() {
+        const isMobile = window.innerWidth <= 768;
+        const iw = isMobile ? 410 : 1902;
+        const ih = 900;
+        const bx = isMobile ? 70 : 706;
+        const by = isMobile ? 428 : 542;
+        const bw = isMobile ? 147 : 241;
+        const bh = isMobile ? 44 : 72;
+
+        const scale = Math.max(this.vw / iw, this.vh / ih);
+        const rw = iw * scale;
+        const rh = ih * scale;
+        const ox = (this.vw - rw) / 2;
+        const oy = (this.vh - rh) / 2;
+
+        const x = ox + (bx / iw) * rw;
+        const y = oy + (by / ih) * rh;
+        const w = (bw / iw) * rw;
+        const h = (bh / ih) * rh;
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+
+        const ctaDesktop = document.getElementById('cta-desktop');
+        const ctaMobile = document.getElementById('cta-mobile');
+        if (ctaDesktop) ctaDesktop.style.transformOrigin = `${cx}px ${cy}px`;
+        if (ctaMobile) ctaMobile.style.transformOrigin = `${cx}px ${cy}px`;
+
+        const pad = 5;
+        const hbDesktop = document.getElementById('cta-hitbox-desktop');
+        const hbMobile = document.getElementById('cta-hitbox-mobile');
+        if (hbDesktop) {
+          hbDesktop.style.left = `${x - pad}px`;
+          hbDesktop.style.top = `${y - pad}px`;
+          hbDesktop.style.width = `${w + pad * 2}px`;
+          hbDesktop.style.height = `${h + pad * 2}px`;
+        }
+        if (hbMobile) {
+          hbMobile.style.left = `${x - pad}px`;
+          hbMobile.style.top = `${y - pad}px`;
+          hbMobile.style.width = `${w + pad * 2}px`;
+          hbMobile.style.height = `${h + pad * 2}px`;
+        }
+      }
+
+      buildMesh() {
+        this.vw = window.innerWidth;
+        this.vh = window.innerHeight;
+        this.vmin = Math.min(this.vw, this.vh);
+        this.prng = createPRNG(CONFIG.seed);
+
+        this.cx = this.vw / 2 + (CONFIG.impactOffset.x / 100) * this.vmin;
+        this.cy = this.vh / 2 + (CONFIG.impactOffset.y / 100) * this.vmin;
+
+        // Expanded aspect-ratio aware breach radii:
+        const isPortrait = this.vh > this.vw;
+        this.rx = isPortrait ? (this.vw * 0.440) : (this.vw * 0.445);
+        this.ry = isPortrait ? (this.vh * 0.455) : (this.vh * 0.450);
+
+        const self = this;
+        this.getBreachR = function(angle) {
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          return (self.rx * self.ry) / Math.sqrt((self.ry * cos) ** 2 + (self.rx * sin) ** 2);
+        };
+
+        const S = CONFIG.sectors; // 16 sectors with varied widths
+        const R = CONFIG.rings;   // 5 rings
+
+        const maxReach = Math.hypot(this.vw, this.vh) * 1.35;
+
+        // 1. Varied sector angles: mixture of thin slivers and medium chunks
+        const angles = [];
+        let sumW = 0;
+        const weights = [];
+        for (let i = 0; i < S; i++) {
+          const isSliver = (i % 3 === 0);
+          const w = isSliver ? (0.35 + this.prng() * 0.25) : (0.75 + this.prng() * 0.55);
+          weights.push(w);
+          sumW += w;
+        }
+        let currentAngle = this.prng() * Math.PI * 2;
+        for (let i = 0; i < S; i++) {
+          angles.push(currentAngle);
+          currentAngle += (weights[i] / sumW) * Math.PI * 2;
+        }
+
+        // 2. Nodes on rays: staggered distances scaling with aspect ratio
+        const nodes = [];
+        for (let j = 0; j <= R; j++) {
+          nodes[j] = [];
+          if (j === 0) {
+            for (let i = 0; i < S; i++) nodes[0].push([this.cx, this.cy]);
+          } else {
+            for (let i = 0; i < S; i++) {
+              let baseR;
+              const bR = this.getBreachR(angles[i]);
+              if (j === 1) {
+                baseR = bR * 0.20; // Central micro crush zone
+              } else if (j === 2) {
+                baseR = bR * 0.44; // Inner dagger layer
+              } else if (j === 3) {
+                baseR = bR * 0.70; // Mid hole layer
+              } else if (j === 4) {
+                // Main breach rim: dramatic jagged teeth and deep conchoidal bays
+                const toothPattern = [0.84, 1.08, 0.88, 1.14, 0.82, 1.06, 0.90, 1.12];
+                const toothMod = toothPattern[i % toothPattern.length];
+                baseR = bR * toothMod;
+              } else {
+                baseR = maxReach;  // Outer screen bounds & corners
+              }
+              const r = baseR * (1 + (this.prng() - 0.5) * 0.16);
+              const nodeAng = angles[i] + ((this.prng() - 0.5) * 0.08);
+              nodes[j].push([
+                this.cx + Math.cos(nodeAng) * r,
+                this.cy + Math.sin(nodeAng) * r
+              ]);
+            }
+          }
+        }
+
+        // 3. Shared Jagged Edge Cache with DIRECTED traversal
+        const edgeMap = new Map();
+
+        function getEdgeKey(j1, i1, j2, i2) {
+          const k1 = `${j1}_${i1}`;
+          const k2 = `${j2}_${i2}`;
+          return k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+        }
+
+        function getDirectedEdge(jA, iA, jB, iB) {
+          const key = getEdgeKey(jA, iA, jB, iB);
+          if (!edgeMap.has(key)) {
+            let pStart, pEnd, sJ, sI, eJ, eI;
+            if (jA < jB || (jA === jB && iA <= iB)) {
+              pStart = nodes[jA][iA]; pEnd = nodes[jB][iB];
+              sJ = jA; sI = iA; eJ = jB; eI = iB;
+            } else {
+              pStart = nodes[jB][iB]; pEnd = nodes[jA][iA];
+              sJ = jB; sI = iB; eJ = jA; eI = iA;
+            }
+
+            const roughness = Math.min(jA, jB) === 0 ? 0.15 : 0.24;
+            const pts = generateJaggedSegment(pStart, pEnd, 2, roughness, self.prng);
+            const midX = (pStart[0] + pEnd[0]) / 2;
+            const midY = (pStart[1] + pEnd[1]) / 2;
+            const dist = Math.hypot(midX - self.cx, midY - self.cy);
+
+            edgeMap.set(key, {
+              key,
+              pts,
+              j1: sJ, i1: sI, j2: eJ, i2: eI,
+              p1: pStart, p2: pEnd,
+              dist,
+              isRadial: (sJ !== eJ),
+              isFullSpoke: false,
+              isInner: (Math.max(sJ, eJ) <= 2),
+              adjacentCells: [],
+              corePath: null,
+              shadowPath: null
+            });
+          }
+          const entry = edgeMap.get(key);
+          if (entry.j1 === jA && entry.i1 === iA) {
+            return entry.pts;
+          } else {
+            return [...entry.pts].reverse();
+          }
+        }
+
+        // 4. Build Polygons from jagged shared edges with strictly consistent clockwise winding
+        this.cells = [];
+
+        for (let j = 0; j < R; j++) {
+          for (let i = 0; i < S; i++) {
+            const nextI = (i + 1) % S;
+            let poly = [];
+            const edgeKeys = [];
+
+            if (j === 0) {
+              // Innermost triangles: C -> (1, i) -> (1, nextI) -> C
+              const e1 = getDirectedEdge(0, i, 1, i);
+              const e2 = getDirectedEdge(1, i, 1, nextI);
+              const e3 = getDirectedEdge(1, nextI, 0, nextI);
+              poly = [...e1.slice(0, -1), ...e2.slice(0, -1), ...e3.slice(0, -1)];
+              edgeKeys.push(
+                getEdgeKey(0, i, 1, i),
+                getEdgeKey(1, i, 1, nextI),
+                getEdgeKey(0, nextI, 1, nextI)
+              );
+            } else {
+              // Quadrilaterals: (j, i) -> (j+1, i) -> (j+1, nextI) -> (j, nextI) -> (j, i)
+              const e1 = getDirectedEdge(j, i, j + 1, i);
+              const e2 = getDirectedEdge(j + 1, i, j + 1, nextI);
+              const e3 = getDirectedEdge(j + 1, nextI, j, nextI);
+              const e4 = getDirectedEdge(j, nextI, j, i);
+              poly = [...e1.slice(0, -1), ...e2.slice(0, -1), ...e3.slice(0, -1), ...e4.slice(0, -1)];
+              edgeKeys.push(
+                getEdgeKey(j, i, j + 1, i),
+                getEdgeKey(j + 1, i, j + 1, nextI),
+                getEdgeKey(j, nextI, j + 1, nextI),
+                getEdgeKey(j, i, j, nextI)
+              );
+            }
+
+            const clipped = clipPolygonToRect(poly, 0, 0, this.vw, this.vh);
+            if (clipped && clipped.length >= 3) {
+              const { area, cx: cellCx, cy: cellCy } = polygonAreaAndCentroid(clipped);
+              if (area > 20) {
+                const distToC = Math.hypot(cellCx - this.cx, cellCy - this.cy);
+                const cellAng = Math.atan2(cellCy - this.cy, cellCx - this.cx);
+
+                // Rings 0, 1, 2, and 3 fall; Ring 4 stays firmly anchored.
+                const isHoleCell = (j < 4);
+
+                const cellObj = {
+                  id: `cell_${j}_${i}`,
+                  ring: j,
+                  sector: i,
+                  points: clipped,
+                  area,
+                  cx: cellCx,
+                  cy: cellCy,
+                  distToC,
+                  isHoleCell,
+                  isFallen: false,
+                  domEl: null
+                };
+
+                this.cells.push(cellObj);
+
+                edgeKeys.forEach(k => {
+                  const edge = edgeMap.get(k);
+                  if (edge && !edge.adjacentCells.includes(cellObj)) {
+                    edge.adjacentCells.push(cellObj);
+                  }
+                });
+              }
+            }
+          }
+        }
+
+        this.edges = Array.from(edgeMap.values()).sort((a, b) => a.dist - b.dist);
+
+        // Select 3 primary long rays that shoot all the way to screen edges in Stage 1
+        const longRaySectors = [2, 7, 13];
+        this.edges.forEach(edge => {
+          if (edge.isRadial && longRaySectors.includes(edge.i1)) {
+            edge.isFullSpoke = true;
+          }
+        });
+
+        // 5. Generate fine hairline dendritic spurs branching off cracks
+        this.spurs = [];
+        this.edges.forEach(edge => {
+          if (!edge.isInner && this.prng() < 0.42) {
+            const midPt = edge.pts[Math.floor(edge.pts.length / 2)];
+            const spurLen = 16 + this.prng() * 26;
+            const baseAngle = Math.atan2(edge.p2[1] - edge.p1[1], edge.p2[0] - edge.p1[0]);
+            const spurAngle = baseAngle + (this.prng() < 0.5 ? 1 : -1) * (0.6 + this.prng() * 0.4);
+            const spurEnd = [
+              midPt[0] + Math.cos(spurAngle) * spurLen,
+              midPt[1] + Math.sin(spurAngle) * spurLen
+            ];
+            const spurPts = generateJaggedSegment(midPt, spurEnd, 1, 0.25, this.prng);
+            const dist = Math.hypot(midPt[0] - this.cx, midPt[1] - this.cy);
+            this.spurs.push({
+              pts: spurPts,
+              dist,
+              edge,
+              corePath: null,
+              shadowPath: null
+            });
+          }
+        });
+
+        // 6. Generate Dense Conchoidal Crazing (Stress Spiderweb Cracks) for Rim & Outer Shards
+        this.crazingCracks = [];
+        const survivingRimCells = this.cells.filter(c => !c.isHoleCell);
+
+        survivingRimCells.forEach(cell => {
+          const pts = cell.points;
+          if (pts.length < 3) return;
+
+          const numVeins = (cell.area > 24000 ? 3 : 2);
+
+          for (let v = 0; v < numVeins; v++) {
+            const idx1 = Math.floor(this.prng() * pts.length);
+            const idx2 = (idx1 + 1 + Math.floor(this.prng() * (pts.length - 2))) % pts.length;
+
+            const t1 = 0.2 + this.prng() * 0.6;
+            const t2 = 0.2 + this.prng() * 0.6;
+            const nextIdx1 = (idx1 + 1) % pts.length;
+            const nextIdx2 = (idx2 + 1) % pts.length;
+
+            const pStart = [
+              pts[idx1][0] * (1 - t1) + pts[nextIdx1][0] * t1,
+              pts[idx1][1] * (1 - t1) + pts[nextIdx1][1] * t1
+            ];
+            const pEnd = [
+              pts[idx2][0] * (1 - t2) + pts[nextIdx2][0] * t2,
+              pts[idx2][1] * (1 - t2) + pts[nextIdx2][1] * t2
+            ];
+
+            const seg = generateJaggedSegment(pStart, pEnd, 2, 0.28, this.prng);
+            const dist = Math.hypot(pStart[0] - this.cx, pStart[1] - this.cy);
+
+            this.crazingCracks.push({
+              pts: seg,
+              dist,
+              cellId: cell.id,
+              ring: cell.ring,
+              corePath: null,
+              shadowPath: null
+            });
+          }
+        });
+
+        // 7. Generate Frosted Transparent Dagger Shards along the Rim Framing the Breach
+        this.frostedShards = [];
+        const frostedSectors = [1, 4, 7, 10, 13, 15]; // Distributed evenly around the rim
+
+        frostedSectors.forEach(s => {
+          const nextS = (s + 1) % S;
+          const pStart = nodes[4][s];
+          const pEnd = nodes[4][nextS];
+          const basePts = getDirectedEdge(4, s, 4, nextS);
+
+          const midX = (pStart[0] + pEnd[0]) / 2;
+          const midY = (pStart[1] + pEnd[1]) / 2;
+          const midBase = [midX, midY];
+          const toCenterAng = Math.atan2(this.cy - midY, this.cx - midX);
+
+          // Dagger projects inward into breach over the warm ad background
+          const daggerLen = (0.13 + this.prng() * 0.08) * this.vmin;
+          const daggerAng = toCenterAng + (this.prng() - 0.5) * 0.22;
+          const tipX = midX + Math.cos(daggerAng) * daggerLen;
+          const tipY = midY + Math.sin(daggerAng) * daggerLen;
+          const pTip = [tipX, tipY];
+
+          const side1 = generateJaggedSegment(pStart, pTip, 2, 0.20, this.prng);
+          const side2 = generateJaggedSegment(pTip, pEnd, 2, 0.20, this.prng);
+
+          const spine = generateJaggedSegment(midBase, pTip, 1, 0.14, this.prng);
+
+          const midBaseIdx = Math.floor(basePts.length / 2);
+          const baseLeft = basePts.slice(0, midBaseIdx + 1);
+          const baseRight = basePts.slice(midBaseIdx);
+
+          const polyFacet1 = [
+            ...side1.slice(0, -1),
+            ...[...spine].reverse().slice(0, -1),
+            ...[...baseLeft].reverse().slice(0, -1)
+          ];
+
+          const polyFacet2 = [
+            ...spine.slice(0, -1),
+            ...side2.slice(0, -1),
+            ...[...baseRight].reverse().slice(0, -1)
+          ];
+
+          const daggerPoly = [
+            ...side1.slice(0, -1),
+            ...side2.slice(0, -1),
+            ...([...basePts].reverse().slice(0, -1))
+          ];
+
+          const clippedDagger = clipPolygonToRect(daggerPoly, 0, 0, this.vw, this.vh);
+          const clippedFacet1 = clipPolygonToRect(polyFacet1, 0, 0, this.vw, this.vh);
+          const clippedFacet2 = clipPolygonToRect(polyFacet2, 0, 0, this.vw, this.vh);
+
+          if (clippedDagger && clippedDagger.length >= 3) {
+            const { area, cx: fCx, cy: fCy } = polygonAreaAndCentroid(clippedDagger);
+            const dist = Math.hypot(fCx - this.cx, fCy - this.cy);
+
+            const thicknessOffset = (p) => {
+              const dx = self.cx - p[0];
+              const dy = self.cy - p[1];
+              const d = Math.hypot(dx, dy) || 1;
+              return [(dx / d) * 1.8, Math.max(3.2, 5.0 + (dy / d) * 1.2)];
+            };
+
+            const backSide1 = side1.map(p => {
+              const t = thicknessOffset(p);
+              return [p[0] + t[0], p[1] + t[1]];
+            });
+            const backSide2 = side2.map(p => {
+              const t = thicknessOffset(p);
+              return [p[0] + t[0], p[1] + t[1]];
+            });
+
+            const bevelRibbon1 = [...side1, ...[...backSide1].reverse()];
+            const bevelRibbon2 = [...side2, ...[...backSide2].reverse()];
+
+            const vein1 = generateJaggedSegment(
+              [(pStart[0] * 2 + midX) / 3, (pStart[1] * 2 + midY) / 3],
+              [tipX * 0.75 + pStart[0] * 0.25, tipY * 0.75 + pStart[1] * 0.25],
+              1, 0.18, this.prng
+            );
+            const vein2 = generateJaggedSegment(
+              [(pEnd[0] * 2 + midX) / 3, (pEnd[1] * 2 + midY) / 3],
+              [tipX * 0.70 + pEnd[0] * 0.30, tipY * 0.70 + pEnd[1] * 0.30],
+              1, 0.18, this.prng
+            );
+
+            this.frostedShards.push({
+              id: `frosted_shard_${s}`,
+              sector: s,
+              points: clippedDagger,
+              facet1: (clippedFacet1 && clippedFacet1.length >= 3) ? clippedFacet1 : clippedDagger,
+              facet2: (clippedFacet2 && clippedFacet2.length >= 3) ? clippedFacet2 : clippedDagger,
+              spine,
+              side1,
+              side2,
+              backSide1,
+              backSide2,
+              bevelRibbon1,
+              bevelRibbon2,
+              veins: [vein1, vein2],
+              dist,
+              area,
+              cx: fCx,
+              cy: fCy,
+              sidePaths: [],
+              veinPaths: [],
+              bevelPaths: [],
+              spinePath: null,
+              domEl: null
+            });
+          }
+        });
+      }
+
+      renderSVGEdges() {
+        this.svgLayer.setAttribute('viewBox', `0 0 ${this.vw} ${this.vh}`);
+        
+        const shadowGroup = document.getElementById('shadow-cracks');
+        const crazingShadowGroup = document.getElementById('crazing-shadows');
+        const refractionGroup = document.getElementById('refraction-cracks');
+        const crazingCoreGroup = document.getElementById('crazing-cores');
+        const coreGroup = document.getElementById('core-cracks');
+        const microGroup = document.getElementById('impact-micro-cracks');
+
+        shadowGroup.innerHTML = '';
+        if (crazingShadowGroup) crazingShadowGroup.innerHTML = '';
+        if (refractionGroup) refractionGroup.innerHTML = '';
+        if (crazingCoreGroup) crazingCoreGroup.innerHTML = '';
+        coreGroup.innerHTML = '';
+        if (microGroup) microGroup.innerHTML = '';
+
+        function buildSVGPathD(pts) {
+          let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+          for (let k = 1; k < pts.length; k++) {
+            d += ` L ${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)}`;
+          }
+          return d;
+        }
+
+        // Render main jagged edges
+        this.edges.forEach((edge) => {
+          const d = buildSVGPathD(edge.pts);
+          let length = 0;
+          for (let k = 1; k < edge.pts.length; k++) {
+            length += Math.hypot(edge.pts[k][0] - edge.pts[k - 1][0], edge.pts[k][1] - edge.pts[k - 1][1]);
+          }
+
+          // 1. Dark depth shadow for glass thickness
+          const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          shadowPath.setAttribute('d', d);
+          shadowPath.setAttribute('transform', 'translate(1, 1)');
+          shadowPath.setAttribute('stroke', '#050810');
+          shadowPath.setAttribute('stroke-width', edge.isFullSpoke ? '1.8' : '1.3');
+          shadowPath.setAttribute('stroke-opacity', '0.35');
+          shadowPath.setAttribute('fill', 'none');
+          shadowPath.setAttribute('stroke-dasharray', length);
+          shadowPath.setAttribute('stroke-dashoffset', -length);
+          shadowGroup.appendChild(shadowPath);
+
+          // 2. Translucent refraction halo (internal reflection inside glass pane)
+          let refractionPath = null;
+          if (refractionGroup) {
+            refractionPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            refractionPath.setAttribute('d', d);
+            refractionPath.setAttribute('stroke', 'rgba(255, 255, 255, 0.22)');
+            refractionPath.setAttribute('stroke-width', edge.isFullSpoke ? '1.8' : '1.3');
+            refractionPath.setAttribute('stroke-linecap', 'round');
+            refractionPath.setAttribute('fill', 'none');
+            refractionPath.setAttribute('stroke-dasharray', length);
+            refractionPath.setAttribute('stroke-dashoffset', -length);
+            refractionGroup.appendChild(refractionPath);
+          }
+
+          // 3. Razor-sharp brilliant core crack line
+          const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          corePath.setAttribute('d', d);
+          corePath.setAttribute('stroke', '#ffffff');
+          corePath.setAttribute('stroke-width', edge.isFullSpoke ? '1.4' : (edge.isInner ? '1.15' : '0.9'));
+          corePath.setAttribute('stroke-opacity', '0.95');
+          corePath.setAttribute('fill', 'none');
+          corePath.setAttribute('stroke-linecap', 'round');
+          corePath.setAttribute('stroke-dasharray', length);
+          corePath.setAttribute('stroke-dashoffset', -length);
+          coreGroup.appendChild(corePath);
+
+          edge.length = length;
+          edge.shadowPath = shadowPath;
+          edge.refractionPath = refractionPath;
+          edge.corePath = corePath;
+        });
+
+        // Render dense conchoidal crazing spiderweb cracks inside surviving rim shards
+        if (this.crazingCracks && crazingCoreGroup && crazingShadowGroup) {
+          this.crazingCracks.forEach(crz => {
+            const d = buildSVGPathD(crz.pts);
+            let length = 0;
+            for (let k = 1; k < crz.pts.length; k++) {
+              length += Math.hypot(crz.pts[k][0] - crz.pts[k - 1][0], crz.pts[k][1] - crz.pts[k - 1][1]);
+            }
+
+            const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            shadowPath.setAttribute('d', d);
+            shadowPath.setAttribute('transform', 'translate(0.9, 0.9)');
+            shadowPath.setAttribute('stroke', '#060910');
+            shadowPath.setAttribute('stroke-width', '1.1');
+            shadowPath.setAttribute('stroke-opacity', '0.45');
+            shadowPath.setAttribute('fill', 'none');
+            shadowPath.setAttribute('stroke-dasharray', length);
+            shadowPath.setAttribute('stroke-dashoffset', -length);
+            crazingShadowGroup.appendChild(shadowPath);
+
+            const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            corePath.setAttribute('d', d);
+            corePath.setAttribute('stroke', '#ffffff');
+            corePath.setAttribute('stroke-width', crz.ring === 3 ? '1.0' : '0.8');
+            corePath.setAttribute('stroke-opacity', '0.92');
+            corePath.setAttribute('fill', 'none');
+            corePath.setAttribute('stroke-linecap', 'round');
+            corePath.setAttribute('stroke-dasharray', length);
+            corePath.setAttribute('stroke-dashoffset', -length);
+            crazingCoreGroup.appendChild(corePath);
+
+            crz.length = length;
+            crz.shadowPath = shadowPath;
+            crz.corePath = corePath;
+          });
+        }
+
+        // Render fine hairline spurs
+        this.spurs.forEach(spur => {
+          const d = buildSVGPathD(spur.pts);
+          let length = 0;
+          for (let k = 1; k < spur.pts.length; k++) {
+            length += Math.hypot(spur.pts[k][0] - spur.pts[k - 1][0], spur.pts[k][1] - spur.pts[k - 1][1]);
+          }
+
+          const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          shadowPath.setAttribute('d', d);
+          shadowPath.setAttribute('transform', 'translate(0.8, 0.8)');
+          shadowPath.setAttribute('stroke', '#050810');
+          shadowPath.setAttribute('stroke-width', '0.9');
+          shadowPath.setAttribute('stroke-opacity', '0.30');
+          shadowPath.setAttribute('fill', 'none');
+          shadowPath.setAttribute('stroke-dasharray', length);
+          shadowPath.setAttribute('stroke-dashoffset', -length);
+          shadowGroup.appendChild(shadowPath);
+
+          const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          corePath.setAttribute('d', d);
+          corePath.setAttribute('stroke', '#ffffff');
+          corePath.setAttribute('stroke-width', '0.75');
+          corePath.setAttribute('stroke-opacity', '0.88');
+          corePath.setAttribute('fill', 'none');
+          corePath.setAttribute('stroke-linecap', 'round');
+          corePath.setAttribute('stroke-dasharray', length);
+          corePath.setAttribute('stroke-dashoffset', -length);
+          coreGroup.appendChild(corePath);
+
+          spur.length = length;
+          spur.shadowPath = shadowPath;
+          spur.corePath = corePath;
+        });
+
+        // Render Frosted Dagger Rim Shard 3D Bevel Facets and Hairlines
+        const bevelGroup = document.getElementById('bevel-facets');
+        if (bevelGroup) bevelGroup.innerHTML = '';
+
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            fShard.sidePaths = [];
+            fShard.veinPaths = [];
+            fShard.bevelPaths = [];
+
+            // 3D Bevel Cross-Section Ribbons
+            [fShard.bevelRibbon1, fShard.bevelRibbon2].forEach((ribbon, rIdx) => {
+              const d = buildSVGPathD(ribbon) + ' Z';
+              
+              const bpShadow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              bpShadow.setAttribute('d', d);
+              bpShadow.setAttribute('fill', rIdx === 0 ? 'rgba(10, 20, 16, 0.65)' : 'rgba(5, 12, 10, 0.50)');
+              bpShadow.setAttribute('opacity', '0');
+              if (bevelGroup) bevelGroup.appendChild(bpShadow);
+
+              const bpRefract = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              bpRefract.setAttribute('d', d);
+              bpRefract.setAttribute('fill', rIdx === 0 ? 'rgba(255, 235, 205, 0.28)' : 'rgba(255, 220, 180, 0.16)');
+              bpRefract.setAttribute('stroke', 'rgba(255, 255, 255, 0.55)');
+              bpRefract.setAttribute('stroke-width', '0.8');
+              bpRefract.setAttribute('opacity', '0');
+              if (bevelGroup) bevelGroup.appendChild(bpRefract);
+
+              fShard.bevelPaths.push(bpShadow, bpRefract);
+            });
+
+            // Front Surface Crest Hairlines
+            [fShard.side1, fShard.side2].forEach(seg => {
+              const d = buildSVGPathD(seg);
+              let length = 0;
+              for (let k = 1; k < seg.length; k++) {
+                length += Math.hypot(seg[k][0] - seg[k - 1][0], seg[k][1] - seg[k - 1][1]);
+              }
+
+              const cp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              cp.setAttribute('d', d);
+              cp.setAttribute('stroke', '#ffffff');
+              cp.setAttribute('stroke-width', '1.25');
+              cp.setAttribute('stroke-opacity', '0.98');
+              cp.setAttribute('fill', 'none');
+              cp.setAttribute('stroke-linecap', 'round');
+              cp.setAttribute('stroke-dasharray', length);
+              cp.setAttribute('stroke-dashoffset', -length);
+              coreGroup.appendChild(cp);
+
+              fShard.sidePaths.push({ core: cp, length });
+            });
+
+            // Central Dividing Spine Ridge
+            if (fShard.spine) {
+              const d = buildSVGPathD(fShard.spine);
+              let length = 0;
+              for (let k = 1; k < fShard.spine.length; k++) {
+                length += Math.hypot(fShard.spine[k][0] - fShard.spine[k - 1][0], fShard.spine[k][1] - fShard.spine[k - 1][1]);
+              }
+
+              const spPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              spPath.setAttribute('d', d);
+              spPath.setAttribute('stroke', '#ffffff');
+              spPath.setAttribute('stroke-width', '0.85');
+              spPath.setAttribute('stroke-opacity', '0.90');
+              spPath.setAttribute('fill', 'none');
+              spPath.setAttribute('stroke-linecap', 'round');
+              spPath.setAttribute('stroke-dasharray', length);
+              spPath.setAttribute('stroke-dashoffset', -length);
+              coreGroup.appendChild(spPath);
+
+              fShard.spinePath = { core: spPath, length };
+            }
+
+            // Internal Crazing Veins
+            fShard.veins.forEach(seg => {
+              const d = buildSVGPathD(seg);
+              let length = 0;
+              for (let k = 1; k < seg.length; k++) {
+                length += Math.hypot(seg[k][0] - seg[k - 1][0], seg[k][1] - seg[k - 1][1]);
+              }
+
+              const cp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              cp.setAttribute('d', d);
+              cp.setAttribute('stroke', '#ffffff');
+              cp.setAttribute('stroke-width', '0.75');
+              cp.setAttribute('stroke-opacity', '0.8');
+              cp.setAttribute('fill', 'none');
+              cp.setAttribute('stroke-linecap', 'round');
+              cp.setAttribute('stroke-dasharray', length);
+              cp.setAttribute('stroke-dashoffset', -length);
+              if (crazingCoreGroup) crazingCoreGroup.appendChild(cp);
+              else coreGroup.appendChild(cp);
+
+              fShard.veinPaths.push({ core: cp, length });
+            });
+          });
+        }
+      }
+
+      renderShardsDOM() {
+        this.shardsContainer.innerHTML = '';
+
+        this.cells.forEach(cell => {
+          const pts = cell.points;
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          pts.forEach(p => {
+            if (p[0] < minX) minX = p[0];
+            if (p[0] > maxX) maxX = p[0];
+            if (p[1] < minY) minY = p[1];
+            if (p[1] > maxY) maxY = p[1];
+          });
+
+          minX = Math.floor(minX);
+          minY = Math.floor(minY);
+          maxX = Math.ceil(maxX);
+          maxY = Math.ceil(maxY);
+
+          const w = Math.max(maxX - minX, 1);
+          const h = Math.max(maxY - minY, 1);
+
+          const localPoints = pts.map(p => `${(p[0] - minX).toFixed(1)}px ${(p[1] - minY).toFixed(1)}px`).join(', ');
+
+          const el = document.createElement('div');
+          el.className = 'glass-shard';
+          el.id = cell.id;
+          el.style.left = `${minX}px`;
+          el.style.top = `${minY}px`;
+          el.style.width = `${w}px`;
+          el.style.height = `${h}px`;
+          el.style.clipPath = `polygon(${localPoints})`;
+          el.style.webkitClipPath = `polygon(${localPoints})`;
+
+          const localCx = cell.cx - minX;
+          const localCy = cell.cy - minY;
+          el.style.transformOrigin = `${localCx.toFixed(1)}px ${localCy.toFixed(1)}px`;
+          el.style.background = 'transparent';
+
+          this.shardsContainer.appendChild(el);
+          cell.domEl = el;
+          cell.bounds = { minX, minY, maxX, maxY, w, h };
+        });
+
+        // Render Frosted Transparent Rim Shards DOM elements with 3D chiseled facets
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            const pts = fShard.points;
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            pts.forEach(p => {
+              if (p[0] < minX) minX = p[0];
+              if (p[0] > maxX) maxX = p[0];
+              if (p[1] < minY) minY = p[1];
+              if (p[1] > maxY) maxY = p[1];
+            });
+
+            minX = Math.floor(minX - 4);
+            minY = Math.floor(minY - 4);
+            maxX = Math.ceil(maxX + 4);
+            maxY = Math.ceil(maxY + 14);
+
+            const w = Math.max(maxX - minX, 1);
+            const h = Math.max(maxY - minY, 1);
+
+            const el = document.createElement('div');
+            el.className = 'glass-shard frosted-shard';
+            el.id = fShard.id;
+            el.style.left = `${minX}px`;
+            el.style.top = `${minY}px`;
+            el.style.width = `${w}px`;
+            el.style.height = `${h}px`;
+
+            const localCx = fShard.cx - minX;
+            const localCy = fShard.cy - minY;
+            el.style.transformOrigin = `${localCx.toFixed(1)}px ${localCy.toFixed(1)}px`;
+
+            // 3D Facet 1 (Left Wing)
+            const pts1 = fShard.facet1;
+            const localPts1 = pts1.map(p => `${(p[0] - minX).toFixed(1)}px ${(p[1] - minY).toFixed(1)}px`).join(', ');
+            const facet1El = document.createElement('div');
+            facet1El.className = 'shard-facet facet-left';
+            facet1El.style.clipPath = `polygon(${localPts1})`;
+            facet1El.style.webkitClipPath = `polygon(${localPts1})`;
+            el.appendChild(facet1El);
+
+            // 3D Facet 2 (Right Wing)
+            const pts2 = fShard.facet2;
+            const localPts2 = pts2.map(p => `${(p[0] - minX).toFixed(1)}px ${(p[1] - minY).toFixed(1)}px`).join(', ');
+            const facet2El = document.createElement('div');
+            facet2El.className = 'shard-facet facet-right';
+            facet2El.style.clipPath = `polygon(${localPts2})`;
+            facet2El.style.webkitClipPath = `polygon(${localPts2})`;
+            el.appendChild(facet2El);
+
+            this.shardsContainer.appendChild(el);
+            fShard.domEl = el;
+            fShard.bounds = { minX, minY, maxX, maxY, w, h };
+          });
+        }
+      }
+
+      /* Clean Break Mask & Zero-Residual Lines Guarantee */
+      updateAdMaskAndEdges() {
+        if (this.fallenCellIds.size === 0) {
+          this.adLayer.style.clipPath = "path('M 0 0 Z')";
+          this.adLayer.style.webkitClipPath = "path('M 0 0 Z')";
+          return;
+        }
+
+        // 1. Build Union SVG Path of fallen cells:
+        let pathStr = '';
+        this.fallenCellIds.forEach(id => {
+          const cell = this.cells.find(c => c.id === id);
+          if (cell && cell.points.length >= 3) {
+            const p = cell.points;
+            let d = `M ${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)} `;
+            for (let i = 1; i < p.length; i++) {
+              d += `L ${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} `;
+            }
+            d += 'Z ';
+            pathStr += d;
+          }
+        });
+
+        // Apply hole mask to ad layer
+        const clipVal = `path('${pathStr}')`;
+        this.adLayer.style.clipPath = clipVal;
+        this.adLayer.style.webkitClipPath = clipVal;
+
+        // 2. Manage Individual Edge Visuals
+        this.edges.forEach(edge => {
+          if (!edge.corePath) return;
+          const totalAdjacent = edge.adjacentCells.length;
+          const fallenAdjacent = edge.adjacentCells.filter(c => c.isFallen).length;
+
+          if (fallenAdjacent === totalAdjacent && totalAdjacent > 0) {
+            edge.corePath.style.display = 'none';
+            if (edge.refractionPath) edge.refractionPath.style.display = 'none';
+            edge.shadowPath.style.display = 'none';
+          } else if (fallenAdjacent > 0) {
+            edge.corePath.style.display = '';
+            if (edge.refractionPath) {
+              edge.refractionPath.style.display = '';
+              edge.refractionPath.setAttribute('stroke', 'rgba(255, 230, 200, 0.55)');
+              edge.refractionPath.setAttribute('stroke-width', '1.1');
+              edge.refractionPath.setAttribute('transform', 'translate(0, 2.5)');
+            }
+            edge.shadowPath.style.display = '';
+            edge.shadowPath.setAttribute('stroke', 'rgba(15, 8, 4, 0.85)');
+            edge.shadowPath.setAttribute('stroke-width', '3.6');
+            edge.shadowPath.setAttribute('stroke-opacity', '0.85');
+            edge.shadowPath.setAttribute('transform', 'translate(0, 4.5)');
+
+            edge.corePath.setAttribute('stroke', '#ffffff');
+            edge.corePath.setAttribute('stroke-width', '1.2');
+            edge.corePath.setAttribute('stroke-opacity', '0.98');
+            edge.corePath.style.filter = 'none';
+          }
+        });
+      }
+
+      shakeScreen(magnitude = 3, duration = 0.15) {
+        if (prefersReducedMotion) return;
+        const tl = gsap.timeline();
+        const steps = 6;
+        for (let i = 0; i < steps; i++) {
+          const factor = (steps - i) / steps;
+          const x = (Math.random() - 0.5) * 2 * magnitude * factor;
+          const y = (Math.random() - 0.5) * 2 * magnitude * factor;
+          tl.to(this.shakeWrapper, {
+            x,
+            y,
+            duration: duration / steps,
+            ease: 'power1.out'
+          });
+        }
+        tl.to(this.shakeWrapper, { x: 0, y: 0, duration: 0.04 });
+      }
+
+      triggerShockwave(x, y, maxScale = 2.5, duration = 0.5) {
+        this.shockwaveEl.style.left = `${x}px`;
+        this.shockwaveEl.style.top = `${y}px`;
+        gsap.fromTo(this.shockwaveEl,
+          { scale: 0.1, opacity: 0.9 },
+          { scale: maxScale, opacity: 0, duration, ease: 'power2.out' }
+        );
+      }
+
+      /* =====================================================================
+         LIFECYCLE TIMELINE
+         ===================================================================== */
+      startLifecycle() {
+        // Stage 1 at CONFIG.timing.tap1At
+        setTimeout(() => {
+          if (!this.isClosed) this.executeStage1();
+        }, CONFIG.timing.tap1At);
+
+        // Stage 2 at CONFIG.timing.tap2At
+        setTimeout(() => {
+          if (!this.isClosed) this.executeStage2();
+        }, CONFIG.timing.tap2At);
+
+        // Stage 3 Prompt at CONFIG.timing.promptAt
+        setTimeout(() => {
+          if (!this.isClosed) this.executeStage3();
+        }, CONFIG.timing.promptAt);
+      }
+
+      /* STAGE 1: First Tap - Long Lines Across Screen + Hairlines from Origin */
+      executeStage1() {
+        if (this.currentStage >= 1) return;
+        this.currentStage = 1;
+
+        this.shakeScreen(2.5, 0.12);
+        this.triggerShockwave(this.cx, this.cy, 1.3, 0.38);
+
+        // Stage 2 preview impact bump behind glass from crack origin
+        if (this.stage2PreviewWrapper) {
+          gsap.fromTo(this.stage2PreviewWrapper,
+            { scale: 0.97 },
+            { scale: 1.0, duration: 0.25, ease: 'back.out(2)' }
+          );
+        }
+
+        // 1. Long lines that shoot across the screen immediately
+        const longEdges = this.edges.filter(e => e.isFullSpoke);
+        longEdges.forEach((edge) => {
+          const delay = (edge.dist / (this.vmin * 1.5)) * 0.12;
+          const targets = [edge.corePath, edge.shadowPath];
+          if (edge.refractionPath) targets.push(edge.refractionPath);
+          gsap.to(targets, {
+            strokeDashoffset: 0,
+            duration: 0.28,
+            delay,
+            ease: 'power3.out'
+          });
+        });
+
+        // 2. Central hairline radial cracks growing from origin C outward to ~35% radius
+        const hairlineEdges = this.edges.filter(e => !e.isFullSpoke && e.isRadial && e.dist <= this.vmin * 0.35);
+        hairlineEdges.forEach((edge) => {
+          const delay = (edge.dist / (this.vmin * 0.4)) * 0.14 + Math.random() * 0.03;
+          const targets = [edge.corePath, edge.shadowPath];
+          if (edge.refractionPath) targets.push(edge.refractionPath);
+          gsap.to(targets, {
+            strokeDashoffset: 0,
+            duration: 0.22,
+            delay,
+            ease: 'power3.out'
+          });
+        });
+
+        this.particles.emitBurst(this.cx, this.cy, 10, 160, false);
+      }
+
+      /* STAGE 2: Second Tap - Full Screen Crack Web + 10 Shards Falling */
+      executeStage2() {
+        if (this.currentStage >= 2) return;
+        this.currentStage = 2;
+
+        this.shakeScreen(3.8, 0.18);
+        this.triggerShockwave(this.cx, this.cy, 2.2, 0.48);
+
+        // Preview shock reaction behind glass
+        if (this.stage2PreviewWrapper) {
+          gsap.fromTo(this.stage2PreviewWrapper,
+            { scale: 0.96 },
+            { scale: 1.02, duration: 0.35, ease: 'power2.out' }
+          );
+        }
+
+        // Propagate remaining cracks from inner to outer
+        this.edges.forEach((edge) => {
+          if (!edge.isFullSpoke) {
+            const delay = (edge.dist / this.vmin) * 0.22 + Math.random() * 0.04;
+            const targets = [edge.corePath, edge.shadowPath];
+            if (edge.refractionPath) targets.push(edge.refractionPath);
+            gsap.to(targets, {
+              strokeDashoffset: 0,
+              duration: 0.32,
+              delay,
+              ease: 'power2.out'
+            });
+          }
+        });
+
+        // Propagate fine hairline spurs
+        this.spurs.forEach(spur => {
+          const delay = (spur.dist / this.vmin) * 0.25 + Math.random() * 0.04;
+          gsap.to([spur.corePath, spur.shadowPath], {
+            strokeDashoffset: 0,
+            duration: 0.28,
+            delay,
+            ease: 'power2.out'
+          });
+        });
+
+        // Propagate dense conchoidal crazing spiderweb cracks
+        if (this.crazingCracks) {
+          this.crazingCracks.forEach(crz => {
+            const delay = (crz.dist / this.vmin) * 0.28 + Math.random() * 0.05;
+            gsap.to([crz.corePath, crz.shadowPath], {
+              strokeDashoffset: 0,
+              duration: 0.32,
+              delay,
+              ease: 'power2.out'
+            });
+          });
+        }
+
+        // Propagate frosted dagger rim cracks and internal veins
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            const delay = (fShard.dist / this.vmin) * 0.26 + Math.random() * 0.04;
+            fShard.sidePaths.forEach(sp => {
+              gsap.to(sp.core, {
+                strokeDashoffset: 0,
+                duration: 0.32,
+                delay,
+                ease: 'power2.out'
+              });
+            });
+            if (fShard.spinePath) {
+              gsap.to(fShard.spinePath.core, {
+                strokeDashoffset: 0,
+                duration: 0.28,
+                delay: delay + 0.03,
+                ease: 'power2.out'
+              });
+            }
+            fShard.veinPaths.forEach(vp => {
+              gsap.to(vp.core, {
+                strokeDashoffset: 0,
+                duration: 0.28,
+                delay: delay + 0.05,
+                ease: 'power2.out'
+              });
+            });
+
+            if (fShard.bevelPaths && fShard.bevelPaths.length > 0) {
+              gsap.to(fShard.bevelPaths, {
+                opacity: 1,
+                duration: 0.26,
+                delay: delay + 0.03,
+                ease: 'power2.out'
+              });
+            }
+            if (fShard.domEl) {
+              gsap.to(fShard.domEl, {
+                opacity: 1,
+                duration: 0.28,
+                delay: delay + 0.04,
+                ease: 'power2.out'
+              });
+            }
+          });
+        }
+
+        // Emit warm amber vapor leaking from crack fissures
+        this.emitCrackVapor();
+
+        // Drop 10 shards in Phase 2 across the central and mid fracture zone
+        setTimeout(() => {
+          if (this.isClosed || this.currentStage >= 4) return;
+          this.dropStage2Shards();
+        }, CONFIG.timing.shardsFallAt - CONFIG.timing.tap2At);
+      }
+
+      emitCrackVapor() {
+        if (prefersReducedMotion) return;
+        this.particles.emitVapor(this.cx, this.cy, 10, 32);
+
+        const fissureOffsets = [
+          [-24, -18], [28, -12], [-18, 28], [22, 24]
+        ];
+        fissureOffsets.forEach((off, idx) => {
+          setTimeout(() => {
+            if (!this.isClosed && this.currentStage < 4) {
+              this.particles.emitVapor(this.cx + off[0], this.cy + off[1], 4, 25);
+            }
+          }, idx * 160 + 80);
+        });
+      }
+
+      dropStage2Shards() {
+        const ring0Shards = this.cells
+          .filter(c => c.ring === 0 && !c.isFallen)
+          .sort((a, b) => a.area - b.area)
+          .slice(0, 4);
+
+        const ring1Shards = this.cells
+          .filter(c => c.ring === 1 && !c.isFallen)
+          .sort(() => this.prng() - 0.5)
+          .slice(0, 4);
+
+        const ring2Shards = this.cells
+          .filter(c => c.ring === 2 && !c.isFallen)
+          .sort(() => this.prng() - 0.5)
+          .slice(0, 2);
+
+        const stage2Shards = [...ring0Shards, ...ring1Shards, ...ring2Shards];
+
+        stage2Shards.forEach((cell, idx) => {
+          const delay = (idx % 3) * 0.11 + Math.floor(idx / 3) * 0.08;
+          setTimeout(() => {
+            if (!this.isClosed && !cell.isFallen && this.currentStage < 4) {
+              this.animateShardFall(cell);
+              this.particles.emitVapor(cell.cx, cell.cy, 3, 28);
+            }
+          }, delay * 1000);
+        });
+      }
+
+      /* STAGE 3: Prompt "TAP TO BREAK THE SCREEN" */
+      executeStage3() {
+        if (this.currentStage >= 3) return;
+        this.currentStage = 3;
+
+        gsap.set(this.promptContainer, { visibility: 'visible' });
+        gsap.to(this.promptContainer, { opacity: 1, duration: 0.5, ease: 'power2.out' });
+      }
+
+      /* STAGE 4: The Big Shatter - Clean Uneven Break + 3D Product Pop-Out from Crack Center */
+      executeStage4() {
+        if (this.currentStage >= 4 || this.isClosed) return;
+        this.currentStage = 4;
+
+        // Hide prompt immediately
+        gsap.to(this.promptContainer, {
+          opacity: 0,
+          scale: 0.8,
+          duration: 0.2,
+          onComplete: () => {
+            this.promptContainer.style.display = 'none';
+          }
+        });
+
+        // Flash & heavy impact shake
+        this.flashEl.style.opacity = '0.9';
+        gsap.to(this.flashEl, { opacity: 0, duration: 0.14, ease: 'power2.out' });
+        this.shakeScreen(5.8, 0.24);
+        this.triggerShockwave(this.cx, this.cy, 3.4, 0.65);
+
+        // Explosive burst of splinters, sparkle glints, and warm vapor
+        this.particles.emitBurst(this.cx, this.cy, 48, 620);
+        this.particles.emitVapor(this.cx, this.cy, 22, 75);
+
+        // Specular impact reaction on frosted rim shards framing the breach
+        gsap.to('.frosted-shard', {
+          opacity: 1,
+          scale: 1.0,
+          duration: 0.35,
+          ease: 'back.out(1.8)'
+        });
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            if (fShard.bevelPaths && fShard.bevelPaths.length > 0) {
+              gsap.to(fShard.bevelPaths, { opacity: 1, duration: 0.25 });
+            }
+            if (fShard.spinePath) {
+              gsap.to(fShard.spinePath.core, { strokeDashoffset: 0, duration: 0.25 });
+            }
+          });
+        }
+
+        // All remaining hole cells shatter and drop!
+        const breachCells = this.cells.filter(c => c.isHoleCell && !c.isFallen);
+
+        breachCells.forEach(cell => {
+          const cellAng = Math.atan2(cell.cy - this.cy, cell.cx - this.cx);
+          const bR = this.getBreachR(cellAng);
+          const distFactor = Math.min(cell.distToC / bR, 1);
+          const delay = distFactor * 0.20 + (this.prng() - 0.5) * 0.04;
+          setTimeout(() => {
+            if (!this.isClosed && !cell.isFallen) {
+              this.animateShardFall(cell);
+            }
+          }, Math.max(0, delay * 1000));
+        });
+
+        // Clean interior edges
+        setTimeout(() => {
+          if (this.isClosed) return;
+          this.edges.forEach(edge => {
+            const allHole = edge.adjacentCells.length > 0 && edge.adjacentCells.every(c => c.isHoleCell);
+            if (allHole) {
+              if (edge.corePath) edge.corePath.remove();
+              if (edge.refractionPath) edge.refractionPath.remove();
+              if (edge.shadowPath) edge.shadowPath.remove();
+              edge.corePath = null;
+              edge.refractionPath = null;
+              edge.shadowPath = null;
+            }
+          });
+
+          this.spurs.forEach(spur => {
+            if (spur.edge && spur.edge.adjacentCells.every(c => c.isHoleCell)) {
+              if (spur.corePath) spur.corePath.remove();
+              if (spur.shadowPath) spur.shadowPath.remove();
+              spur.corePath = null;
+              spur.shadowPath = null;
+            }
+          });
+
+          const microGroup = document.getElementById('impact-micro-cracks');
+          if (microGroup) microGroup.remove();
+        }, 320);
+
+        // Hide Stage 2 preview
+        if (this.stage2PreviewWrapper) {
+          gsap.set(this.stage2PreviewWrapper, { opacity: 0 });
+        }
+
+        // Reveal Foreground Pop-Out Product (z-index: 45)
+        // Origin is exactly the center of the crack / viewport (50% 50%)
+        // Scales up from center of crack outwards to its exact canvas sizing and off-center placement
+        gsap.set(this.popoutContainer, { visibility: 'visible', opacity: 1 });
+
+        gsap.fromTo(this.popoutContainer,
+          { scale: 0.35, z: -100, opacity: 0 },
+          { scale: 1.0, z: 40, opacity: 1, duration: 0.85, ease: 'back.out(1.5)' }
+        );
+
+        gsap.fromTo('.popout-glow-aura',
+          { scale: 0.35, opacity: 0 },
+          { scale: 1.25, opacity: 0.85, duration: 0.65, ease: 'power2.out', yoyo: true, repeat: 1 }
+        );
+
+        // Animate Copy & CTA
+        gsap.fromTo('.ad-copy-layer',
+          { y: 30, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6, delay: 0.15, ease: 'power2.out' }
+        );
+
+        gsap.fromTo('.ad-cta-layer',
+          { scale: 0.85, opacity: 0 },
+          { 
+            scale: 1.0, 
+            opacity: 1, 
+            duration: 0.5, 
+            delay: 0.28, 
+            ease: 'back.out(1.5)',
+            onComplete: () => {
+              if (this.currentStage >= 4 && !this.ctaBreatheTimeline) {
+                this.ctaBreatheTimeline = gsap.to('.ad-cta-layer', {
+                  scale: 1.045,
+                  duration: 1.25,
+                  ease: 'sine.inOut',
+                  yoyo: true,
+                  repeat: -1
+                });
+              }
+            }
+          }
+        );
+
+        this.shatterTriggeredTime = performance.now();
+
+        // Resolve stage: settles and starts basic idle floating
+        setTimeout(() => {
+          if (!this.isClosed) {
+            this.executeStage5();
+            const hitboxes = document.querySelectorAll('.cta-hitbox');
+            hitboxes.forEach(el => el.style.pointerEvents = 'auto');
+          }
+        }, 600);
+      }
+
+      /* STAGE 5: Resolve - Stays permanently open until publisher close button */
+      executeStage5() {
+        this.currentStage = 5;
+
+        // Subtle settle wobble on remaining side shards then freeze
+        const remainingCells = this.cells.filter(c => !c.isFallen && c.domEl);
+        remainingCells.forEach(cell => {
+          const wobble = (this.prng() - 0.5) * 1.2;
+          gsap.to(cell.domEl, {
+            rotationZ: wobble,
+            duration: 0.2,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: 1,
+            onComplete: () => {
+              gsap.set(cell.domEl, { clearProps: 'rotation' });
+            }
+          });
+        });
+
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            if (!fShard.domEl) return;
+            const wobble = (this.prng() - 0.5) * 1.0;
+            gsap.to(fShard.domEl, {
+              rotationZ: wobble,
+              duration: 0.22,
+              ease: 'sine.inOut',
+              yoyo: true,
+              repeat: 1,
+              onComplete: () => {
+                gsap.set(fShard.domEl, { clearProps: 'rotation' });
+              }
+            });
+          });
+        }
+
+        // Gentle dust settle in the opening
+        this.particles.emitBurst(this.cx, this.cy, 12, 50, true);
+
+        // Basic idle floating animation on the product container (no hover animation needed)
+        if (this.popoutContainer) {
+          gsap.to(this.popoutContainer, {
+            y: -8,
+            duration: 2.5,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1
+          });
+        }
+
+        // CTA Button Idle Breathing (gentle rhythmic scale pulse)
+        if (!this.ctaBreatheTimeline) {
+          this.ctaBreatheTimeline = gsap.to('.ad-cta-layer', {
+            scale: 1.045,
+            duration: 1.25,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1
+          });
+        }
+
+      }
+
+      animateShardFall(cell) {
+        cell.isFallen = true;
+        this.fallenCellIds.add(cell.id);
+        this.updateAdMaskAndEdges();
+
+        const el = cell.domEl;
+        if (!el) return;
+
+        const dx = cell.cx - this.cx;
+        const dy = cell.cy - this.cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const dirX = dx / dist;
+        const dirY = dy / dist;
+
+        const blastPower = Math.max(0.45, 1.3 - (dist / (this.vmin * 0.7)));
+        const burstX = dirX * (55 + this.prng() * 95) * blastPower;
+        const burstY = (dirY * 40 - 22) * blastPower;
+        const burstZ = (120 + this.prng() * 160) * blastPower;
+
+        const fallDuration = 0.82 + this.prng() * 0.4;
+        const targetY = this.vh + 220;
+
+        const rotZ = (this.prng() - 0.5) * 380;
+        const rotX = (this.prng() - 0.5) * 440;
+        const rotY = (this.prng() - 0.5) * 440;
+
+        el.style.willChange = 'transform, opacity';
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            el.remove();
+            cell.domEl = null;
+          }
+        });
+
+        // Phase 1: Explosive radial fling + forward 3D pop toward camera
+        tl.to(el, {
+          x: `+=${burstX}`,
+          y: `+=${burstY}`,
+          z: burstZ,
+          rotationZ: (this.prng() - 0.5) * 45,
+          rotationX: (this.prng() - 0.5) * 55,
+          rotationY: (this.prng() - 0.5) * 55,
+          duration: 0.14,
+          ease: 'power2.out',
+          onStart: () => {
+            el.style.filter = 'brightness(1.4)';
+          },
+          onComplete: () => {
+            this.updateAdMaskAndEdges();
+            this.particles.emitBurst(cell.cx, cell.cy, 3, 90, false);
+          }
+        });
+
+        // Phase 2: Downward acceleration under gravity + tumbling 3D rotation
+        tl.to(el, {
+          y: targetY,
+          x: `+=${burstX * 0.85 + (this.prng() - 0.5) * 35}`,
+          z: -40 + (this.prng() - 0.5) * 60,
+          rotationZ: rotZ,
+          rotationX: rotX,
+          rotationY: rotY,
+          scale: 0.9,
+          opacity: 0.85,
+          duration: fallDuration,
+          ease: 'power2.in'
+        });
+      }
+
+      bindEvents() {
+        // Any click/pointerdown anywhere on viewport BEFORE Stage 4 MUST trigger shatter
+        this.viewport.addEventListener('pointerdown', (e) => {
+          if (this.currentStage < 4) {
+            this.executeStage4();
+          }
+        }, { passive: true });
+
+        // CTA / Ad Click: redirects after shatter settles
+        const handleCta = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+
+          if (this.currentStage < 4) {
+            this.executeStage4();
+            return;
+          }
+
+          if (!this.shatterTriggeredTime || (performance.now() - this.shatterTriggeredTime < 650)) {
+            return;
+          }
+
+          if (typeof window.clickTag !== 'undefined') {
+            window.open(window.clickTag, '_blank', 'noopener');
+          } else {
+            window.open(CONFIG.clickUrl, '_blank', 'noopener');
+          }
+        };
+
+        const hitboxes = document.querySelectorAll('.cta-hitbox');
+        hitboxes.forEach(el => {
+          el.addEventListener('click', handleCta);
+          
+          el.addEventListener('mouseenter', () => {
+            if (this.currentStage < 4) return;
+            el.classList.add('is-hovered');
+            document.querySelectorAll('.ad-cta-layer').forEach(img => img.classList.add('is-hovered'));
+          });
+
+          el.addEventListener('mouseleave', () => {
+            if (this.currentStage < 4) return;
+            el.classList.remove('is-hovered');
+            document.querySelectorAll('.ad-cta-layer').forEach(img => img.classList.remove('is-hovered'));
+          });
+        });
+
+        // Click on background after stage 4 triggers ad clickthrough
+        this.viewport.addEventListener('click', (e) => {
+          if (this.currentStage >= 4) {
+            handleCta(e);
+          }
+        });
+
+        // Debounced Resize & Orientation Change
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            this.handleResize();
+          }, 150);
+        });
+
+        // Document visibility cleanup
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            gsap.globalTimeline.pause();
+          } else {
+            gsap.globalTimeline.play();
+          }
+        });
+      }
+
+      handleResize() {
+        if (this.isClosed) return;
+        this.updateCtaHitbox();
+        this.particles.resize();
+        this.buildMesh();
+        this.renderSVGEdges();
+        this.renderShardsDOM();
+        this.fallenCellIds.forEach(id => {
+          const cell = this.cells.find(c => c.id === id);
+          if (cell) {
+            cell.isFallen = true;
+            if (cell.domEl) cell.domEl.remove();
+          }
+        });
+        this.updateAdMaskAndEdges();
+        if (this.currentStage >= 2 && this.crazingCracks) {
+          this.crazingCracks.forEach(crz => {
+            if (crz.corePath) crz.corePath.setAttribute('stroke-dashoffset', '0');
+            if (crz.shadowPath) crz.shadowPath.setAttribute('stroke-dashoffset', '0');
+          });
+        }
+      }
+    }
+
+    /* Initialize on DOM Ready */
+    window.addEventListener('DOMContentLoaded', () => {
+      window.glassEngine = new CrackedGlassEngine();
+    });
+  </script>
+</body>
+</html>
