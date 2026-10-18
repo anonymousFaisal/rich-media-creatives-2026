@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Sereno Levande - 250x450 Floating Ad</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      /* # BANNER SIZE: 250x450 */
+      html, body {
+        width: 250px;   /* # BANNER SIZE */
+        height: 450px;  /* # BANNER SIZE */
+        overflow: hidden;
+        background: transparent !important;
+      }
+      .container {
+        width: 250px;   /* # BANNER SIZE */
+        height: 450px;  /* # BANNER SIZE */
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        visibility: hidden; /* Prevent FOUC */
+      }
+      .creative-media {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 250px;   /* # BANNER SIZE */
+        height: 450px;  /* # BANNER SIZE */
+        display: block;
+        object-fit: cover;
+      }
+      #lastFrame {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <img
+        src="./video.gif"
+        alt="Sereno Levande"
+        class="creative-media"
+        id="creativeMedia"
+      />
+      <img
+        src="./last_frame.png"
+        alt="Sereno Levande Last Frame"
+        class="creative-media"
+        id="lastFrame"
+      />
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("container");
+        const lastFrame = document.getElementById("lastFrame");
+
+        // Entrance animation
+        gsap.set(container, { visibility: "visible" });
+        gsap.from(container, {
+          x: 260,
+          opacity: 0,
+          duration: 0.85,
+          ease: "power3.out",
+          delay: 0.1
+        });
+
+        // Ensure freezing at the final frame after the 10-second animation completes
+        gsap.delayedCall(10.0, () => {
+          gsap.to(lastFrame, { opacity: 1, duration: 0.15 });
+        });
+
+        // Click-through handler
+        container.addEventListener("click", () => {
+          const targetUrl = "https://serenolevande.com/";
+          window.open(targetUrl, "_blank");
+        });
+      });
+    </script>
+  </body>
+</html>
