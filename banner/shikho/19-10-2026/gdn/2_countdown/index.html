@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <script type="text/javascript">
+    var clickTag = "https://shikho-acquisition-portal.vercel.app/?angle=countdown";
+  </script>
+  <title>Shikho SSC & HSC 2027 Countdown (300x250)</title>
+  
+  <!-- Google Fonts: Hind Siliguri (Bangla) & Poppins (English / Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Strict Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --pink: #CF278E;
+      --pink-hover: #B81F7D;
+      --navy: #2D4999;
+      --yellow: #EFAD1E;
+      --dark: #1E2348;
+      --green: #0E9F6E;
+      --mint-bg: #F1FFFA;
+      --mint-border: #A8ECD6;
+      --card-border: #DFE2EC;
+      --card-shelf: #D5D7E1;
+      --font-bn: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-en: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background: #ffffff;
+      font-family: var(--font-bn);
+      color: var(--dark);
+      overflow: hidden;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-sizing: border-box;
+      cursor: default;
+    }
+
+    /* ==========================================================================
+       AMBIENT PARTICLES & SPARKLES
+       ========================================================================== */
+    .particles-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .sparkle-star {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+    }
+
+    .sparkle-star svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 3px rgba(239, 173, 30, 0.5));
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 3px currentColor);
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1.5px);
+      pointer-events: none;
+    }
+
+    /* Fixed Brand Logo in Top Right Corner */
+    #shikho-logo-wrap {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 55.5px;
+      height: 23.5px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    #shikho-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Shared Scene Styles */
+    .phase-scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      background: transparent;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    /* Initial state for Scene 1 (visible right away) */
+    #phase-1 {
+      visibility: visible;
+      opacity: 1;
+      z-index: 10;
+    }
+
+    #phase-2 {
+      z-index: 20;
+    }
+
+    #phase-3 {
+      z-index: 30;
+    }
+
+    /* ==========================================================================
+       BUTTON ANIMATIONS (REWRITTEN: CLEAN IDLE, SCALE HOVER, TACTILE ACTIVE)
+       ========================================================================== */
+    .phase-cta-btn {
+      border: none;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #CF278E 0%, #A81B72 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(207, 39, 142, 0.38);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                  box-shadow 0.22s ease, 
+                  background 0.25s ease;
+      will-change: transform, box-shadow;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Idle Breathing Glow Aura */
+    @keyframes ctaIdlePulse {
+      0%, 100% {
+        box-shadow: 0 4px 12px rgba(207, 39, 142, 0.38);
+      }
+      50% {
+        box-shadow: 0 5px 22px rgba(207, 39, 142, 0.7), 0 0 10px rgba(207, 39, 142, 0.35);
+      }
+    }
+
+    .btn-idle-pulse {
+      animation: ctaIdlePulse 2.6s infinite ease-in-out;
+    }
+
+    /* Arrow Nudge Animation */
+    .btn-arrow-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      margin-left: 2px;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: arrowIdleNudge 2.2s infinite ease-in-out;
+    }
+
+    @keyframes arrowIdleNudge {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(3px);
+      }
+    }
+
+    /* Premium Interactive Hover: Slight scale (1.035) with lift and enhanced glow */
+    .phase-cta-btn:hover {
+      animation-play-state: paused;
+      background: linear-gradient(135deg, #DE2D9B 0%, #BA1F7D 100%);
+      transform: scale(1.035) translateY(-1px);
+      box-shadow: 0 6px 22px rgba(207, 39, 142, 0.72), 0 0 14px rgba(207, 39, 142, 0.4);
+    }
+
+    .phase-cta-btn:hover .btn-arrow-svg {
+      animation-play-state: paused;
+      transform: translateX(4.5px);
+    }
+
+    /* Tactile Active Press */
+    .phase-cta-btn:active {
+      animation-play-state: paused;
+      transform: scale(0.975) translateY(0.5px);
+      box-shadow: 0 2px 8px rgba(207, 39, 142, 0.5);
+    }
+
+    /* Natural, Smooth Shimmer Light Sweep (slow sweep with 4.5s resting pause) */
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -100%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: btnShimmerSweep 5.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    @keyframes btnShimmerSweep {
+      0% { left: -100%; opacity: 0; }
+      4% { opacity: 1; }
+      20% { left: 160%; opacity: 1; }
+      21%, 100% { left: 160%; opacity: 0; }
+    }
+
+    /* ==========================================================================
+       PHASE 1: INTRO QUESTION & HOOK
+       ========================================================================== */
+    /* 1. Intro Container: 'সিলেবাস কি শেষ হয়েছে?' (Centered in hook space) */
+    #p1-intro {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 72px;
+      text-align: center;
+      z-index: 15;
+    }
+
+    #p1-intro-q1 {
+      font-family: var(--font-bn);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    #p1-intro-q2 {
+      font-family: var(--font-bn);
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--pink);
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    /* 2. Main Question Hook Block (reveals after intro) */
+    #p1-main {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      z-index: 10;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    #p1-hero {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #p1-line1 {
+      font-family: var(--font-bn);
+      font-size: 19.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    #p1-line2 {
+      font-size: 20px;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    #p1-line2 .en-pink {
+      font-family: var(--font-en);
+      font-weight: 800;
+      color: var(--pink);
+    }
+
+    #p1-line2 .bn-pink {
+      font-family: var(--font-bn);
+      font-weight: 700;
+      color: var(--pink);
+    }
+
+    #p1-line2 .bn-navy {
+      font-family: var(--font-bn);
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    #p1-line3 {
+      font-family: var(--font-bn);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    #p1-line4 {
+      font-family: var(--font-bn);
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    #p1-cta {
+      margin-top: 22px;
+      width: 160px;
+      height: 24px;
+      font-family: var(--font-bn);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       PHASE 2: LIVE DUAL COUNTDOWN (SSC '27 & HSC '27)
+       ========================================================================== */
+    #p2-headline {
+      font-family: var(--font-bn);
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-top: 46px;
+      line-height: 1.2;
+    }
+
+    #p2-headline .hl-pink {
+      color: var(--pink);
+    }
+
+    #p2-headline .hl-navy {
+      color: var(--navy);
+    }
+
+    #p2-cards-wrap {
+      margin-top: 15px;
+      width: 270px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .countdown-card {
+      width: 129px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-top: none;
+      box-shadow: 0 4px 0 var(--card-shelf);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-top-banner {
+      height: 25px;
+      background: var(--pink);
+      color: #ffffff;
+      font-family: var(--font-en);
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.3px;
+      border-radius: 11px 11px 0 0;
+    }
+
+    .card-inner-body {
+      height: 78px;
+      padding: 7px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-days-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .card-days-number {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
+    .card-days-number.pink-accent {
+      color: var(--pink);
+    }
+
+    .card-days-number.navy-accent {
+      color: var(--navy);
+    }
+
+    .card-days-label {
+      font-family: var(--font-bn);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .card-clock-row {
+      font-family: var(--font-bn);
+      font-size: 7.2px;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+      margin-top: 3px;
+    }
+
+    .card-clock-number {
+      font-family: var(--font-en);
+      font-weight: 700;
+      color: var(--pink);
+      font-size: 7.6px;
+    }
+
+    .card-date-footer {
+      font-family: var(--font-bn);
+      font-size: 7.8px;
+      color: var(--dark);
+      text-align: center;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .card-date-highlight {
+      font-weight: 700;
+      color: var(--pink);
+    }
+
+    #p2-sub {
+      font-family: var(--font-bn);
+      font-size: 9.8px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-top: 13px;
+      line-height: 1;
+    }
+
+    #p2-cta {
+      margin-top: 7px;
+      width: 220px;
+      height: 22.5px;
+      font-family: var(--font-bn);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ==========================================================================
+       PHASE 3: TARGET HABITS & CTA TO SHIKHO
+       ========================================================================== */
+    #p3-headline {
+      font-family: var(--font-bn);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--pink);
+      margin-top: 43px;
+      line-height: 1.2;
+    }
+
+    #p3-list {
+      margin-top: 12px;
+      width: 209px;
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    .target-pill-card {
+      width: 209px;
+      height: 27.5px;
+      border-radius: 14px;
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 14px;
+      box-sizing: border-box;
+    }
+
+    .target-pill-content {
+      font-family: var(--font-bn);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .target-pill-content .pink-txt {
+      color: var(--pink);
+    }
+
+    .target-pill-content .navy-txt {
+      color: var(--navy);
+    }
+
+    .target-pill-content .en-txt {
+      font-family: var(--font-en);
+      font-weight: 700;
+    }
+
+    .target-check-badge {
+      width: 17px;
+      height: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #p3-cta {
+      margin-top: 27px;
+      width: 217px;
+      height: 26px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      font-family: var(--font-bn);
+    }
+
+    #p3-cta .en-bold {
+      font-family: var(--font-en);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+  </style>
+</head>
+<body>
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+  <!-- Standard Banner Wrapper -->
+  <div id="banner">
+    <!-- Ambient Particles Layer -->
+    <div id="particles-layer" class="particles-layer">
+      <!-- 4-Pointed SVG Star Sparkles -->
+      <div class="sparkle-star" style="top: 36px; left: 16px;">
+        <svg viewBox="0 0 24 24"><path fill="#EFAD1E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="top: 78px; right: 18px; transform: scale(0.85);">
+        <svg viewBox="0 0 24 24"><path fill="#CF278E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="bottom: 48px; left: 20px; transform: scale(0.9);">
+        <svg viewBox="0 0 24 24"><path fill="#EFAD1E" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+      <div class="sparkle-star" style="bottom: 74px; right: 24px; transform: scale(0.75);">
+        <svg viewBox="0 0 24 24"><path fill="#2D4999" d="M12,0 L14,9 L23,12 L14,15 L12,24 L10,15 L1,12 L10,9 Z"/></svg>
+      </div>
+
+      <!-- Glowing Micro-Dots -->
+      <div class="sparkle-dot" style="top: 58px; left: 32px; width: 4px; height: 4px; background: #EFAD1E; color: #EFAD1E;"></div>
+      <div class="sparkle-dot" style="top: 130px; left: 12px; width: 3px; height: 3px; background: #CF278E; color: #CF278E; opacity: 0.85;"></div>
+      <div class="sparkle-dot" style="top: 145px; right: 14px; width: 4.5px; height: 4.5px; background: #EFAD1E; color: #EFAD1E; opacity: 0.75;"></div>
+      <div class="sparkle-dot" style="bottom: 34px; right: 42px; width: 3.5px; height: 3.5px; background: #2D4999; color: #2D4999; opacity: 0.65;"></div>
+      <div class="sparkle-dot" style="top: 42px; right: 38px; width: 3px; height: 3px; background: #CF278E; color: #CF278E;"></div>
+
+      <!-- Soft Glowing Orbs -->
+      <div class="glow-orb" style="top: 72px; left: 8px; width: 9px; height: 9px; background: rgba(239, 173, 30, 0.4);"></div>
+      <div class="glow-orb" style="bottom: 56px; right: 16px; width: 10px; height: 10px; background: rgba(207, 39, 142, 0.35);"></div>
+    </div>
+
+    <!-- Top-Right Fixed Shikho Logo across all phases -->
+    <div id="shikho-logo-wrap">
+      <img id="shikho-logo" src="logo.png" alt="Shikho" />
+    </div>
+
+    <!-- ==================== PHASE 1: INTRO QUESTION & HOOK ==================== -->
+    <section class="phase-scene" id="phase-1">
+      <!-- 1. Intro Hook: 'সিলেবাস কি শেষ হয়েছে?' -->
+      <div id="p1-intro">
+        <div id="p1-intro-q1">সিলেবাস কি</div>
+        <div id="p1-intro-q2">শেষ হয়েছে?</div>
+      </div>
+
+      <!-- 2. Main Question Hook Block -->
+      <div id="p1-main">
+        <div id="p1-hero">
+          <div id="p1-line1">জানো</div>
+          <div id="p1-line2">
+            <span class="en-pink">SSC</span> <span class="bn-pink">ও</span> <span class="en-pink">HSC</span> <span class="bn-navy">পরীক্ষার</span>
+          </div>
+          <div id="p1-line3">আর</div>
+          <div id="p1-line4">কতদিন বাকি?</div>
+        </div>
+        <button type="button" class="phase-cta-btn btn-shimmer btn-idle-pulse" id="p1-cta">
+          <span>জানতে ক্লিক করো</span>
+          <svg class="btn-arrow-svg" width="15" height="13" viewBox="0 0 16 14" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 7h13M8.5 1.5L14 7l-5.5 5.5"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PHASE 2: LIVE DUAL COUNTDOWN ==================== -->
+    <section class="phase-scene" id="phase-2">
+      <div id="p2-headline">
+        <span class="hl-pink">প্রতিটা দিন</span> <span class="hl-navy">এখন গুরুত্বপূর্ণ</span>
+      </div>
+
+      <div id="p2-cards-wrap">
+        <!-- SSC '27 Card -->
+        <div class="countdown-card" id="card-ssc">
+          <div class="card-top-banner" id="card-ssc-header">SSC ‘27</div>
+          <div class="card-inner-body" id="card-ssc-body">
+            <div class="card-days-row">
+              <span class="card-days-number pink-accent" id="ssc-days-num">00</span>
+              <span class="card-days-label">দিন বাকি</span>
+            </div>
+            <div class="card-clock-row">
+              <span class="card-clock-number" id="ssc-hours">00</span> ঘণ্টা
+              <span class="card-clock-number" id="ssc-mins">00</span> মিনিট
+              <span class="card-clock-number" id="ssc-secs">00</span> সেকেন্ড
+            </div>
+            <div class="card-date-footer">
+              পরীক্ষা শুরু <span class="card-date-highlight">১৪ মার্চ ২০২৭</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HSC '27 Card -->
+        <div class="countdown-card" id="card-hsc">
+          <div class="card-top-banner" id="card-hsc-header">HSC ‘27</div>
+          <div class="card-inner-body" id="card-hsc-body">
+            <div class="card-days-row">
+              <span class="card-days-number navy-accent" id="hsc-days-num">00</span>
+              <span class="card-days-label">দিন বাকি</span>
+            </div>
+            <div class="card-clock-row">
+              <span class="card-clock-number" id="hsc-hours">00</span> ঘণ্টা
+              <span class="card-clock-number" id="hsc-mins">00</span> মিনিট
+              <span class="card-clock-number" id="hsc-secs">00</span> সেকেন্ড
+            </div>
+            <div class="card-date-footer">
+              পরীক্ষা শুরু <span class="card-date-highlight">৬ জুন ২০২৭</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="p2-sub">আজকের সময়ই নির্ধারণ করবে তোমার ফলাফল</div>
+      <button type="button" class="phase-cta-btn btn-shimmer btn-idle-pulse" id="p2-cta">
+        <span>সময় থাকতে শুরু করো</span>
+        <svg class="btn-arrow-svg" width="15" height="13" viewBox="0 0 16 14" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 7h13M8.5 1.5L14 7l-5.5 5.5"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== PHASE 3: 3 DAILY TARGETS ==================== -->
+    <section class="phase-scene" id="phase-3">
+      <div id="p3-headline">আজকের ৩টি টার্গেট</div>
+
+      <div id="p3-list">
+        <!-- Target 1 -->
+        <div class="target-pill-card" id="target-pill-1">
+          <div class="target-pill-content">
+            <span class="pink-txt">১টি অধ্যায়</span>
+            <span class="navy-txt">রিভিশন দাও</span>
+          </div>
+          <div class="target-check-badge" id="check-badge-1">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0E9F6E"/>
+              <path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Target 2 -->
+        <div class="target-pill-card" id="target-pill-2">
+          <div class="target-pill-content">
+            <span class="pink-txt"><span class="en-txt">১০</span>টি <span class="en-txt">MCQ</span></span>
+            <span class="navy-txt">প্র্যাকটিস করো</span>
+          </div>
+          <div class="target-check-badge" id="check-badge-2">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0E9F6E"/>
+              <path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Target 3 -->
+        <div class="target-pill-card" id="target-pill-3">
+          <div class="target-pill-content">
+            <span class="pink-txt">১টি লাইভ ক্লাস</span>
+            <span class="navy-txt">করো</span>
+          </div>
+          <div class="target-check-badge" id="check-badge-3">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="10" fill="#0E9F6E"/>
+              <path d="M6 10.2L8.6 13L14.2 7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="phase-cta-btn btn-shimmer btn-idle-pulse" id="p3-cta">
+        <span><span class="en-bold">GPA-5</span> অর্জন করতে <span class="en-bold">Shikho</span>-তে আসো</span>
+        <svg class="btn-arrow-svg" width="15" height="13" viewBox="0 0 16 14" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 7h13M8.5 1.5L14 7l-5.5 5.5"/>
+        </svg>
+      </button>
+    </section>
+  </div>
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script>
+    function initBanner() {
+      // Ensure Google Fonts are fully loaded before initiating animation
+      if (document.fonts) {
+        // non-blocking
+      }
+
+      // ================= TARGET EXAM DATES =================
+      // SSC 2027 Written Exam: March 14, 2027 (10:00 AM BD Time)
+      // HSC 2027 Written Exam: June 6, 2027 (10:00 AM BD Time)
+      const SSC_EXAM_DATE = new Date("2027-03-14T10:00:00");
+      const HSC_EXAM_DATE = new Date("2027-06-06T10:00:00");
+
+      function calculateTimeRemaining(targetDate) {
+        const now = new Date();
+        let diffMs = Math.max(0, targetDate.getTime() - now.getTime());
+        
+        const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        diffMs -= days * (1000 * 60 * 60 * 24);
+        
+        const hours = Math.floor(diffMs / (1000 * 60 * 60));
+        diffMs -= hours * (1000 * 60 * 60);
+        
+        const minutes = Math.floor(diffMs / (1000 * 60));
+        diffMs -= minutes * (1000 * 60);
+        
+        const seconds = Math.floor(diffMs / 1000);
+
+        return {
+          daysVal: days,
+          daysStr: String(days).padStart(2, "0"),
+          hoursStr: String(hours).padStart(2, "0"),
+          minsStr: String(minutes).padStart(2, "0"),
+          secsStr: String(seconds).padStart(2, "0")
+        };
+      }
+
+      // DOM Elements
+      const p1El = document.getElementById("phase-1");
+      const p1Intro = document.getElementById("p1-intro");
+      const p1Main = document.getElementById("p1-main");
+      const p2El = document.getElementById("phase-2");
+      const p3El = document.getElementById("phase-3");
+
+      const p1Cta = document.getElementById("p1-cta");
+      const p2Cta = document.getElementById("p2-cta");
+      const p3Cta = document.getElementById("p3-cta");
+
+      const sscDaysNum = document.getElementById("ssc-days-num");
+      const sscHours = document.getElementById("ssc-hours");
+      const sscMins = document.getElementById("ssc-mins");
+      const sscSecs = document.getElementById("ssc-secs");
+
+      const hscDaysNum = document.getElementById("hsc-days-num");
+      const hscHours = document.getElementById("hsc-hours");
+      const hscMins = document.getElementById("hsc-mins");
+      const hscSecs = document.getElementById("hsc-secs");
+
+      // ================= AMBIENT PARTICLES CHOREOGRAPHY =================
+      gsap.to(".sparkle-star", {
+        scale: 1.25,
+        rotation: 45,
+        duration: 3.2,
+        stagger: { each: 0.5, repeat: -1, yoyo: true },
+        ease: "sine.inOut"
+      });
+
+      gsap.to(".sparkle-dot", {
+        y: -5,
+        duration: 2.8,
+        stagger: { each: 0.4, repeat: -1, yoyo: true },
+        ease: "sine.inOut"
+      });
+
+      gsap.to(".glow-orb", {
+        scale: 1.3,
+        opacity: 0.65,
+        duration: 3.5,
+        stagger: { each: 0.7, repeat: -1, yoyo: true },
+        ease: "sine.inOut"
+      });
+
+      // ================= TIMERS & INTERACTION STATE =================
+      let currentPhase = 1;
+      let idleTimer = null;
+      let daysCountedUp = false;
+
+      function clearIdleTimer() {
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+      }
+
+      // Live Countdown Timer
+      function updateClock() {
+        const ssc = calculateTimeRemaining(SSC_EXAM_DATE);
+        const hsc = calculateTimeRemaining(HSC_EXAM_DATE);
+
+        if (currentPhase === 2 && daysCountedUp) {
+          if (sscDaysNum) sscDaysNum.textContent = ssc.daysStr;
+          if (hscDaysNum) hscDaysNum.textContent = hsc.daysStr;
+        }
+
+        if (sscHours) sscHours.textContent = ssc.hoursStr;
+        if (sscMins) sscMins.textContent = ssc.minsStr;
+        if (sscSecs) sscSecs.textContent = ssc.secsStr;
+
+        if (hscHours) hscHours.textContent = hsc.hoursStr;
+        if (hscMins) hscMins.textContent = hsc.minsStr;
+        if (hscSecs) hscSecs.textContent = hsc.secsStr;
+
+        return { ssc, hsc };
+      }
+
+      // Initial clock update & 1s ticking interval
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // ================= PHASE 1 ENTRANCE CHOREOGRAPHY =================
+      function runPhase1Intro() {
+        const introTl = gsap.timeline();
+
+        // 1. Reveal Intro Hook: 'সিলেবাস কি শেষ হয়েছে?' (Impactful, eye-catching & smooth)
+        introTl.fromTo("#p1-intro-q1",
+          { y: -16, scale: 0.95, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }
+        )
+        .fromTo("#p1-intro-q2",
+          { scale: 0.8, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.2)" },
+          "-=0.18"
+        )
+        // Sparkle pop accent during question reveal
+        .fromTo(".sparkle-star",
+          { scale: 0.6 },
+          { scale: 1.35, duration: 0.45, stagger: 0.08, ease: "back.out(2)" },
+          "-=0.4"
+        )
+        // 2. Intentional, comfortable hold (~0.9s) so user reads the hook
+        .to(p1Intro, {
+          y: -10,
+          scale: 0.95,
+          opacity: 0,
+          duration: 0.35,
+          ease: "power2.inOut"
+        }, "+=0.9")
+        .set(p1Intro, { display: "none" })
+        .set(p1Main, { visibility: "visible", opacity: 1 })
+        // 3. Main Question Hook Staged Reveal with flair
+        .fromTo("#p1-line1",
+          { y: -10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }
+        )
+        .fromTo("#p1-line2",
+          { scale: 0.88, y: 8, opacity: 0 },
+          { scale: 1, y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.5)" },
+          "-=0.18"
+        )
+        .fromTo("#p1-line3",
+          { y: 6, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" },
+          "-=0.12"
+        )
+        .fromTo("#p1-line4",
+          { scale: 0.84, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.8)" },
+          "-=0.1"
+        )
+        .fromTo("#p1-cta",
+          { scale: 0.88, opacity: 0 },
+          { 
+            scale: 1, 
+            opacity: 1, 
+            duration: 0.45, 
+            ease: "back.out(1.8)",
+            onComplete: () => {
+              gsap.set("#p1-cta", { clearProps: "transform" });
+            }
+          },
+          "+=0.12"
+        );
+      }
+
+      // Launch Phase 1 intro
+      runPhase1Intro();
+
+      // ================= TRANSITION TO PHASE 2 (STORYTELLING REVEAL) =================
+      function showPhase2(fromPhase = 1, isAuto = false) {
+        if (currentPhase === 2) return;
+        clearIdleTimer();
+        currentPhase = 2;
+
+        const outgoingEl = fromPhase === 3 ? p3El : p1El;
+
+        gsap.to(outgoingEl, {
+          opacity: 0,
+          y: -10,
+          duration: 0.35,
+          ease: "power2.inOut",
+          onComplete: () => {
+            gsap.set(outgoingEl, { visibility: "hidden" });
+            gsap.set(p2El, { visibility: "visible", opacity: 1 });
+
+            // Reset elements for clean choreographed reveal
+            daysCountedUp = false;
+            gsap.set("#p2-headline", { y: -12, opacity: 0 });
+            gsap.set("#card-ssc", { y: 22, scale: 0.94, opacity: 0 });
+            gsap.set("#card-hsc", { y: 22, scale: 0.94, opacity: 0 });
+            gsap.set([".card-clock-row", ".card-date-footer"], { opacity: 0, y: 6 });
+            gsap.set("#p2-sub", { opacity: 0, y: 8 });
+            gsap.set("#p2-cta", { scale: 0.88, opacity: 0 });
+
+            // Reset days display to '00' before rolling
+            sscDaysNum.textContent = "00";
+            hscDaysNum.textContent = "00";
+
+            const tl2 = gsap.timeline();
+
+            // Step 1: Headline enters first, setting the context
+            tl2.to("#p2-headline", {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: "power2.out"
+            })
+            // Step 2: SSC card enters with smooth physical weight
+            .to("#card-ssc", {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.55,
+              ease: "back.out(1.3)"
+            }, "+=0.15")
+            // Step 3: HSC card enters alongside
+            .to("#card-hsc", {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.55,
+              ease: "back.out(1.3)"
+            }, "-=0.3")
+            // Step 4: Anticipation beat, then Days roll up from 0 to target countdown values
+            .call(() => {
+              const sscFinal = calculateTimeRemaining(SSC_EXAM_DATE).daysVal;
+              const hscFinal = calculateTimeRemaining(HSC_EXAM_DATE).daysVal;
+              const countObj = { ssc: 0, hsc: 0 };
+
+              gsap.to(countObj, {
+                ssc: sscFinal,
+                hsc: hscFinal,
+                duration: 1.5,
+                ease: "power2.out",
+                onUpdate: () => {
+                  sscDaysNum.textContent = String(Math.round(countObj.ssc)).padStart(2, "0");
+                  hscDaysNum.textContent = String(Math.round(countObj.hsc)).padStart(2, "0");
+                }
+              });
+            }, null, "+=0.25")
+            // Step 5: Sub-timer (hours/mins/secs) and date footers fade & slide in as days lock in
+            .to([".card-clock-row", ".card-date-footer"], {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.1,
+              ease: "power2.out",
+              onComplete: () => {
+                daysCountedUp = true;
+              }
+            }, "+=1.1")
+            // Step 6: Subtitle appears
+            .to("#p2-sub", {
+              opacity: 1,
+              y: 0,
+              duration: 0.4,
+              ease: "power2.out"
+            }, "+=0.15")
+            // Step 7: CTA button pops in with bounce
+            .to("#p2-cta", {
+              scale: 1,
+              opacity: 1,
+              duration: 0.45,
+              ease: "back.out(1.8)",
+              onComplete: () => {
+                gsap.set("#p2-cta", { clearProps: "transform" });
+              }
+            }, "+=0.15");
+
+            // If coming back from Phase 3 or cycling, start 10-second idle timer to go to Phase 3
+            if (fromPhase === 3 || isAuto) {
+              idleTimer = setTimeout(() => {
+                showPhase3(true);
+              }, 10000);
+            }
+          }
+        });
+      }
+
+      // ================= TRANSITION TO PHASE 3 (MATCHING VIBE REVEAL) =================
+      function showPhase3(isAuto = false) {
+        if (currentPhase === 3) return;
+        clearIdleTimer();
+        currentPhase = 3;
+
+        gsap.to(p2El, {
+          opacity: 0,
+          y: -8,
+          duration: 0.32,
+          ease: "power2.inOut",
+          onComplete: () => {
+            gsap.set(p2El, { visibility: "hidden" });
+            gsap.set(p3El, { visibility: "visible", opacity: 1 });
+
+            // Reset elements for clean staggered reveal
+            gsap.set("#p3-headline", { y: -10, opacity: 0 });
+            gsap.set(".target-pill-card", { x: -18, opacity: 0 });
+            gsap.set(".target-check-badge", { scale: 0, opacity: 0 });
+            gsap.set("#p3-cta", { scale: 0.88, opacity: 0 });
+
+            const tl3 = gsap.timeline();
+
+            // Step 1: Headline enters smoothly
+            tl3.to("#p3-headline", {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power2.out"
+            })
+            // Step 2: Target 1 enters, then its checkmark pops
+            .to("#target-pill-1", {
+              x: 0,
+              opacity: 1,
+              duration: 0.36,
+              ease: "power2.out"
+            }, "+=0.05")
+            .to("#check-badge-1", {
+              scale: 1,
+              opacity: 1,
+              duration: 0.32,
+              ease: "back.out(2.2)"
+            }, "-=0.12")
+
+            // Step 3: Target 2 enters, then its checkmark pops
+            .to("#target-pill-2", {
+              x: 0,
+              opacity: 1,
+              duration: 0.36,
+              ease: "power2.out"
+            }, "+=0.06")
+            .to("#check-badge-2", {
+              scale: 1,
+              opacity: 1,
+              duration: 0.32,
+              ease: "back.out(2.2)"
+            }, "-=0.12")
+
+            // Step 4: Target 3 enters, then its checkmark pops
+            .to("#target-pill-3", {
+              x: 0,
+              opacity: 1,
+              duration: 0.36,
+              ease: "power2.out"
+            }, "+=0.06")
+            .to("#check-badge-3", {
+              scale: 1,
+              opacity: 1,
+              duration: 0.32,
+              ease: "back.out(2.2)"
+            }, "-=0.12")
+
+            // Step 5: CTA button reveals
+            .to("#p3-cta", {
+              scale: 1,
+              opacity: 1,
+              duration: 0.42,
+              ease: "back.out(1.8)",
+              onComplete: () => {
+                gsap.set("#p3-cta", { clearProps: "transform" });
+              }
+            }, "+=0.1");
+
+            // 10-second idle timer: If CTA is not pressed in Phase 3, return to Phase 2
+            idleTimer = setTimeout(() => {
+              showPhase2(3, true);
+            }, 10000);
+          }
+        });
+      }
+
+      // ================= CTA INTERACTION HANDLERS =================
+      // Phase 1 -> Phase 2 via CTA only
+      p1Cta.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showPhase2(1);
+      });
+
+      // Phase 2 -> Phase 3 via CTA only
+      p2Cta.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showPhase3();
+      });
+
+      // Phase 3 -> Destination URL via CTA
+      p3Cta.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearIdleTimer();
+        window.open(clickTag, "_blank");
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initBanner);
+    } else {
+      initBanner();
+    }
+  </script>
+</body>
+</html>
