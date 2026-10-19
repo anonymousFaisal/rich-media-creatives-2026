@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="author" content="Creative Studio" />
+  <meta name="ad.size" content="width=100vw,height=100vh" />
+  <title>Screen Heal - Vaseline Lip Therapy</title>
+  <script type="text/javascript">
+    var clickTag = "https://www.vaseline.com";
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Top-level Viewport (Fully Transparent) */
+    #takeover-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      pointer-events: auto;
+      touch-action: manipulation;
+      background: transparent !important;
+    }
+
+    /* Screen Shake Container */
+    #shake-wrapper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      will-change: transform;
+      transform-style: preserve-3d;
+      background: transparent !important;
+    }
+
+    /* ############################################# */
+    /* 1. WINTER FROST VIGNETTE (Mimics cold winter) */
+    /* ############################################# */
+    #frost-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background: radial-gradient(circle at center, transparent 35%, rgba(215, 235, 255, 0.14) 65%, rgba(185, 225, 255, 0.32) 100%);
+      box-shadow: inset 0 0 95px rgba(190, 230, 255, 0.40);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ############################################# */
+    /* 2. SHARDS & GLASS DOM LAYER                   */
+    /* ############################################# */
+    #shards-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    .glass-shard {
+      position: absolute;
+      pointer-events: none;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      background: transparent !important;
+      box-shadow: inset 0 0 1px rgba(255, 255, 255, 0.4);
+    }
+
+
+    .glass-shard.frosted-shard {
+      opacity: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+
+    .shard-facet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .shard-facet.facet-left {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 235, 210, 0.12) 60%, rgba(255, 255, 255, 0.22) 100%);
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.12);
+    }
+
+    .shard-facet.facet-right {
+      background: linear-gradient(225deg, rgba(255, 220, 180, 0.18) 0%, rgba(220, 170, 120, 0.06) 50%, rgba(255, 240, 210, 0.14) 100%);
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.65), inset 0 0 8px rgba(230, 180, 130, 0.08);
+    }
+
+    /* ############################################# */
+    /* 3. SVG CRACK LINES LAYER                      */
+    /* ############################################# */
+    #svg-cracks-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* Flash & Shockwave */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .shockwave-ring {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(245, 185, 95, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+      translate: -50% -50%;
+      opacity: 0;
+      z-index: 26;
+    }
+
+    /* ############################################# */
+    /* 4. REALISTIC SLOWER WATER DROPLET RIPPLES     */
+    /* ############################################# */
+    .liquid-ripple {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      pointer-events: none;
+      translate: -50% -50%;
+      opacity: 0;
+      z-index: 35;
+      box-sizing: border-box;
+      will-change: transform, opacity;
+    }
+
+    /* Primary Wave Crest (High Specular Highlight & Refraction) */
+    .ripple-crest-1 {
+      border: 3.2px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 0 20px rgba(255, 255, 255, 0.85),
+        inset 0 0 15px rgba(255, 255, 255, 0.70),
+        0 0 45px rgba(185, 230, 255, 0.55);
+      backdrop-filter: blur(2px) contrast(1.18);
+      -webkit-backdrop-filter: blur(2px) contrast(1.18);
+    }
+
+    /* Trailing Secondary Crest */
+    .ripple-crest-2 {
+      border: 2.2px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 0 14px rgba(255, 255, 255, 0.60),
+        inset 0 0 10px rgba(255, 255, 255, 0.50),
+        0 0 28px rgba(245, 215, 140, 0.40);
+      backdrop-filter: blur(1.2px);
+      -webkit-backdrop-filter: blur(1.2px);
+    }
+
+    /* Trailing Tertiary Crest */
+    .ripple-crest-3 {
+      border: 1.5px solid rgba(255, 255, 255, 0.62);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Water Dewdrop Splash Canvas */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* ############################################# */
+    /* 5. TAP TO HEAL PROMPT (z-index: 40)           */
+    /* ############################################# */
+    #prompt-container {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      z-index: 40;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      will-change: transform, opacity;
+    }
+
+    .prompt-gesture-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prompt-touch-target {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      top: 14px;
+      left: 8px;
+    }
+
+    .prompt-touch-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 175, 75, 0.85);
+      animation: touchPulse 1.8s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .prompt-touch-ring:nth-child(2) {
+      animation-delay: 0.6s;
+    }
+
+    .prompt-touch-core {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f5b04c 0%, rgba(200, 115, 35, 0.35) 60%, transparent 100%);
+    }
+
+    @keyframes touchPulse {
+      0% {
+        transform: scale(0.35);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .prompt-hand-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      transform-origin: 22% 22%;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(245, 175, 75, 0.5));
+      animation: handTap 1.8s infinite ease-in-out;
+    }
+
+    .prompt-hand-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    @keyframes handTap {
+      0%, 100% {
+        transform: translateY(-5px) scale(1) rotate(0deg);
+      }
+      35% {
+        transform: translateY(7px) scale(0.88) rotate(-7deg);
+      }
+      50% {
+        transform: translateY(-2px) scale(0.98) rotate(-1deg);
+      }
+    }
+
+    .prompt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 24px;
+      background: rgba(26, 13, 6, 0.92);
+      border: 1.5px solid rgba(245, 175, 75, 0.75);
+      border-radius: 25px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 22px rgba(215, 125, 40, 0.45);
+      white-space: nowrap;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .prompt-badge:hover {
+      transform: scale(1.05);
+      border-color: rgba(255, 215, 110, 0.95);
+    }
+
+    .prompt-glow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f5b04c;
+      box-shadow: 0 0 8px #f5b04c;
+      animation: dotPulse 1.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes dotPulse {
+      from { opacity: 0.55; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* ############################################# */
+    /* 6. OUTSIDE-TO-INSIDE BLUR FOCUS CURTAIN       */
+    /* Reveals after ripple so product & copy pop    */
+    /* ############################################# */
+    #focus-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 41;
+      opacity: 0;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.45) 0%, rgba(248, 244, 238, 0.70) 55%, rgba(230, 222, 212, 0.88) 100%);
+      transition: opacity 0.9s ease-out;
+    }
+
+    /* ############################################# */
+    /* 7. HERO PRODUCT (Jumps center -> Bounces right) */
+    /* ############################################# */
+    #product-hero-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      z-index: 45;
+      pointer-events: none;
+      visibility: hidden;
+      opacity: 0;
+      width: 250px;
+      max-width: 60vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .product-glow-aura {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 215, 115, 0.55) 0%, rgba(235, 155, 55, 0.2) 42%, transparent 72%);
+      pointer-events: none;
+      transform: translateZ(-25px);
+      filter: blur(8px);
+      opacity: 0;
+      animation: auraFloat 3.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes auraFloat {
+      0% { transform: translateZ(-25px) scale(0.92); opacity: 0.7; }
+      100% { transform: translateZ(-25px) scale(1.1); opacity: 1; }
+    }
+
+    .product-img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 20px rgba(255, 205, 95, 0.4));
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ############################################# */
+    /* 8. UNIFIED PARALLEL COPY & CTA GROUP          */
+    /* (Keeps Copy and CTA 100% Parallel & Aligned)  */
+    /* ############################################# */
+    #copy-cta-group {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      translate: -50% -50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 44;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.3);
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+
+    #copy-wrap {
+      width: 360px;
+      max-width: 44vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .copy-img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      /* Intense halo drop-shadow for 100% crisp legibility over any publisher background */
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.98)) drop-shadow(0 2px 14px rgba(255, 255, 255, 0.85)) drop-shadow(0 4px 20px rgba(0, 0, 0, 0.25));
+    }
+
+    #cta-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cta-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 38px;
+      background: linear-gradient(135deg, #003da5 0%, #001f5c 100%);
+      border: 1.5px solid rgba(255, 215, 120, 0.85);
+      border-radius: 35px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 35, 95, 0.55), 0 0 18px rgba(255, 205, 80, 0.45);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+      outline: none;
+      pointer-events: none; /* Enabled only when CTA is ready */
+    }
+
+    .cta-button:hover {
+      transform: scale(1.07);
+      box-shadow: 0 10px 34px rgba(0, 35, 95, 0.75), 0 0 28px rgba(255, 220, 105, 0.85);
+      border-color: rgba(255, 245, 180, 1);
+    }
+
+    .cta-glow-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 240, 180, 0.35), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .cta-button:hover .cta-glow-overlay {
+      transform: translateX(100%);
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+      #product-hero-wrap {
+        width: 175px;
+        max-width: 52vw;
+      }
+      .product-glow-aura {
+        width: 240px;
+        height: 240px;
+      }
+      #copy-wrap {
+        width: 280px;
+        max-width: 84vw;
+      }
+      .cta-button {
+        padding: 12px 34px;
+        font-size: 14px;
+        letter-spacing: 1.5px;
+      }
+      #copy-cta-group {
+        gap: 13px;
+      }
+    }
+  </style>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+  <!-- Hidden GDN validator click tag -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <div id="takeover-viewport">
+    <div id="shake-wrapper">
+
+      <!-- 1. Winter Frost Vignette -->
+      <div id="frost-vignette"></div>
+
+      <!-- 2. Shard DOM elements (Falling Debris with Faceted Glass Reflection) -->
+      <div id="shards-container"></div>
+
+      <!-- 3. SVG Crack Lines Layer with Dynamic Healing Ripple Mask -->
+      <svg id="svg-cracks-layer" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Dynamic Mask: Inverted circle that expands outward to completely heal the cracks -->
+          <mask id="heal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect x="0" y="0" width="100%" height="100%" fill="white" />
+            <circle id="heal-mask-hole" cx="50%" cy="50%" r="0" fill="black" />
+          </mask>
+        </defs>
+
+        <g id="masked-cracks-group" mask="url(#heal-mask)">
+          <g id="bevel-facets"></g>
+          <g id="shadow-cracks"></g>
+          <g id="crazing-shadows"></g>
+          <g id="refraction-cracks"></g>
+          <g id="crazing-cores"></g>
+          <g id="core-cracks"></g>
+          <g id="impact-micro-cracks"></g>
+        </g>
+      </svg>
+
+      <!-- 4. Glass Splinters, Dust & Water Dewdrop Particles Canvas -->
+      <canvas id="particles-canvas"></canvas>
+
+      <!-- 5. Flash and Shockwave -->
+      <div id="flash-overlay"></div>
+      <div id="shockwave-ring" class="shockwave-ring"></div>
+
+      <!-- 6. Realistic Slower Water Droplet Ripples -->
+      <div id="liquid-ripple-1" class="liquid-ripple ripple-crest-1"></div>
+      <div id="liquid-ripple-2" class="liquid-ripple ripple-crest-2"></div>
+      <div id="liquid-ripple-3" class="liquid-ripple ripple-crest-3"></div>
+
+      <!-- 7. Outside-To-Inside Soft Blur Focus Backdrop -->
+      <div id="focus-backdrop"></div>
+
+      <!-- 8. Tap to Heal Prompt -->
+      <div id="prompt-container">
+        <div class="prompt-gesture-wrap">
+          <div class="prompt-touch-target">
+            <div class="prompt-touch-ring"></div>
+            <div class="prompt-touch-ring"></div>
+            <div class="prompt-touch-core"></div>
+          </div>
+          <div class="prompt-hand-wrap">
+            <img src="hand.svg" class="prompt-hand-img" alt="Tap Gesture" />
+          </div>
+        </div>
+        <div class="prompt-badge" id="prompt-badge">
+          <span class="prompt-glow-dot"></span>
+          <span id="prompt-text">TAP TO HEAL</span>
+        </div>
+      </div>
+
+      <!-- 9. Hero Product (Jumps to Center -> Parabolic Bounce to Right) -->
+      <div id="product-hero-wrap">
+        <div class="product-glow-aura" id="product-aura"></div>
+        <img src="product.png" class="product-img" id="hero-product-img" alt="Vaseline Lip Therapy Cocoa Butter" />
+      </div>
+
+      <!-- 10. Unified Parallel Copy & CTA Group -->
+      <div id="copy-cta-group">
+        <div id="copy-wrap">
+          <img src="copy_black.png" class="copy-img" alt="Keep It Soft Keep It Glowing" />
+        </div>
+        <div id="cta-wrap">
+          <button class="cta-button" id="cta-btn">
+            <span>GLOW YOURSELF</span>
+            <div class="cta-glow-overlay"></div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIG OBJECT (Total pacing ~10s, 3s idle before autoplay)
+       ===================================================================== */
+    const CONFIG = {
+      seed: 20260,
+      impactOffset: { x: 0, y: 0 },
+      timing: {
+        tap1At: 800,
+        tap2At: 1800,
+        shardsFallAt: 2050,
+        promptAt: 2600,
+        autoHealDelay: 3000 // 3 seconds after prompt appears if no user interaction
+      },
+      sectors: 22,
+      rings: 6,
+      promptText: 'TAP TO HEAL',
+      clickUrl: 'https://www.vaseline.com'
+    };
+
+    /* =====================================================================
+       PRNG & CORE UTILITIES
+       ===================================================================== */
+    function createPRNG(seed) {
+      let s = seed | 0;
+      return function() {
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* =====================================================================
+       FRACTAL JAGGED CRACK GENERATION (Midpoint Displacement)
+       ===================================================================== */
+    function generateJaggedSegment(p1, p2, depth, roughness, prng) {
+      if (depth <= 0) return [p1, p2];
+      const midX = (p1[0] + p2[0]) / 2;
+      const midY = (p1[1] + p2[1]) / 2;
+      const dx = p2[0] - p1[0];
+      const dy = p2[1] - p1[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 12) return [p1, p2];
+
+      const nx = -dy / len;
+      const ny = dx / len;
+      const disp = (prng() - 0.5) * len * roughness;
+      const mid = [midX + nx * disp, midY + ny * disp];
+
+      const left = generateJaggedSegment(p1, mid, depth - 1, roughness * 0.72, prng);
+      const right = generateJaggedSegment(mid, p2, depth - 1, roughness * 0.72, prng);
+      return left.slice(0, -1).concat(right);
+    }
+
+    /* =====================================================================
+       SUTHERLAND-HODGMAN POLYGON CLIPPING TO VIEWPORT
+       ===================================================================== */
+    function clipPolygonToRect(poly, xmin, ymin, xmax, ymax) {
+      function clipEdge(points, inside, intersect) {
+        const out = [];
+        if (!points || points.length === 0) return out;
+        let prev = points[points.length - 1];
+        let prevInside = inside(prev);
+
+        for (let i = 0; i < points.length; i++) {
+          const curr = points[i];
+          const currInside = inside(curr);
+
+          if (currInside) {
+            if (!prevInside) out.push(intersect(prev, curr));
+            out.push(curr);
+          } else if (prevInside) {
+            out.push(intersect(prev, curr));
+          }
+          prev = curr;
+          prevInside = currInside;
+        }
+        return out;
+      }
+
+      let p = poly;
+      p = clipEdge(p, pt => pt[0] >= xmin, (p1, p2) => [xmin, p1[1] + (p2[1] - p1[1]) * (xmin - p1[0]) / (p2[0] - p1[0])]);
+      p = clipEdge(p, pt => pt[0] <= xmax, (p1, p2) => [xmax, p1[1] + (p2[1] - p1[1]) * (xmax - p1[0]) / (p2[0] - p1[0])]);
+      p = clipEdge(p, pt => pt[1] >= ymin, (p1, p2) => [p1[0] + (p2[0] - p1[0]) * (ymin - p1[1]) / (p2[1] - p1[1]), ymin]);
+      p = clipEdge(p, pt => pt[1] <= ymax, (p1, p2) => [p1[0] + (p2[0] - p1[0]) * (ymax - p1[1]) / (p2[1] - p1[1]), ymax]);
+      return p;
+    }
+
+    function polygonAreaAndCentroid(points) {
+      const n = points.length;
+      if (n < 3) return { area: 0, cx: 0, cy: 0 };
+      let area = 0;
+      let cx = 0;
+      let cy = 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const factor = (points[i][0] * points[j][1] - points[j][0] * points[i][1]);
+        area += factor;
+        cx += (points[i][0] + points[j][0]) * factor;
+        cy += (points[i][1] + points[j][1]) * factor;
+      }
+      area = area / 2;
+      if (Math.abs(area) < 1e-4) return { area: 0, cx: points[0][0], cy: points[0][1] };
+      cx = cx / (6 * area);
+      cy = cy / (6 * area);
+      return { area: Math.abs(area), cx, cy };
+    }
+
+    /* =====================================================================
+       PARTICLE SYSTEM (Glass Splinters, Glints & Water Dewdrops)
+       ===================================================================== */
+    class ParticleEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.animating = false;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.resize();
+      }
+
+      resize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.canvas.width = w * this.dpr;
+        this.canvas.height = h * this.dpr;
+        this.ctx.scale(this.dpr, this.dpr);
+      }
+
+      emitBurst(x, y, count, speedMax = 380, isDust = false) {
+        if (prefersReducedMotion) return;
+        const actualCount = Math.min(count, 35);
+        for (let i = 0; i < actualCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * 0.85 + 0.15) * speedMax;
+          const isGlint = !isDust && (Math.random() < 0.28);
+          const size = isDust ? (Math.random() * 2 + 1) : (isGlint ? Math.random() * 5 + 2 : Math.random() * 4 + 2);
+          this.particles.push({
+            x: x + (Math.random() * 16 - 8),
+            y: y + (Math.random() * 16 - 8),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isDust ? 10 : 60),
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 12,
+            size,
+            alpha: Math.random() * 0.6 + 0.4,
+            decay: isDust ? (Math.random() * 0.4 + 0.3) : (Math.random() * 0.8 + 0.6),
+            gravity: isDust ? 35 : 700,
+            isDust,
+            isGlint,
+            isDewdrop: false
+          });
+        }
+        if (!this.animating && this.particles.length > 0) {
+          this.animating = true;
+          this.lastTime = performance.now();
+          requestAnimationFrame(this.loop.bind(this));
+        }
+      }
+
+      emitFallingDebris(x, y, count = 28, spreadX = 75, spreadY = 40, speedMax = 85) {
+        if (prefersReducedMotion) return;
+        const actualCount = Math.min(count, 45);
+        for (let i = 0; i < actualCount; i++) {
+          const isDust = Math.random() < 0.38;
+          const isGlint = !isDust && (Math.random() < 0.32);
+          const size = isDust ? (Math.random() * 2 + 1) : (isGlint ? Math.random() * 4.2 + 2 : Math.random() * 3.8 + 1.8);
+          this.particles.push({
+            x: x + (Math.random() - 0.5) * spreadX,
+            y: y + (Math.random() - 0.5) * spreadY,
+            vx: (Math.random() - 0.5) * speedMax,
+            vy: (Math.random() * 50 - 25),
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 8.5,
+            size,
+            alpha: Math.random() * 0.45 + 0.55,
+            decay: isDust ? (Math.random() * 0.18 + 0.10) : (Math.random() * 0.12 + 0.08),
+            gravity: isDust ? 180 : (460 + Math.random() * 260),
+            isDust,
+            isGlint,
+            isDewdrop: false
+          });
+        }
+        if (!this.animating && this.particles.length > 0) {
+          this.animating = true;
+          this.lastTime = performance.now();
+          requestAnimationFrame(this.loop.bind(this));
+        }
+      }
+
+      emitWaterSplash(x, y, count = 26) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 40 + Math.random() * 180;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            rot: 0,
+            vrot: 0,
+            size: 1.8 + Math.random() * 3.2,
+            alpha: 0.95,
+            decay: 0.6 + Math.random() * 0.5,
+            gravity: 130,
+            isDust: false,
+            isGlint: false,
+            isDewdrop: true
+          });
+        }
+        if (!this.animating && this.particles.length > 0) {
+          this.animating = true;
+          this.lastTime = performance.now();
+          requestAnimationFrame(this.loop.bind(this));
+        }
+      }
+
+      loop(time) {
+        const dt = Math.min((time - this.lastTime) / 1000, 0.05);
+        this.lastTime = time;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.ctx.clearRect(0, 0, w, h);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          p.alpha -= p.decay * dt;
+
+          if (p.alpha <= 0 || p.y > h + 40) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot);
+          this.ctx.globalAlpha = Math.max(0, p.alpha);
+
+          if (p.isDewdrop) {
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.shadowColor = '#60a5fa';
+            this.ctx.shadowBlur = 6;
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+          } else if (p.isGlint) {
+            this.ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, p.size * 1.5, 0, Math.PI * 2);
+            this.ctx.fill();
+
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.beginPath();
+            const s = p.size;
+            this.ctx.moveTo(0, -s);
+            this.ctx.quadraticCurveTo(0, 0, s, 0);
+            this.ctx.quadraticCurveTo(0, 0, 0, s);
+            this.ctx.quadraticCurveTo(0, 0, -s, 0);
+            this.ctx.quadraticCurveTo(0, 0, 0, -s);
+            this.ctx.closePath();
+            this.ctx.fill();
+          } else if (p.isDust) {
+            this.ctx.fillStyle = '#ffffff';
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+          } else {
+            // Broken glass debris particle (sharp, faceted crystalline chip)
+            this.ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+            this.ctx.strokeStyle = 'rgba(210, 235, 255, 0.92)';
+            this.ctx.lineWidth = 0.8;
+            this.ctx.beginPath();
+            this.ctx.moveTo(-p.size, -p.size * 0.7);
+            this.ctx.lineTo(p.size * 1.2, -p.size * 0.2);
+            this.ctx.lineTo(p.size * 0.5, p.size * 0.9);
+            this.ctx.lineTo(-p.size * 0.8, p.size * 0.5);
+            this.ctx.closePath();
+            this.ctx.fill();
+            this.ctx.stroke();
+          }
+          this.ctx.restore();
+        }
+
+        if (this.particles.length > 0) {
+          requestAnimationFrame(this.loop.bind(this));
+        } else {
+          this.animating = false;
+        }
+      }
+    }
+
+    /* =====================================================================
+       SCREEN HEAL ENGINE
+       ===================================================================== */
+    class ScreenHealEngine {
+      constructor() {
+        this.viewport = document.getElementById('takeover-viewport');
+        this.shakeWrapper = document.getElementById('shake-wrapper');
+        this.frostVignette = document.getElementById('frost-vignette');
+        this.shardsContainer = document.getElementById('shards-container');
+        this.svgLayer = document.getElementById('svg-cracks-layer');
+        this.healMaskHole = document.getElementById('heal-mask-hole');
+        this.flashEl = document.getElementById('flash-overlay');
+        this.shockwaveEl = document.getElementById('shockwave-ring');
+        this.promptContainer = document.getElementById('prompt-container');
+        this.focusBackdrop = document.getElementById('focus-backdrop');
+
+        this.productHeroWrap = document.getElementById('product-hero-wrap');
+        this.productAura = document.getElementById('product-aura');
+        this.copyCtaGroup = document.getElementById('copy-cta-group');
+        this.ctaBtn = document.getElementById('cta-btn');
+
+        this.ripples = [
+          document.getElementById('liquid-ripple-1'),
+          document.getElementById('liquid-ripple-2'),
+          document.getElementById('liquid-ripple-3')
+        ];
+
+        this.particles = new ParticleEngine(document.getElementById('particles-canvas'));
+
+        this.cells = [];
+        this.edges = [];
+        this.spurs = [];
+        this.fallenCellIds = new Set();
+        this.currentStage = 0;
+        this.isClosed = false;
+        this.isHealed = false;
+        this.isCtaReady = false; // Strictly guards clicks until CTA has revealed
+        this.autoHealTimer = null;
+
+        this.vw = window.innerWidth;
+        this.vh = window.innerHeight;
+        this.vmin = Math.min(this.vw, this.vh);
+        this.cx = this.vw / 2;
+        this.cy = this.vh / 2;
+        this.prng = createPRNG(CONFIG.seed);
+
+        this.init();
+      }
+
+      init() {
+        this.buildMesh();
+        this.renderSVGEdges();
+        this.renderShardsDOM();
+        this.bindEvents();
+        this.startLifecycle();
+      }
+
+      buildMesh() {
+        this.vw = window.innerWidth;
+        this.vh = window.innerHeight;
+        this.vmin = Math.min(this.vw, this.vh);
+        this.prng = createPRNG(CONFIG.seed);
+
+        this.cx = this.vw / 2 + (CONFIG.impactOffset.x / 100) * this.vmin;
+        this.cy = this.vh / 2 + (CONFIG.impactOffset.y / 100) * this.vmin;
+
+        if (this.healMaskHole) {
+          this.healMaskHole.setAttribute('cx', `${this.cx}px`);
+          this.healMaskHole.setAttribute('cy', `${this.cy}px`);
+          this.healMaskHole.setAttribute('r', '0');
+        }
+
+        const isPortrait = this.vh > this.vw;
+        this.rx = isPortrait ? (this.vw * 0.440) : (this.vw * 0.445);
+        this.ry = isPortrait ? (this.vh * 0.455) : (this.vh * 0.450);
+
+        const self = this;
+        this.getBreachR = function(angle) {
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          return (self.rx * self.ry) / Math.sqrt((self.ry * cos) ** 2 + (self.rx * sin) ** 2);
+        };
+
+        const S = CONFIG.sectors;
+        const R = CONFIG.rings;
+        const maxReach = Math.hypot(this.vw, this.vh) * 1.35;
+
+        const angles = [];
+        let sumW = 0;
+        const weights = [];
+        for (let i = 0; i < S; i++) {
+          const isSliver = (i % 3 === 0);
+          const w = isSliver ? (0.35 + this.prng() * 0.25) : (0.75 + this.prng() * 0.55);
+          weights.push(w);
+          sumW += w;
+        }
+        let currentAngle = this.prng() * Math.PI * 2;
+        for (let i = 0; i < S; i++) {
+          angles.push(currentAngle);
+          currentAngle += (weights[i] / sumW) * Math.PI * 2;
+        }
+
+        const nodes = [];
+        for (let j = 0; j <= R; j++) {
+          nodes[j] = [];
+          if (j === 0) {
+            for (let i = 0; i < S; i++) nodes[0].push([this.cx, this.cy]);
+          } else {
+            for (let i = 0; i < S; i++) {
+              let baseR;
+              const bR = this.getBreachR(angles[i]);
+              if (j === 1) {
+                baseR = bR * 0.15;
+              } else if (j === 2) {
+                baseR = bR * 0.32;
+              } else if (j === 3) {
+                baseR = bR * 0.52;
+              } else if (j === 4) {
+                baseR = bR * 0.74;
+              } else if (j === 5) {
+                const toothPattern = [0.86, 1.10, 0.90, 1.14, 0.84, 1.08, 0.92, 1.12];
+                baseR = bR * toothPattern[i % toothPattern.length];
+              } else {
+                baseR = maxReach;
+              }
+              const r = baseR * (1 + (this.prng() - 0.5) * 0.16);
+              const nodeAng = angles[i] + ((this.prng() - 0.5) * 0.08);
+              nodes[j].push([
+                this.cx + Math.cos(nodeAng) * r,
+                this.cy + Math.sin(nodeAng) * r
+              ]);
+            }
+          }
+        }
+
+        const edgeMap = new Map();
+
+        function getEdgeKey(j1, i1, j2, i2) {
+          const k1 = `${j1}_${i1}`;
+          const k2 = `${j2}_${i2}`;
+          return k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+        }
+
+        function getDirectedEdge(jA, iA, jB, iB) {
+          const key = getEdgeKey(jA, iA, jB, iB);
+          if (!edgeMap.has(key)) {
+            let pStart, pEnd, sJ, sI, eJ, eI;
+            if (jA < jB || (jA === jB && iA <= iB)) {
+              pStart = nodes[jA][iA]; pEnd = nodes[jB][iB];
+              sJ = jA; sI = iA; eJ = jB; eI = iB;
+            } else {
+              pStart = nodes[jB][iB]; pEnd = nodes[jA][iA];
+              sJ = jB; sI = iB; eJ = jA; eI = iA;
+            }
+
+            const roughness = Math.min(jA, jB) === 0 ? 0.15 : 0.24;
+            const pts = generateJaggedSegment(pStart, pEnd, 2, roughness, self.prng);
+            const midX = (pStart[0] + pEnd[0]) / 2;
+            const midY = (pStart[1] + pEnd[1]) / 2;
+            const dist = Math.hypot(midX - self.cx, midY - self.cy);
+
+            edgeMap.set(key, {
+              key,
+              pts,
+              j1: sJ, i1: sI, j2: eJ, i2: eI,
+              p1: pStart, p2: pEnd,
+              dist,
+              isRadial: (sJ !== eJ),
+              isFullSpoke: false,
+              isInner: (Math.max(sJ, eJ) <= 2),
+              adjacentCells: [],
+              corePath: null,
+              shadowPath: null
+            });
+          }
+          const entry = edgeMap.get(key);
+          if (entry.j1 === jA && entry.i1 === iA) {
+            return entry.pts;
+          } else {
+            return [...entry.pts].reverse();
+          }
+        }
+
+        this.cells = [];
+
+        for (let j = 0; j < R; j++) {
+          for (let i = 0; i < S; i++) {
+            const nextI = (i + 1) % S;
+            let poly = [];
+            const edgeKeys = [];
+
+            if (j === 0) {
+              const e1 = getDirectedEdge(0, i, 1, i);
+              const e2 = getDirectedEdge(1, i, 1, nextI);
+              const e3 = getDirectedEdge(1, nextI, 0, nextI);
+              poly = [...e1.slice(0, -1), ...e2.slice(0, -1), ...e3.slice(0, -1)];
+              edgeKeys.push(
+                getEdgeKey(0, i, 1, i),
+                getEdgeKey(1, i, 1, nextI),
+                getEdgeKey(0, nextI, 1, nextI)
+              );
+            } else {
+              const e1 = getDirectedEdge(j, i, j + 1, i);
+              const e2 = getDirectedEdge(j + 1, i, j + 1, nextI);
+              const e3 = getDirectedEdge(j + 1, nextI, j, nextI);
+              const e4 = getDirectedEdge(j, nextI, j, i);
+              poly = [...e1.slice(0, -1), ...e2.slice(0, -1), ...e3.slice(0, -1), ...e4.slice(0, -1)];
+              edgeKeys.push(
+                getEdgeKey(j, i, j + 1, i),
+                getEdgeKey(j + 1, i, j + 1, nextI),
+                getEdgeKey(j, nextI, j + 1, nextI),
+                getEdgeKey(j, i, j, nextI)
+              );
+            }
+
+            const clipped = clipPolygonToRect(poly, 0, 0, this.vw, this.vh);
+            if (clipped && clipped.length >= 3) {
+              const { area, cx: cellCx, cy: cellCy } = polygonAreaAndCentroid(clipped);
+              if (area > 20) {
+                const distToC = Math.hypot(cellCx - this.cx, cellCy - this.cy);
+                const isHoleCell = (j < 5);
+
+                const cellObj = {
+                  id: `cell_${j}_${i}`,
+                  ring: j,
+                  sector: i,
+                  points: clipped,
+                  area,
+                  cx: cellCx,
+                  cy: cellCy,
+                  distToC,
+                  isHoleCell,
+                  isFallen: false,
+                  domEl: null
+                };
+
+                this.cells.push(cellObj);
+
+                edgeKeys.forEach(k => {
+                  const edge = edgeMap.get(k);
+                  if (edge && !edge.adjacentCells.includes(cellObj)) {
+                    edge.adjacentCells.push(cellObj);
+                  }
+                });
+              }
+            }
+          }
+        }
+
+        this.edges = Array.from(edgeMap.values()).sort((a, b) => a.dist - b.dist);
+
+        const longRaySectors = [2, 6, 11, 15, 19];
+        this.edges.forEach(edge => {
+          if (edge.isRadial && longRaySectors.includes(edge.i1)) {
+            edge.isFullSpoke = true;
+          }
+        });
+
+        // Hairline dendritic spurs (with secondary branching)
+        this.spurs = [];
+        this.edges.forEach(edge => {
+          if (!edge.isInner && this.prng() < 0.56) {
+            const midPt = edge.pts[Math.floor(edge.pts.length / 2)];
+            const spurLen = 18 + this.prng() * 32;
+            const baseAngle = Math.atan2(edge.p2[1] - edge.p1[1], edge.p2[0] - edge.p1[0]);
+            const spurAngle = baseAngle + (this.prng() < 0.5 ? 1 : -1) * (0.6 + this.prng() * 0.4);
+            const spurEnd = [
+              midPt[0] + Math.cos(spurAngle) * spurLen,
+              midPt[1] + Math.sin(spurAngle) * spurLen
+            ];
+            const spurPts = generateJaggedSegment(midPt, spurEnd, 1, 0.25, this.prng);
+            const dist = Math.hypot(midPt[0] - this.cx, midPt[1] - this.cy);
+            this.spurs.push({
+              pts: spurPts,
+              dist,
+              edge,
+              corePath: null,
+              shadowPath: null
+            });
+
+            // Secondary tributary branch off spur
+            if (this.prng() < 0.38) {
+              const subPt = spurPts[Math.floor(spurPts.length / 2)];
+              const subLen = 10 + this.prng() * 18;
+              const subAngle = spurAngle + (this.prng() < 0.5 ? 0.7 : -0.7);
+              const subEnd = [
+                subPt[0] + Math.cos(subAngle) * subLen,
+                subPt[1] + Math.sin(subAngle) * subLen
+              ];
+              const subPts = generateJaggedSegment(subPt, subEnd, 1, 0.22, this.prng);
+              this.spurs.push({
+                pts: subPts,
+                dist: Math.hypot(subPt[0] - this.cx, subPt[1] - this.cy),
+                edge,
+                corePath: null,
+                shadowPath: null
+              });
+            }
+          }
+        });
+
+        // Conchoidal crazing cracks across cells
+        this.crazingCracks = [];
+        const survivingRimCells = this.cells.filter(c => c.ring >= 1);
+
+        survivingRimCells.forEach(cell => {
+          const pts = cell.points;
+          if (pts.length < 3) return;
+          const numVeins = (cell.area > 20000 ? 3 : (cell.area > 7000 ? 2 : 1));
+
+          for (let v = 0; v < numVeins; v++) {
+            const idx1 = Math.floor(this.prng() * pts.length);
+            const idx2 = (idx1 + 1 + Math.floor(this.prng() * (pts.length - 2))) % pts.length;
+            const t1 = 0.2 + this.prng() * 0.6;
+            const t2 = 0.2 + this.prng() * 0.6;
+            const nextIdx1 = (idx1 + 1) % pts.length;
+            const nextIdx2 = (idx2 + 1) % pts.length;
+
+            const pStart = [
+              pts[idx1][0] * (1 - t1) + pts[nextIdx1][0] * t1,
+              pts[idx1][1] * (1 - t1) + pts[nextIdx1][1] * t1
+            ];
+            const pEnd = [
+              pts[idx2][0] * (1 - t2) + pts[nextIdx2][0] * t2,
+              pts[idx2][1] * (1 - t2) + pts[nextIdx2][1] * t2
+            ];
+
+            const seg = generateJaggedSegment(pStart, pEnd, 2, 0.28, this.prng);
+            const dist = Math.hypot(pStart[0] - this.cx, pStart[1] - this.cy);
+
+            this.crazingCracks.push({
+              pts: seg,
+              dist,
+              cellId: cell.id,
+              ring: cell.ring,
+              corePath: null,
+              shadowPath: null
+            });
+          }
+        });
+
+        // Frosted Transparent Dagger Rim Shards
+        this.frostedShards = [];
+        const frostedSectors = [1, 4, 8, 12, 16, 20];
+
+        frostedSectors.forEach(s => {
+          const nextS = (s + 1) % S;
+          const pStart = nodes[4][s];
+          const pEnd = nodes[4][nextS];
+          const basePts = getDirectedEdge(4, s, 4, nextS);
+
+          const midX = (pStart[0] + pEnd[0]) / 2;
+          const midY = (pStart[1] + pEnd[1]) / 2;
+          const midBase = [midX, midY];
+          const toCenterAng = Math.atan2(this.cy - midY, this.cx - midX);
+
+          const daggerLen = (0.13 + this.prng() * 0.08) * this.vmin;
+          const daggerAng = toCenterAng + (this.prng() - 0.5) * 0.22;
+          const tipX = midX + Math.cos(daggerAng) * daggerLen;
+          const tipY = midY + Math.sin(daggerAng) * daggerLen;
+          const pTip = [tipX, tipY];
+
+          const side1 = generateJaggedSegment(pStart, pTip, 2, 0.20, this.prng);
+          const side2 = generateJaggedSegment(pTip, pEnd, 2, 0.20, this.prng);
+          const spine = generateJaggedSegment(midBase, pTip, 1, 0.14, this.prng);
+
+          const midBaseIdx = Math.floor(basePts.length / 2);
+          const baseLeft = basePts.slice(0, midBaseIdx + 1);
+          const baseRight = basePts.slice(midBaseIdx);
+
+          const polyFacet1 = [
+            ...side1.slice(0, -1),
+            ...[...spine].reverse().slice(0, -1),
+            ...[...baseLeft].reverse().slice(0, -1)
+          ];
+          const polyFacet2 = [
+            ...spine.slice(0, -1),
+            ...side2.slice(0, -1),
+            ...[...baseRight].reverse().slice(0, -1)
+          ];
+          const daggerPoly = [
+            ...side1.slice(0, -1),
+            ...side2.slice(0, -1),
+            ...([...basePts].reverse().slice(0, -1))
+          ];
+
+          const clippedDagger = clipPolygonToRect(daggerPoly, 0, 0, this.vw, this.vh);
+          const clippedFacet1 = clipPolygonToRect(polyFacet1, 0, 0, this.vw, this.vh);
+          const clippedFacet2 = clipPolygonToRect(polyFacet2, 0, 0, this.vw, this.vh);
+
+          if (clippedDagger && clippedDagger.length >= 3) {
+            const { area, cx: fCx, cy: fCy } = polygonAreaAndCentroid(clippedDagger);
+            const dist = Math.hypot(fCx - this.cx, fCy - this.cy);
+
+            const thicknessOffset = (p) => {
+              const dx = self.cx - p[0];
+              const dy = self.cy - p[1];
+              const d = Math.hypot(dx, dy) || 1;
+              return [(dx / d) * 1.8, Math.max(3.2, 5.0 + (dy / d) * 1.2)];
+            };
+
+            const backSide1 = side1.map(p => {
+              const t = thicknessOffset(p);
+              return [p[0] + t[0], p[1] + t[1]];
+            });
+            const backSide2 = side2.map(p => {
+              const t = thicknessOffset(p);
+              return [p[0] + t[0], p[1] + t[1]];
+            });
+
+            const bevelRibbon1 = [...side1, ...[...backSide1].reverse()];
+            const bevelRibbon2 = [...side2, ...[...backSide2].reverse()];
+
+            const vein1 = generateJaggedSegment(
+              [(pStart[0] * 2 + midX) / 3, (pStart[1] * 2 + midY) / 3],
+              [tipX * 0.75 + pStart[0] * 0.25, tipY * 0.75 + pStart[1] * 0.25],
+              1, 0.18, this.prng
+            );
+            const vein2 = generateJaggedSegment(
+              [(pEnd[0] * 2 + midX) / 3, (pEnd[1] * 2 + midY) / 3],
+              [tipX * 0.70 + pEnd[0] * 0.30, tipY * 0.70 + pEnd[1] * 0.30],
+              1, 0.18, this.prng
+            );
+
+            this.frostedShards.push({
+              id: `frosted_shard_${s}`,
+              sector: s,
+              points: clippedDagger,
+              facet1: (clippedFacet1 && clippedFacet1.length >= 3) ? clippedFacet1 : clippedDagger,
+              facet2: (clippedFacet2 && clippedFacet2.length >= 3) ? clippedFacet2 : clippedDagger,
+              spine,
+              side1,
+              side2,
+              backSide1,
+              backSide2,
+              bevelRibbon1,
+              bevelRibbon2,
+              veins: [vein1, vein2],
+              dist,
+              area,
+              cx: fCx,
+              cy: fCy,
+              sidePaths: [],
+              veinPaths: [],
+              bevelPaths: [],
+              spinePath: null,
+              domEl: null
+            });
+          }
+        });
+
+        // Dense Epicenter Impact Micro-Cracks (Core crushed glass fissures)
+        this.impactMicroCracks = [];
+        const numMicroRays = 16;
+        for (let m = 0; m < numMicroRays; m++) {
+          const mAng = (m / numMicroRays) * Math.PI * 2 + (this.prng() - 0.5) * 0.28;
+          const mLen = 14 + this.prng() * 52;
+          const pStart = [this.cx + (this.prng() - 0.5) * 4, this.cy + (this.prng() - 0.5) * 4];
+          const pEnd = [this.cx + Math.cos(mAng) * mLen, this.cy + Math.sin(mAng) * mLen];
+          const pts = generateJaggedSegment(pStart, pEnd, 2, 0.32, this.prng);
+          this.impactMicroCracks.push({
+            pts,
+            dist: mLen,
+            isInnerCore: mLen <= 28,
+            corePath: null
+          });
+        }
+
+        const microRadii = [18, 36, 56];
+        microRadii.forEach((mRad, rIdx) => {
+          const ringSteps = 10;
+          for (let s = 0; s < ringSteps; s++) {
+            const a1 = (s / ringSteps) * Math.PI * 2;
+            const a2 = ((s + 1) / ringSteps) * Math.PI * 2;
+            const r1 = mRad * (1 + (this.prng() - 0.5) * 0.22);
+            const r2 = mRad * (1 + (this.prng() - 0.5) * 0.22);
+            const p1 = [this.cx + Math.cos(a1) * r1, this.cy + Math.sin(a1) * r1];
+            const p2 = [this.cx + Math.cos(a2) * r2, this.cy + Math.sin(a2) * r2];
+            const pts = generateJaggedSegment(p1, p2, 1, 0.22, this.prng);
+            this.impactMicroCracks.push({
+              pts,
+              dist: mRad,
+              isInnerCore: rIdx === 0,
+              corePath: null
+            });
+          }
+        });
+      }
+
+      renderSVGEdges() {
+        this.svgLayer.setAttribute('viewBox', `0 0 ${this.vw} ${this.vh}`);
+        
+        const shadowGroup = document.getElementById('shadow-cracks');
+        const crazingShadowGroup = document.getElementById('crazing-shadows');
+        const refractionGroup = document.getElementById('refraction-cracks');
+        const crazingCoreGroup = document.getElementById('crazing-cores');
+        const coreGroup = document.getElementById('core-cracks');
+        const microCracksGroup = document.getElementById('impact-micro-cracks');
+
+        shadowGroup.innerHTML = '';
+        if (crazingShadowGroup) crazingShadowGroup.innerHTML = '';
+        if (refractionGroup) refractionGroup.innerHTML = '';
+        if (crazingCoreGroup) crazingCoreGroup.innerHTML = '';
+        coreGroup.innerHTML = '';
+        if (microCracksGroup) microCracksGroup.innerHTML = '';
+
+        function buildSVGPathD(pts) {
+          let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+          for (let k = 1; k < pts.length; k++) {
+            d += ` L ${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)}`;
+          }
+          return d;
+        }
+
+        this.edges.forEach((edge) => {
+          const d = buildSVGPathD(edge.pts);
+          let length = 0;
+          for (let k = 1; k < edge.pts.length; k++) {
+            length += Math.hypot(edge.pts[k][0] - edge.pts[k - 1][0], edge.pts[k][1] - edge.pts[k - 1][1]);
+          }
+
+          const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          shadowPath.setAttribute('d', d);
+          shadowPath.setAttribute('transform', 'translate(1, 1)');
+          shadowPath.setAttribute('stroke', '#050810');
+          shadowPath.setAttribute('stroke-width', edge.isFullSpoke ? '1.8' : '1.3');
+          shadowPath.setAttribute('stroke-opacity', '0.35');
+          shadowPath.setAttribute('fill', 'none');
+          shadowPath.setAttribute('stroke-dasharray', length);
+          shadowPath.setAttribute('stroke-dashoffset', -length);
+          shadowGroup.appendChild(shadowPath);
+
+          let refractionPath = null;
+          if (refractionGroup) {
+            refractionPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            refractionPath.setAttribute('d', d);
+            refractionPath.setAttribute('stroke', 'rgba(255, 255, 255, 0.22)');
+            refractionPath.setAttribute('stroke-width', edge.isFullSpoke ? '1.8' : '1.3');
+            refractionPath.setAttribute('stroke-linecap', 'round');
+            refractionPath.setAttribute('fill', 'none');
+            refractionPath.setAttribute('stroke-dasharray', length);
+            refractionPath.setAttribute('stroke-dashoffset', -length);
+            refractionGroup.appendChild(refractionPath);
+          }
+
+          const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          corePath.setAttribute('d', d);
+          corePath.setAttribute('stroke', '#ffffff');
+          corePath.setAttribute('stroke-width', edge.isFullSpoke ? '1.4' : (edge.isInner ? '1.15' : '0.9'));
+          corePath.setAttribute('stroke-opacity', '0.95');
+          corePath.setAttribute('fill', 'none');
+          corePath.setAttribute('stroke-linecap', 'round');
+          corePath.setAttribute('stroke-dasharray', length);
+          corePath.setAttribute('stroke-dashoffset', -length);
+          coreGroup.appendChild(corePath);
+
+          edge.length = length;
+          edge.shadowPath = shadowPath;
+          edge.refractionPath = refractionPath;
+          edge.corePath = corePath;
+        });
+
+        if (this.crazingCracks && crazingCoreGroup && crazingShadowGroup) {
+          this.crazingCracks.forEach(crz => {
+            const d = buildSVGPathD(crz.pts);
+            let length = 0;
+            for (let k = 1; k < crz.pts.length; k++) {
+              length += Math.hypot(crz.pts[k][0] - crz.pts[k - 1][0], crz.pts[k][1] - crz.pts[k - 1][1]);
+            }
+
+            const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            shadowPath.setAttribute('d', d);
+            shadowPath.setAttribute('transform', 'translate(0.9, 0.9)');
+            shadowPath.setAttribute('stroke', '#060910');
+            shadowPath.setAttribute('stroke-width', '1.1');
+            shadowPath.setAttribute('stroke-opacity', '0.45');
+            shadowPath.setAttribute('fill', 'none');
+            shadowPath.setAttribute('stroke-dasharray', length);
+            shadowPath.setAttribute('stroke-dashoffset', -length);
+            crazingShadowGroup.appendChild(shadowPath);
+
+            const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            corePath.setAttribute('d', d);
+            corePath.setAttribute('stroke', '#ffffff');
+            corePath.setAttribute('stroke-width', crz.ring === 3 ? '1.0' : '0.8');
+            corePath.setAttribute('stroke-opacity', '0.92');
+            corePath.setAttribute('fill', 'none');
+            corePath.setAttribute('stroke-linecap', 'round');
+            corePath.setAttribute('stroke-dasharray', length);
+            corePath.setAttribute('stroke-dashoffset', -length);
+            crazingCoreGroup.appendChild(corePath);
+
+            crz.length = length;
+            crz.shadowPath = shadowPath;
+            crz.corePath = corePath;
+          });
+        }
+
+        this.spurs.forEach(spur => {
+          const d = buildSVGPathD(spur.pts);
+          let length = 0;
+          for (let k = 1; k < spur.pts.length; k++) {
+            length += Math.hypot(spur.pts[k][0] - spur.pts[k - 1][0], spur.pts[k][1] - spur.pts[k - 1][1]);
+          }
+
+          const shadowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          shadowPath.setAttribute('d', d);
+          shadowPath.setAttribute('transform', 'translate(0.8, 0.8)');
+          shadowPath.setAttribute('stroke', '#050810');
+          shadowPath.setAttribute('stroke-width', '0.9');
+          shadowPath.setAttribute('stroke-opacity', '0.30');
+          shadowPath.setAttribute('fill', 'none');
+          shadowPath.setAttribute('stroke-dasharray', length);
+          shadowPath.setAttribute('stroke-dashoffset', -length);
+          shadowGroup.appendChild(shadowPath);
+
+          const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          corePath.setAttribute('d', d);
+          corePath.setAttribute('stroke', '#ffffff');
+          corePath.setAttribute('stroke-width', '0.75');
+          corePath.setAttribute('stroke-opacity', '0.88');
+          corePath.setAttribute('fill', 'none');
+          corePath.setAttribute('stroke-linecap', 'round');
+          corePath.setAttribute('stroke-dasharray', length);
+          corePath.setAttribute('stroke-dashoffset', -length);
+          coreGroup.appendChild(corePath);
+
+          spur.length = length;
+          spur.shadowPath = shadowPath;
+          spur.corePath = corePath;
+        });
+
+        const bevelGroup = document.getElementById('bevel-facets');
+        if (bevelGroup) bevelGroup.innerHTML = '';
+
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            fShard.sidePaths = [];
+            fShard.veinPaths = [];
+            fShard.bevelPaths = [];
+
+            [fShard.bevelRibbon1, fShard.bevelRibbon2].forEach((ribbon, rIdx) => {
+              const d = buildSVGPathD(ribbon) + ' Z';
+              const bpShadow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              bpShadow.setAttribute('d', d);
+              bpShadow.setAttribute('fill', rIdx === 0 ? 'rgba(10, 20, 16, 0.65)' : 'rgba(5, 12, 10, 0.50)');
+              bpShadow.setAttribute('opacity', '0');
+              if (bevelGroup) bevelGroup.appendChild(bpShadow);
+
+              const bpRefract = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              bpRefract.setAttribute('d', d);
+              bpRefract.setAttribute('fill', rIdx === 0 ? 'rgba(255, 235, 205, 0.28)' : 'rgba(255, 220, 180, 0.16)');
+              bpRefract.setAttribute('stroke', 'rgba(255, 255, 255, 0.55)');
+              bpRefract.setAttribute('stroke-width', '0.8');
+              bpRefract.setAttribute('opacity', '0');
+              if (bevelGroup) bevelGroup.appendChild(bpRefract);
+
+              fShard.bevelPaths.push(bpShadow, bpRefract);
+            });
+
+            [fShard.side1, fShard.side2].forEach(seg => {
+              const d = buildSVGPathD(seg);
+              let length = 0;
+              for (let k = 1; k < seg.length; k++) {
+                length += Math.hypot(seg[k][0] - seg[k - 1][0], seg[k][1] - seg[k - 1][1]);
+              }
+
+              const cp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              cp.setAttribute('d', d);
+              cp.setAttribute('stroke', '#ffffff');
+              cp.setAttribute('stroke-width', '1.25');
+              cp.setAttribute('stroke-opacity', '0.98');
+              cp.setAttribute('fill', 'none');
+              cp.setAttribute('stroke-linecap', 'round');
+              cp.setAttribute('stroke-dasharray', length);
+              cp.setAttribute('stroke-dashoffset', -length);
+              coreGroup.appendChild(cp);
+
+              fShard.sidePaths.push({ core: cp, length });
+            });
+
+            if (fShard.spine) {
+              const d = buildSVGPathD(fShard.spine);
+              let length = 0;
+              for (let k = 1; k < fShard.spine.length; k++) {
+                length += Math.hypot(fShard.spine[k][0] - fShard.spine[k - 1][0], fShard.spine[k][1] - fShard.spine[k - 1][1]);
+              }
+
+              const spPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              spPath.setAttribute('d', d);
+              spPath.setAttribute('stroke', '#ffffff');
+              spPath.setAttribute('stroke-width', '0.85');
+              spPath.setAttribute('stroke-opacity', '0.90');
+              spPath.setAttribute('fill', 'none');
+              spPath.setAttribute('stroke-linecap', 'round');
+              spPath.setAttribute('stroke-dasharray', length);
+              spPath.setAttribute('stroke-dashoffset', -length);
+              coreGroup.appendChild(spPath);
+
+              fShard.spinePath = { core: spPath, length };
+            }
+
+            fShard.veins.forEach(seg => {
+              const d = buildSVGPathD(seg);
+              let length = 0;
+              for (let k = 1; k < seg.length; k++) {
+                length += Math.hypot(seg[k][0] - seg[k - 1][0], seg[k][1] - seg[k - 1][1]);
+              }
+
+              const cp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              cp.setAttribute('d', d);
+              cp.setAttribute('stroke', '#ffffff');
+              cp.setAttribute('stroke-width', '0.75');
+              cp.setAttribute('stroke-opacity', '0.8');
+              cp.setAttribute('fill', 'none');
+              cp.setAttribute('stroke-linecap', 'round');
+              cp.setAttribute('stroke-dasharray', length);
+              cp.setAttribute('stroke-dashoffset', -length);
+              if (crazingCoreGroup) crazingCoreGroup.appendChild(cp);
+              else coreGroup.appendChild(cp);
+
+              fShard.veinPaths.push({ core: cp, length });
+            });
+          });
+        }
+
+        if (microCracksGroup && this.impactMicroCracks) {
+          this.impactMicroCracks.forEach(mc => {
+            const d = buildSVGPathD(mc.pts);
+            let length = 0;
+            for (let k = 1; k < mc.pts.length; k++) {
+              length += Math.hypot(mc.pts[k][0] - mc.pts[k - 1][0], mc.pts[k][1] - mc.pts[k - 1][1]);
+            }
+            const corePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            corePath.setAttribute('d', d);
+            corePath.setAttribute('stroke', '#ffffff');
+            corePath.setAttribute('stroke-width', mc.isInnerCore ? '1.1' : '0.8');
+            corePath.setAttribute('stroke-opacity', '0.96');
+            corePath.setAttribute('fill', 'none');
+            corePath.setAttribute('stroke-linecap', 'round');
+            corePath.setAttribute('stroke-dasharray', length);
+            corePath.setAttribute('stroke-dashoffset', -length);
+            microCracksGroup.appendChild(corePath);
+
+            mc.length = length;
+            mc.corePath = corePath;
+          });
+        }
+      }
+
+      renderShardsDOM() {
+        this.shardsContainer.innerHTML = '';
+      }
+
+      shakeScreen(intensity = 3, duration = 0.16) {
+        if (prefersReducedMotion) return;
+        const tl = gsap.timeline();
+        for (let i = 0; i < 5; i++) {
+          tl.to(this.shakeWrapper, {
+            x: (Math.random() - 0.5) * intensity * 2,
+            y: (Math.random() - 0.5) * intensity * 2,
+            duration: duration / 5,
+            ease: 'power1.inOut'
+          });
+        }
+        tl.to(this.shakeWrapper, { x: 0, y: 0, duration: 0.05 });
+      }
+
+      triggerShockwave(x, y, scale = 2.2, duration = 0.6) {
+        if (prefersReducedMotion) return;
+        gsap.set(this.shockwaveEl, {
+          left: x,
+          top: y,
+          scale: 0.05,
+          opacity: 0.95
+        });
+        gsap.to(this.shockwaveEl, {
+          scale,
+          opacity: 0,
+          duration,
+          ease: 'power2.out'
+        });
+      }
+
+      startLifecycle() {
+        // Stage 1: Initial crack lines shoot across screen
+        setTimeout(() => {
+          if (!this.isClosed && !this.isHealed) this.executeStage1();
+        }, CONFIG.timing.tap1At);
+
+        // Stage 2: Full web crack + winter frost vignette
+        setTimeout(() => {
+          if (!this.isClosed && !this.isHealed) this.executeStage2();
+        }, CONFIG.timing.tap2At);
+
+        // Stage 3: Tap to heal prompt (3s idle timer for autoplay)
+        setTimeout(() => {
+          if (!this.isClosed && !this.isHealed) {
+            this.showPrompt();
+
+            // 3-second autoplay countdown begins when prompt appears
+            this.autoHealTimer = setTimeout(() => {
+              if (!this.isClosed && !this.isHealed) {
+                this.triggerProductHeal();
+              }
+            }, CONFIG.timing.autoHealDelay);
+          }
+        }, CONFIG.timing.promptAt);
+      }
+
+      /* STAGE 1: First Tap - Long Lines Across Screen */
+      executeStage1() {
+        if (this.currentStage >= 1) return;
+        this.currentStage = 1;
+
+        this.shakeScreen(2.5, 0.12);
+        this.triggerShockwave(this.cx, this.cy, 1.3, 0.38);
+
+        if (this.frostVignette) {
+          this.frostVignette.style.opacity = '0.5';
+        }
+
+        const longEdges = this.edges.filter(e => e.isFullSpoke);
+        longEdges.forEach((edge) => {
+          const delay = (edge.dist / (this.vmin * 1.5)) * 0.12;
+          const targets = [edge.corePath, edge.shadowPath];
+          if (edge.refractionPath) targets.push(edge.refractionPath);
+          gsap.to(targets, {
+            strokeDashoffset: 0,
+            duration: 0.28,
+            delay,
+            ease: 'power3.out'
+          });
+        });
+
+        const hairlineEdges = this.edges.filter(e => !e.isFullSpoke && e.isRadial && e.dist <= this.vmin * 0.35);
+        hairlineEdges.forEach((edge) => {
+          const delay = (edge.dist / (this.vmin * 0.4)) * 0.14 + Math.random() * 0.03;
+          const targets = [edge.corePath, edge.shadowPath];
+          if (edge.refractionPath) targets.push(edge.refractionPath);
+          gsap.to(targets, {
+            strokeDashoffset: 0,
+            duration: 0.22,
+            delay,
+            ease: 'power3.out'
+          });
+        });
+
+        if (this.impactMicroCracks) {
+          this.impactMicroCracks.filter(mc => mc.isInnerCore).forEach(mc => {
+            gsap.to(mc.corePath, {
+              strokeDashoffset: 0,
+              duration: 0.18,
+              ease: 'power3.out'
+            });
+          });
+        }
+
+        this.particles.emitBurst(this.cx, this.cy, 12, 160, false);
+      }
+
+      /* STAGE 2: Full Spiderweb Crack + Falling Broken Debris Particles */
+      executeStage2() {
+        if (this.currentStage >= 2) return;
+        this.currentStage = 2;
+
+        this.shakeScreen(3.8, 0.18);
+        this.triggerShockwave(this.cx, this.cy, 2.2, 0.48);
+
+        if (this.frostVignette) {
+          this.frostVignette.style.opacity = '1.0';
+        }
+
+        this.edges.forEach((edge) => {
+          if (!edge.isFullSpoke) {
+            const delay = (edge.dist / this.vmin) * 0.22 + Math.random() * 0.04;
+            const targets = [edge.corePath, edge.shadowPath];
+            if (edge.refractionPath) targets.push(edge.refractionPath);
+            gsap.to(targets, {
+              strokeDashoffset: 0,
+              duration: 0.32,
+              delay,
+              ease: 'power2.out'
+            });
+          }
+        });
+
+        this.spurs.forEach(spur => {
+          const delay = (spur.dist / this.vmin) * 0.25 + Math.random() * 0.04;
+          gsap.to([spur.corePath, spur.shadowPath], {
+            strokeDashoffset: 0,
+            duration: 0.28,
+            delay,
+            ease: 'power2.out'
+          });
+        });
+
+        if (this.crazingCracks) {
+          this.crazingCracks.forEach(crz => {
+            const delay = (crz.dist / this.vmin) * 0.28 + Math.random() * 0.05;
+            gsap.to([crz.corePath, crz.shadowPath], {
+              strokeDashoffset: 0,
+              duration: 0.32,
+              delay,
+              ease: 'power2.out'
+            });
+          });
+        }
+
+        if (this.impactMicroCracks) {
+          this.impactMicroCracks.filter(mc => !mc.isInnerCore).forEach(mc => {
+            const delay = (mc.dist / this.vmin) * 0.20 + Math.random() * 0.03;
+            gsap.to(mc.corePath, {
+              strokeDashoffset: 0,
+              duration: 0.24,
+              delay,
+              ease: 'power2.out'
+            });
+          });
+        }
+
+        if (this.frostedShards) {
+          this.frostedShards.forEach(fShard => {
+            const delay = (fShard.dist / this.vmin) * 0.26 + Math.random() * 0.04;
+            fShard.sidePaths.forEach(sp => {
+              gsap.to(sp.core, {
+                strokeDashoffset: 0,
+                duration: 0.32,
+                delay,
+                ease: 'power2.out'
+              });
+            });
+            if (fShard.spinePath) {
+              gsap.to(fShard.spinePath.core, {
+                strokeDashoffset: 0,
+                duration: 0.28,
+                delay: delay + 0.03,
+                ease: 'power2.out'
+              });
+            }
+            fShard.veinPaths.forEach(vp => {
+              gsap.to(vp.core, {
+                strokeDashoffset: 0,
+                duration: 0.28,
+                delay: delay + 0.05,
+                ease: 'power2.out'
+              });
+            });
+
+            if (fShard.bevelPaths && fShard.bevelPaths.length > 0) {
+              gsap.to(fShard.bevelPaths, {
+                opacity: 1,
+                duration: 0.26,
+                delay: delay + 0.03,
+                ease: 'power2.out'
+              });
+            }
+          });
+        }
+
+        setTimeout(() => {
+          if (this.isClosed || this.isHealed) return;
+          this.triggerFallingDebrisParticles();
+        }, CONFIG.timing.shardsFallAt - CONFIG.timing.tap2At);
+      }
+
+      /* FALLING BROKEN DEBRIS PARTICLES (Glass specks & dust crumbling under gravity) */
+      triggerFallingDebrisParticles() {
+        // 1. Core broken debris burst (sharp tiny glass chips and dust grains tumbling down)
+        this.particles.emitFallingDebris(this.cx, this.cy, 30, 80, 50, 95);
+
+        // 2. Scatter crumbling debris along inner crack nodes
+        const innerEdges = this.edges.filter(e => e.dist <= this.vmin * 0.55);
+        const sampled = [];
+        for (let i = 0; i < innerEdges.length; i += 3) {
+          sampled.push(innerEdges[i]);
+        }
+        sampled.slice(0, 8).forEach((edge, idx) => {
+          setTimeout(() => {
+            if (!this.isClosed && !this.isHealed) {
+              const pt = edge.pts[Math.floor(edge.pts.length / 2)];
+              this.particles.emitFallingDebris(pt[0], pt[1], 6, 28, 22, 65);
+            }
+          }, idx * 45);
+        });
+
+        // 3. Trailing micro-debris flutter as fracture settles
+        setTimeout(() => {
+          if (!this.isClosed && !this.isHealed) {
+            this.particles.emitFallingDebris(this.cx, this.cy, 18, 100, 55, 75);
+          }
+        }, 240);
+      }
+
+      /* Show "Tap to Heal" Callout */
+      showPrompt() {
+        if (this.isHealed || this.isClosed) return;
+        gsap.set(this.promptContainer, { visibility: 'visible', scale: 0.6, opacity: 0 });
+        gsap.to(this.promptContainer, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.45,
+          ease: 'back.out(1.6)'
+        });
+      }
+
+      /* STAGE 3: INTERACTIVE HEALING
+         1. Tap triggers product fall from top
+         2. Product lands at center of crack
+         3. Liquid ripple wave expands slowly like a water droplet
+         4. As ripples happen, product squashes & launches in a high parabolic bounce to the right
+         5. Outside-to-inside soft blur focus backdrop reveals
+         6. Unified copy & CTA group scales up on the left side (parallel & aligned)
+      */
+      triggerProductHeal() {
+        if (this.isHealed || this.isClosed) return;
+        this.isHealed = true;
+        this.currentStage = 4;
+
+        if (this.autoHealTimer) {
+          clearTimeout(this.autoHealTimer);
+          this.autoHealTimer = null;
+        }
+
+        if (this.currentStage < 2) {
+          this.executeStage2();
+        }
+
+        // Dismiss prompt
+        gsap.to(this.promptContainer, {
+          opacity: 0,
+          scale: 0.7,
+          duration: 0.2,
+          onComplete: () => {
+            this.promptContainer.style.display = 'none';
+          }
+        });
+
+        // 1. PRODUCT FALLS FROM TOP INTO THE CENTER OF CRACK
+        const startY = -(this.cy + 280);
+        gsap.set(this.productHeroWrap, {
+          visibility: 'visible',
+          opacity: 1,
+          x: 0,
+          y: startY,
+          scale: 0.85,
+          rotationZ: -8
+        });
+
+        gsap.to(this.productHeroWrap, {
+          y: 0,
+          rotationZ: 0,
+          duration: 0.65,
+          ease: 'power2.in',
+          onComplete: () => {
+            this.onProductCenterImpact();
+          }
+        });
+      }
+
+      /* PRODUCT IMPACT AT CENTER & CONTINUOUS PARABOLIC BOUNCE TO RIGHT */
+      onProductCenterImpact() {
+        // Impact micro tremor and water splash droplets
+        this.shakeScreen(2.8, 0.15);
+        this.particles.emitWaterSplash(this.cx, this.cy, 26);
+
+        // 2. SLOW REALISTIC WATER DROPLET RIPPLES EXPANSION (3.6s duration)
+        this.triggerSlowRipple();
+
+        // 3. CONTINUOUS BOUNCING MOTION:
+        // Product squashes at center -> leaps UP in the air -> lands with secondary bounce!
+        const isMobile = window.innerWidth <= 768;
+        const targetX = isMobile ? 0 : 210;
+        const targetY = isMobile ? -92 : 0;
+        const targetAngle = isMobile ? 4.5 : 7;
+
+        const bounceTl = gsap.timeline();
+
+        // Immediate squash & impact at center
+        bounceTl.to(this.productHeroWrap, {
+          scaleX: 1.25,
+          scaleY: 0.75,
+          duration: 0.08,
+          ease: 'power1.out'
+        });
+
+        // Launch UPWARD into the air (parabolic jump rise)
+        bounceTl.to(this.productHeroWrap, {
+          x: isMobile ? 0 : targetX * 0.45,
+          y: isMobile ? -145 : -125, // High arc jump
+          rotationZ: isMobile ? 2 : 3,
+          scaleX: 0.94,
+          scaleY: 1.08,
+          duration: 0.44,
+          ease: 'power2.out'
+        });
+
+        // Descend into final resting spot
+        bounceTl.to(this.productHeroWrap, {
+          x: targetX,
+          y: targetY,
+          rotationZ: targetAngle,
+          scaleX: isMobile ? 1.0 : 1.05,
+          scaleY: isMobile ? 1.0 : 1.05,
+          duration: 0.44,
+          ease: 'power2.in'
+        });
+
+        // Landing bounce & settle
+        bounceTl.to(this.productHeroWrap, {
+          scaleX: 1.15,
+          scaleY: 0.85,
+          duration: 0.1,
+          ease: 'power1.out'
+        });
+
+        bounceTl.to(this.productHeroWrap, {
+          scaleX: 1.0,
+          scaleY: 1.0,
+          duration: 0.25,
+          ease: 'back.out(2)'
+        });
+
+        // Reveal glowing product aura
+        bounceTl.to(this.productAura, {
+          opacity: 1,
+          duration: 0.7,
+          ease: 'power1.out'
+        }, '-=0.4');
+
+        // Continuous resting idle bobbing
+        bounceTl.add(() => {
+          gsap.to(this.productHeroWrap, {
+            y: targetY - (isMobile ? 6 : 9),
+            duration: 2.6,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1
+          });
+        });
+      }
+
+      triggerSlowRipple() {
+        const maxRadius = Math.hypot(this.vw, this.vh) * 0.95;
+        const rippleDuration = 3.6; // Even slower, calmer, majestic water droplet ripple
+
+        this.ripples.forEach((ripple, idx) => {
+          gsap.set(ripple, {
+            left: this.cx,
+            top: this.cy,
+            scale: 0.05,
+            opacity: 0.95
+          });
+
+          gsap.to(ripple, {
+            scale: (maxRadius * 2) / 120,
+            opacity: 0,
+            duration: rippleDuration - idx * 0.25,
+            delay: idx * 0.20,
+            ease: 'sine.out'
+          });
+        });
+
+        // Where ripple goes, SVG heal mask hole expands to totally heal cracks
+        const maskObj = { r: 0 };
+        gsap.to(maskObj, {
+          r: maxRadius,
+          duration: rippleDuration,
+          ease: 'sine.out',
+          onUpdate: () => {
+            if (this.healMaskHole) {
+              this.healMaskHole.setAttribute('r', `${maskObj.r}`);
+            }
+          }
+        });
+
+        // Dissolve winter frost vignette as healing wave rolls out
+        if (this.frostVignette) {
+          gsap.to(this.frostVignette, {
+            opacity: 0,
+            duration: 1.6,
+            ease: 'power1.out'
+          });
+        }
+
+        // Fade remaining shard elements
+        gsap.to(this.shardsContainer, {
+          opacity: 0,
+          duration: 1.1,
+          delay: 0.4,
+          onComplete: () => {
+            this.shardsContainer.style.display = 'none';
+          }
+        });
+
+        // 4. AFTER RIPPLE PROGRESS: Outside-to-inside blur focus curtain + Copy & CTA reveal
+        setTimeout(() => {
+          this.resolveFinalShowcase();
+        }, 1600);
+      }
+
+      /* FINAL CHOREOGRAPHY: OUTSIDE-TO-INSIDE BLUR FOCUS + PARALLEL COPY & CTA */
+      resolveFinalShowcase() {
+        const isMobile = window.innerWidth <= 768;
+
+        const groupTargetX = isMobile ? 0 : -210;
+        const groupTargetY = isMobile ? 86 : 0;
+        const groupAngle = isMobile ? 0 : -4.5; // Straight and clean on mobile; unified tilt on desktop
+
+        const tl = gsap.timeline();
+
+        // 1. Outside-to-inside soft blur focus curtain reveals smoothly (hardware composited)
+        if (this.focusBackdrop) {
+          tl.to(this.focusBackdrop, {
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power2.out'
+          });
+        }
+
+        // 2. Parallel Copy & CTA Group scales up together
+        gsap.set(this.copyCtaGroup, {
+          x: isMobile ? 0 : groupTargetX * 0.4,
+          y: isMobile ? (groupTargetY + 25) : groupTargetY,
+          scale: 0.4,
+          rotationZ: groupAngle - (isMobile ? 0 : 5),
+          opacity: 0
+        });
+
+        tl.to(this.copyCtaGroup, {
+          x: groupTargetX,
+          y: groupTargetY,
+          scale: 1.0,
+          rotationZ: groupAngle,
+          opacity: 1,
+          duration: 0.9,
+          ease: 'back.out(1.4)',
+          onComplete: () => {
+            // ONLY now is CTA ready for click-through redirection!
+            this.isCtaReady = true;
+            this.ctaBtn.style.pointerEvents = 'auto';
+          }
+        }, '-=0.6');
+
+        // CTA button gentle breathing pulse
+        gsap.to(this.ctaBtn, {
+          scale: 1.05,
+          duration: 1.25,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+      }
+
+      bindEvents() {
+        // First click/tap anywhere triggers healing if ad is still in crack state
+        const handleHealTrigger = (e) => {
+          if (!this.isHealed) {
+            this.triggerProductHeal();
+          }
+        };
+
+        this.viewport.addEventListener('pointerdown', handleHealTrigger, { passive: true });
+        this.promptContainer.addEventListener('click', handleHealTrigger);
+
+        // Click-through handler strictly guarded by this.isCtaReady
+        const handleExit = (e) => {
+          if (e) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+
+          // NEVER redirect until the CTA has fully arrived and is ready!
+          if (!this.isCtaReady) {
+            if (!this.isHealed) {
+              this.triggerProductHeal();
+            }
+            return;
+          }
+
+          if (typeof window.clickTag !== 'undefined') {
+            window.open(window.clickTag, '_blank', 'noopener');
+          } else {
+            window.open(CONFIG.clickUrl, '_blank', 'noopener');
+          }
+        };
+
+        if (this.ctaBtn) {
+          this.ctaBtn.addEventListener('click', handleExit);
+        }
+
+        // Debounced resize
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            this.handleResize();
+          }, 150);
+        });
+      }
+
+      handleResize() {
+        this.vw = window.innerWidth;
+        this.vh = window.innerHeight;
+        this.vmin = Math.min(this.vw, this.vh);
+        this.cx = this.vw / 2;
+        this.cy = this.vh / 2;
+        this.particles.resize();
+
+        if (this.isHealed) {
+          const maxRadius = Math.hypot(this.vw, this.vh) * 1.2;
+          if (this.healMaskHole) {
+            this.healMaskHole.setAttribute('cx', `${this.cx}px`);
+            this.healMaskHole.setAttribute('cy', `${this.cy}px`);
+            this.healMaskHole.setAttribute('r', `${maxRadius}`);
+          }
+        }
+      }
+    }
+
+    // Initialize on DOM Ready
+    window.addEventListener('DOMContentLoaded', () => {
+      window.screenHealEngine = new ScreenHealEngine();
+    });
+  </script>
+</body>
+</html>
