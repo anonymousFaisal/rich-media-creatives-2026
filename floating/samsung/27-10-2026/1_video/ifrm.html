@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=250,height=450" />
+    <title>Samsung Galaxy Z Fold8 - Floating Creative</title>
+
+    <!-- Font Awesome for Sound Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- GSAP for Smooth Motion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script type="text/javascript">
+      var clickTag = "https://www.samsung.com/";
+    </script>
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* # BANNER SIZE: 278x478 canvas holding 250x450 card + shadow margin */
+      html,
+      body {
+        width: 278px; /* # BANNER SIZE */
+        height: 478px; /* # BANNER SIZE */
+        overflow: hidden;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Floating Card Wrapper (Initially hidden via visibility to prevent FOUC) */
+      .banner-wrapper {
+        position: relative;
+        width: 250px; /* # BANNER SIZE: Standard 250x450 card */
+        height: 450px; /* # BANNER SIZE */
+        border-radius: 14px;
+        /* Subtle natural floating drop shadow that dissolves smoothly within 14px */
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.12);
+        visibility: hidden; /* FOUC Prevention: Shadow + card animate together */
+        pointer-events: auto;
+      }
+
+      /* Moving Neon Light Track */
+      .neon-border-card {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent !important;
+      }
+
+      /* Single Smooth Continuous Flowing Neon Beam (Galaxy AI Cyan & Violet) */
+      .neon-border-card::before {
+        content: "";
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        top: 50%;
+        left: 50%;
+        margin-top: -350px;
+        margin-left: -350px;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          transparent 230deg,
+          rgba(157, 78, 221, 0.25) 270deg,
+          rgba(157, 78, 221, 0.8) 305deg,
+          rgba(0, 229, 255, 0.9) 335deg,
+          #00e5ff 350deg,
+          #ffffff 360deg
+        );
+        animation: neonRotate 4s linear infinite;
+        will-change: transform;
+      }
+
+      @keyframes neonRotate {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Creative Inner Viewport (2px inset reveals neon light, transparent base) */
+      .container {
+        position: absolute;
+        inset: 2px;
+        border-radius: 12px;
+        background: transparent !important;
+        overflow: hidden;
+        z-index: 2;
+        cursor: pointer;
+      }
+
+      /* Main Video Asset */
+      .main-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: transparent;
+      }
+
+      /* Sleek Frosted Sound Toggle Button */
+      .sound-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(12, 14, 22, 0.65);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 229, 255, 0.45);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35),
+          0 0 10px rgba(0, 229, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 13px;
+        cursor: pointer;
+        z-index: 10;
+        transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1),
+          border-color 0.2s ease, box-shadow 0.2s ease;
+        outline: none;
+      }
+
+      .sound-btn:hover {
+        transform: scale(1.1);
+        border-color: #00e5ff;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5),
+          0 0 16px rgba(0, 229, 255, 0.6);
+      }
+
+      .sound-btn:active {
+        transform: scale(0.95);
+      }
+
+      .sound-btn.unmuted {
+        border-color: #00e5ff;
+        background: rgba(0, 229, 255, 0.25);
+        color: #00e5ff;
+        box-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating Card Container -->
+    <div class="banner-wrapper" id="bannerWrapper">
+      <div class="neon-border-card" id="neonCard">
+        <div class="container" id="container">
+          <!-- Autoplaying Video -->
+          <video
+            id="mainVideo"
+            class="main-video"
+            src="./video.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+            webkit-playsinline
+            preload="auto"
+          ></video>
+
+          <!-- Sound Toggle Button -->
+          <button
+            class="sound-btn"
+            id="soundBtn"
+            type="button"
+            aria-label="Sound Toggle"
+          >
+            <i class="fa-solid fa-volume-xmark" id="soundIcon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const bannerWrapper = document.getElementById("bannerWrapper");
+        const container = document.getElementById("container");
+        const mainVideo = document.getElementById("mainVideo");
+        const soundBtn = document.getElementById("soundBtn");
+        const soundIcon = document.getElementById("soundIcon");
+
+        // 1. Reveal and animate card + subtle shadow together (Zero FOUC)
+        gsap.set(bannerWrapper, { visibility: "visible" });
+        gsap.from(bannerWrapper, {
+          x: 290,
+          opacity: 0,
+          duration: 0.85,
+          ease: "power3.out",
+          delay: 0.1,
+          onComplete: () => {
+            if (mainVideo.paused) {
+              mainVideo.play().catch(() => {});
+            }
+          },
+        });
+
+        // 2. Sound Toggle Handler
+        soundBtn.addEventListener("click", (e) => {
+          e.stopPropagation(); // Prevent triggering clickTag
+
+          if (mainVideo.muted) {
+            mainVideo.muted = false;
+            soundBtn.classList.add("unmuted");
+            soundIcon.className = "fa-solid fa-volume-high";
+          } else {
+            mainVideo.muted = true;
+            soundBtn.classList.remove("unmuted");
+            soundIcon.className = "fa-solid fa-volume-xmark";
+          }
+        });
+
+        // 3. Ad Click-Through Handler
+        container.addEventListener("click", () => {
+          if (typeof clickTag !== "undefined" && clickTag) {
+            window.open(clickTag, "_blank");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
