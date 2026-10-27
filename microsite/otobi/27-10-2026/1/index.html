@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>OTOBI — Living Room Studio | Fullscreen Experience</title>
+<meta name="description" content="Fullscreen 3D living room studio by OTOBI. Curate bespoke furniture in real-time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- GSAP for micro-interactions & parallax depth -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #120f0d;
+    --gold: #c69255;
+    --gold-light: #e5b982;
+    --sand: #cfbe9f;
+    --cream: #faf6ee;
+    --glass-bg: rgba(20, 16, 13, 0.76);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-hover: rgba(38, 30, 24, 0.88);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--cream);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    position: fixed;
+    inset: 0;
+  }
+
+  /* Full Viewport App Wrapper */
+  .viewport-root {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= UNIFIED TOP GLASS BAR ================= */
+  .top-glass-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(180deg, rgba(12, 10, 8, 0.85) 0%, rgba(12, 10, 8, 0.4) 70%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Brand */
+  .brand-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    pointer-events: auto;
+    text-decoration: none;
+  }
+  .brand-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sand);
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  /* Center Category Switchers */
+  .category-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 5px 8px;
+    border-radius: 999px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    pointer-events: auto;
+  }
+
+  .nav-cat-btn {
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sand);
+    background: transparent;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .nav-cat-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .nav-cat-btn.active {
+    background: rgba(198, 146, 85, 0.25);
+    color: #fff;
+    border: 1px solid rgba(198, 146, 85, 0.4);
+  }
+  .nav-badge {
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: #fff;
+  }
+
+  /* Right Tools & CTA */
+  .top-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+  }
+
+  .live-price-pill {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(14px);
+    white-space: nowrap;
+  }
+  .lpp-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--sand);
+  }
+  .lpp-value {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .tool-btn {
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--cream);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .tool-btn:hover {
+    background: var(--glass-hover);
+    border-color: var(--gold);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .tool-btn svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+  }
+
+  .cta-gold-btn {
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #14100c;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 16px rgba(198, 146, 85, 0.4);
+    transition: all 0.25s ease;
+    border: none;
+    white-space: nowrap;
+  }
+  .cta-gold-btn:hover {
+    background: linear-gradient(135deg, #f0c997 0%, #d89f5f 100%);
+    box-shadow: 0 6px 22px rgba(198, 146, 85, 0.6);
+    transform: translateY(-1px);
+  }
+
+  /* ================= FULL VIEWPORT HERO CANVAS ================= */
+  .canvas-stage {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #e8dcc7;
+  }
+
+  .room-svg-hero {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    will-change: transform;
+    transition: filter 0.6s ease;
+  }
+
+  /* Evening Mood Layer */
+  .night-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 62% 40%, rgba(255, 175, 70, 0.22) 0%, rgba(15, 18, 38, 0.65) 50%, rgba(8, 10, 22, 0.85) 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    mix-blend-mode: multiply;
+  }
+  .canvas-stage.night .night-overlay {
+    opacity: 1;
+  }
+
+  .lamp-bloom {
+    position: absolute;
+    right: 32%;
+    top: 24%;
+    width: 48vw;
+    height: 48vw;
+    transform: translate(50%, -50%);
+    background: radial-gradient(circle, rgba(255, 195, 115, 0.48) 0%, rgba(255, 160, 60, 0.2) 35%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 0.8s ease;
+  }
+  .canvas-stage.night .lamp-bloom {
+    opacity: 1;
+  }
+
+  /* Vector Swapping Options */
+  .opt {
+    opacity: 0;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .opt.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ================= HIGH-PERFORMANCE GPU SVG HOTSPOTS ================= */
+  .svg-hotspot {
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .svg-hotspot .hot-ring {
+    transform-origin: 0px 0px;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.2s ease, opacity 0.2s ease;
+    will-change: transform, opacity;
+  }
+  .svg-hotspot .hot-dot {
+    transform-origin: 0px 0px;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), fill 0.2s ease;
+    will-change: transform;
+  }
+  .svg-hotspot .hot-center {
+    transition: fill 0.2s ease;
+  }
+  .svg-hotspot:hover .hot-ring {
+    transform: scale(1.35);
+    stroke: var(--gold);
+    stroke-width: 2;
+  }
+  .svg-hotspot:hover .hot-dot {
+    transform: scale(1.15);
+    fill: #ffffff;
+  }
+  .svg-hotspot:hover .hot-center {
+    fill: var(--gold);
+  }
+  .svg-hotspot .hot-card {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    will-change: opacity;
+  }
+  .svg-hotspot:hover .hot-card,
+  .svg-hotspot:focus-visible .hot-card {
+    opacity: 1;
+  }
+
+  /* Minimal Floating Toast */
+  .toast {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    background: rgba(20, 16, 14, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 11px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(12px);
+    z-index: 120;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive Adjustments for Mobile & Tablets */
+  @media (max-width: 900px) {
+    .top-glass-bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .top-bar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .category-nav {
+      overflow-x: auto;
+      justify-content: flex-start;
+      padding: 4px 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .category-nav::-webkit-scrollbar { display: none; }
+    .nav-cat-btn { padding: 5px 10px; font-size: 10px; white-space: nowrap; }
+    .live-price-pill { padding: 4px 10px; }
+    .lpp-value { font-size: 13px; }
+    .cta-gold-btn { padding: 6px 12px; font-size: 10px; }
+    .tool-btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="viewport-root">
+
+  <!-- ================= UNIFIED TOP GLASS BAR ================= -->
+  <header class="top-glass-bar">
+    <div class="top-bar-row1">
+      <a href="https://www.otobi.com/" target="_blank" rel="noopener" class="brand-block" title="OTOBI Official">
+        <span class="brand-logo">OTOBI</span>
+        <span class="brand-sub">Living Studio</span>
+      </a>
+
+      <!-- Right Tools on Mobile / Desktop -->
+      <div class="top-right-tools">
+        <!-- Live Total Price -->
+        <div class="live-price-pill">
+          <span class="lpp-label">Total:</span>
+          <span class="lpp-value" id="topPrice">৳ 122,200</span>
+        </div>
+
+        <!-- Ambient Mood Toggle -->
+        <button class="tool-btn" id="btnMood" type="button" title="Toggle Day/Evening Lighting">
+          <span id="moodIcon">☀️</span>
+          <span id="moodText">Day</span>
+        </button>
+
+        <!-- Shuffle -->
+        <button class="tool-btn" id="btnShuffle" type="button" title="Shuffle Configuration">
+          <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          <span>Shuffle</span>
+        </button>
+
+        <!-- Direct CTA -->
+        <a href="https://www.otobi.com/" target="_blank" rel="noopener" class="cta-gold-btn" title="Explore OTOBI Furniture">
+          <span>Explore</span>
+          <span style="font-size:12px">→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Center Category Pill Switcher -->
+    <nav class="category-nav" id="categoryNav" aria-label="Furniture Categories">
+      <!-- Generated via JS -->
+    </nav>
+  </header>
+
+  <!-- ================= FULLSCREEN HERO ROOM CANVAS ================= -->
+  <main class="canvas-stage" id="canvasStage">
+
+    <!-- Room SVG with slice to fill 100% of any viewport -->
+    <svg class="room-svg-hero" id="roomSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OTOBI Curated Living Room Studio">
+      <defs>
+        <!-- Dynamic Wall & Floor Gradients -->
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ebde"/><stop offset="1" stop-color="#e3d6c1"/></linearGradient>
+        <linearGradient id="wallR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfd2bc"/><stop offset="1" stop-color="#c9baa1"/></linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b78a5a"/><stop offset="1" stop-color="#8a6240"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bb8f5e"/><stop offset="1" stop-color="#92673f"/></linearGradient>
+        <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5836"/><stop offset="1" stop-color="#5e4026"/></linearGradient>
+        <linearGradient id="fabA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dccbad"/><stop offset="1" stop-color="#c2ac8a"/></linearGradient>
+        <linearGradient id="fabA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d8bd"/><stop offset="1" stop-color="#d1bd9c"/></linearGradient>
+        <linearGradient id="fabB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53504b"/><stop offset="1" stop-color="#2f2d2a"/></linearGradient>
+        <linearGradient id="fabB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#625e58"/><stop offset="1" stop-color="#3b3835"/></linearGradient>
+        <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c18a58"/><stop offset="1" stop-color="#8f5f38"/></linearGradient>
+        <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4ddd1"/><stop offset="1" stop-color="#c9c0b1"/></linearGradient>
+        <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e0" stop-opacity=".34"/><stop offset="1" stop-color="#fff6e0" stop-opacity="0"/></linearGradient>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3a3f"/><stop offset="1" stop-color="#0f1213"/></linearGradient>
+        <radialGradient id="vig" cx=".5" cy=".5" r=".78"><stop offset=".6" stop-color="#2a1a0b" stop-opacity="0"/><stop offset="1" stop-color="#2a1a0b" stop-opacity=".32"/></radialGradient>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".65"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+
+        <!-- Architectural Visual Depth Gradients -->
+        <linearGradient id="cornerShadow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#1a140f" stop-opacity=".3"/>
+          <stop offset="1" stop-color="#1a140f" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="ceilingShadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#140f0c" stop-opacity=".25"/>
+          <stop offset="1" stop-color="#140f0c" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="floorSheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff5db" stop-opacity=".15"/>
+          <stop offset="1" stop-color="#fff5db" stop-opacity="0"/>
+        </linearGradient>
+        
+        <!-- Depth Drop Shadow Filters -->
+        <filter id="softShadow" x="-20%" y="-40%" width="140%" height="200%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="10"/>
+          <feOffset dx="0" dy="8" result="offsetblur"/>
+          <feComponentTransfer><feFuncA type="linear" slope="0.32"/></feComponentTransfer>
+          <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+        <filter id="blurS" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+        
+        <pattern id="boucle" width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill="#ece4d4"/><circle cx="1.5" cy="1.5" r="1.1" fill="#d8cdb9"/><circle cx="4.5" cy="4.5" r="1.1" fill="#faf6ec"/>
+        </pattern>
+        <clipPath id="floorClip"><polygon points="-600,470 880,470 1800,560 1800,1000 -600,1000"/></clipPath>
+      </defs>
+
+      <!-- Extended Back & Side Walls (Covers beyond 0-1200 for full immersion) -->
+      <g id="layerBackground">
+        <rect x="-600" y="-300" width="1480" height="770" fill="url(#wall)"/>
+        <polygon points="880,-300 1800,-300 1800,560 880,470" fill="url(#wallR)"/>
+        <line x1="880" y1="-300" x2="880" y2="470" stroke="#b9a98f" stroke-width="1.5" opacity=".6"/>
+        
+        <!-- Architectural Ambient Occlusion Corner & Ceiling Depth -->
+        <rect x="880" y="-300" width="70" height="770" fill="url(#cornerShadow)" pointer-events="none"/>
+        <rect x="-600" y="-300" width="2400" height="130" fill="url(#ceilingShadow)" pointer-events="none"/>
+        
+        <!-- Skirting Boards -->
+        <rect x="-600" y="456" width="1480" height="14" fill="#f6f0e5"/>
+        <rect x="-600" y="468" width="1480" height="2" fill="#cfc1a8"/>
+        <polygon points="880,456 1800,520 1800,560 880,470" fill="#efe7d8"/>
+
+        <!-- Extended Timber Floor with Perspective Parquet -->
+        <polygon points="-600,470 880,470 1800,560 1800,1000 -600,1000" fill="url(#floor)"/>
+        <g clip-path="url(#floorClip)" stroke="#5b3d24" stroke-opacity=".38" stroke-width="1.2" fill="none">
+          <line x1="-600" y1="486" x2="1800" y2="486"/><line x1="-600" y1="505" x2="1800" y2="505"/><line x1="-600" y1="527" x2="1800" y2="527"/>
+          <line x1="-600" y1="553" x2="1800" y2="553"/><line x1="-600" y1="584" x2="1800" y2="584"/><line x1="-600" y1="621" x2="1800" y2="621"/><line x1="-600" y1="665" x2="1800" y2="665"/>
+          <path d="M120 470v16M340 486v19M610 486v19M860 470v16M60 505v22M260 505v22M470 505v22M700 505v22M930 505v22M180 527v26M400 527v26M640 527v26M880 527v26M110 553v31M330 553v31M560 553v31M790 553v31M1030 553v31M60 584v37M300 584v37M520 584v37M760 584v37M990 584v37M200 621v44M450 621v44M700 621v44M950 621v44M130 665v35M380 665v35M640 665v35M900 665v35"/>
+        </g>
+      </g>
+
+      <!-- Volumetric Sunlight Shafts -->
+      <g id="layerSunlight">
+        <polygon points="250,-200 400,-200 560,470 380,470" fill="url(#shaft)"/>
+        <polygon points="430,-200 520,-200 690,470 580,470" fill="url(#shaft)" opacity=".7"/>
+        <polygon points="380,470 560,470 640,650 410,650" fill="#fff0cf" opacity=".12"/>
+        <polygon points="380,470 560,470 700,700 420,700" fill="url(#floorSheen)" opacity=".6"/>
+      </g>
+
+      <!-- Wall Art & Ambient Framing -->
+      <g id="layerWallArt">
+        <rect x="352" y="198" width="150" height="104" fill="#f9f4ea" stroke="#6a4c30" stroke-width="5" rx="2"/>
+        <circle cx="420" cy="250" r="26" fill="#c4825a"/><path d="M365 290 Q410 235 470 290Z" fill="#a9976f"/><rect x="440" y="214" width="46" height="4" fill="#8a7a5c"/>
+        <rect x="522" y="214" width="76" height="74" fill="#f9f4ea" stroke="#6a4c30" stroke-width="5" rx="2"/>
+        <path d="M530 280 Q560 226 590 280Z" fill="#7c7a56"/><circle cx="574" cy="234" r="9" fill="#d9a77c"/>
+      </g>
+
+      <!-- Designer Living Rug with Drop Shadow -->
+      <g id="layerRug">
+        <polygon points="236,548 696,548 768,670 164,670" fill="#dccfb8"/>
+        <polygon points="252,556 680,556 744,660 190,660" fill="none" stroke="#bfae92" stroke-width="2"/>
+        <polygon points="270,566 662,566 720,650 216,650" fill="none" stroke="#c9b99f" stroke-width="1"/>
+      </g>
+
+      <!-- Wall TV Console Screen -->
+      <g transform="matrix(0.95,0.28,0,1.1,880,470)">
+        <rect x="66" y="-238" width="168" height="98" rx="3" fill="url(#sheen)" stroke="#0a0a0a" stroke-width="3"/>
+        <polygon points="70,-236 150,-236 110,-142 70,-142" fill="#fff" opacity=".05"/>
+      </g>
+
+      <!-- ================= FURNITURE LAYER WITH 3D DEPTH ================= -->
+      <g id="layerFurniture">
+
+        <!-- TV Consoles -->
+        <g id="tv-A" class="opt">
+          <g transform="matrix(0.95,0.28,0,1.1,880,470)">
+            <ellipse cx="150" cy="2" rx="110" ry="6" fill="#000" opacity=".28" filter="url(#blurS)"/>
+            <rect x="62" y="-14" width="6" height="14" fill="#3b2a1a"/><rect x="232" y="-14" width="6" height="14" fill="#3b2a1a"/>
+            <rect x="50" y="-84" width="200" height="70" rx="3" fill="url(#wood)"/>
+            <g stroke="#5a3d25" stroke-opacity=".38" stroke-width="2"><path d="M62 -80V-18M76 -80V-18M90 -80V-18M104 -80V-18M118 -80V-18M132 -80V-18M146 -80V-18M160 -80V-18M174 -80V-18M188 -80V-18M202 -80V-18M216 -80V-18M230 -80V-18"/></g>
+            <rect x="50" y="-88" width="200" height="5" fill="#a47a4d"/>
+            <path d="M214 -88 q-8 -2 -6 -16 q3 -10 9 -10 q6 0 9 10 q2 14 -6 16z" fill="#efe8da"/>
+            <rect x="82" y="-96" width="30" height="8" fill="#6e7a52"/><rect x="86" y="-103" width="24" height="7" fill="#b98a5e"/>
+          </g>
+        </g>
+        <g id="tv-B" class="opt">
+          <g transform="matrix(0.95,0.28,0,1.1,880,470)">
+            <ellipse cx="150" cy="2" rx="110" ry="6" fill="#000" opacity=".28" filter="url(#blurS)"/>
+            <rect x="60" y="-18" width="4" height="18" fill="#1b1a18"/><rect x="236" y="-18" width="4" height="18" fill="#1b1a18"/>
+            <rect x="50" y="-82" width="200" height="64" rx="2" fill="#332f2a"/>
+            <rect x="46" y="-90" width="208" height="8" fill="url(#wood)"/>
+            <rect x="58" y="-74" width="86" height="50" fill="#cdb99b"/>
+            <rect x="62" y="-48" width="8" height="22" fill="#7d4e3a"/><rect x="71" y="-52" width="8" height="26" fill="#3f5a5a"/><rect x="80" y="-44" width="8" height="18" fill="#c9a36d"/>
+            <rect x="150" y="-74" width="92" height="50" fill="#403b35"/><rect x="194" y="-52" width="14" height="3" rx="1.5" fill="#b9a27d"/>
+            <circle cx="112" cy="-100" r="8" fill="#e9dfcc"/><rect x="108" y="-100" width="8" height="10" fill="#e9dfcc"/>
+          </g>
+        </g>
+
+        <!-- Left Bookshelves -->
+        <ellipse cx="104" cy="496" rx="100" ry="9" fill="#000" opacity=".24" filter="url(#blur)"/>
+        <g id="shelf-A" class="opt">
+          <rect x="24" y="130" width="160" height="366" rx="3" fill="url(#wood)"/>
+          <rect x="32" y="138" width="144" height="350" fill="#7a5738"/>
+          <g id="booksA"></g>
+          <rect x="42" y="262" width="34" height="46" fill="#f4eee3" stroke="#4e3521" stroke-width="2"/><circle cx="59" cy="284" r="9" fill="#c4825a"/>
+          <path d="M118 308 q-14 -4 -10 -26 q4 -14 14 -14 q10 0 14 14 q4 22 -10 26z" fill="#e9dfcc"/>
+          <path d="M122 268 L116 238 M122 268 L130 242 M122 268 L124 232" stroke="#6b7a4a" stroke-width="2" fill="none"/><circle cx="116" cy="238" r="5" fill="#8a9a5e"/><circle cx="130" cy="242" r="5" fill="#8a9a5e"/><circle cx="124" cy="232" r="5" fill="#8a9a5e"/>
+          <rect x="118" y="364" width="52" height="30" rx="6" fill="#b79a6a"/><path d="M122 374H166M122 384H166" stroke="#8d7449" stroke-width="1.5"/>
+          <rect x="24" y="222" width="160" height="8" fill="url(#wood)"/><rect x="24" y="308" width="160" height="8" fill="url(#wood)"/><rect x="24" y="394" width="160" height="8" fill="url(#wood)"/><rect x="24" y="488" width="160" height="8" fill="url(#woodDark)"/>
+        </g>
+        <g id="shelf-B" class="opt">
+          <rect x="20" y="122" width="168" height="8" rx="2" fill="url(#wood)"/>
+          <rect x="24" y="130" width="160" height="366" fill="#e8dfcd"/>
+          <rect x="32" y="138" width="144" height="208" fill="#d6c7ac"/>
+          <rect x="24" y="238" width="160" height="6" fill="#e8dfcd"/><rect x="24" y="346" width="160" height="8" fill="url(#wood)"/>
+          <path d="M60 238 q-18 -6 -12 -38 q6 -20 18 -20 q12 0 18 20 q6 32 -12 38z" fill="#f3ede0"/><path d="M66 182 L58 150 M66 182 L74 154" stroke="#6b7a4a" stroke-width="2"/><circle cx="58" cy="150" r="6" fill="#8a9a5e"/><circle cx="74" cy="154" r="6" fill="#8a9a5e"/>
+          <rect x="108" y="224" width="58" height="14" fill="#7c7a56"/><rect x="112" y="210" width="52" height="14" fill="#c4825a"/><rect x="106" y="196" width="56" height="14" fill="#f2ebdd"/>
+          <rect x="44" y="290" width="42" height="56" fill="#f9f4ea" stroke="#5d4228" stroke-width="2"/><path d="M48 342 Q65 300 82 342Z" fill="#a9976f"/>
+          <path d="M110 346 q0 -22 26 -22 q26 0 26 22z" fill="#b98a5e"/>
+          <rect x="30" y="356" width="74" height="130" rx="2" fill="#efe8da" stroke="#cdbfa6"/><rect x="104" y="356" width="74" height="130" rx="2" fill="#efe8da" stroke="#cdbfa6"/>
+          <rect x="94" y="400" width="3" height="40" rx="1.5" fill="#8a6a45"/><rect x="111" y="400" width="3" height="40" rx="1.5" fill="#8a6a45"/>
+          <rect x="24" y="488" width="160" height="8" fill="#5e4026"/>
+        </g>
+
+        <!-- Floor Lamp -->
+        <ellipse cx="740" cy="492" rx="22" ry="5" fill="#000" opacity=".28" filter="url(#blurS)"/>
+        <circle id="lampGlowCircle" cx="702" cy="240" r="90" fill="url(#glow)"/>
+        <ellipse cx="740" cy="488" rx="16" ry="4" fill="#2b2723"/>
+        <rect x="738" y="246" width="4" height="242" fill="#2b2723"/>
+        <path d="M740 248 Q740 214 706 220" stroke="#2b2723" stroke-width="4" fill="none"/>
+        <path d="M690 222 L722 222 L728 240 L684 240Z" fill="#f0e3c6"/>
+
+        <!-- Sofas with Multi-Layered Depth -->
+        <g id="sofa-A" class="opt">
+          <ellipse cx="450" cy="526" rx="275" ry="14" fill="#000" opacity=".32" filter="url(#blur)"/>
+          <rect x="236" y="500" width="10" height="24" rx="3" fill="#6b4a2f"/><rect x="654" y="500" width="10" height="24" rx="3" fill="#6b4a2f"/>
+          <rect x="222" y="352" width="456" height="132" rx="26" fill="url(#fabA)"/>
+          <rect x="256" y="366" width="128" height="94" rx="16" fill="url(#fabA2)"/><rect x="386" y="366" width="128" height="94" rx="16" fill="url(#fabA2)"/><rect x="516" y="366" width="128" height="94" rx="16" fill="url(#fabA2)"/>
+          <rect x="236" y="458" width="428" height="46" rx="12" fill="#b9a280"/>
+          <rect x="256" y="446" width="128" height="42" rx="13" fill="#e2d2b6"/><rect x="386" y="446" width="128" height="42" rx="13" fill="#e2d2b6"/><rect x="516" y="446" width="128" height="42" rx="13" fill="#e2d2b6"/>
+          <rect x="204" y="396" width="54" height="112" rx="22" fill="url(#fabA)"/><rect x="642" y="396" width="54" height="112" rx="22" fill="url(#fabA)"/>
+          <rect x="272" y="392" width="66" height="66" rx="14" fill="#c4825a" transform="rotate(-8 305 425)"/>
+          <rect x="570" y="394" width="64" height="64" rx="14" fill="#7c7a56" transform="rotate(7 602 426)"/>
+        </g>
+        <g id="sofa-B" class="opt">
+          <ellipse cx="456" cy="540" rx="280" ry="16" fill="#000" opacity=".35" filter="url(#blur)"/>
+          <rect x="214" y="498" width="6" height="26" fill="#161514"/><rect x="560" y="552" width="6" height="14" fill="#161514"/><rect x="696" y="552" width="6" height="14" fill="#161514"/><rect x="660" y="498" width="6" height="26" fill="#161514"/>
+          <rect x="210" y="362" width="492" height="124" rx="20" fill="url(#fabB)"/>
+          <rect x="240" y="376" width="116" height="84" rx="14" fill="url(#fabB2)"/><rect x="358" y="376" width="116" height="84" rx="14" fill="url(#fabB2)"/><rect x="476" y="376" width="116" height="84" rx="14" fill="url(#fabB2)"/><rect x="594" y="376" width="96" height="84" rx="14" fill="url(#fabB2)"/>
+          <rect x="222" y="458" width="480" height="44" rx="12" fill="#2c2a27"/>
+          <rect x="238" y="446" width="158" height="40" rx="12" fill="#4a4743"/><rect x="398" y="446" width="158" height="40" rx="12" fill="#4a4743"/>
+          <rect x="556" y="446" width="150" height="40" rx="12" fill="#4f4c47"/>
+          <rect x="556" y="478" width="150" height="82" rx="16" fill="url(#fabB)"/>
+          <rect x="562" y="486" width="138" height="6" rx="3" fill="#6a665f" opacity=".7"/>
+          <rect x="194" y="398" width="48" height="108" rx="20" fill="url(#fabB)"/>
+          <rect x="270" y="392" width="64" height="64" rx="14" fill="#d9c9ab" transform="rotate(-7 302 424)"/>
+          <rect x="610" y="398" width="60" height="60" rx="14" fill="#b88a58" transform="rotate(8 640 428)"/>
+        </g>
+        <g id="sofa-C" class="opt">
+          <ellipse cx="450" cy="526" rx="272" ry="13" fill="#000" opacity=".32" filter="url(#blur)"/>
+          <polygon points="238,498 248,498 242,526 234,526" fill="#4a3220"/><polygon points="652,498 662,498 666,526 658,526" fill="#4a3220"/>
+          <rect x="226" y="372" width="448" height="100" rx="14" fill="url(#leather)"/>
+          <rect x="240" y="384" width="214" height="78" rx="12" fill="#c58f5d"/><rect x="456" y="384" width="204" height="78" rx="12" fill="#c58f5d"/>
+          <rect x="214" y="468" width="472" height="30" rx="4" fill="url(#woodDark)"/>
+          <rect x="236" y="440" width="214" height="34" rx="8" fill="#b57c4c"/><rect x="452" y="440" width="214" height="34" rx="8" fill="#b57c4c"/>
+          <rect x="204" y="404" width="30" height="96" rx="4" fill="url(#wood)"/><rect x="666" y="404" width="30" height="96" rx="4" fill="url(#wood)"/>
+          <rect x="204" y="404" width="30" height="8" fill="#a47a4d"/><rect x="666" y="404" width="30" height="8" fill="#a47a4d"/>
+          <rect x="262" y="398" width="96" height="40" rx="18" fill="#efe6d4" transform="rotate(-6 310 418)"/>
+          <rect x="556" y="396" width="64" height="62" rx="12" fill="#3f4a46" transform="rotate(6 588 427)"/>
+        </g>
+
+        <!-- Center Tables -->
+        <g id="table-A" class="opt">
+          <ellipse cx="450" cy="600" rx="112" ry="12" fill="#000" opacity=".35" filter="url(#blurS)"/>
+          <rect x="372" y="574" width="8" height="30" rx="3" fill="#6e4a2c"/><rect x="520" y="574" width="8" height="30" rx="3" fill="#6e4a2c"/>
+          <rect x="408" y="572" width="7" height="22" rx="3" fill="#5c3d24"/><rect x="486" y="572" width="7" height="22" rx="3" fill="#5c3d24"/>
+          <ellipse cx="450" cy="574" rx="108" ry="26" fill="#7d5535"/>
+          <ellipse cx="450" cy="566" rx="108" ry="26" fill="url(#wood)"/>
+          <ellipse cx="450" cy="564" rx="90" ry="19" fill="none" stroke="#fff" stroke-opacity=".15"/>
+          <rect x="400" y="552" width="46" height="7" rx="1" fill="#6e7a52"/><rect x="404" y="545" width="40" height="7" rx="1" fill="#e9dfcc"/>
+          <rect x="480" y="534" width="18" height="30" rx="8" fill="#f1eadb"/>
+          <path d="M489 536 L484 512 M489 536 L495 516" stroke="#6b7a4a" stroke-width="2"/><circle cx="484" cy="512" r="5" fill="#8a9a5e"/><circle cx="495" cy="516" r="5" fill="#8a9a5e"/>
+        </g>
+        <g id="table-B" class="opt">
+          <ellipse cx="450" cy="610" rx="130" ry="12" fill="#000" opacity=".35" filter="url(#blurS)"/>
+          <rect x="350" y="572" width="5" height="26" fill="#1b1a18"/><rect x="546" y="572" width="5" height="26" fill="#1b1a18"/>
+          <rect x="328" y="594" width="5" height="22" fill="#1b1a18"/><rect x="568" y="594" width="5" height="22" fill="#1b1a18"/>
+          <polygon points="326,590 574,590 574,600 326,600" fill="#9d9485"/>
+          <polygon points="350,554 550,554 574,590 326,590" fill="url(#stone)"/>
+          <polygon points="350,554 550,554 552,557 348,557" fill="#fff" opacity=".4"/>
+          <path d="M380 566 L420 562 M470 578 L520 568 M400 582 L450 574" stroke="#a79f90" stroke-width="1" opacity=".6"/>
+          <polygon points="410,568 490,568 498,580 402,580" fill="#2b2723"/>
+          <rect x="438" y="552" width="14" height="16" rx="3" fill="#e9dfcc"/><rect x="454" y="558" width="22" height="10" rx="2" fill="#b98a5e"/>
+        </g>
+
+        <!-- Accent Chairs -->
+        <g id="chair-A" class="opt">
+          <ellipse cx="812" cy="602" rx="76" ry="11" fill="#000" opacity=".35" filter="url(#blurS)"/>
+          <polygon points="764,556 773,556 764,600 756,600" fill="#8a5f3a"/><polygon points="851,556 860,556 868,600 860,600" fill="#8a5f3a"/>
+          <path d="M750 524 C738 452 786 430 812 430 C840 430 886 452 874 524Z" fill="url(#boucle)"/>
+          <rect x="746" y="506" width="132" height="58" rx="26" fill="url(#boucle)"/>
+          <rect x="736" y="490" width="30" height="72" rx="15" fill="url(#boucle)"/><rect x="858" y="490" width="30" height="72" rx="15" fill="url(#boucle)"/>
+          <rect x="766" y="522" width="92" height="32" rx="14" fill="#f4eee2"/>
+          <path d="M750 524 C738 452 786 430 812 430" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+        </g>
+        <g id="chair-B" class="opt">
+          <ellipse cx="812" cy="604" rx="74" ry="11" fill="#000" opacity=".35" filter="url(#blurS)"/>
+          <polygon points="746,562 756,562 752,602 744,602" fill="#6d4a2c"/><polygon points="868,562 878,562 882,602 874,602" fill="#6d4a2c"/>
+          <polygon points="758,446 866,446 874,532 752,532" fill="#7f7b55"/>
+          <polygon points="758,446 866,446 868,462 756,462" fill="#8d8960"/>
+          <rect x="752" y="530" width="124" height="28" rx="8" fill="#6c6847"/>
+          <rect x="738" y="496" width="14" height="68" rx="3" fill="url(#wood)"/><rect x="872" y="496" width="14" height="68" rx="3" fill="url(#wood)"/>
+          <rect x="730" y="490" width="30" height="9" rx="3" fill="#a47a4d"/><rect x="864" y="490" width="30" height="9" rx="3" fill="#a47a4d"/>
+          <rect x="778" y="478" width="44" height="40" rx="10" fill="#efe6d4" transform="rotate(-8 800 498)"/>
+        </g>
+
+        <!-- Foreground Plant with Rich Ambient Occlusion -->
+        <g id="layerPlant">
+          <ellipse cx="108" cy="690" rx="42" ry="7" fill="#000" opacity=".35" filter="url(#blurS)"/>
+          <path d="M80 650 h56 l-6 40 h-44z" fill="#d9ccb6"/><rect x="78" y="646" width="60" height="8" rx="3" fill="#cdbfa6"/>
+          <path d="M108 646 C90 610 72 590 70 560 C92 580 104 610 108 646Z" fill="#5b6e43"/>
+          <path d="M108 646 C112 600 128 580 144 556 C140 590 124 620 108 646Z" fill="#6f8350"/>
+          <path d="M108 646 C100 600 104 570 112 540 C122 574 118 612 108 646Z" fill="#4f6139"/>
+          <path d="M108 646 C130 620 150 606 166 604 C150 626 130 640 108 646Z" fill="#6f8350"/>
+          <path d="M108 646 C86 626 66 618 52 618 C68 636 88 644 108 646Z" fill="#5b6e43"/>
+        </g>
+      </g>
+
+      <!-- Atmospheric Cinematic Depth Vignette -->
+      <rect width="1200" height="700" fill="url(#vig)" pointer-events="none"/>
+
+      <!-- ================= HIGH-PERFORMANCE NATIVE HOTSPOTS ================= -->
+      <!-- 1. Sofa Hotspot (450, 434) -->
+      <g class="svg-hotspot" data-cat="sofa" transform="translate(450, 434)" role="button" aria-label="Cycle Sofa">
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+        <circle class="hot-dot" r="9" fill="#ffffff"/>
+        <circle class="hot-center" r="3.5" fill="#251f1a"/>
+        <g class="hot-card" id="card-sofa" transform="translate(0, -22)">
+          <rect x="-75" y="-24" width="150" height="24" rx="12" fill="rgba(18,14,12,0.94)" stroke="rgba(198,146,85,0.6)" stroke-width="1"/>
+          <text id="text-sofa" x="0" y="-12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600">Verona Sofa · ৳ 38.5k</text>
+        </g>
+      </g>
+
+      <!-- 2. Table Hotspot (450, 564) -->
+      <g class="svg-hotspot" data-cat="table" transform="translate(450, 564)" role="button" aria-label="Cycle Center Table">
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+        <circle class="hot-dot" r="9" fill="#ffffff"/>
+        <circle class="hot-center" r="3.5" fill="#251f1a"/>
+        <g class="hot-card" id="card-table" transform="translate(0, -22)">
+          <rect x="-75" y="-24" width="150" height="24" rx="12" fill="rgba(18,14,12,0.94)" stroke="rgba(198,146,85,0.6)" stroke-width="1"/>
+          <text id="text-table" x="0" y="-12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600">Round Teak · ৳ 14.2k</text>
+        </g>
+      </g>
+
+      <!-- 3. Chair Hotspot (810, 504) -->
+      <g class="svg-hotspot" data-cat="chair" transform="translate(810, 504)" role="button" aria-label="Cycle Accent Chair">
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+        <circle class="hot-dot" r="9" fill="#ffffff"/>
+        <circle class="hot-center" r="3.5" fill="#251f1a"/>
+        <g class="hot-card" id="card-chair" transform="translate(0, -22)">
+          <rect x="-75" y="-24" width="150" height="24" rx="12" fill="rgba(18,14,12,0.94)" stroke="rgba(198,146,85,0.6)" stroke-width="1"/>
+          <text id="text-chair" x="0" y="-12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600">Bouclé Chair · ৳ 21.5k</text>
+        </g>
+      </g>
+
+      <!-- 4. TV Hotspot (1030, 472) -->
+      <g class="svg-hotspot" data-cat="tv" transform="translate(1030, 472)" role="button" aria-label="Cycle TV Console">
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+        <circle class="hot-dot" r="9" fill="#ffffff"/>
+        <circle class="hot-center" r="3.5" fill="#251f1a"/>
+        <g class="hot-card" id="card-tv" transform="translate(0, -22)">
+          <rect x="-75" y="-24" width="150" height="24" rx="12" fill="rgba(18,14,12,0.94)" stroke="rgba(198,146,85,0.6)" stroke-width="1"/>
+          <text id="text-tv" x="0" y="-12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600">Slatted Unit · ৳ 26.0k</text>
+        </g>
+      </g>
+
+      <!-- 5. Shelf Hotspot (104, 308) -->
+      <g class="svg-hotspot" data-cat="shelf" transform="translate(104, 308)" role="button" aria-label="Cycle Storage Bookshelf">
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+        <circle class="hot-dot" r="9" fill="#ffffff"/>
+        <circle class="hot-center" r="3.5" fill="#251f1a"/>
+        <g class="hot-card" id="card-shelf" transform="translate(0, -22)">
+          <rect x="-75" y="-24" width="150" height="24" rx="12" fill="rgba(18,14,12,0.94)" stroke="rgba(198,146,85,0.6)" stroke-width="1"/>
+          <text id="text-shelf" x="0" y="-12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600">Linea Shelf · ৳ 22.0k</text>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Night Lighting Mood Effects -->
+    <div class="night-overlay"></div>
+    <div class="lamp-bloom"></div>
+
+  </main>
+
+  <!-- Interaction Notification Toast -->
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+/* ======================================================================
+   OTOBI FULL-VIEWPORT ARCHITECTURAL STUDIO ENGINE
+   ====================================================================== */
+
+const CATALOG = [
+  {
+    id: 'sofa',
+    label: 'Sofa',
+    opts: [
+      { name: 'Verona 3-Seater', price: 38500 },
+      { name: 'Manhattan L-Sectional', price: 58000 },
+      { name: 'Kundu Teak Leather', price: 46500 }
+    ]
+  },
+  {
+    id: 'table',
+    label: 'Table',
+    opts: [
+      { name: 'Round Sculpted Teak', price: 14200 },
+      { name: 'Linea Marble Table', price: 19800 }
+    ]
+  },
+  {
+    id: 'chair',
+    label: 'Chair',
+    opts: [
+      { name: 'Bouclé Armchair', price: 21500 },
+      { name: 'Kundu Heritage Chair', price: 18900 }
+    ]
+  },
+  {
+    id: 'tv',
+    label: 'Media',
+    opts: [
+      { name: 'Slatted Media Unit', price: 26000 },
+      { name: 'Noir Studio TV Unit', price: 31500 }
+    ]
+  },
+  {
+    id: 'shelf',
+    label: 'Storage',
+    opts: [
+      { name: 'Linea Solid Shelf', price: 22000 },
+      { name: 'Harmony Two-Tone Unit', price: 28500 }
+    ]
+  }
+];
+
+const LET = ['A', 'B', 'C'];
+const state = { sofa: 0, table: 0, chair: 0, tv: 0, shelf: 0, isNight: false };
+
+/* Books Generator for open shelf */
+function rng(s){ return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function renderBooks(gid, x0, x1, base, maxH, seed){
+  const el = document.getElementById(gid);
+  if (!el) return;
+  const r = rng(seed), pal = ['#c4825a','#7c7a56','#e9dfcc','#3f4a46','#b98a5e','#8a5a45','#d9c9ab','#5d6b6a'];
+  let x = x0, out = '';
+  while (x < x1 - 12){
+    if (r() < 0.12){ x += 6; continue; }
+    const w = 7 + Math.floor(r() * 8), h = maxH * (0.62 + r() * 0.38), c = pal[Math.floor(r() * pal.length)];
+    out += `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" rx="1" fill="${c}"/><rect x="${x + 1.5}" y="${base - h + 8}" width="${w - 3}" height="2" fill="#fff" opacity=".25"/>`;
+    x += w + 1;
+  }
+  el.innerHTML = out;
+}
+renderBooks('booksA', 36, 172, 222, 70, 7);
+renderBooks('booksA', 36, 172, 488, 74, 31);
+renderBooks('booksA', 36, 108, 394, 66, 13);
+
+/* Build Top Category Nav */
+const categoryNav = document.getElementById('categoryNav');
+CATALOG.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nav-cat-btn';
+  btn.dataset.cat = cat.id;
+  btn.innerHTML = `<span>${cat.label}</span><span class="nav-badge" id="top-badge-${cat.id}">A</span>`;
+
+  btn.addEventListener('click', () => {
+    cycleCategory(cat.id);
+  });
+  categoryNav.appendChild(btn);
+});
+
+/* Render State Updates */
+function render(changedCat) {
+  let totalPrice = 0;
+
+  CATALOG.forEach(cat => {
+    const activeIdx = state[cat.id];
+    const activeOpt = cat.opts[activeIdx];
+    totalPrice += activeOpt.price;
+
+    // Toggle active SVG vectors
+    cat.opts.forEach((_, idx) => {
+      const el = document.getElementById(`${cat.id}-${LET[idx]}`);
+      if (el) el.classList.toggle('on', idx === activeIdx);
+    });
+
+    // Update Top Nav Badge
+    const badge = document.getElementById(`top-badge-${cat.id}`);
+    if (badge) badge.textContent = LET[activeIdx];
+
+    // Update SVG Embedded Tooltip Card
+    const textEl = document.getElementById(`text-${cat.id}`);
+    if (textEl) {
+      textEl.textContent = `${activeOpt.name} · ৳ ${(activeOpt.price/1000).toFixed(1)}k`;
+    }
+  });
+
+  // Update Top Total Price
+  document.getElementById('topPrice').textContent = `৳ ${totalPrice.toLocaleString('en-US')}`;
+
+  // Highlight Top Nav Button
+  if (changedCat) {
+    const btn = categoryNav.querySelector(`[data-cat="${changedCat}"]`);
+    if (btn) {
+      btn.classList.add('active');
+      setTimeout(() => btn.classList.remove('active'), 500);
+    }
+  }
+}
+
+function cycleCategory(catId) {
+  const cat = CATALOG.find(c => c.id === catId);
+  if (!cat) return;
+  state[catId] = (state[catId] + 1) % cat.opts.length;
+  render(catId);
+  showToast(`${cat.label}: ${cat.opts[state[catId]].name}`);
+}
+
+/* Hotspots Click Listeners (Native SVG) */
+document.querySelectorAll('.svg-hotspot').forEach(hotspot => {
+  hotspot.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cycleCategory(hotspot.dataset.cat);
+  });
+});
+
+/* Shuffle Button */
+document.getElementById('btnShuffle').addEventListener('click', () => {
+  CATALOG.forEach(c => state[c.id] = Math.floor(Math.random() * c.opts.length));
+  render();
+  showToast('New room combination');
+});
+
+/* Ambient Evening Lighting Mood */
+const btnMood = document.getElementById('btnMood');
+const canvasStage = document.getElementById('canvasStage');
+const moodIcon = document.getElementById('moodIcon');
+const moodText = document.getElementById('moodText');
+
+btnMood.addEventListener('click', () => {
+  state.isNight = !state.isNight;
+  canvasStage.classList.toggle('night', state.isNight);
+  moodIcon.textContent = state.isNight ? '🌙' : '☀️';
+  moodText.textContent = state.isNight ? 'Evening' : 'Day';
+  showToast(state.isNight ? 'Evening Warm Lighting' : 'Natural Daylight');
+});
+
+/* Minimal Toast */
+const toast = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// Initial Render
+render();
+</script>
+
+</body>
+</html>

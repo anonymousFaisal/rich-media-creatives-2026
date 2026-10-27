@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>OTOBI — Minimal vs. Classic | Fullscreen Experience</title>
+<meta name="description" content="Explore two living aesthetics by OTOBI. Compare Minimal Modern vs. Heritage Classic in real-time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- GSAP for micro-transitions -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #120f0d;
+    --gold: #c69255;
+    --gold-light: #e5b982;
+    --sand: #cfbe9f;
+    --cream: #faf6ee;
+    --glass-bg: rgba(20, 16, 13, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-hover: rgba(38, 30, 24, 0.9);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--cream);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    position: fixed;
+    inset: 0;
+  }
+
+  /* Full Viewport App Wrapper (Strictly No Scroll) */
+  .viewport-root {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= UNIFIED TOP GLASS BAR ================= */
+  .top-glass-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(180deg, rgba(12, 10, 8, 0.88) 0%, rgba(12, 10, 8, 0.35) 75%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Brand */
+  .brand-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    pointer-events: auto;
+    text-decoration: none;
+  }
+  .brand-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sand);
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  /* Style Selector Segmented Pill */
+  .style-selector {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 5px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    pointer-events: auto;
+  }
+
+  .style-pill {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc(50% - 5px);
+    background: linear-gradient(135deg, rgba(198, 146, 85, 0.35) 0%, rgba(140, 88, 37, 0.45) 100%);
+    border: 1px solid rgba(229, 185, 130, 0.4);
+    border-radius: 999px;
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.25, 1);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .viewport-root[data-style="classic"] .style-pill {
+    transform: translateX(100%);
+  }
+
+  .style-btn {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: 999px;
+    color: var(--sand);
+    font: 600 11.5px 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+  .style-btn.active {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* Swatch micro-icons */
+  .swatch-duo {
+    position: relative;
+    width: 22px;
+    height: 13px;
+    display: inline-block;
+  }
+  .swatch-duo span {
+    position: absolute;
+    top: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.2px solid rgba(255, 255, 255, 0.3);
+  }
+  .swatch-duo span:first-child { left: 0; }
+  .swatch-duo span:last-child { left: 9px; }
+  .sw-min span:first-child { background: #EDE6D9; }
+  .sw-min span:last-child { background: #C29A68; }
+  .sw-cls span:first-child { background: #46583F; }
+  .sw-cls span:last-child { background: #B8924A; }
+
+  /* Right Tools & CTA */
+  .top-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+  }
+
+  .cta-gold-btn {
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #14100c;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    padding: 8px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 16px rgba(198, 146, 85, 0.4);
+    transition: all 0.25s ease;
+    border: none;
+    white-space: nowrap;
+  }
+  .cta-gold-btn:hover {
+    background: linear-gradient(135deg, #f0c997 0%, #d89f5f 100%);
+    box-shadow: 0 6px 22px rgba(198, 146, 85, 0.6);
+    transform: translateY(-1px);
+  }
+
+  /* ================= FULLSCREEN HERO ROOM CANVAS ================= */
+  .canvas-stage {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #d8d0c2;
+  }
+
+  .room-svg-hero {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Room Aesthetic Fade Layers */
+  .room {
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .room.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Light Sweep Transition Effect */
+  .sweep {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(-110%);
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+    z-index: 40;
+  }
+  .sweep.go {
+    animation: sweepAnim 0.85s ease forwards;
+  }
+  @keyframes sweepAnim {
+    to { transform: translateX(110%); }
+  }
+
+  /* Floating Style Caption in bottom-left corner */
+  .floating-caption {
+    position: absolute;
+    left: 28px;
+    bottom: 24px;
+    z-index: 50;
+    max-width: 380px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+  .fc-style {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    color: var(--gold-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .fc-desc {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px;
+    font-style: italic;
+    color: #fff;
+    line-height: 1.25;
+  }
+
+  /* Floating Minimal Side Arrows */
+  .edge-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: all 0.25s ease;
+  }
+  .edge-arrow:hover {
+    background: var(--glass-hover);
+    border-color: var(--gold);
+    transform: translateY(-50%) scale(1.1);
+  }
+  .edge-arrow.prev { left: 24px; }
+  .edge-arrow.next { right: 24px; }
+  .edge-arrow svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  .viewport-root[data-style="minimal"] .edge-arrow.prev,
+  .viewport-root[data-style="classic"] .edge-arrow.next {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* Responsive Adjustments for Mobile & Tablets */
+  @media (max-width: 800px) {
+    .top-glass-bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .top-bar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .style-selector {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .style-btn {
+      flex: 1;
+      justify-content: center;
+      padding: 7px 12px;
+      font-size: 10px;
+    }
+    .floating-caption {
+      left: 16px;
+      bottom: 16px;
+      max-width: calc(100vw - 32px);
+      padding: 10px 14px;
+    }
+    .fc-desc { font-size: 15px; }
+    .edge-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="viewport-root" data-style="minimal" id="app">
+
+  <!-- ================= UNIFIED TOP GLASS BAR ================= -->
+  <header class="top-glass-bar">
+    <div class="top-bar-row1">
+      <a href="https://www.otobi.com/" target="_blank" rel="noopener" class="brand-block" title="OTOBI Official">
+        <span class="brand-logo">OTOBI</span>
+        <span class="brand-sub">Collections</span>
+      </a>
+
+      <!-- CTA on Right -->
+      <div class="top-right-tools">
+        <a href="https://www.otobi.com/" target="_blank" rel="noopener" class="cta-gold-btn" title="Explore OTOBI Furniture">
+          <span>Explore</span>
+          <span style="font-size:12px">→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Center Style Switcher Segmented Pill -->
+    <nav class="style-selector" role="tablist" aria-label="Select Living Aesthetic">
+      <span class="style-pill" aria-hidden="true"></span>
+      <button class="style-btn active" id="btnMinimal" data-style="minimal" type="button" role="tab" aria-selected="true">
+        <span class="swatch-duo sw-min" aria-hidden="true"><span></span><span></span></span>
+        <span>Minimal</span>
+      </button>
+      <button class="style-btn" id="btnClassic" data-style="classic" type="button" role="tab" aria-selected="false">
+        <span class="swatch-duo sw-cls" aria-hidden="true"><span></span><span></span></span>
+        <span>Classic</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ================= FULLSCREEN HERO ROOM CANVAS ================= -->
+  <main class="canvas-stage" id="canvasStage">
+
+    <!-- Room SVG with slice to fill 100% of any viewport -->
+    <svg class="room-svg-hero" id="roomSvg" viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OTOBI Living Room Aesthetics">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBE0EF"/><stop offset="1" stop-color="#F4F1E7"/></linearGradient>
+        <linearGradient id="minFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DABF96"/><stop offset="1" stop-color="#C4A077"/></linearGradient>
+        <linearGradient id="clsFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#82593A"/><stop offset="1" stop-color="#553520"/></linearGradient>
+        <linearGradient id="minBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="clsBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE0A0" stop-opacity="0"/></linearGradient>
+        <radialGradient id="minGlow"><stop offset="0" stop-color="#FFF6E2" stop-opacity=".7"/><stop offset="1" stop-color="#FFF6E2" stop-opacity="0"/></radialGradient>
+        <radialGradient id="warmGlow"><stop offset="0" stop-color="#FFD58A" stop-opacity=".65"/><stop offset="1" stop-color="#FFD58A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="wallShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+        <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#2a1608" stop-opacity="0"/><stop offset="1" stop-color="#2a1608" stop-opacity=".38"/></radialGradient>
+        <linearGradient id="minWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3AC78"/><stop offset="1" stop-color="#BB925E"/></linearGradient>
+        <linearGradient id="clsWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C5334"/><stop offset="1" stop-color="#5C3B22"/></linearGradient>
+        <pattern id="stripe" width="90" height="10" patternUnits="userSpaceOnUse"><rect width="45" height="10" fill="#fff" opacity=".10"/></pattern>
+
+        <!-- Architectural Ambient Occlusion Gradients -->
+        <linearGradient id="ceilingShadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#140f0c" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#140f0c" stop-opacity="0"/>
+        </linearGradient>
+
+        <!-- SHARED ARCHITECTURE: Window in both aesthetics -->
+        <g id="win">
+          <rect x="140" y="80" width="320" height="270" fill="url(#sky)"/>
+          <circle cx="210" cy="320" r="70" fill="#9DB08A" opacity=".55"/>
+          <circle cx="300" cy="335" r="88" fill="#8FA47D" opacity=".5"/>
+          <circle cx="395" cy="322" r="66" fill="#A7B995" opacity=".55"/>
+          <rect x="140" y="80" width="320" height="270" fill="none" stroke="#F8F5EE" stroke-width="14"/>
+          <line x1="300" y1="80" x2="300" y2="350" stroke="#F8F5EE" stroke-width="8"/>
+          <line x1="140" y1="215" x2="460" y2="215" stroke="#F8F5EE" stroke-width="8"/>
+          <rect x="122" y="350" width="356" height="14" fill="#F2EEE6"/>
+          <rect x="122" y="362" width="356" height="4" fill="#000" opacity=".08"/>
+        </g>
+      </defs>
+
+      <!-- ================= 1. MINIMAL AESTHETIC ================= -->
+      <g id="room-minimal" class="room on">
+        <!-- Extended Wall & Floor to ensure 100% fullscreen coverage -->
+        <rect x="-800" y="-300" width="3200" height="860" fill="#F2ECE0"/>
+        <rect x="-800" y="560" width="3200" height="600" fill="url(#minFloor)"/>
+        <g id="minLines"></g>
+        <rect x="-800" y="-300" width="3200" height="860" fill="url(#wallShade)"/>
+        <rect x="-800" y="-300" width="3200" height="130" fill="url(#ceilingShadow)" pointer-events="none"/>
+        <ellipse cx="300" cy="215" rx="420" ry="280" fill="url(#minGlow)" opacity=".7"/>
+        
+        <!-- Baseboards -->
+        <rect x="-800" y="536" width="3200" height="24" fill="#F8F4EB"/>
+        <rect x="-800" y="558" width="3200" height="4" fill="#000" opacity=".09"/>
+
+        <!-- Window -->
+        <use href="#win"/>
+
+        <!-- Sheer Curtains -->
+        <rect x="90" y="60" width="430" height="5" rx="2" fill="#3a332c"/>
+        <circle cx="90" cy="62" r="6" fill="#3a332c"/><circle cx="520" cy="62" r="6" fill="#3a332c"/>
+        <rect x="104" y="64" width="72" height="494" fill="#fff" opacity=".5"/>
+        <rect x="424" y="64" width="72" height="494" fill="#fff" opacity=".5"/>
+        <g stroke="#fff" stroke-width="3" opacity=".55"><line x1="124" y1="64" x2="124" y2="556"/><line x1="146" y1="64" x2="146" y2="556"/><line x1="446" y1="64" x2="446" y2="556"/><line x1="470" y1="64" x2="470" y2="556"/></g>
+
+        <!-- Sunlight Beam on floor -->
+        <polygon points="150,566 470,566 1010,800 340,800" fill="url(#minBeam)"/>
+
+        <!-- Rug -->
+        <polygon points="470,575 1290,575 1430,782 330,782" fill="#EBE4D6"/>
+        <polygon points="505,591 1255,591 1375,766 380,766" fill="none" stroke="#D9CFBC" stroke-width="4"/>
+
+        <!-- Minimal Wall Art -->
+        <rect x="740" y="160" width="250" height="170" fill="#F8F5EE" stroke="#B08A5E" stroke-width="6" rx="2"/>
+        <rect x="752" y="172" width="226" height="146" fill="#F3EEE4"/>
+        <circle cx="845" cy="248" r="46" fill="#CFA98A"/>
+        <circle cx="925" cy="262" r="30" fill="#8E9A82" opacity=".85"/>
+        <rect x="782" y="298" width="170" height="4" fill="#6B5A45"/>
+
+        <!-- Indoor Potted Plant -->
+        <g>
+          <ellipse cx="506" cy="588" rx="46" ry="8" fill="#3b2a18" opacity=".24"/>
+          <g fill="#6F8460"><ellipse cx="480" cy="470" rx="15" ry="58" transform="rotate(-38 506 520)"/><ellipse cx="496" cy="450" rx="15" ry="64" transform="rotate(-16 506 520)"/><ellipse cx="510" cy="440" rx="15" ry="68" transform="rotate(2 506 520)"/></g>
+          <g fill="#819870"><ellipse cx="524" cy="452" rx="15" ry="62" transform="rotate(20 506 520)"/><ellipse cx="538" cy="470" rx="14" ry="56" transform="rotate(40 506 520)"/></g>
+          <polygon points="470,520 542,520 534,586 478,586" fill="#CFC3AE"/>
+          <rect x="466" y="514" width="80" height="12" rx="4" fill="#D9CEBA"/>
+        </g>
+
+        <!-- Minimal Sofa with Depth Shadows -->
+        <ellipse cx="870" cy="592" rx="340" ry="17" fill="#3b2a18" opacity=".26"/>
+        <rect x="590" y="392" width="560" height="120" rx="28" fill="#DAD2C3"/>
+        <rect x="560" y="438" width="62" height="140" rx="26" fill="#D2C9B8"/>
+        <rect x="1118" y="438" width="62" height="140" rx="26" fill="#D2C9B8"/>
+        <rect x="585" y="490" width="570" height="82" rx="20" fill="#E2DACB"/>
+        <rect x="625" y="410" width="240" height="78" rx="18" fill="#E7E0D3"/>
+        <rect x="875" y="410" width="240" height="78" rx="18" fill="#E7E0D3"/>
+        <rect x="620" y="462" width="250" height="62" rx="16" fill="#ECE6DA"/>
+        <rect x="878" y="462" width="250" height="62" rx="16" fill="#ECE6DA"/>
+        <polygon points="598,572 620,572 613,602 604,602" fill="#A9794A"/>
+        <polygon points="1120,572 1142,572 1136,602 1127,602" fill="#A9794A"/>
+        <rect x="1124" y="434" width="54" height="72" rx="10" fill="#CDBFA6"/>
+        <g stroke="#B6A88F" stroke-width="3"><line x1="1124" y1="456" x2="1178" y2="456"/><line x1="1124" y1="470" x2="1178" y2="470"/></g>
+        <rect x="640" y="440" width="86" height="82" rx="14" fill="#B58B67" transform="rotate(-6 683 481)"/>
+        <rect x="1030" y="442" width="84" height="80" rx="14" fill="#A7AD98" transform="rotate(5 1072 482)"/>
+
+        <!-- Round Drum Coffee Table -->
+        <ellipse cx="870" cy="706" rx="190" ry="22" fill="#3b2a18" opacity=".24"/>
+        <path d="M705 640 v32 a165 30 0 0 0 330 0 v-32 Z" fill="#A97F50"/>
+        <ellipse cx="870" cy="640" rx="165" ry="30" fill="url(#minWood)"/>
+        <ellipse cx="870" cy="636" rx="120" ry="18" fill="#fff" opacity=".09"/>
+        <rect x="800" y="622" width="92" height="10" fill="#E8E1D3"/>
+        <rect x="806" y="613" width="78" height="9" fill="#8C9A8A"/>
+        <path d="M946 640 C940 624 950 612 956 608 L964 608 C970 612 980 624 974 640 Z" fill="#F4F0E8" stroke="#D8D0C0"/>
+        <path d="M960 608 Q956 574 940 552" stroke="#6E5B3F" stroke-width="3" fill="none"/>
+        <g fill="#7F946D"><ellipse cx="944" cy="560" rx="6" ry="12" transform="rotate(-30 944 560)"/><ellipse cx="952" cy="578" rx="6" ry="12" transform="rotate(30 952 578)"/><ellipse cx="938" cy="574" rx="6" ry="11" transform="rotate(-50 938 574)"/></g>
+
+        <!-- Arc Floor Lamp -->
+        <ellipse cx="1330" cy="602" rx="46" ry="8" fill="#2F2B27"/>
+        <path d="M1330 600 V340 Q1330 266 1252 270" stroke="#2F2B27" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M1204 288 A48 48 0 0 1 1300 288 Z" fill="#F7F1E5" stroke="#D8CFBE" stroke-width="2"/>
+        <circle cx="1252" cy="310" r="150" fill="url(#minGlow)" opacity=".7"/>
+
+        <rect x="-800" y="-300" width="3200" height="1400" fill="#FFF7E6" opacity=".04" pointer-events="none"/>
+      </g>
+
+      <!-- ================= 2. CLASSIC AESTHETIC ================= -->
+      <g id="room-classic" class="room">
+        <!-- Extended Wall & Floor to ensure 100% fullscreen coverage -->
+        <rect x="-800" y="-300" width="3200" height="860" fill="#E3D4B8"/>
+        <rect x="-800" y="-300" width="3200" height="860" fill="url(#stripe)"/>
+        <rect x="-800" y="560" width="3200" height="600" fill="url(#clsFloor)"/>
+        <g id="clsLines"></g>
+
+        <!-- Wainscoting Wall Paneling -->
+        <rect x="-800" y="390" width="3200" height="150" fill="#EBDFC8"/>
+        <g id="panels" fill="#F1E8D5" stroke="#C9B793" stroke-width="3"></g>
+        <rect x="-800" y="380" width="3200" height="14" fill="#F4ECDA"/>
+        <rect x="-800" y="392" width="3200" height="5" fill="#000" opacity=".08"/>
+
+        <!-- Crown Molding & Baseboard -->
+        <rect x="-800" y="-300" width="3200" height="330" fill="#F2E9D7"/>
+        <rect x="-800" y="30" width="3200" height="8" fill="#D8C6A3"/>
+        <rect x="-800" y="522" width="3200" height="40" fill="#F2E9D7"/>
+        <rect x="-800" y="522" width="3200" height="5" fill="#D8C6A3"/>
+        <rect x="-800" y="560" width="3200" height="4" fill="#000" opacity=".15"/>
+        <rect x="-800" y="-300" width="3200" height="860" fill="url(#wallShade)"/>
+        <rect x="-800" y="-300" width="3200" height="140" fill="url(#ceilingShadow)" pointer-events="none"/>
+        <ellipse cx="300" cy="215" rx="420" ry="280" fill="url(#warmGlow)" opacity=".45"/>
+
+        <!-- Window -->
+        <use href="#win"/>
+        <rect x="140" y="80" width="320" height="270" fill="#FFD9A0" opacity=".14"/>
+
+        <!-- Classic Velvet Drapes -->
+        <g>
+          <rect x="90" y="64" width="100" height="490" fill="#A5855A"/>
+          <rect x="410" y="64" width="100" height="490" fill="#A5855A"/>
+          <g stroke="#000" stroke-opacity=".14" stroke-width="7"><line x1="108" y1="64" x2="108" y2="554"/><line x1="130" y1="64" x2="130" y2="554"/><line x1="152" y1="64" x2="152" y2="554"/><line x1="174" y1="64" x2="174" y2="554"/><line x1="428" y1="64" x2="428" y2="554"/><line x1="450" y1="64" x2="450" y2="554"/><line x1="472" y1="64" x2="472" y2="554"/><line x1="494" y1="64" x2="494" y2="554"/></g>
+          <g stroke="#fff" stroke-opacity=".12" stroke-width="5"><line x1="119" y1="64" x2="119" y2="554"/><line x1="141" y1="64" x2="141" y2="554"/><line x1="163" y1="64" x2="163" y2="554"/><line x1="439" y1="64" x2="439" y2="554"/><line x1="461" y1="64" x2="461" y2="554"/><line x1="483" y1="64" x2="483" y2="554"/></g>
+          <rect x="88" y="326" width="104" height="14" rx="5" fill="#7A5B2E"/>
+          <rect x="408" y="326" width="104" height="14" rx="5" fill="#7A5B2E"/>
+          <rect x="70" y="54" width="460" height="9" rx="3" fill="#8B6A33"/>
+          <circle cx="70" cy="58" r="10" fill="#B8924A"/><circle cx="530" cy="58" r="10" fill="#B8924A"/>
+        </g>
+        <polygon points="150,566 470,566 1010,800 340,800" fill="url(#clsBeam)"/>
+
+        <!-- Classic Medallion Rug -->
+        <polygon points="450,572 1300,572 1450,786 310,786" fill="#CDB68C"/>
+        <polygon points="482,588 1268,588 1402,770 358,770" fill="none" stroke="#7B3F2E" stroke-width="10"/>
+        <polygon points="520,602 1230,602 1352,752 398,752" fill="none" stroke="#9A7A4A" stroke-width="3"/>
+        <ellipse cx="875" cy="680" rx="310" ry="56" fill="#D8C39B" stroke="#7B3F2E" stroke-width="4"/>
+        <ellipse cx="875" cy="680" rx="250" ry="42" fill="none" stroke="#7B3F2E" stroke-width="2" stroke-dasharray="10 8"/>
+
+        <!-- Brass Chandelier with Warm Bloom -->
+        <circle cx="870" cy="130" r="110" fill="url(#warmGlow)" opacity=".55"/>
+        <line x1="870" y1="-200" x2="870" y2="92" stroke="#8B6A33" stroke-width="4"/>
+        <ellipse cx="870" cy="100" rx="56" ry="9" fill="#B8924A"/>
+        <path d="M870 104 Q812 112 806 136" stroke="#B8924A" stroke-width="4" fill="none"/>
+        <path d="M870 104 Q928 112 934 136" stroke="#B8924A" stroke-width="4" fill="none"/>
+        <line x1="870" y1="104" x2="870" y2="144" stroke="#B8924A" stroke-width="4"/>
+        <ellipse cx="806" cy="144" rx="7" ry="12" fill="#FFE9B0"/><ellipse cx="934" cy="144" rx="7" ry="12" fill="#FFE9B0"/><ellipse cx="870" cy="154" rx="7" ry="12" fill="#FFE9B0"/>
+
+        <!-- Heritage Gallery Art -->
+        <rect x="770" y="190" width="200" height="150" fill="#B8924A"/>
+        <rect x="780" y="200" width="180" height="130" fill="#E1CFA8"/>
+        <path d="M780 290 Q830 250 870 280 T960 265 V330 H780 Z" fill="#8A9A6E"/>
+        <path d="M780 312 Q840 286 890 306 T960 296 V330 H780 Z" fill="#66784F"/>
+        <circle cx="905" cy="235" r="14" fill="#F4E2B2"/>
+        <rect x="690" y="215" width="62" height="98" fill="#B8924A"/><rect x="697" y="222" width="48" height="84" fill="#EFE3C8"/>
+        <path d="M721 300 V240" stroke="#6E7F57" stroke-width="3"/><ellipse cx="714" cy="252" rx="5" ry="10" fill="#7F946D" transform="rotate(-30 714 252)"/><ellipse cx="729" cy="264" rx="5" ry="10" fill="#7F946D" transform="rotate(30 729 264)"/>
+        <rect x="988" y="215" width="62" height="98" fill="#B8924A"/><rect x="995" y="222" width="48" height="84" fill="#EFE3C8"/>
+        <path d="M1019 300 V240" stroke="#6E7F57" stroke-width="3"/><ellipse cx="1012" cy="252" rx="5" ry="10" fill="#7F946D" transform="rotate(-30 1012 252)"/><ellipse cx="1027" cy="264" rx="5" ry="10" fill="#7F946D" transform="rotate(30 1027 264)"/>
+
+        <!-- Chesterfield Tufted Sofa with Deep Shadow -->
+        <ellipse cx="855" cy="594" rx="340" ry="17" fill="#2a1608" opacity=".35"/>
+        <rect x="550" y="368" width="610" height="150" rx="30" fill="#46583F"/>
+        <rect x="590" y="392" width="530" height="108" rx="14" fill="#50634A"/>
+        <g id="tuftLines" stroke="#2F3D2B" stroke-opacity=".4" stroke-width="2"></g>
+        <g id="tuft" fill="#2F3D2B"></g>
+        <rect x="585" y="498" width="545" height="76" rx="14" fill="#4A5C43"/>
+        <rect x="600" y="484" width="165" height="58" rx="12" fill="#566A4E" stroke="#34432F" stroke-width="2"/>
+        <rect x="772" y="484" width="165" height="58" rx="12" fill="#566A4E" stroke="#34432F" stroke-width="2"/>
+        <rect x="944" y="484" width="165" height="58" rx="12" fill="#566A4E" stroke="#34432F" stroke-width="2"/>
+        <rect x="545" y="560" width="600" height="18" fill="#3A4A34"/>
+        <g id="nails" fill="#C9A55A"></g>
+        <rect x="530" y="420" width="70" height="150" rx="32" fill="#3F4F39"/>
+        <circle cx="565" cy="440" r="30" fill="#4D5F46" stroke="#2F3D2B" stroke-width="2"/>
+        <rect x="1110" y="420" width="70" height="150" rx="32" fill="#3F4F39"/>
+        <circle cx="1145" cy="440" r="30" fill="#4D5F46" stroke="#2F3D2B" stroke-width="2"/>
+        <ellipse cx="562" cy="592" rx="13" ry="11" fill="#6B4423"/><ellipse cx="1148" cy="592" rx="13" ry="11" fill="#6B4423"/>
+        <rect x="620" y="430" width="88" height="70" rx="10" fill="#C28A4A" transform="rotate(-8 664 465)"/>
+        <rect x="1000" y="432" width="88" height="70" rx="10" fill="#E6D8B8" stroke="#B8924A" stroke-width="3" transform="rotate(7 1044 467)"/>
+
+        <!-- Carved Heritage Coffee Table -->
+        <ellipse cx="870" cy="738" rx="240" ry="20" fill="#2a1608" opacity=".3"/>
+        <rect x="656" y="696" width="12" height="38" fill="#4A2E1A"/><rect x="1072" y="696" width="12" height="38" fill="#4A2E1A"/>
+        <polygon points="690,636 1050,636 1090,684 650,684" fill="url(#clsWood)"/>
+        <polygon points="650,684 1090,684 1090,698 650,698" fill="#4A2E1A"/>
+        <line x1="650" y1="684" x2="1090" y2="684" stroke="#C9A55A" stroke-width="2"/>
+        <rect x="740" y="626" width="72" height="10" fill="#7A3E2E"/><rect x="746" y="617" width="60" height="9" fill="#E6D8B8"/>
+        <ellipse cx="880" cy="654" rx="40" ry="9" fill="#F1E8D6" stroke="#B8924A" stroke-width="2"/>
+        <path d="M968 646 C962 630 972 616 978 612 L988 612 C994 616 1004 630 998 646 Z" fill="#F1E8D6" stroke="#B8924A" stroke-width="2"/>
+        <g fill="#E8C9C0"><circle cx="976" cy="600" r="9"/><circle cx="992" cy="598" r="9"/><circle cx="984" cy="587" r="9"/></g>
+        <g fill="#F4ECDA"><circle cx="966" cy="606" r="7"/><circle cx="1002" cy="606" r="7"/></g>
+
+        <!-- Side Table & Warm Lamp -->
+        <ellipse cx="1215" cy="590" rx="46" ry="8" fill="#2a1608" opacity=".28"/>
+        <ellipse cx="1215" cy="584" rx="34" ry="8" fill="#4A2E1A"/>
+        <rect x="1208" y="519" width="14" height="62" fill="#4A2E1A"/>
+        <ellipse cx="1215" cy="512" rx="46" ry="9" fill="url(#clsWood)"/>
+        <circle cx="1215" cy="420" r="150" fill="url(#warmGlow)" opacity=".75"/>
+        <ellipse cx="1215" cy="482" rx="20" ry="26" fill="#F1E8D6" stroke="#B8924A" stroke-width="2"/>
+        <rect x="1211" y="432" width="8" height="26" fill="#B8924A"/>
+        <polygon points="1185,372 1245,372 1266,432 1164,432" fill="#F8E8C4" stroke="#D5BE8A" stroke-width="2"/>
+
+        <!-- Heritage Wingback Armchair -->
+        <ellipse cx="1388" cy="594" rx="118" ry="12" fill="#2a1608" opacity=".35"/>
+        <rect x="1312" y="358" width="168" height="172" rx="50" fill="#A86B3C"/>
+        <rect x="1296" y="400" width="38" height="130" rx="18" fill="#96592F"/>
+        <rect x="1458" y="400" width="38" height="130" rx="18" fill="#96592F"/>
+        <rect x="1318" y="480" width="156" height="62" rx="14" fill="#B97C4A"/>
+        <rect x="1294" y="470" width="42" height="92" rx="18" fill="#8E532B"/>
+        <rect x="1456" y="470" width="42" height="92" rx="18" fill="#8E532B"/>
+        <rect x="1306" y="546" width="180" height="22" fill="#7E4825"/>
+        <rect x="1316" y="566" width="12" height="28" fill="#4A2E1A"/><rect x="1466" y="566" width="12" height="28" fill="#4A2E1A"/>
+        <g fill="#C9A55A"><circle cx="1330" cy="396" r="3"/><circle cx="1360" cy="388" r="3"/><circle cx="1396" cy="384" r="3"/><circle cx="1432" cy="388" r="3"/><circle cx="1462" cy="396" r="3"/></g>
+
+        <rect x="-800" y="-300" width="3200" height="1400" fill="#FFB05A" opacity=".06" pointer-events="none"/>
+      </g>
+
+      <!-- Overall Depth Vignette -->
+      <rect width="1600" height="800" fill="url(#vig)" pointer-events="none"/>
+    </svg>
+
+    <!-- Smooth Light Sweep Effect -->
+    <div class="sweep" id="sweep"></div>
+
+    <!-- Edge Navigation Arrows -->
+    <button class="edge-arrow prev" id="arrowPrev" type="button" aria-label="Switch to Minimal style">
+      <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    </button>
+    <button class="edge-arrow next" id="arrowNext" type="button" aria-label="Switch to Classic style">
+      <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </button>
+
+    <!-- Floating Aesthetic Caption Badge -->
+    <div class="floating-caption">
+      <div class="fc-style" id="fcStyle">Minimal Aesthetic</div>
+      <div class="fc-desc" id="fcDesc">Clean architectural lines. Serene light oak. Pure calm.</div>
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+/* ======================================================================
+   OTOBI MINIMAL VS. CLASSIC AESTHETIC CONTROLLER
+   ====================================================================== */
+
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  function createEl(tag, attrs){
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  /* Procedural Architectural Details (Floor planks, wainscot panels, tufting) */
+  function buildPlanks(id, color, opacity, step){
+    const g = document.getElementById(id);
+    if (!g) return;
+    for (let x = -800; x <= 2400; x += step){
+      g.appendChild(createEl('line', {
+        x1: x, y1: 560,
+        x2: 800 + (x - 800) * 1.9, y2: 800,
+        stroke: color, 'stroke-opacity': opacity, 'stroke-width': 2
+      }));
+    }
+  }
+  buildPlanks('minLines', '#B08B5E', 0.32, 130);
+  buildPlanks('clsLines', '#2E1B0E', 0.5, 100);
+
+  const panels = document.getElementById('panels');
+  if (panels) {
+    for (let px = -760; px < 2360; px += 260) {
+      panels.appendChild(createEl('rect', { x: px, y: 412, width: 200, height: 100, rx: 2 }));
+    }
+  }
+
+  const tuft = document.getElementById('tuft');
+  const lines = document.getElementById('tuftLines');
+  const rows = [418, 450, 482];
+  if (tuft && lines) {
+    rows.forEach((y, r) => {
+      for (let x = (r % 2 ? 660 : 625); x <= 1100; x += 70) {
+        tuft.appendChild(createEl('circle', { cx: x, cy: y, r: 4 }));
+        if (r < rows.length - 1) {
+          if (x + 35 <= 1100) lines.appendChild(createEl('line', { x1: x, y1: y, x2: x + 35, y2: y + 32 }));
+          if (x - 35 >= 620) lines.appendChild(createEl('line', { x1: x, y1: y, x2: x - 35, y2: y + 32 }));
+        }
+      }
+    });
+  }
+
+  const nails = document.getElementById('nails');
+  if (nails) {
+    for (let nx = 560; nx <= 1130; nx += 22) {
+      nails.appendChild(createEl('circle', { cx: nx, cy: 569, r: 2.5 }));
+    }
+  }
+
+  /* Interaction & State Switching */
+  const app = document.getElementById('app');
+  const btnMin = document.getElementById('btnMinimal');
+  const btnCls = document.getElementById('btnClassic');
+  const arrowPrev = document.getElementById('arrowPrev');
+  const arrowNext = document.getElementById('arrowNext');
+  const sweep = document.getElementById('sweep');
+  const fcStyle = document.getElementById('fcStyle');
+  const fcDesc = document.getElementById('fcDesc');
+
+  const roomMin = document.getElementById('room-minimal');
+  const roomCls = document.getElementById('room-classic');
+
+  const STYLES = {
+    minimal: {
+      title: 'Minimal Aesthetic',
+      desc: 'Clean architectural lines. Serene light oak. Pure calm.'
+    },
+    classic: {
+      title: 'Classic Heritage',
+      desc: 'Rich seasoned teak. Tufted Chesterfield craft. Refined warmth.'
+    }
+  };
+
+  let activeStyle = 'minimal';
+
+  function switchStyle(targetStyle) {
+    if (activeStyle === targetStyle) return;
+    activeStyle = targetStyle;
+    app.dataset.style = targetStyle;
+
+    // Toggle Tab Buttons
+    btnMin.classList.toggle('active', targetStyle === 'minimal');
+    btnMin.setAttribute('aria-selected', targetStyle === 'minimal');
+    btnCls.classList.toggle('active', targetStyle === 'classic');
+    btnCls.setAttribute('aria-selected', targetStyle === 'classic');
+
+    // Toggle Room Vectors
+    roomMin.classList.toggle('on', targetStyle === 'minimal');
+    roomCls.classList.toggle('on', targetStyle === 'classic');
+
+    // Update Floating Caption
+    fcStyle.textContent = STYLES[targetStyle].title;
+    fcDesc.textContent = STYLES[targetStyle].desc;
+
+    // Trigger Luminous Light Sweep
+    sweep.classList.remove('go');
+    void sweep.offsetWidth;
+    sweep.classList.add('go');
+  }
+
+  btnMin.addEventListener('click', () => switchStyle('minimal'));
+  btnCls.addEventListener('click', () => switchStyle('classic'));
+
+  if (arrowPrev) arrowPrev.addEventListener('click', () => switchStyle('minimal'));
+  if (arrowNext) arrowNext.addEventListener('click', () => switchStyle('classic'));
+
+  // Keyboard Arrows
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') switchStyle('minimal');
+    if (e.key === 'ArrowRight') switchStyle('classic');
+  });
+
+  // Touch Swipe for Mobile
+  let touchStartX = 0;
+  window.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  window.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].clientX - touchStartX;
+    if (diff > 50) switchStyle('minimal');
+    else if (diff < -50) switchStyle('classic');
+  }, { passive: true });
+
+})();
+</script>
+
+</body>
+</html>

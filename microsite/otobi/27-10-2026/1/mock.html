@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTOBI — Design Your Room (Concept Mockup)</title>
+<style>
+  :root{
+    --offwhite:#f6f1e8; --beige:#e9dfcd; --sand:#d8c9b0; --wood:#8f6742; --ink:#2b2723; --muted:#7a6f62;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    background:#25211e; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px 16px; gap:14px;
+  }
+  .note{color:#a89c8c; font-size:12px; letter-spacing:.04em; text-align:center; max-width:900px}
+
+  /* ---------- AD FRAME ---------- */
+  .ad{
+    width:100%; max-width:1180px; background:var(--offwhite);
+    border-radius:14px; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .ad.expanded{position:fixed; inset:0; z-index:50; max-width:none; border-radius:0; overflow:auto}
+  .ad.expanded .stage{max-width:1600px; margin:0 auto}
+
+  .stage{position:relative; width:100%; aspect-ratio:12/7; container-type:inline-size; background:#e8dcc7}
+  .stage svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+
+  /* furniture swap */
+  .opt{opacity:0; transition:opacity .45s ease; pointer-events:none}
+  .opt.on{opacity:1}
+
+  /* copy overlay */
+  .copy{position:absolute; left:17.2%; top:3.6%; z-index:3; max-width:52%}
+  .brand{font-size:max(9px,1.05cqw); letter-spacing:.38em; font-weight:600; color:#5b4630; display:flex; align-items:center; gap:.9em}
+  .brand::after{content:""; width:3.2cqw; height:1px; background:#5b4630; opacity:.55}
+  .copy h1{
+    font-family: Georgia, "Times New Roman", serif; font-weight:400;
+    font-size:max(22px,5.1cqw); line-height:1; letter-spacing:-.01em; color:#2b2218; margin-top:.9cqw;
+  }
+  .copy p{font-size:max(11px,1.45cqw); color:#6a5944; margin-top:1cqw; letter-spacing:.02em}
+
+  /* top-right tools */
+  .tools{position:absolute; right:1.6cqw; top:1.6cqw; z-index:4; display:flex; gap:.6cqw}
+  .tbtn{
+    font:inherit; font-size:max(10px,1.05cqw); letter-spacing:.08em; text-transform:uppercase;
+    background:rgba(255,252,246,.82); color:var(--ink); border:1px solid rgba(60,44,28,.18);
+    padding:.7cqw 1.3cqw; border-radius:999px; cursor:pointer; backdrop-filter:blur(6px);
+    transition:background .2s, transform .2s;
+  }
+  .tbtn:hover{background:#fff; transform:translateY(-1px)}
+
+  /* hotspots */
+  .hot{
+    position:absolute; z-index:4; width:max(26px,2.8cqw); height:max(26px,2.8cqw);
+    transform:translate(-50%,-50%); border:0; border-radius:50%; cursor:pointer;
+    background:rgba(255,253,248,.92); color:#3a2c1c; font-size:max(15px,1.8cqw); line-height:1; font-weight:300;
+    box-shadow:0 4px 14px rgba(40,26,12,.28);
+    transition:transform .2s, background .2s;
+  }
+  .hot::before{
+    content:""; position:absolute; inset:0; border-radius:50%; border:1.5px solid rgba(255,253,248,.9);
+    animation:pulse 2.2s ease-out infinite;
+  }
+  .hot:hover{transform:translate(-50%,-50%) scale(1.12); background:#fff}
+  .hot::after{
+    content:attr(data-label); position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
+    white-space:nowrap; background:var(--ink); color:#fff; font-size:max(10px,1.05cqw); letter-spacing:.08em; text-transform:uppercase;
+    padding:.5em .9em; border-radius:6px; opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  .hot:hover::after, .hot:focus-visible::after{opacity:1}
+  .stopped .hot::before{animation:none; opacity:0}
+  @keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+
+  .hint{
+    position:absolute; left:50%; bottom:2.2cqw; transform:translateX(-50%); z-index:4;
+    background:rgba(43,39,35,.82); color:#f6efe3; font-size:max(10px,1.2cqw); letter-spacing:.08em;
+    padding:.8cqw 1.8cqw; border-radius:999px; backdrop-filter:blur(6px);
+    display:flex; gap:.8em; align-items:center; transition:opacity .6s, transform .6s;
+  }
+  .hint i{font-style:normal; display:inline-grid; place-items:center; width:1.6em; height:1.6em; border-radius:50%; background:#f6efe3; color:#2b2723; font-weight:600}
+  .hint.gone{opacity:0; transform:translateX(-50%) translateY(8px); pointer-events:none}
+
+  .badge{
+    position:absolute; left:1.4cqw; bottom:1.4cqw; z-index:4; font-size:max(9px,.95cqw); letter-spacing:.06em;
+    color:#fff; background:rgba(43,39,35,.55); padding:.5cqw 1cqw; border-radius:4px;
+  }
+
+  /* ---------- DOCK ---------- */
+  .dock{
+    display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px;
+    padding:14px 22px; background:var(--offwhite); border-top:1px solid #e3d8c6;
+  }
+  .groups{display:flex; flex-wrap:wrap; gap:12px 22px; flex:1 1 auto}
+  .grp{display:flex; flex-direction:column; gap:6px; transition:transform .3s}
+  .grp.flash{animation:flash .7s}
+  @keyframes flash{0%,100%{transform:none}40%{transform:translateY(-3px)}}
+  .gl{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600; white-space:nowrap}
+  .pills{display:flex; gap:5px}
+  .pill{
+    font:inherit; width:32px; height:30px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;
+    background:#fff; color:var(--ink); border:1px solid #d9ccb6; transition:all .18s;
+  }
+  .pill:hover{border-color:var(--wood)}
+  .pill[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .pill:focus-visible,.hot:focus-visible,.tbtn:focus-visible,.cta:focus-visible{outline:2px solid #b07a44; outline-offset:2px}
+
+  .side{display:flex; align-items:center; gap:18px; margin-left:auto; flex-wrap:wrap}
+  .cap{font-size:12px; color:var(--muted); line-height:1.35; min-width:190px; max-width:260px}
+  .cap b{color:var(--ink); font-weight:600}
+  .cap small{display:block; font-size:10.5px; opacity:.85; margin-top:2px}
+  .cta{
+    display:inline-flex; align-items:center; gap:.7em; text-decoration:none; white-space:nowrap;
+    background:var(--ink); color:#fff; padding:13px 22px; border-radius:999px; font-size:13px; letter-spacing:.06em; font-weight:600;
+    transition:background .2s, transform .2s;
+  }
+  .cta:hover{background:#4a3827; transform:translateY(-1px)}
+  .cta span{transition:transform .2s} .cta:hover span{transform:translateX(3px)}
+
+  .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); background:#2b2723; color:#fff; padding:10px 18px; border-radius:8px; font-size:13px; opacity:0; transition:all .35s; z-index:99; pointer-events:none}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  @media (max-width:760px){
+    body{padding:12px 8px}
+    .dock{padding:12px 14px}
+    .side{margin-left:0; width:100%; justify-content:space-between}
+    .cta{width:100%; justify-content:center}
+    .cap{max-width:none; flex:1 1 100%}
+    .hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .hot::before{animation:none} .opt{transition:none} }
+</style>
+</head>
+<body>
+
+<p class="note">Concept mockup for client presentation · furniture shown is illustrative artwork, not verified OTOBI products</p>
+
+<section class="ad" id="ad" aria-label="Design Your Room interactive advertisement">
+
+  <div class="stage" id="stage">
+
+    <!-- ===================== THE ROOM ===================== -->
+    <svg viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated living room that updates as furniture options are selected">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ebde"/><stop offset="1" stop-color="#e3d6c1"/></linearGradient>
+        <linearGradient id="wallR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfd2bc"/><stop offset="1" stop-color="#c9baa1"/></linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b78a5a"/><stop offset="1" stop-color="#8a6240"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bb8f5e"/><stop offset="1" stop-color="#92673f"/></linearGradient>
+        <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5836"/><stop offset="1" stop-color="#5e4026"/></linearGradient>
+        <linearGradient id="fabA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dccbad"/><stop offset="1" stop-color="#c2ac8a"/></linearGradient>
+        <linearGradient id="fabA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d8bd"/><stop offset="1" stop-color="#d1bd9c"/></linearGradient>
+        <linearGradient id="fabB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53504b"/><stop offset="1" stop-color="#2f2d2a"/></linearGradient>
+        <linearGradient id="fabB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#625e58"/><stop offset="1" stop-color="#3b3835"/></linearGradient>
+        <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c18a58"/><stop offset="1" stop-color="#8f5f38"/></linearGradient>
+        <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4ddd1"/><stop offset="1" stop-color="#c9c0b1"/></linearGradient>
+        <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e0" stop-opacity=".34"/><stop offset="1" stop-color="#fff6e0" stop-opacity="0"/></linearGradient>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3a3f"/><stop offset="1" stop-color="#0f1213"/></linearGradient>
+        <radialGradient id="vig" cx=".5" cy=".5" r=".78"><stop offset=".6" stop-color="#2a1a0b" stop-opacity="0"/><stop offset="1" stop-color="#2a1a0b" stop-opacity=".32"/></radialGradient>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+        <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+        <filter id="blurS" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+        <pattern id="boucle" width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill="#ece4d4"/><circle cx="1.5" cy="1.5" r="1.1" fill="#d8cdb9"/><circle cx="4.5" cy="4.5" r="1.1" fill="#faf6ec"/>
+        </pattern>
+        <clipPath id="floorClip"><polygon points="0,470 880,470 1200,560 1200,700 0,700"/></clipPath>
+      </defs>
+
+      <!-- walls -->
+      <rect x="0" y="0" width="880" height="470" fill="url(#wall)"/>
+      <polygon points="880,0 1200,0 1200,560 880,470" fill="url(#wallR)"/>
+      <line x1="880" y1="0" x2="880" y2="470" stroke="#b9a98f" stroke-width="1.5" opacity=".6"/>
+      <!-- skirting -->
+      <rect x="0" y="456" width="880" height="14" fill="#f6f0e5"/><rect x="0" y="468" width="880" height="2" fill="#cfc1a8"/>
+      <polygon points="880,456 1200,538 1200,560 880,470" fill="#efe7d8"/>
+
+      <!-- floor -->
+      <polygon points="0,470 880,470 1200,560 1200,700 0,700" fill="url(#floor)"/>
+      <g clip-path="url(#floorClip)" stroke="#5b3d24" stroke-opacity=".38" stroke-width="1.2" fill="none">
+        <line x1="0" y1="486" x2="1200" y2="486"/><line x1="0" y1="505" x2="1200" y2="505"/><line x1="0" y1="527" x2="1200" y2="527"/>
+        <line x1="0" y1="553" x2="1200" y2="553"/><line x1="0" y1="584" x2="1200" y2="584"/><line x1="0" y1="621" x2="1200" y2="621"/><line x1="0" y1="665" x2="1200" y2="665"/>
+        <path d="M120 470v16M340 486v19M610 486v19M860 470v16M60 505v22M260 505v22M470 505v22M700 505v22M930 505v22M180 527v26M400 527v26M640 527v26M880 527v26M110 553v31M330 553v31M560 553v31M790 553v31M1030 553v31M60 584v37M300 584v37M520 584v37M760 584v37M990 584v37M200 621v44M450 621v44M700 621v44M950 621v44M130 665v35M380 665v35M640 665v35M900 665v35"/>
+      </g>
+
+      <!-- window light -->
+      <polygon points="250,0 400,0 560,470 380,470" fill="url(#shaft)"/>
+      <polygon points="430,0 520,0 690,470 580,470" fill="url(#shaft)" opacity=".7"/>
+      <polygon points="380,470 560,470 640,650 410,650" fill="#fff0cf" opacity=".12"/>
+
+      <!-- wall art above sofa -->
+      <g>
+        <rect x="352" y="198" width="150" height="104" fill="#f9f4ea" stroke="#6a4c30" stroke-width="5"/>
+        <circle cx="420" cy="250" r="26" fill="#c4825a"/><path d="M365 290 Q410 235 470 290Z" fill="#a9976f"/><rect x="440" y="214" width="46" height="4" fill="#8a7a5c"/>
+        <rect x="522" y="214" width="76" height="74" fill="#f9f4ea" stroke="#6a4c30" stroke-width="5"/>
+        <path d="M530 280 Q560 226 590 280Z" fill="#7c7a56"/><circle cx="574" cy="234" r="9" fill="#d9a77c"/>
+      </g>
+
+      <!-- rug -->
+      <polygon points="236,548 696,548 768,670 164,670" fill="#dccfb8"/>
+      <polygon points="252,556 680,556 744,660 190,660" fill="none" stroke="#bfae92" stroke-width="2"/>
+      <polygon points="270,566 662,566 720,650 216,650" fill="none" stroke="#c9b99f" stroke-width="1"/>
+
+      <!-- TV (wall mounted on right wall) -->
+      <g transform="matrix(0.95,0.28,0,1.1,880,470)">
+        <rect x="66" y="-238" width="168" height="98" rx="3" fill="url(#sheen)" stroke="#0a0a0a" stroke-width="3"/>
+        <polygon points="70,-236 150,-236 110,-142 70,-142" fill="#fff" opacity=".05"/>
+      </g>
+
+      <!-- TV cabinet options -->
+      <g id="tv-A" class="opt">
+        <g transform="matrix(0.95,0.28,0,1.1,880,470)">
+          <ellipse cx="150" cy="2" rx="110" ry="6" fill="#000" opacity=".25" filter="url(#blurS)"/>
+          <rect x="62" y="-14" width="6" height="14" fill="#3b2a1a"/><rect x="232" y="-14" width="6" height="14" fill="#3b2a1a"/>
+          <rect x="50" y="-84" width="200" height="70" rx="3" fill="url(#wood)"/>
+          <g stroke="#5a3d25" stroke-opacity=".38" stroke-width="2"><path d="M62 -80V-18M76 -80V-18M90 -80V-18M104 -80V-18M118 -80V-18M132 -80V-18M146 -80V-18M160 -80V-18M174 -80V-18M188 -80V-18M202 -80V-18M216 -80V-18M230 -80V-18"/></g>
+          <rect x="50" y="-88" width="200" height="5" fill="#a47a4d"/>
+          <path d="M214 -88 q-8 -2 -6 -16 q3 -10 9 -10 q6 0 9 10 q2 14 -6 16z" fill="#efe8da"/>
+          <rect x="82" y="-96" width="30" height="8" fill="#6e7a52"/><rect x="86" y="-103" width="24" height="7" fill="#b98a5e"/>
+        </g>
+      </g>
+      <g id="tv-B" class="opt">
+        <g transform="matrix(0.95,0.28,0,1.1,880,470)">
+          <ellipse cx="150" cy="2" rx="110" ry="6" fill="#000" opacity=".25" filter="url(#blurS)"/>
+          <rect x="60" y="-18" width="4" height="18" fill="#1b1a18"/><rect x="236" y="-18" width="4" height="18" fill="#1b1a18"/>
+          <rect x="50" y="-82" width="200" height="64" rx="2" fill="#332f2a"/>
+          <rect x="46" y="-90" width="208" height="8" fill="url(#wood)"/>
+          <rect x="58" y="-74" width="86" height="50" fill="#cdb99b"/>
+          <rect x="62" y="-48" width="8" height="22" fill="#7d4e3a"/><rect x="71" y="-52" width="8" height="26" fill="#3f5a5a"/><rect x="80" y="-44" width="8" height="18" fill="#c9a36d"/><rect x="92" y="-30" width="44" height="6" fill="#e9dfcc"/><rect x="96" y="-36" width="38" height="6" fill="#8e7f5d"/>
+          <rect x="150" y="-74" width="92" height="50" fill="#403b35"/><rect x="194" y="-52" width="14" height="3" rx="1.5" fill="#b9a27d"/>
+          <circle cx="112" cy="-100" r="8" fill="#e9dfcc"/><rect x="108" y="-100" width="8" height="10" fill="#e9dfcc"/>
+        </g>
+      </g>
+
+      <!-- bookshelf / storage options (left wall) -->
+      <ellipse cx="104" cy="496" rx="100" ry="9" fill="#000" opacity=".22" filter="url(#blur)"/>
+      <g id="shelf-A" class="opt">
+        <rect x="24" y="130" width="160" height="366" rx="3" fill="url(#wood)"/>
+        <rect x="32" y="138" width="144" height="350" fill="#7a5738"/>
+        <g id="booksA"></g>
+        <!-- row 2 objects -->
+        <rect x="42" y="262" width="34" height="46" fill="#f4eee3" stroke="#4e3521" stroke-width="2"/><circle cx="59" cy="284" r="9" fill="#c4825a"/>
+        <path d="M118 308 q-14 -4 -10 -26 q4 -14 14 -14 q10 0 14 14 q4 22 -10 26z" fill="#e9dfcc"/>
+        <path d="M122 268 L116 238 M122 268 L130 242 M122 268 L124 232" stroke="#6b7a4a" stroke-width="2" fill="none"/><circle cx="116" cy="238" r="5" fill="#8a9a5e"/><circle cx="130" cy="242" r="5" fill="#8a9a5e"/><circle cx="124" cy="232" r="5" fill="#8a9a5e"/>
+        <!-- row 3 basket -->
+        <rect x="118" y="364" width="52" height="30" rx="6" fill="#b79a6a"/><path d="M122 374H166M122 384H166" stroke="#8d7449" stroke-width="1.5"/>
+        <rect x="24" y="222" width="160" height="8" fill="url(#wood)"/><rect x="24" y="308" width="160" height="8" fill="url(#wood)"/><rect x="24" y="394" width="160" height="8" fill="url(#wood)"/><rect x="24" y="488" width="160" height="8" fill="url(#woodDark)"/>
+      </g>
+      <g id="shelf-B" class="opt">
+        <rect x="20" y="122" width="168" height="8" rx="2" fill="url(#wood)"/>
+        <rect x="24" y="130" width="160" height="366" fill="#e8dfcd"/>
+        <rect x="32" y="138" width="144" height="208" fill="#d6c7ac"/>
+        <rect x="24" y="238" width="160" height="6" fill="#e8dfcd"/><rect x="24" y="346" width="160" height="8" fill="url(#wood)"/>
+        <!-- upper row 1 items -->
+        <path d="M60 238 q-18 -6 -12 -38 q6 -20 18 -20 q12 0 18 20 q6 32 -12 38z" fill="#f3ede0"/><path d="M66 182 L58 150 M66 182 L74 154" stroke="#6b7a4a" stroke-width="2"/><circle cx="58" cy="150" r="6" fill="#8a9a5e"/><circle cx="74" cy="154" r="6" fill="#8a9a5e"/>
+        <rect x="108" y="224" width="58" height="14" fill="#7c7a56"/><rect x="112" y="210" width="52" height="14" fill="#c4825a"/><rect x="106" y="196" width="56" height="14" fill="#f2ebdd"/>
+        <!-- upper row 2 items -->
+        <rect x="44" y="290" width="42" height="56" fill="#f9f4ea" stroke="#5d4228" stroke-width="2"/><path d="M48 342 Q65 300 82 342Z" fill="#a9976f"/>
+        <path d="M110 346 q0 -22 26 -22 q26 0 26 22z" fill="#b98a5e"/>
+        <!-- closed cabinet doors -->
+        <rect x="30" y="356" width="74" height="130" rx="2" fill="#efe8da" stroke="#cdbfa6"/><rect x="104" y="356" width="74" height="130" rx="2" fill="#efe8da" stroke="#cdbfa6"/>
+        <rect x="94" y="400" width="3" height="40" rx="1.5" fill="#8a6a45"/><rect x="111" y="400" width="3" height="40" rx="1.5" fill="#8a6a45"/>
+        <rect x="24" y="488" width="160" height="8" fill="#5e4026"/>
+      </g>
+
+      <!-- floor lamp -->
+      <ellipse cx="740" cy="492" rx="22" ry="5" fill="#000" opacity=".25" filter="url(#blurS)"/>
+      <circle cx="702" cy="240" r="90" fill="url(#glow)"/>
+      <ellipse cx="740" cy="488" rx="16" ry="4" fill="#2b2723"/>
+      <rect x="738" y="246" width="4" height="242" fill="#2b2723"/>
+      <path d="M740 248 Q740 214 706 220" stroke="#2b2723" stroke-width="4" fill="none"/>
+      <path d="M690 222 L722 222 L728 240 L684 240Z" fill="#f0e3c6"/>
+
+      <!-- SOFA options -->
+      <g id="sofa-A" class="opt">
+        <ellipse cx="450" cy="526" rx="275" ry="14" fill="#000" opacity=".26" filter="url(#blur)"/>
+        <rect x="236" y="500" width="10" height="24" rx="3" fill="#6b4a2f"/><rect x="654" y="500" width="10" height="24" rx="3" fill="#6b4a2f"/>
+        <rect x="222" y="352" width="456" height="132" rx="26" fill="url(#fabA)"/>
+        <rect x="256" y="366" width="128" height="94" rx="16" fill="url(#fabA2)"/><rect x="386" y="366" width="128" height="94" rx="16" fill="url(#fabA2)"/><rect x="516" y="366" width="128" height="94" rx="16" fill="url(#fabA2)"/>
+        <rect x="236" y="458" width="428" height="46" rx="12" fill="#b9a280"/>
+        <rect x="256" y="446" width="128" height="42" rx="13" fill="#e2d2b6"/><rect x="386" y="446" width="128" height="42" rx="13" fill="#e2d2b6"/><rect x="516" y="446" width="128" height="42" rx="13" fill="#e2d2b6"/>
+        <rect x="204" y="396" width="54" height="112" rx="22" fill="url(#fabA)"/><rect x="642" y="396" width="54" height="112" rx="22" fill="url(#fabA)"/>
+        <rect x="272" y="392" width="66" height="66" rx="14" fill="#c4825a" transform="rotate(-8 305 425)"/>
+        <rect x="570" y="394" width="64" height="64" rx="14" fill="#7c7a56" transform="rotate(7 602 426)"/>
+      </g>
+      <g id="sofa-B" class="opt">
+        <ellipse cx="456" cy="540" rx="280" ry="16" fill="#000" opacity=".28" filter="url(#blur)"/>
+        <rect x="214" y="498" width="6" height="26" fill="#161514"/><rect x="560" y="552" width="6" height="14" fill="#161514"/><rect x="696" y="552" width="6" height="14" fill="#161514"/><rect x="660" y="498" width="6" height="26" fill="#161514"/>
+        <rect x="210" y="362" width="492" height="124" rx="20" fill="url(#fabB)"/>
+        <rect x="240" y="376" width="116" height="84" rx="14" fill="url(#fabB2)"/><rect x="358" y="376" width="116" height="84" rx="14" fill="url(#fabB2)"/><rect x="476" y="376" width="116" height="84" rx="14" fill="url(#fabB2)"/><rect x="594" y="376" width="96" height="84" rx="14" fill="url(#fabB2)"/>
+        <rect x="222" y="458" width="480" height="44" rx="12" fill="#2c2a27"/>
+        <rect x="238" y="446" width="158" height="40" rx="12" fill="#4a4743"/><rect x="398" y="446" width="158" height="40" rx="12" fill="#4a4743"/>
+        <!-- chaise -->
+        <rect x="556" y="446" width="150" height="40" rx="12" fill="#4f4c47"/>
+        <rect x="556" y="478" width="150" height="82" rx="16" fill="url(#fabB)"/>
+        <rect x="562" y="486" width="138" height="6" rx="3" fill="#6a665f" opacity=".7"/>
+        <rect x="194" y="398" width="48" height="108" rx="20" fill="url(#fabB)"/>
+        <rect x="270" y="392" width="64" height="64" rx="14" fill="#d9c9ab" transform="rotate(-7 302 424)"/>
+        <rect x="610" y="398" width="60" height="60" rx="14" fill="#b88a58" transform="rotate(8 640 428)"/>
+      </g>
+      <g id="sofa-C" class="opt">
+        <ellipse cx="450" cy="526" rx="272" ry="13" fill="#000" opacity=".26" filter="url(#blur)"/>
+        <polygon points="238,498 248,498 242,526 234,526" fill="#4a3220"/><polygon points="652,498 662,498 666,526 658,526" fill="#4a3220"/>
+        <rect x="226" y="372" width="448" height="100" rx="14" fill="url(#leather)"/>
+        <rect x="240" y="384" width="214" height="78" rx="12" fill="#c58f5d"/><rect x="456" y="384" width="204" height="78" rx="12" fill="#c58f5d"/>
+        <rect x="214" y="468" width="472" height="30" rx="4" fill="url(#woodDark)"/>
+        <rect x="236" y="440" width="214" height="34" rx="8" fill="#b57c4c"/><rect x="452" y="440" width="214" height="34" rx="8" fill="#b57c4c"/>
+        <rect x="204" y="404" width="30" height="96" rx="4" fill="url(#wood)"/><rect x="666" y="404" width="30" height="96" rx="4" fill="url(#wood)"/>
+        <rect x="204" y="404" width="30" height="8" fill="#a47a4d"/><rect x="666" y="404" width="30" height="8" fill="#a47a4d"/>
+        <rect x="262" y="398" width="96" height="40" rx="18" fill="#efe6d4" transform="rotate(-6 310 418)"/>
+        <rect x="556" y="396" width="64" height="62" rx="12" fill="#3f4a46" transform="rotate(6 588 427)"/>
+      </g>
+
+      <!-- CENTER TABLE options -->
+      <g id="table-A" class="opt">
+        <ellipse cx="450" cy="600" rx="112" ry="12" fill="#000" opacity=".28" filter="url(#blurS)"/>
+        <rect x="372" y="574" width="8" height="30" rx="3" fill="#6e4a2c"/><rect x="520" y="574" width="8" height="30" rx="3" fill="#6e4a2c"/>
+        <rect x="408" y="572" width="7" height="22" rx="3" fill="#5c3d24"/><rect x="486" y="572" width="7" height="22" rx="3" fill="#5c3d24"/>
+        <ellipse cx="450" cy="574" rx="108" ry="26" fill="#7d5535"/>
+        <ellipse cx="450" cy="566" rx="108" ry="26" fill="url(#wood)"/>
+        <ellipse cx="450" cy="564" rx="90" ry="19" fill="none" stroke="#fff" stroke-opacity=".12"/>
+        <rect x="400" y="552" width="46" height="7" rx="1" fill="#6e7a52"/><rect x="404" y="545" width="40" height="7" rx="1" fill="#e9dfcc"/>
+        <rect x="480" y="534" width="18" height="30" rx="8" fill="#f1eadb"/><path d="M489 536 L484 512 M489 536 L495 516" stroke="#6b7a4a" stroke-width="2"/><circle cx="484" cy="512" r="5" fill="#8a9a5e"/><circle cx="495" cy="516" r="5" fill="#8a9a5e"/>
+      </g>
+      <g id="table-B" class="opt">
+        <ellipse cx="450" cy="610" rx="130" ry="12" fill="#000" opacity=".28" filter="url(#blurS)"/>
+        <rect x="350" y="572" width="5" height="26" fill="#1b1a18"/><rect x="546" y="572" width="5" height="26" fill="#1b1a18"/>
+        <rect x="328" y="594" width="5" height="22" fill="#1b1a18"/><rect x="568" y="594" width="5" height="22" fill="#1b1a18"/>
+        <polygon points="326,590 574,590 574,600 326,600" fill="#9d9485"/>
+        <polygon points="350,554 550,554 574,590 326,590" fill="url(#stone)"/>
+        <polygon points="350,554 550,554 552,557 348,557" fill="#fff" opacity=".4"/>
+        <path d="M380 566 L420 562 M470 578 L520 568 M400 582 L450 574" stroke="#a79f90" stroke-width="1" opacity=".6"/>
+        <polygon points="410,568 490,568 498,580 402,580" fill="#2b2723"/>
+        <rect x="438" y="552" width="14" height="16" rx="3" fill="#e9dfcc"/><rect x="454" y="558" width="22" height="10" rx="2" fill="#b98a5e"/>
+      </g>
+
+      <!-- ACCENT CHAIR options -->
+      <g id="chair-A" class="opt">
+        <ellipse cx="812" cy="602" rx="76" ry="11" fill="#000" opacity=".28" filter="url(#blurS)"/>
+        <polygon points="764,556 773,556 764,600 756,600" fill="#8a5f3a"/><polygon points="851,556 860,556 868,600 860,600" fill="#8a5f3a"/>
+        <path d="M750 524 C738 452 786 430 812 430 C840 430 886 452 874 524Z" fill="url(#boucle)"/>
+        <rect x="746" y="506" width="132" height="58" rx="26" fill="url(#boucle)"/>
+        <rect x="736" y="490" width="30" height="72" rx="15" fill="url(#boucle)"/><rect x="858" y="490" width="30" height="72" rx="15" fill="url(#boucle)"/>
+        <rect x="766" y="522" width="92" height="32" rx="14" fill="#f4eee2"/>
+        <path d="M750 524 C738 452 786 430 812 430" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+      </g>
+      <g id="chair-B" class="opt">
+        <ellipse cx="812" cy="604" rx="74" ry="11" fill="#000" opacity=".28" filter="url(#blurS)"/>
+        <polygon points="746,562 756,562 752,602 744,602" fill="#6d4a2c"/><polygon points="868,562 878,562 882,602 874,602" fill="#6d4a2c"/>
+        <polygon points="758,446 866,446 874,532 752,532" fill="#7f7b55"/>
+        <polygon points="758,446 866,446 868,462 756,462" fill="#8d8960"/>
+        <rect x="752" y="530" width="124" height="28" rx="8" fill="#6c6847"/>
+        <rect x="738" y="496" width="14" height="68" rx="3" fill="url(#wood)"/><rect x="872" y="496" width="14" height="68" rx="3" fill="url(#wood)"/>
+        <rect x="730" y="490" width="30" height="9" rx="3" fill="#a47a4d"/><rect x="864" y="490" width="30" height="9" rx="3" fill="#a47a4d"/>
+        <rect x="778" y="478" width="44" height="40" rx="10" fill="#efe6d4" transform="rotate(-8 800 498)"/>
+      </g>
+
+      <!-- plant (foreground, left) -->
+      <g>
+        <ellipse cx="108" cy="690" rx="42" ry="7" fill="#000" opacity=".25" filter="url(#blurS)"/>
+        <path d="M80 650 h56 l-6 40 h-44z" fill="#d9ccb6"/><rect x="78" y="646" width="60" height="8" rx="3" fill="#cdbfa6"/>
+        <path d="M108 646 C90 610 72 590 70 560 C92 580 104 610 108 646Z" fill="#5b6e43"/>
+        <path d="M108 646 C112 600 128 580 144 556 C140 590 124 620 108 646Z" fill="#6f8350"/>
+        <path d="M108 646 C100 600 104 570 112 540 C122 574 118 612 108 646Z" fill="#4f6139"/>
+        <path d="M108 646 C130 620 150 606 166 604 C150 626 130 640 108 646Z" fill="#6f8350"/>
+        <path d="M108 646 C86 626 66 618 52 618 C68 636 88 644 108 646Z" fill="#5b6e43"/>
+      </g>
+
+      <!-- atmosphere -->
+      <rect width="1200" height="700" fill="url(#vig)" pointer-events="none"/>
+    </svg>
+
+    <!-- ===================== COPY ===================== -->
+    <div class="copy">
+      <div class="brand">OTOBI</div>
+      <h1>Design Your Room</h1>
+      <p>Explore furniture. Create your space.</p>
+    </div>
+
+    <div class="tools">
+      <button class="tbtn" id="shuffle" type="button">Shuffle</button>
+      <button class="tbtn" id="expand" type="button" aria-pressed="false">Expand ⤢</button>
+    </div>
+
+    <!-- hotspots (positions in % of 1200x700 room) -->
+    <button class="hot" data-cat="sofa"  data-label="Sofa"          style="left:37.5%;top:62%"  aria-label="Change sofa">+</button>
+    <button class="hot" data-cat="table" data-label="Center table"  style="left:37.5%;top:80.5%" aria-label="Change center table">+</button>
+    <button class="hot" data-cat="chair" data-label="Accent chair"  style="left:67.5%;top:72%"  aria-label="Change accent chair">+</button>
+    <button class="hot" data-cat="tv"    data-label="TV cabinet"    style="left:86%;top:67.5%"  aria-label="Change TV cabinet">+</button>
+    <button class="hot" data-cat="shelf" data-label="Storage"       style="left:8.7%;top:44%"   aria-label="Change bookshelf or storage">+</button>
+
+    <div class="hint" id="hint"><i>+</i> Tap the markers to change the furniture</div>
+    <div class="badge">Illustrative furniture · not verified OTOBI products</div>
+  </div>
+
+  <!-- ===================== CONTROLS ===================== -->
+  <div class="dock">
+    <div class="groups" id="groups"></div>
+    <div class="side">
+      <div class="cap" id="cap" aria-live="polite"></div>
+      <a class="cta" id="cta" href="#">Explore OTOBI Furniture <span>→</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================================
+   CONFIG
+   ----------------------------------------------------------------------
+   CTA_URL : set to the real OTOBI landing page before launch.
+   ASSETS  : optional. Map an option id to a transparent PNG/WebP that is
+             the SAME canvas size as the room (e.g. 2400x1400) with only that
+             piece of furniture placed in position. Example:
+               ASSETS = { 'sofa-A':'img/sofa-a.png', 'sofa-B':'img/sofa-b.png' }
+             Any option listed here replaces the illustrated vector artwork.
+   ====================================================================== */
+const CTA_URL = '';   // e.g. 'https://www.otobi.com/'  (left empty on purpose)
+const ASSETS  = {};
+
+const CATS = [
+  { id:'sofa',  label:'Sofa',         opts:['Classic 3-seater','L-shaped sectional','Low-profile wood frame'] },
+  { id:'table', label:'Center Table', opts:['Round wood','Rectangular stone-look'] },
+  { id:'chair', label:'Accent Chair', opts:['Round boucle','Wood-frame lounge'] },
+  { id:'tv',    label:'TV Cabinet',   opts:['Slatted wood','Dark with open shelves'] },
+  { id:'shelf', label:'Storage',      opts:['Open bookshelf','Closed + open mix'] }
+];
+const LET = ['A','B','C'];
+const state = {}; CATS.forEach(c => state[c.id] = 0);
+
+/* books for the open bookshelf */
+function rng(s){ return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function books(gid, x0, x1, base, maxH, seed){
+  const r = rng(seed), pal = ['#c4825a','#7c7a56','#e9dfcc','#3f4a46','#b98a5e','#8a5a45','#d9c9ab','#5d6b6a'];
+  let x = x0, out = '';
+  while (x < x1 - 12){
+    if (r() < .12){ x += 6; continue; }
+    const w = 7 + Math.floor(r()*8), h = maxH * (.62 + r()*.38), c = pal[Math.floor(r()*pal.length)];
+    out += `<rect x="${x}" y="${base-h}" width="${w}" height="${h}" rx="1" fill="${c}"/><rect x="${x+1.5}" y="${base-h+8}" width="${w-3}" height="2" fill="#fff" opacity=".25"/>`;
+    x += w + 1;
+  }
+  document.getElementById(gid).insertAdjacentHTML('beforeend', out);
+}
+books('booksA', 36, 172, 222, 70, 7);
+books('booksA', 36, 172, 488, 74, 31);
+books('booksA', 36, 108, 394, 66, 13);
+
+/* optional real assets */
+Object.keys(ASSETS).forEach(id => {
+  const g = document.getElementById(id);
+  if (g) g.innerHTML = `<image href="${ASSETS[id]}" x="0" y="0" width="1200" height="700" preserveAspectRatio="xMidYMid slice"/>`;
+});
+
+/* build controls */
+const groups = document.getElementById('groups');
+CATS.forEach(c => {
+  const g = document.createElement('div'); g.className = 'grp'; g.dataset.cat = c.id;
+  g.innerHTML = `<span class="gl">${c.label}</span><div class="pills" role="group" aria-label="${c.label} options"></div>`;
+  const pills = g.querySelector('.pills');
+  c.opts.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = LET[i];
+    b.title = `${c.label} · Option ${LET[i]} — ${name}`;
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', () => { set(c.id, i); hideHint(); });
+    pills.appendChild(b);
+  });
+  groups.appendChild(g);
+});
+
+function render(lastCat){
+  CATS.forEach(c => {
+    c.opts.forEach((_, i) => {
+      const el = document.getElementById(`${c.id}-${LET[i]}`);
+      if (el) el.classList.toggle('on', state[c.id] === i);
+    });
+    const g = groups.querySelector(`[data-cat="${c.id}"]`);
+    g.querySelectorAll('.pill').forEach((b, i) => b.setAttribute('aria-pressed', state[c.id] === i));
+  });
+  if (lastCat){
+    const c = CATS.find(x => x.id === lastCat), i = state[lastCat];
+    document.getElementById('cap').innerHTML =
+      `<b>${c.label} · Option ${LET[i]}</b> — ${c.opts[i]}<small>Illustrative styling only</small>`;
+    const g = groups.querySelector(`[data-cat="${lastCat}"]`);
+    g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash');
+  }
+}
+function set(cat, i){ state[cat] = i; render(cat); }
+
+document.querySelectorAll('.hot').forEach(h => h.addEventListener('click', () => {
+  const c = CATS.find(x => x.id === h.dataset.cat);
+  set(c.id, (state[c.id] + 1) % c.opts.length); hideHint();
+}));
+
+document.getElementById('shuffle').addEventListener('click', () => {
+  CATS.forEach(c => state[c.id] = Math.floor(Math.random() * c.opts.length));
+  render(); hideHint();
+  document.getElementById('cap').innerHTML = '<b>New combination</b><small>Illustrative styling only</small>';
+});
+
+/* hint */
+const stage = document.getElementById('stage'), hint = document.getElementById('hint');
+function hideHint(){ hint.classList.add('gone'); stage.classList.add('stopped'); }
+setTimeout(() => { if (!hint.classList.contains('gone')) hint.classList.add('gone'); }, 12000);
+
+/* expand / collapse */
+const ad = document.getElementById('ad'), exp = document.getElementById('expand');
+function setExpanded(v){
+  ad.classList.toggle('expanded', v);
+  exp.setAttribute('aria-pressed', v);
+  exp.textContent = v ? 'Collapse ⤡' : 'Expand ⤢';
+  document.body.style.overflow = v ? 'hidden' : '';
+}
+exp.addEventListener('click', () => setExpanded(!ad.classList.contains('expanded')));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setExpanded(false); });
+
+/* CTA */
+const cta = document.getElementById('cta'), toast = document.getElementById('toast');
+if (CTA_URL){ cta.href = CTA_URL; cta.target = '_blank'; cta.rel = 'noopener'; }
+else cta.addEventListener('click', e => {
+  e.preventDefault();
+  toast.textContent = 'Demo: this button will link to the OTOBI landing page';
+  toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2400);
+});
+
+render();
+document.getElementById('cap').innerHTML = '<b>Choose your pieces</b><small>Illustrative styling only</small>';
+</script>
+</body>
+</html>
