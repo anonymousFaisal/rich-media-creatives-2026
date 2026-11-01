@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <title>Suzuki Banner - 300x250</title>
+  <script>
+    var clickTag = "https://suzuki.com.bd/";
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff; /* Clean white publisher background */
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #banner {
+      position: relative;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      cursor: grab;
+      cursor: -webkit-grab;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background-color: #000000;
+    }
+
+    #banner.is-dragging {
+      cursor: grabbing;
+      cursor: -webkit-grabbing;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      visibility: hidden; /* FOUC prevention */
+      will-change: clip-path, transform;
+    }
+
+    .slide.is-active {
+      visibility: visible;
+      z-index: 1;
+    }
+
+    .slide.is-transitioning {
+      visibility: visible;
+      z-index: 2;
+    }
+
+    .slide-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      transform-origin: center center;
+      will-change: transform, filter;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    .slide-inner img {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+      transform: translateZ(0);
+    }
+
+    /* --- Glowing Energy Cut Blade --- */
+    #cut-blade {
+      position: absolute;
+      top: 125px; /* # BANNER SIZE: center Y */
+      left: 0;
+      width: 14px;
+      height: 320px;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(13.5deg);
+      will-change: transform, opacity, left;
+    }
+
+    #cut-blade-glow {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(100, 200, 255, 0.5) 30%,
+        rgba(255, 255, 255, 1) 50%,
+        rgba(100, 200, 255, 0.5) 70%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.9), 0 0 28px rgba(0, 160, 255, 0.7);
+      filter: blur(0.5px);
+    }
+
+    /* --- Showroom Specular Sheen Sweep --- */
+    #sheen-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    #sheen-beam {
+      position: absolute;
+      top: -80px;
+      left: 0;
+      width: 110px;
+      height: 420px;
+      background: linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.08) 22%,
+        rgba(255, 255, 255, 0.75) 48%,
+        rgba(255, 255, 255, 1) 50%,
+        rgba(255, 255, 255, 0.75) 52%,
+        rgba(255, 255, 255, 0.08) 78%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: translateX(-180px) skewX(-20deg);
+      mix-blend-mode: screen;
+      opacity: 0;
+      filter: blur(1.5px);
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <a id="validator-anchor" href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <div id="banner">
+    <!-- 5 Slides with Absolute CDN URLs -->
+    <div class="slide is-active" id="slide-0">
+      <div class="slide-inner" id="inner-0"><img src="https://static-rtb2.reachableads.com/storage/hk/EA/CO/hkEACO.png" id="img-0" alt="Suzuki Slide 1" loading="eager" decoding="sync" /></div>
+    </div>
+    <div class="slide" id="slide-1">
+      <div class="slide-inner" id="inner-1"><img src="https://static-rtb2.reachableads.com/storage/mP/Sa/wq/mPSawq.png" id="img-1" alt="Suzuki Slide 2" loading="eager" decoding="sync" /></div>
+    </div>
+    <div class="slide" id="slide-2">
+      <div class="slide-inner" id="inner-2"><img src="https://static-rtb2.reachableads.com/storage/wD/jv/xI/wDjvxI.png" id="img-2" alt="Suzuki Slide 3" loading="eager" decoding="sync" /></div>
+    </div>
+    <div class="slide" id="slide-3">
+      <div class="slide-inner" id="inner-3"><img src="https://static-rtb2.reachableads.com/storage/be/bP/QF/bebPQF.png" id="img-3" alt="Suzuki Slide 4" loading="eager" decoding="sync" /></div>
+    </div>
+    <div class="slide" id="slide-4">
+      <div class="slide-inner" id="inner-4"><img src="https://static-rtb2.reachableads.com/storage/Zv/lb/zP/ZvlbzP.png" id="img-4" alt="Suzuki Slide 5" loading="eager" decoding="sync" /></div>
+    </div>
+
+    <!-- Glowing Energy Cut Blade along transition slice -->
+    <div id="cut-blade">
+      <div id="cut-blade-glow"></div>
+    </div>
+
+    <!-- Showroom Sheen Sweep Overlay -->
+    <div id="sheen-layer">
+      <div id="sheen-beam"></div>
+    </div>
+  </div>
+
+  <!-- GSAP 3 Core -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script>
+    function initDynamicSlider() {
+      const banner = document.getElementById("banner");
+      const cutBlade = document.getElementById("cut-blade");
+      const sheenBeam = document.getElementById("sheen-beam");
+
+      const totalSlides = 5;
+      let currentIndex = 0;
+      let isBusy = false;
+      let autoPlayTimer = null;
+      let isHovered = false;
+
+      const BANNER_W = 300;
+      const BANNER_H = 250;
+      const SLICE_OFFSET = 60; // Angled slant offset (px)
+
+      // Initialize all slides
+      const slides = [];
+      const inners = [];
+      for (let i = 0; i < totalSlides; i++) {
+        const s = document.getElementById("slide-" + i);
+        const inn = document.getElementById("inner-" + i);
+        slides.push(s);
+        inners.push(inn);
+        if (i === 0) {
+          gsap.set(s, { visibility: "visible", zIndex: 1, clipPath: "none" });
+          gsap.set(inn, { scale: 1.0, x: 0, filter: "brightness(1) blur(0px)" });
+        } else {
+          gsap.set(s, { visibility: "hidden", zIndex: 0 });
+        }
+      }
+
+      // Initial showroom entrance sheen
+      triggerSheen(0.3);
+
+      function triggerSheen(delay = 0.05) {
+        gsap.killTweensOf(sheenBeam);
+        gsap.fromTo(
+          sheenBeam,
+          { x: -180, opacity: 0.95 },
+          {
+            x: 400,
+            opacity: 0,
+            duration: 0.75,
+            ease: "power2.out",
+            delay: delay
+          }
+        );
+      }
+
+      // Render diagonal wipe at progress p (0 to 1), direction: 1 = next (right-to-left), -1 = prev (left-to-right)
+      function setWipeProgress(outgoingIdx, incomingIdx, progress, direction = 1) {
+        const outgoingSlide = slides[outgoingIdx];
+        const incomingSlide = slides[incomingIdx];
+        const outgoingInner = inners[outgoingIdx];
+        const incomingInner = inners[incomingIdx];
+
+        if (progress <= 0) {
+          gsap.set(incomingSlide, { visibility: "hidden", zIndex: 0 });
+          gsap.set(cutBlade, { opacity: 0 });
+          gsap.set(outgoingInner, { scale: 1, x: 0, filter: "brightness(1) blur(0px)" });
+          return;
+        }
+
+        gsap.set(incomingSlide, { visibility: "visible", zIndex: 2 });
+        gsap.set(outgoingSlide, { visibility: "visible", zIndex: 1 });
+
+        let topCut, botCut, bladeX;
+
+        if (direction === 1) {
+          // Revealed from right to left
+          topCut = (1 - progress) * (BANNER_W + SLICE_OFFSET);
+          botCut = topCut - SLICE_OFFSET;
+          bladeX = (topCut + botCut) / 2;
+
+          incomingSlide.style.clipPath = `polygon(${topCut}px 0px, ${BANNER_W}px 0px, ${BANNER_W}px ${BANNER_H}px, ${botCut}px ${BANNER_H}px)`;
+          cutBlade.style.transform = "translate(-50%, -50%) rotate(13.5deg)";
+        } else {
+          // Revealed from left to right
+          topCut = progress * (BANNER_W + SLICE_OFFSET) - SLICE_OFFSET;
+          botCut = topCut + SLICE_OFFSET;
+          bladeX = (topCut + botCut) / 2;
+
+          incomingSlide.style.clipPath = `polygon(0px 0px, ${topCut}px 0px, ${botCut}px ${BANNER_H}px, 0px ${BANNER_H}px)`;
+          cutBlade.style.transform = "translate(-50%, -50%) rotate(-13.5deg)";
+        }
+
+        // Blade position and glow intensity
+        gsap.set(cutBlade, { left: bladeX, opacity: progress > 0.02 && progress < 0.98 ? 1 : 0 });
+
+        // Multi-plane depth: incoming zooms forward from 1.07 to 1.0; outgoing recesses back to 0.93
+        const inScale = 1.0 + 0.07 * (1 - progress);
+        const inX = direction * 35 * (1 - progress);
+        gsap.set(incomingInner, { scale: inScale, x: inX, filter: "brightness(1) blur(0px)" });
+
+        const outScale = 1.0 - 0.07 * progress;
+        const outBrightness = 1.0 - 0.25 * progress;
+        gsap.set(outgoingInner, { scale: outScale, filter: `brightness(${outBrightness}) blur(${progress * 1.5}px)` });
+      }
+
+      // Transition to a target slide with cinematic curve
+      function transitionTo(targetIdx, direction = 1, startProgress = 0, customDuration = 0.72) {
+        if (isBusy) return;
+        isBusy = true;
+
+        const outgoingIdx = currentIndex;
+        const incomingIdx = targetIdx;
+
+        const state = { p: startProgress };
+
+        gsap.to(state, {
+          p: 1.0,
+          duration: customDuration * (1 - startProgress),
+          ease: "power3.inOut",
+          onUpdate: () => {
+            setWipeProgress(outgoingIdx, incomingIdx, state.p, direction);
+          },
+          onComplete: () => {
+            // Finalize active slide
+            currentIndex = incomingIdx;
+            slides.forEach((s, idx) => {
+              if (idx === currentIndex) {
+                gsap.set(s, { visibility: "visible", zIndex: 1, clipPath: "none" });
+                gsap.set(inners[idx], { scale: 1.0, x: 0, filter: "brightness(1) blur(0px)" });
+              } else {
+                gsap.set(s, { visibility: "hidden", zIndex: 0, clipPath: "none" });
+                gsap.set(inners[idx], { scale: 1.0, x: 0, filter: "brightness(1) blur(0px)" });
+              }
+            });
+
+            gsap.set(cutBlade, { opacity: 0 });
+            isBusy = false;
+
+            // Trigger glossy showroom sheen across newly revealed motorcycle
+            triggerSheen(0.04);
+
+            if (!isHovered && !isDragging) {
+              scheduleAutoPlay();
+            }
+          }
+        });
+      }
+
+      // Revert cancelled drag wipe back to resting state
+      function revertWipe(outgoingIdx, incomingIdx, currentProgress, direction = 1) {
+        isBusy = true;
+        const state = { p: currentProgress };
+        gsap.to(state, {
+          p: 0,
+          duration: 0.38,
+          ease: "power2.out",
+          onUpdate: () => {
+            setWipeProgress(outgoingIdx, incomingIdx, state.p, direction);
+          },
+          onComplete: () => {
+            gsap.set(slides[incomingIdx], { visibility: "hidden", zIndex: 0, clipPath: "none" });
+            gsap.set(cutBlade, { opacity: 0 });
+            gsap.set(inners[outgoingIdx], { scale: 1.0, x: 0, filter: "brightness(1) blur(0px)" });
+            isBusy = false;
+            if (!isHovered && !isDragging) {
+              scheduleAutoPlay();
+            }
+          }
+        });
+      }
+
+      // Auto-play timer
+      function scheduleAutoPlay() {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = setTimeout(() => {
+          if (!isHovered && !isDragging && !isBusy) {
+            const nextIdx = (currentIndex + 1) % totalSlides;
+            transitionTo(nextIdx, 1, 0, 0.75);
+          }
+        }, 3200);
+      }
+
+      scheduleAutoPlay();
+
+      // Pause on mouse hover
+      banner.addEventListener("mouseenter", () => {
+        isHovered = true;
+        clearTimeout(autoPlayTimer);
+      });
+
+      banner.addEventListener("mouseleave", () => {
+        isHovered = false;
+        if (!isDragging && !isBusy) {
+          scheduleAutoPlay();
+        }
+      });
+
+      // --- Interactive Touch & Mouse Drag Physics ---
+      let isDragging = false;
+      let startX = 0;
+      let startTime = 0;
+      let lastX = 0;
+      let lastTime = 0;
+      let velocityX = 0;
+      let activeDragDirection = 1;
+      let dragTargetIdx = (currentIndex + 1) % totalSlides;
+      let currentDragProgress = 0;
+
+      function onPointerDown(e) {
+        if (isBusy) return;
+
+        isDragging = true;
+        startX = e.clientX;
+        lastX = e.clientX;
+        startTime = Date.now();
+        lastTime = startTime;
+        velocityX = 0;
+        currentDragProgress = 0;
+
+        clearTimeout(autoPlayTimer);
+        banner.classList.add("is-dragging");
+
+        if (banner.setPointerCapture) {
+          try {
+            banner.setPointerCapture(e.pointerId);
+          } catch (err) {}
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging || isBusy) return;
+
+        const currentX = e.clientX;
+        const now = Date.now();
+        const dt = now - lastTime;
+        if (dt > 8) {
+          velocityX = (currentX - lastX) / dt;
+          lastX = currentX;
+          lastTime = now;
+        }
+
+        const deltaX = currentX - startX;
+
+        if (deltaX < 0) {
+          // Dragging left -> next slide
+          activeDragDirection = 1;
+          dragTargetIdx = (currentIndex + 1) % totalSlides;
+        } else {
+          // Dragging right -> prev slide
+          activeDragDirection = -1;
+          dragTargetIdx = (currentIndex - 1 + totalSlides) % totalSlides;
+        }
+
+        // Direct real-time responsive wipe progress tracking
+        currentDragProgress = Math.min(1, Math.max(0, Math.abs(deltaX) / 240));
+        setWipeProgress(currentIndex, dragTargetIdx, currentDragProgress, activeDragDirection);
+      }
+
+      function onPointerUp(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        banner.classList.remove("is-dragging");
+
+        if (banner.releasePointerCapture) {
+          try {
+            banner.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+        }
+
+        const deltaX = e.clientX - startX;
+        const totalTime = Date.now() - startTime;
+
+        // Click detection: clean click (< 6px movement) triggers standard clickTag
+        if (Math.abs(deltaX) < 6 && totalTime < 450) {
+          window.open(clickTag, "_blank");
+          scheduleAutoPlay();
+          return;
+        }
+
+        // Drag release decision
+        const flickThreshold = 0.25;
+        const isFlick = Math.abs(velocityX) > flickThreshold;
+        const isPastHalf = currentDragProgress > 0.25;
+
+        if (isPastHalf || isFlick) {
+          // Complete transition forward
+          const dynamicDuration = Math.max(0.35, 0.65 * (1 - currentDragProgress));
+          transitionTo(dragTargetIdx, activeDragDirection, currentDragProgress, dynamicDuration);
+        } else {
+          // Snap back to current
+          revertWipe(currentIndex, dragTargetIdx, currentDragProgress, activeDragDirection);
+        }
+      }
+
+      banner.addEventListener("pointerdown", onPointerDown);
+      banner.addEventListener("pointermove", onPointerMove);
+      banner.addEventListener("pointerup", onPointerUp);
+      banner.addEventListener("pointercancel", onPointerUp);
+    }
+
+    if (document.readyState === "complete") {
+      initDynamicSlider();
+    } else {
+      window.addEventListener("load", initDynamicSlider);
+    }
+  </script>
+</body>
+</html>
