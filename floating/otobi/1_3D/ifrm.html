@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="ad.size" content="width=250,height=450" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>OTOBI — 3D Living Showcase</title>
+
+  <!-- Google Fonts: Cinzel & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- GSAP Animation Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    var clickTag = "https://www.otobi.com/";
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --otobi-gold: #c69255;
+      --otobi-gold-light: #e8c292;
+      --otobi-dark: #161310;
+      --otobi-sand: #8a7a68;
+      --font-serif: 'Cinzel', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* # BANNER SIZE: 250x450 Floating Ad */
+    html, body {
+      width: 250px;
+      height: 450px;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: var(--font-sans);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= 3D SMARTPHONE MOCKUP CHASSIS (236x442) ================= */
+    .phone-wrapper {
+      position: relative;
+      width: 236px;
+      height: 442px;
+      margin: 0 auto;
+      transform: translateX(260px); /* Off-screen pre-entrance */
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #2c2825 0%, #161311 50%, #0a0908 100%);
+      padding: 3.5px;
+      box-shadow: 
+        0 14px 30px rgba(0, 0, 0, 0.6),
+        0 4px 10px rgba(0, 0, 0, 0.4),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Hardware Buttons */
+    .phone-btn-power {
+      position: absolute;
+      right: -2.5px;
+      top: 85px;
+      width: 2.5px;
+      height: 38px;
+      background: linear-gradient(to right, #1a1714, #3d352e);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phone-btn-vol-up {
+      position: absolute;
+      left: -2.5px;
+      top: 75px;
+      width: 2.5px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1714, #3d352e);
+      border-radius: 2px 0 0 2px;
+    }
+
+    .phone-btn-vol-down {
+      position: absolute;
+      left: -2.5px;
+      top: 112px;
+      width: 2.5px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1714, #3d352e);
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* Screen Viewport */
+    .screen-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: #faf7f2;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+      cursor: grab;
+    }
+
+    .screen-viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Status Bar */
+    .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #1a1714;
+    }
+
+    .status-time { letter-spacing: -0.2px; }
+    .status-icons { display: flex; align-items: center; gap: 4px; font-size: 8px; }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 11px;
+      background: #000000;
+      border-radius: 12px;
+      z-index: 85;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 5px;
+    }
+
+    .island-camera-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #0d1b2a;
+      border: 0.5px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Screen Glare (Subtle top corner sheen) */
+    .screen-glare {
+      position: absolute;
+      top: -30%;
+      right: -30%;
+      width: 60%;
+      height: 80%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 78;
+    }
+
+    /* Home Bar */
+    .home-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 55px;
+      height: 3px;
+      background: rgba(26, 23, 20, 0.45);
+      border-radius: 2px;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    /* ================= CREATIVE CANVAS (Inside Phone Screen) ================= */
+    .container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 28%, #ffffff 0%, #f7f4ed 55%, #eae3d5 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Soft ambient architectural studio lighting */
+    .studio-glow {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(198, 146, 85, 0.16) 0%, rgba(198, 146, 85, 0.04) 50%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ================= MINIMAL LUXURY HEADER ================= */
+    .header {
+      position: relative;
+      width: 100%;
+      padding: 24px 14px 4px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .brand-logo {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .badge-360 {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      background: rgba(198, 146, 85, 0.1);
+      border: 1px solid rgba(198, 146, 85, 0.35);
+      border-radius: 12px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #8e6834;
+    }
+
+    /* ================= 3D VIEWPORT & PLATFORM ================= */
+    .viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 285px;
+      margin-top: -8px;
+      perspective: 850px;
+      perspective-origin: 50% 48%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    /* ================= 3D ELEVATED ARCHITECTURAL CYLINDER PODIUM ================= */
+    .podium-svg-wrap {
+      position: absolute;
+      top: 228px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 176px;
+      height: 78px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .podium-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    /* 3D Almirah Object Container */
+    .almirah-3d-box {
+      width: 112px;
+      height: 220px;
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      margin-left: -56px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      z-index: 12;
+    }
+
+    /* 3D Faces */
+    .face {
+      position: absolute;
+      top: 0;
+      height: 220px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .face img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      object-fit: fill;
+      filter: contrast(1.04) saturate(1.05);
+    }
+
+    /* Subtle illumination shading overlay */
+    .face-shade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Front Face */
+    .face-front {
+      width: 112px;
+      left: 0;
+      transform: translateZ(28.5px);
+    }
+
+    /* Back Face */
+    .face-back {
+      width: 112px;
+      left: 0;
+      transform: rotateY(180deg) translateZ(28.5px);
+    }
+
+    /* Right Face */
+    .face-right {
+      width: 58px;
+      left: calc(50% - 29px);
+      transform: rotateY(90deg) translateZ(55.5px);
+    }
+
+    /* Left Face */
+    .face-left {
+      width: 58px;
+      left: calc(50% - 29px);
+      transform: rotateY(-90deg) translateZ(55.5px);
+    }
+
+    /* ================= GESTURE GUIDE / HAND ================= */
+    .hint-container {
+      position: absolute;
+      top: 215px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      pointer-events: none;
+      z-index: 28;
+      transition: opacity 0.35s ease;
+    }
+
+    .hand-icon {
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(22, 19, 16, 0.85);
+      border: 1px solid rgba(198, 146, 85, 0.4);
+      backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 8px;
+      font-weight: 700;
+      color: #faf7f2;
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .hint-pill span {
+      color: var(--otobi-gold);
+    }
+
+    /* ================= CLEAN REFINED FOOTER ================= */
+    .footer {
+      position: relative;
+      width: 100%;
+      padding: 0 16px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 30;
+      pointer-events: auto;
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .product-title {
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--otobi-dark);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .product-sub {
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--otobi-sand);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .cta-button {
+      position: relative;
+      width: 100%;
+      height: 33px;
+      border-radius: 16.5px;
+      background: linear-gradient(135deg, #c69255 0%, #b37e42 100%);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 
+        0 4px 12px rgba(179, 126, 66, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(179, 126, 66, 0.5);
+    }
+
+    .cta-button:active {
+      transform: translateY(1px);
+    }
+
+    /* Ambient shimmer */
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: skewX(-20deg);
+      animation: ctaShimmer 3.2s infinite ease-in-out;
+    }
+
+    @keyframes ctaShimmer {
+      0%, 65% { left: -100%; }
+      100% { left: 200%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden validator anchor for compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <!-- 3D Mobile Mockup Wrapper -->
+  <div class="phone-wrapper" id="phoneWrapper">
+    <div class="phone-chassis">
+      <!-- Hardware Buttons -->
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <!-- Screen Viewport -->
+      <div class="screen-viewport" id="screenViewport">
+
+        <!-- Top Hardware Status Bar -->
+        <div class="phone-status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-camera-dot"></div>
+        </div>
+
+        <!-- Screen Glass Glare -->
+        <div class="screen-glare"></div>
+
+        <!-- Home Indicator Bar -->
+        <div class="home-bar"></div>
+
+        <!-- Creative Canvas Inside Phone -->
+        <div class="container" id="container">
+
+          <!-- Studio ambient spotlight -->
+          <div class="studio-glow"></div>
+
+          <!-- HEADER: Clean Brand Logo + 360 Badge -->
+          <div class="header">
+            <img src="Logo.png" alt="Otobi" class="brand-logo" />
+            <div class="badge-360">
+              <i class="fa-solid fa-arrows-rotate"></i> 360° View
+            </div>
+          </div>
+
+          <!-- 3D VIEWPORT -->
+          <div class="viewport-3d" id="viewport3d">
+
+            <!-- 3D Elevated Architectural Showroom Podium -->
+            <div class="podium-svg-wrap">
+              <svg viewBox="0 0 180 80">
+                <defs>
+                  <!-- Deep floor ambient shadow -->
+                  <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#261b12" stop-opacity="0.45" />
+                    <stop offset="50%" stop-color="#261b12" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#261b12" stop-opacity="0" />
+                  </radialGradient>
+
+                  <!-- 3D Cylindrical Side Wall Lighting -->
+                  <linearGradient id="cylinderWall" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#5a422d" />
+                    <stop offset="15%" stop-color="#8c6e4e" />
+                    <stop offset="35%" stop-color="#c4a582" />
+                    <stop offset="52%" stop-color="#eedbc8" />
+                    <stop offset="72%" stop-color="#b89874" />
+                    <stop offset="90%" stop-color="#705439" />
+                    <stop offset="100%" stop-color="#4a3523" />
+                  </linearGradient>
+
+                  <!-- Polished Travertine Stone Top -->
+                  <radialGradient id="stoneTop" cx="42%" cy="38%" r="58%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="50%" stop-color="#f8f4ec" />
+                    <stop offset="85%" stop-color="#e8ddca" />
+                    <stop offset="100%" stop-color="#d9cbb4" />
+                  </radialGradient>
+
+                  <!-- Soft Wardrobe Base Contact Shadow -->
+                  <radialGradient id="wardrobeContact" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1f160e" stop-opacity="0.75" />
+                    <stop offset="45%" stop-color="#1f160e" stop-opacity="0.3" />
+                    <stop offset="100%" stop-color="#1f160e" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- 1. Deep Floor Occlusion Shadow -->
+                <ellipse cx="90" cy="56" rx="84" ry="22" fill="url(#floorShadow)" />
+
+                <!-- 2. Solid Elevated Cylinder Side Wall (Height: 18px of 3D vertical elevation) -->
+                <path d="
+                  M 14,24 
+                  C 14,35 48,44 90,44 
+                  C 132,44 166,35 166,24 
+                  L 166,42 
+                  C 166,53 132,62 90,62 
+                  C 48,62 14,53 14,42 
+                  Z" 
+                  fill="url(#cylinderWall)" 
+                />
+
+                <!-- Lower Bevel Rim Accent (Gold Trim at bottom of cylinder) -->
+                <path d="
+                  M 14,42 
+                  C 14,53 48,62 90,62 
+                  C 132,62 166,53 166,42" 
+                  fill="none" 
+                  stroke="#c69255" 
+                  stroke-width="1.2" 
+                  stroke-opacity="0.85" 
+                />
+
+                <!-- 3. Cylinder Top Cap (Polished Stone with Golden Bevel Edge) -->
+                <ellipse cx="90" cy="24" rx="76" ry="20" fill="url(#stoneTop)" stroke="#c69255" stroke-width="1.6" />
+
+                <!-- 4. Subtle Inner Inset Reflection Line -->
+                <ellipse cx="90" cy="24" rx="74.5" ry="18.5" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.8" />
+
+                <!-- 5. Rotating Dashed Alignment Ring -->
+                <ellipse cx="90" cy="24" rx="60" ry="15" fill="none" stroke="#c69255" stroke-width="1.1" stroke-dasharray="4,4" stroke-opacity="0.6" id="rotRing" />
+
+                <!-- 6. Wardrobe Base Contact Shadow on the elevated stone top -->
+                <ellipse cx="90" cy="24" rx="50" ry="11" fill="url(#wardrobeContact)" id="contactShadowSvg" />
+              </svg>
+            </div>
+
+            <!-- 3D CUBIC ALMIRAH -->
+            <div class="almirah-3d-box" id="almirahBox">
+
+              <!-- FRONT FACE -->
+              <div class="face face-front">
+                <img src="front_crop.png" alt="Otobi Almirah Front" />
+                <div class="face-shade" id="shadeFront"></div>
+              </div>
+
+              <!-- RIGHT FACE -->
+              <div class="face face-right">
+                <img src="side_crop.png" alt="Otobi Almirah Right Side" />
+                <div class="face-shade" id="shadeRight"></div>
+              </div>
+
+              <!-- BACK FACE -->
+              <div class="face face-back">
+                <img src="back_crop.png" alt="Otobi Almirah Back" />
+                <div class="face-shade" id="shadeBack"></div>
+              </div>
+
+              <!-- LEFT FACE -->
+              <div class="face face-left">
+                <img src="side_crop.png" alt="Otobi Almirah Left Side" />
+                <div class="face-shade" id="shadeLeft"></div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- GESTURE GUIDE / HAND PROMPT -->
+          <div class="hint-container" id="hintContainer">
+            <img src="hand.svg" alt="Drag" class="hand-icon" id="handIcon" />
+            <div class="hint-pill">
+              <span>⟵ ⟶</span> Drag to Rotate
+            </div>
+          </div>
+
+          <!-- REFINED LUXURY FOOTER -->
+          <div class="footer">
+            <div class="product-info">
+              <div class="product-title">Solid Wood Almirah</div>
+              <div class="product-sub">Bespoke Otobi Craftsmanship</div>
+            </div>
+            <a class="cta-button" id="ctaBtn" href="javascript:void(0);">
+              Explore Collection
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="M12 5l7 7-7 7"></path>
+              </svg>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const phoneWrapper = document.getElementById("phoneWrapper");
+      const almirahBox = document.getElementById("almirahBox");
+      const contactShadowSvg = document.getElementById("contactShadowSvg");
+      const rotRing = document.getElementById("rotRing");
+      const hintContainer = document.getElementById("hintContainer");
+      const handIcon = document.getElementById("handIcon");
+      const ctaBtn = document.getElementById("ctaBtn");
+
+      const shadeFront = document.getElementById("shadeFront");
+      const shadeRight = document.getElementById("shadeRight");
+      const shadeBack = document.getElementById("shadeBack");
+      const shadeLeft = document.getElementById("shadeLeft");
+
+      // ================= 1. MOBILE REVEAL ENTRANCE ANIMATION =================
+      gsap.to(phoneWrapper, {
+        x: 0,
+        opacity: 1,
+        duration: 0.85,
+        ease: "power3.out",
+        delay: 0.15
+      });
+
+      // ================= 2. 3D ROTATION STATE =================
+      let currentAngle = 22;       // Initial slight angle to showcase 3D depth
+      let isDragging = false;
+      let startX = 0;
+      let startAngle = 0;
+      let velocity = 0;
+      let lastX = 0;
+      let lastTime = 0;
+      let autoSpin = true;
+      let autoSpinSpeed = 0.45;
+      let idleTimer = null;
+
+      // Dynamic Shading Engine
+      function updateShading(deg) {
+        const rad = deg * (Math.PI / 180);
+
+        function getShade(faceOffset) {
+          const faceAngle = (deg + faceOffset) * (Math.PI / 180);
+          const lightAngle = -35 * (Math.PI / 180);
+          const dot = Math.cos(faceAngle - lightAngle);
+          const darkness = Math.max(0, Math.min(0.35, (1 - dot) * 0.22));
+          return `rgba(0, 0, 0, ${darkness.toFixed(3)})`;
+        }
+
+        shadeFront.style.background = getShade(0);
+        shadeRight.style.background = getShade(90);
+        shadeBack.style.background = getShade(180);
+        shadeLeft.style.background = getShade(270);
+
+        // Ground contact shadow modulation on the elevated stone podium
+        const aspectMod = Math.abs(Math.cos(rad)) * 0.32 + Math.abs(Math.sin(rad)) * 0.18 + 0.68;
+        if (contactShadowSvg) {
+          contactShadowSvg.setAttribute("rx", (50 * aspectMod).toFixed(1));
+        }
+        if (rotRing) {
+          rotRing.setAttribute("stroke-dashoffset", (deg * 0.7).toFixed(1));
+        }
+      }
+
+      // Physics Render Loop
+      function renderLoop() {
+        if (autoSpin && !isDragging) {
+          currentAngle += autoSpinSpeed;
+        } else if (!isDragging) {
+          velocity *= 0.92;
+          if (Math.abs(velocity) < 0.02) velocity = 0;
+          currentAngle += velocity;
+        }
+
+        almirahBox.style.transform = `rotateY(${currentAngle}deg)`;
+        updateShading(currentAngle);
+
+        requestAnimationFrame(renderLoop);
+      }
+      requestAnimationFrame(renderLoop);
+
+      // ================= 3. HAND SWIPE GESTURE =================
+      const handTl = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
+      handTl.fromTo(handIcon, 
+        { x: -25, rotation: -10, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.35, ease: "power2.out" }
+      )
+      .to(handIcon, {
+        x: 25,
+        rotation: 10,
+        duration: 1.1,
+        ease: "power1.inOut"
+      })
+      .to(handIcon, {
+        opacity: 0,
+        duration: 0.3,
+        ease: "power2.in"
+      });
+
+      // ================= 4. POINTER & TOUCH CONTROLS =================
+      function onPointerDown(e) {
+        isDragging = true;
+        autoSpin = false;
+        clearTimeout(idleTimer);
+
+        startX = e.clientX || (e.touches && e.touches[0].clientX);
+        startAngle = currentAngle;
+        lastX = startX;
+        lastTime = performance.now();
+        velocity = 0;
+
+        gsap.to(hintContainer, {
+          opacity: 0,
+          scale: 0.85,
+          duration: 0.25,
+          ease: "power2.out"
+        });
+        handTl.pause();
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const deltaX = clientX - startX;
+        
+        currentAngle = startAngle + deltaX * 0.85;
+
+        const now = performance.now();
+        const dt = now - lastTime;
+        if (dt > 10) {
+          velocity = ((clientX - lastX) / dt) * 12;
+          lastX = clientX;
+          lastTime = now;
+        }
+      }
+
+      function onPointerUp() {
+        if (!isDragging) return;
+        isDragging = false;
+
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          autoSpin = true;
+          autoSpinSpeed = 0.35;
+          gsap.to(hintContainer, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: "power2.out"
+          });
+          handTl.restart();
+        }, 5000);
+      }
+
+      const interactiveZone = document.getElementById("screenViewport");
+      interactiveZone.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+
+      interactiveZone.addEventListener("touchstart", onPointerDown, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (isDragging) onPointerMove(e);
+      }, { passive: true });
+      window.addEventListener("touchend", onPointerUp, { passive: true });
+
+      // CTA Click
+      ctaBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.open(clickTag, "_blank");
+      });
+    });
+  </script>
+</body>
+</html>
