@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>OTOBI Sofa - 300x250</title>
+
+  <!-- Google Fonts: Luxury Serif & Modern Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- GSAP 3 Core -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Standard ClickTag Definition -->
+  <script type="text/javascript">
+    var clickTag = "https://www.otobi.com/";
+  </script>
+
+  <style>
+    /* --- Core Resets --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    /* --- Primary Banner Stage --- */
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #fbfaf7;
+      visibility: hidden; /* FOUC Prevention */
+    }
+
+    /* --- Base Assets --- */
+    .banner-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+    }
+
+    #bg-sofa {
+      z-index: 1;
+    }
+
+    /* --- Top Branding Bar --- */
+    #brand-header {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #brand-logo {
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* --- Dynamic Feature Pill (Header Info) --- */
+    #feature-pill {
+      position: absolute;
+      top: 38px;
+      left: 12px;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    #feature-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1a1714;
+      letter-spacing: -0.2px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #feature-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #c9a45c;
+      color: #ffffff;
+      font-size: 7px;
+      font-weight: 800;
+    }
+
+    #feature-desc {
+      font-size: 7.8px;
+      font-weight: 500;
+      color: #7d7265;
+      letter-spacing: 0.1px;
+    }
+
+    /* --- Feature Callout Cards (Right Column) --- */
+    .card-img {
+      z-index: 6;
+      opacity: 0.35;
+      filter: grayscale(85%) contrast(0.95);
+      transform: scale(1);
+      transition: opacity 0.4s ease, filter 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+
+    #card-img-arm { transform-origin: 241px 65px; }
+    #card-img-foam { transform-origin: 241px 126px; }
+    #card-img-leg { transform-origin: 241px 188px; }
+
+    .card-img.active {
+      opacity: 1;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
+      transform: scale(1.15);
+      z-index: 8;
+    }
+
+    /* Card Frame Invisible Hit Targets */
+    .card-hit {
+      position: absolute;
+      left: 206px;
+      width: 72px;
+      height: 58px;
+      border: none;
+      background: transparent;
+      z-index: 15;
+      cursor: pointer;
+    }
+
+    #hit-arm { top: 36px; }
+    #hit-foam { top: 97px; }
+    #hit-leg { top: 159px; }
+
+    /* --- SVG Stepped Connector Lines --- */
+    #connector-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .guide-line {
+      fill: none;
+      stroke: #c9a45c;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 1;
+    }
+
+    /* Hotspot Nodes on Sofa */
+    .hotspot-node {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      z-index: 12;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .node-core {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c9a45c;
+      box-shadow: 0 0 5px rgba(201, 164, 92, 0.9);
+    }
+
+    .node-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.4px solid #c9a45c;
+      opacity: 0;
+      animation: pulseAnim 2.2s infinite ease-out;
+    }
+
+    @keyframes pulseAnim {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    #node-arm { left: 142px; top: 125px; }
+    #node-foam { left: 95px; top: 145px; }
+    #node-leg { left: 147px; top: 188px; }
+
+    /* --- High-End Optical Loupe (Exact Proportions from Example) --- */
+    #lens {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      pointer-events: none;
+      z-index: 25;
+      will-change: transform;
+      opacity: 0;
+    }
+
+    #lens-in {
+      position: absolute;
+      inset: 0;
+      transform-origin: center center;
+    }
+
+    #lens-glass {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-repeat: no-repeat;
+      background-origin: border-box;
+      background-image: url('BG-with-SOFA.png');
+      box-shadow: 
+        0 0 0 1.2px #1b140c,
+        0 0 0 2px #c9a45c,
+        0 4px 10px rgba(40, 20, 0, 0.38),
+        inset 0 0 6px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+
+    #lens-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: 
+        radial-gradient(ellipse 45% 30% at 30% 22%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    /* Long Angled Wood & Gold Handle */
+    #lens-handle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 25px;
+      height: 4.5px;
+      margin-top: -2.25px;
+      transform-origin: 0 50%;
+      transform: rotate(45deg) translateX(26px);
+      border-radius: 2.5px;
+      background: linear-gradient(180deg, #5a4126, #1b140c 55%, #2c2012);
+      box-shadow: 0 2px 4px rgba(40, 20, 0, 0.35);
+      z-index: -1;
+    }
+
+    #lens-handle::before {
+      content: "";
+      position: absolute;
+      left: -2%;
+      top: -6%;
+      width: 14%;
+      height: 112%;
+      border-radius: 20%;
+      background: linear-gradient(180deg, #e2c27d, #9c7a38);
+    }
+
+    /* --- Bottom Compact CTA Button --- */
+    #cta-wrapper {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+    }
+
+    #cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1b1612 0%, #29211a 100%);
+      border: 1px solid #c9a45c;
+      color: #f7eed8;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(27, 22, 18, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+    }
+
+    #cta-btn:hover {
+      transform: translateY(-1px) scale(1.03);
+      border-color: #ffd987;
+      box-shadow: 0 4px 12px rgba(201, 164, 92, 0.35);
+    }
+
+    #cta-arrow {
+      font-size: 9px;
+      transition: transform 0.2s ease;
+    }
+
+    #cta-btn:hover #cta-arrow {
+      transform: translateX(2px);
+    }
+
+    #cta-shimmer {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+
+    /* Hidden clickTag anchor for ad server compliance */
+    #clickTagLink {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard ClickTag Validation Wrap -->
+  <a id="clickTagLink" href="javascript:void(window.open(clickTag))" aria-label="OTOBI Sofa"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Background Sofa Layer -->
+    <img id="bg-sofa" class="banner-layer" src="BG-with-SOFA.png" alt="OTOBI Sofa" />
+
+    <!-- SVG Stepped Connector Lines -->
+    <svg id="connector-svg" viewBox="0 0 300 250" aria-hidden="true">
+      <path id="line-arm" class="guide-line" d="M 142 125 H 180 V 65 H 208" />
+      <path id="line-foam" class="guide-line" d="M 95 145 H 180 V 126 H 208" />
+      <path id="line-leg" class="guide-line" d="M 147 188 H 208" />
+    </svg>
+
+    <!-- Hotspot Nodes on Sofa -->
+    <div id="node-arm" class="hotspot-node" data-feature="arm" title="Arm Rest">
+      <div class="node-core"></div>
+      <div class="node-pulse"></div>
+    </div>
+    <div id="node-foam" class="hotspot-node" data-feature="foam" title="High-Density Foam">
+      <div class="node-core"></div>
+      <div class="node-pulse"></div>
+    </div>
+    <div id="node-leg" class="hotspot-node" data-feature="leg" title="Solid Wooden Leg">
+      <div class="node-core"></div>
+      <div class="node-pulse"></div>
+    </div>
+
+    <!-- Feature Callout Asset Layers -->
+    <img id="card-img-arm" class="banner-layer card-img" src="Hand-Side.png" alt="Comfortable Arm Rest" />
+    <img id="card-img-foam" class="banner-layer card-img" src="Foam.png" alt="High-Density Foam" />
+    <img id="card-img-leg" class="banner-layer card-img" src="LEG-SIDE.png" alt="Solid Wooden Leg" />
+
+    <!-- Feature Interactive Hit Boxes (Invisible click & hover targets) -->
+    <div id="hit-arm" class="card-hit" data-feature="arm"></div>
+    <div id="hit-foam" class="card-hit" data-feature="foam"></div>
+    <div id="hit-leg" class="card-hit" data-feature="leg"></div>
+
+    <!-- Optical Magnifying Loupe -->
+    <div id="lens">
+      <div id="lens-in">
+        <div id="lens-handle"></div>
+        <div id="lens-glass"></div>
+      </div>
+    </div>
+
+    <!-- Brand Header (Otobi Logo Only) -->
+    <div id="brand-header">
+      <img id="brand-logo" src="Logo.png" alt="OTOBI" />
+    </div>
+
+    <!-- Dynamic Feature Pill (Details Text) -->
+    <div id="feature-pill">
+      <div id="feature-title">
+        <span id="feature-num">01</span>
+        <span id="feature-name">Comfortable Arm Rest</span>
+      </div>
+      <div id="feature-desc">Ergonomic curved contour design</div>
+    </div>
+
+    <!-- Bottom Compact CTA Bar -->
+    <div id="cta-wrapper">
+      <button id="cta-btn">
+        <span>Explore OTOBI</span>
+        <span id="cta-arrow">→</span>
+        <div id="cta-shimmer"></div>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // --- Configuration & Coordinates (in 300x250 space) ---
+      const D = 52; // Magnifier lens diameter
+      const Z_MOVE = 1.75; // Zoom scale while travelling
+      const Z_HOLD = 2.75; // Zoom scale when inspecting feature
+
+      const FEATURES = {
+        arm: {
+          num: "01",
+          name: "Comfortable Arm Rest",
+          desc: "Ergonomic curved contour design",
+          x: 142,
+          y: 125,
+          cardId: "card-img-arm",
+          hitId: "hit-arm",
+          lineId: "line-arm"
+        },
+        foam: {
+          num: "02",
+          name: "High-Density Foam",
+          desc: "Multi-layered lasting resilience",
+          x: 95,
+          y: 145,
+          cardId: "card-img-foam",
+          hitId: "hit-foam",
+          lineId: "line-foam"
+        },
+        leg: {
+          num: "03",
+          name: "Solid Wooden Leg",
+          desc: "Premium natural wood support",
+          x: 147,
+          y: 188,
+          cardId: "card-img-leg",
+          hitId: "hit-leg",
+          lineId: "line-leg"
+        }
+      };
+
+      const ORDER = ["arm", "foam", "leg"];
+      let loopIndex = 0;
+
+      const banner = document.getElementById("banner");
+      const lens = document.getElementById("lens");
+      const lensIn = document.getElementById("lens-in");
+      const lensGlass = document.getElementById("lens-glass");
+      const featureNum = document.getElementById("feature-num");
+      const featureName = document.getElementById("feature-name");
+      const featureDesc = document.getElementById("feature-desc");
+      const ctaBtn = document.getElementById("cta-btn");
+      const ctaShimmer = document.getElementById("cta-shimmer");
+
+      let currentFeatureKey = null;
+      let isManualInteracting = false;
+      let idleTimer = null;
+      let autoTween = null;
+      let zoomTween = null;
+
+      // Track lens coordinates and zoom level
+      const lensState = {
+        x: 142,
+        y: 125,
+        z: Z_MOVE
+      };
+
+      // Update magnifier internal background to accurately zoom on (px, py) with factor z
+      function renderGlass(px, py, z) {
+        // Center of glass is at (D / 2, D / 2) = (26px, 26px).
+        // Background image base size is 300x250, multiplied by factor z.
+        const sizeW = 300 * z;
+        const sizeH = 250 * z;
+        const bgX = (D / 2) - (px * z);
+        const bgY = (D / 2) - (py * z);
+
+        lensGlass.style.backgroundSize = sizeW + "px " + sizeH + "px";
+        lensGlass.style.backgroundPosition = bgX + "px " + bgY + "px";
+        gsap.set(lens, { x: px, y: py });
+      }
+
+      // Transition to a feature: moves to spot at Z_MOVE, then punches IN to Z_HOLD
+      function goToFeature(key, onCompleteHold) {
+        if (!FEATURES[key]) return;
+        currentFeatureKey = key;
+        const feat = FEATURES[key];
+
+        // Kill active tweens
+        if (autoTween) autoTween.kill();
+        if (zoomTween) zoomTween.kill();
+
+        // Update Text Info
+        featureNum.textContent = feat.num;
+        featureName.textContent = feat.name;
+        featureDesc.textContent = feat.desc;
+
+        // Reset non-active card highlights & lines
+        Object.keys(FEATURES).forEach(k => {
+          const item = FEATURES[k];
+          const isCurrent = (k === key);
+          const cardEl = document.getElementById(item.cardId);
+          const lineEl = document.getElementById(item.lineId);
+          const otherLen = lineEl.getTotalLength();
+
+          if (isCurrent) {
+            cardEl.classList.add("active");
+            gsap.to(cardEl, { 
+              opacity: 1, 
+              scale: 1.15, 
+              filter: "drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28))",
+              duration: 0.45, 
+              ease: "back.out(1.6)" 
+            });
+          } else {
+            cardEl.classList.remove("active");
+            gsap.to(cardEl, { 
+              opacity: 0.35, 
+              scale: 1.0, 
+              filter: "grayscale(85%) contrast(0.95)",
+              duration: 0.35, 
+              ease: "power2.inOut" 
+            });
+            gsap.to(lineEl, { strokeDashoffset: otherLen, duration: 0.3, ease: "power2.in" });
+          }
+        });
+
+        // Phase 1: Move lens to feature coordinate while at Z_MOVE
+        autoTween = gsap.to(lensState, {
+          x: feat.x,
+          y: feat.y,
+          z: Z_MOVE,
+          duration: 0.65,
+          ease: "power2.inOut",
+          onUpdate: () => renderGlass(lensState.x, lensState.y, lensState.z),
+          onComplete: () => {
+            // Phase 2: Zoom IN punch effect (Z_MOVE -> Z_HOLD) & Smooth Line Draw
+            const activeLine = document.getElementById(feat.lineId);
+            const activeLen = activeLine.getTotalLength();
+            gsap.set(activeLine, { strokeDasharray: activeLen, strokeDashoffset: activeLen });
+            gsap.to(activeLine, { strokeDashoffset: 0, duration: 0.55, ease: "power2.out" });
+
+            // Subtle lens bounce punch
+            gsap.fromTo(lensIn, { scale: 0.94 }, { scale: 1, duration: 0.5, ease: "back.out(2)" });
+
+            zoomTween = gsap.to(lensState, {
+              z: Z_HOLD,
+              duration: 0.55,
+              ease: "power2.out",
+              onUpdate: () => renderGlass(lensState.x, lensState.y, lensState.z),
+              onComplete: () => {
+                if (typeof onCompleteHold === "function") {
+                  onCompleteHold();
+                }
+              }
+            });
+          }
+        });
+      }
+
+      // --- Basic Loop Animation (Runs continuously when idle) ---
+      function playNextInLoop() {
+        if (isManualInteracting) return;
+        const nextKey = ORDER[loopIndex];
+        loopIndex = (loopIndex + 1) % ORDER.length;
+
+        goToFeature(nextKey, () => {
+          // Hold on feature for 2.2 seconds before advancing to next
+          if (!isManualInteracting) {
+            idleTimer = setTimeout(() => {
+              playNextInLoop();
+            }, 2200);
+          }
+        });
+      }
+
+      // Start / restart loop after user interaction stops
+      function scheduleAutoLoopResume(delayMs = 3200) {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          isManualInteracting = false;
+          // Resume from the next feature
+          playNextInLoop();
+        }, delayMs);
+      }
+
+      // --- User Interaction Handler ---
+      function handleUserSelect(featureKey) {
+        if (!featureKey) return;
+        isManualInteracting = true;
+        clearTimeout(idleTimer);
+
+        // Update loopIndex to resume from next in sequence
+        const idx = ORDER.indexOf(featureKey);
+        if (idx !== -1) {
+          loopIndex = (idx + 1) % ORDER.length;
+        }
+
+        goToFeature(featureKey);
+        scheduleAutoLoopResume(4000);
+      }
+
+      // --- Initialization ---
+      function initBanner() {
+        // Reveal Banner
+        gsap.set(banner, { visibility: "visible" });
+
+        // Initial setup
+        gsap.set("#brand-header", { y: -10, opacity: 0 });
+        gsap.set("#feature-pill", { x: -15, opacity: 0 });
+        gsap.set("#cta-wrapper", { y: 15, opacity: 0 });
+        gsap.set(".card-img", { opacity: 0, scale: 0.9 });
+        gsap.set(".hotspot-node", { opacity: 0, scale: 0 });
+
+        // Initialize lens position at Arm
+        lensState.x = FEATURES.arm.x;
+        lensState.y = FEATURES.arm.y;
+        lensState.z = Z_MOVE;
+        renderGlass(lensState.x, lensState.y, lensState.z);
+        gsap.set(lens, { opacity: 0, scale: 0.7 });
+
+        // Initialize all connector lines hidden via strokeDashoffset
+        document.querySelectorAll(".guide-line").forEach(line => {
+          const len = line.getTotalLength();
+          gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
+        });
+
+        // Intro Timeline
+        const introTl = gsap.timeline({
+          onComplete: () => {
+            // Start continuous loop
+            playNextInLoop();
+
+            // Continuous CTA button shimmer
+            gsap.to(ctaShimmer, {
+              left: "140%",
+              duration: 1.1,
+              repeat: -1,
+              repeatDelay: 3.0,
+              ease: "power2.inOut"
+            });
+          }
+        });
+
+        introTl
+          .to("#brand-header", { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" })
+          .to(".card-img", { opacity: 0.35, scale: 1, stagger: 0.1, duration: 0.45, ease: "back.out(1.5)" }, "-=0.2")
+          .to(".hotspot-node", { opacity: 1, scale: 1, stagger: 0.08, duration: 0.35, ease: "back.out(2)" }, "-=0.2")
+          .to("#cta-wrapper", { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, "-=0.15")
+          .to("#feature-pill", { x: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, "-=0.2")
+          .to(lens, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, "-=0.1");
+      }
+
+      // Bind Hit Boxes & Hotspot Nodes (Hover & Tap)
+      document.querySelectorAll(".card-hit, .hotspot-node").forEach(el => {
+        el.addEventListener("mouseenter", () => {
+          const key = el.getAttribute("data-feature");
+          handleUserSelect(key);
+        });
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = el.getAttribute("data-feature");
+          handleUserSelect(key);
+        });
+        el.addEventListener("touchstart", (e) => {
+          e.stopPropagation();
+          const key = el.getAttribute("data-feature");
+          handleUserSelect(key);
+        }, { passive: true });
+      });
+
+      // Resume auto loop when mouse leaves banner
+      banner.addEventListener("mouseleave", () => {
+        if (isManualInteracting) {
+          scheduleAutoLoopResume(1200);
+        }
+      });
+
+      // Banner Exit Handlers
+      banner.addEventListener("click", () => {
+        window.open(clickTag, "_blank");
+      });
+
+      ctaBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        window.open(clickTag, "_blank");
+      });
+
+      // Launch banner
+      initBanner();
+    });
+  </script>
+</body>
+</html>
