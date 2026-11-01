@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>OTOBI — Living Studio | Bespoke Interactive Experience</title>
+<meta name="description" content="Interactive 3D living room studio by OTOBI. Curate bespoke furniture combinations in real-time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- GSAP for micro-interactions & fluid transitions -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #0f0d0b;
+    --gold: #c69255;
+    --gold-light: #e8c292;
+    --gold-glow: rgba(198, 146, 85, 0.45);
+    --sand: #cfbe9f;
+    --cream: #faf6ee;
+    --glass-bg: rgba(18, 14, 11, 0.74);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-hover: rgba(32, 25, 20, 0.9);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--cream);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    position: fixed;
+    inset: 0;
+  }
+
+  /* Full Viewport App Wrapper */
+  .viewport-root {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= ZERO-SHIFT THREE-COLUMN TOP GLASS BAR ================= */
+  .top-glass-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 16px 32px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(180deg, rgba(8, 6, 5, 0.68) 0%, rgba(8, 6, 5, 0.22) 65%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Brand Block (Anchored Left) */
+  .brand-block {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .brand-logo-img {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .brand-block:hover .brand-logo-img {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    font-weight: 600;
+    opacity: 0.92;
+    white-space: nowrap;
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    padding-left: 11px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Center Category Switchers (Strictly Dead-Center) */
+  .center-nav-wrapper {
+    justify-self: center;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .category-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 5px 8px;
+    border-radius: 999px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    pointer-events: auto;
+  }
+
+  /* Buttons with Pre-Allocated Transparent Border to Prevent Sizing Shifts */
+  .nav-cat-btn {
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--sand);
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 7px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .nav-cat-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .nav-cat-btn.highlighted {
+    background: rgba(198, 146, 85, 0.24);
+    color: #ffffff;
+    border-color: rgba(198, 146, 85, 0.55);
+    box-shadow: 0 0 14px rgba(198, 146, 85, 0.28);
+  }
+
+  /* Fixed Geometry Badge: NEVER changes button width across A, B, C */
+  .nav-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.16);
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    transform-origin: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .nav-cat-btn.highlighted .nav-badge {
+    background: var(--gold);
+    color: #120e0b;
+  }
+
+  /* Right Tools & CTA (Anchored Right) */
+  .top-right-tools {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
+
+  /* Fixed-Width Price Pill to Prevent Counter Layout Shift */
+  .live-price-pill {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 7px 15px;
+    border-radius: 999px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .lpp-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--sand);
+  }
+  .lpp-value {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+    width: 98px;
+    min-width: 98px;
+    text-align: right;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tool-btn {
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--cream);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-sizing: border-box;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: all 0.22s ease;
+  }
+  .tool-btn:hover {
+    background: var(--glass-hover);
+    border-color: var(--gold);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .tool-btn svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    transition: transform 0.4s ease;
+  }
+  .tool-btn:hover svg.shuffle-icon {
+    transform: rotate(180deg);
+  }
+
+  .cta-gold-btn {
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #120e0a;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 18px rgba(198, 146, 85, 0.4);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+    white-space: nowrap;
+  }
+  .cta-gold-btn:hover {
+    background: linear-gradient(135deg, #f4d0a2 0%, #dd9e5c 100%);
+    box-shadow: 0 6px 26px rgba(198, 146, 85, 0.65);
+    transform: translateY(-1px);
+  }
+
+  /* ================= FULL VIEWPORT HERO CANVAS ================= */
+  .canvas-stage {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #0f0d0b;
+  }
+
+  .room-svg-hero {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    will-change: transform;
+    transition: filter 0.6s ease;
+  }
+
+  /* Desktop vs Mobile Stage Switching */
+  .desktop-stage {
+    display: block;
+  }
+  .mobile-stage {
+    display: none;
+  }
+
+  @media (max-width: 820px) and (orientation: portrait), (max-width: 640px) {
+    .desktop-stage {
+      display: none;
+    }
+    .mobile-stage {
+      display: block;
+    }
+  }
+
+  /* Evening Mood Lighting Overlays */
+  .night-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 62% 40%, rgba(255, 175, 70, 0.28) 0%, rgba(15, 18, 38, 0.68) 50%, rgba(8, 10, 22, 0.86) 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    mix-blend-mode: multiply;
+  }
+  .canvas-stage.night .night-overlay {
+    opacity: 1;
+  }
+
+  .lamp-bloom {
+    position: absolute;
+    left: 62.5%;
+    top: 26%;
+    width: 44vw;
+    height: 44vw;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 195, 115, 0.45) 0%, rgba(255, 160, 60, 0.16) 40%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 0.8s ease;
+  }
+  .canvas-stage.night .lamp-bloom {
+    opacity: 1;
+  }
+
+  /* Layer Options: Zero Overlaps via Strict Display & Opacity Rules */
+  .opt {
+    opacity: 0;
+    display: none;
+    pointer-events: none;
+  }
+  .opt.on {
+    opacity: 1;
+    display: block;
+  }
+
+  /* ================= LUXURY MINIMALIST CIRCULAR GOLD HOTSPOTS ================= */
+  .svg-hotspot {
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .svg-hotspot .hit-area {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  /* Pulsing Ambient Gold Halo */
+  .svg-hotspot .hot-aura {
+    animation: hotAuraPulse 2.8s infinite ease-out;
+    transform-origin: 0px 0px;
+    pointer-events: none;
+  }
+  @keyframes hotAuraPulse {
+    0%   { transform: scale(0.85); opacity: 0.85; stroke-width: 1.6; }
+    50%  { transform: scale(1.65); opacity: 0.25; stroke-width: 1.1; }
+    100% { transform: scale(2.4);  opacity: 0;    stroke-width: 0; }
+  }
+
+  .svg-hotspot .hot-ring {
+    transform-origin: 0px 0px;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.2s ease, stroke-width 0.2s ease;
+    will-change: transform;
+  }
+  .svg-hotspot .hot-disc {
+    transform-origin: 0px 0px;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), fill 0.2s ease;
+    will-change: transform;
+  }
+  .svg-hotspot .hot-core {
+    transform-origin: 0px 0px;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), fill 0.2s ease;
+    will-change: transform;
+  }
+
+  .svg-hotspot:hover .hot-ring {
+    transform: scale(1.28);
+    stroke: var(--gold-light);
+    stroke-width: 2;
+  }
+  .svg-hotspot:hover .hot-disc {
+    transform: scale(1.15);
+    fill: rgba(36, 28, 22, 0.98);
+  }
+  .svg-hotspot:hover .hot-core {
+    transform: scale(1.35);
+    fill: #ffffff;
+  }
+
+  /* Floating Card on Hotspot (Reveals smoothly on hover & focus) */
+  .svg-hotspot .hot-card {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translate(0, -28px);
+    will-change: opacity, transform;
+  }
+  .svg-hotspot:hover .hot-card,
+  .svg-hotspot:focus-visible .hot-card {
+    opacity: 1;
+    transform: translate(0, -34px);
+  }
+
+  /* ================= ONBOARDING INTERACTION GUIDE HAND ================= */
+  .guide-hand-group {
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  @keyframes handTapLoop {
+    0%   { transform: translate(14px, 16px) scale(1); }
+    28%  { transform: translate(0px, 0px) scale(0.92); }
+    42%  { transform: translate(0px, 0px) scale(0.92); }
+    72%  { transform: translate(14px, 16px) scale(1); }
+    100% { transform: translate(14px, 16px) scale(1); }
+  }
+
+  .animated-hand {
+    transform-origin: 27px 8px;
+    animation: handTapLoop 1.8s infinite ease-in-out;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+  }
+
+  @keyframes handRippleLoop {
+    0%   { r: 8px; opacity: 0; stroke-width: 2.5; }
+    28%  { r: 10px; opacity: 1; stroke-width: 2.2; }
+    60%  { r: 36px; opacity: 0; stroke-width: 0.5; }
+    100% { r: 36px; opacity: 0; stroke-width: 0; }
+  }
+
+  .hand-tap-ripple {
+    animation: handRippleLoop 1.8s infinite ease-out;
+    transform-origin: 0px 0px;
+  }
+
+  /* Minimal Floating Toast */
+  .toast {
+    position: absolute;
+    top: 86px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    background: rgba(18, 14, 11, 0.92);
+    border: 1px solid rgba(198, 146, 85, 0.35);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 8px 20px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    z-index: 120;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive Adjustments for Mobile & Tablets */
+  @media (max-width: 960px) {
+    .top-glass-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .top-bar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .brand-logo-img {
+      height: 28px;
+    }
+    .brand-sub {
+      display: none;
+    }
+    .center-nav-wrapper {
+      justify-content: flex-start;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .center-nav-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+    .category-nav {
+      padding: 4px 6px;
+      white-space: nowrap;
+    }
+    .nav-cat-btn {
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+    .live-price-pill {
+      padding: 6px 12px;
+    }
+    .lpp-value {
+      font-size: 13.5px;
+      width: 80px;
+      min-width: 80px;
+    }
+    .cta-gold-btn {
+      padding: 7px 14px;
+      font-size: 10.5px;
+    }
+    .tool-btn span.label-text {
+      display: none;
+    }
+    .tool-btn {
+      padding: 7px 10px;
+    }
+    .toast {
+      top: 108px;
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="viewport-root">
+
+  <!-- ================= LUXURY THREE-COLUMN TOP GLASS BAR ================= -->
+  <header class="top-glass-bar">
+
+    <!-- Column 1: Brand (Anchored Left) -->
+    <div class="top-bar-row1">
+      <a href="https://www.otobi.com/" target="_blank" rel="noopener" class="brand-block" title="OTOBI Official">
+        <img src="Logo.png" alt="OTOBI" class="brand-logo-img">
+        <span class="brand-sub">Living Studio</span>
+      </a>
+    </div>
+
+    <!-- Column 2: Centered Category Pill Switchers (Strictly Dead-Center) -->
+    <div class="center-nav-wrapper">
+      <nav class="category-nav" id="categoryNav" aria-label="Furniture Categories">
+        <!-- Generated via JS with zero layout shift -->
+      </nav>
+    </div>
+
+    <!-- Column 3: Live Price, Mood, Shuffle, and CTA (Anchored Right) -->
+    <div class="top-right-tools" id="mainRightTools">
+      <!-- Live Total Price -->
+      <div class="live-price-pill" title="Total Curated Price">
+        <span class="lpp-label">Total:</span>
+        <span class="lpp-value" id="topPrice">৳ 82,500</span>
+      </div>
+
+      <!-- Ambient Mood Toggle -->
+      <button class="tool-btn" id="btnMood" type="button" title="Toggle Day/Evening Lighting">
+        <span id="moodIcon">☀️</span>
+        <span class="label-text" id="moodText">Day</span>
+      </button>
+
+      <!-- Shuffle -->
+      <button class="tool-btn" id="btnShuffle" type="button" title="Shuffle Curated Combinations">
+        <svg class="shuffle-icon" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+        <span class="label-text">Shuffle</span>
+      </button>
+
+      <!-- Direct CTA -->
+      <a href="https://www.otobi.com/" target="_blank" rel="noopener" class="cta-gold-btn" title="Explore OTOBI Collection">
+        <span>Explore</span>
+        <span style="font-size:12px; line-height:1">→</span>
+      </a>
+    </div>
+
+  </header>
+
+  <!-- ================= FULLSCREEN HERO ROOM CANVAS ================= -->
+  <main class="canvas-stage" id="canvasStage">
+
+    <!-- DESKTOP STAGE (1902 x 934) -->
+    <svg class="room-svg-hero desktop-stage" id="deskSvg" viewBox="0 0 1902 934" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OTOBI Living Studio Desktop">
+      <defs>
+        <!-- Hotspot Card Drop Shadow -->
+        <filter id="deskCardShadow" x="-30%" y="-50%" width="160%" height="220%">
+          <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.6"/>
+        </filter>
+        <radialGradient id="deskVig" cx="50%" cy="50%" r="68%">
+          <stop offset="65%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.32"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 1. Base Room Background (Floor, Walls, TV, Lamp) -->
+      <image href="desk_bg.png" width="1902" height="934" preserveAspectRatio="none"/>
+
+      <!-- 2. FURNITURE LAYERS (With Natural Ground Shadows in Alpha Channel) -->
+      <!-- Furniture Layer 1: Bookshelves (Left Side) -->
+      <g id="desk-shelf-group">
+        <image id="desk-shelf-A" class="opt on" href="desk_bookshelf_1.png" width="1902" height="934" preserveAspectRatio="none"/>
+        <image id="desk-shelf-B" class="opt" href="desk_bookshelf_2.png" width="1902" height="934" preserveAspectRatio="none"/>
+        <image id="desk-shelf-C" class="opt" href="desk_bookshelf_3.png" width="1902" height="934" preserveAspectRatio="none"/>
+      </g>
+
+      <!-- Furniture Layer 2: Big Sofa (Center) -->
+      <g id="desk-sofa-group">
+        <image id="desk-sofa-A" class="opt on" href="desk_sofa_a.png" width="1902" height="934" preserveAspectRatio="none"/>
+        <image id="desk-sofa-B" class="opt" href="desk_sofa_b.png" width="1902" height="934" preserveAspectRatio="none"/>
+        <image id="desk-sofa-C" class="opt" href="desk_sofa_c.png" width="1902" height="934" preserveAspectRatio="none"/>
+      </g>
+
+      <!-- Furniture Layer 3: Single Sofa / Accent Chair (Right) -->
+      <g id="desk-chair-group">
+        <image id="desk-chair-A" class="opt on" href="desk_chair_a.png" width="1902" height="934" preserveAspectRatio="none"/>
+        <image id="desk-chair-B" class="opt" href="desk_chair_b.png" width="1902" height="934" preserveAspectRatio="none"/>
+        <image id="desk-chair-C" class="opt" href="desk_chair_c.png" width="1902" height="934" preserveAspectRatio="none"/>
+      </g>
+
+      <!-- Cinematic Ambient Vignette -->
+      <rect width="1902" height="934" fill="url(#deskVig)" pointer-events="none"/>
+
+      <!-- ================= LUXURY MINIMALIST CIRCULAR GOLD HOTSPOTS ================= -->
+
+      <!-- 1. Bookshelf Hotspot (231, 402) -->
+      <g class="svg-hotspot" data-cat="shelf" transform="translate(231, 402)" role="button" aria-label="Cycle Bookshelf">
+        <circle class="hit-area" r="38"/>
+        <circle class="hot-aura" r="16" fill="none" stroke="rgba(198,146,85,0.75)" stroke-width="1.3"/>
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(198,146,85,0.9)" stroke-width="1.5"/>
+        <circle class="hot-disc" r="10" fill="rgba(24,19,15,0.88)"/>
+        <circle class="hot-core" r="3.8" fill="#e8c292"/>
+        <!-- Floating Tooltip Card (Reveals on Hover / Focus) -->
+        <g class="hot-card" id="desk-card-shelf" filter="url(#deskCardShadow)">
+          <rect x="-92" y="-32" width="184" height="32" rx="16" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.7)" stroke-width="1"/>
+          <text id="desk-text-shelf" x="0" y="-16" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600">Teak Display · ৳ 24.5k</text>
+        </g>
+      </g>
+
+      <!-- 2. Big Sofa Hotspot (803, 556) -->
+      <g class="svg-hotspot" data-cat="sofa" transform="translate(803, 556)" role="button" aria-label="Cycle Big Sofa">
+        <circle class="hit-area" r="38"/>
+        <circle class="hot-aura" r="16" fill="none" stroke="rgba(198,146,85,0.75)" stroke-width="1.3"/>
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(198,146,85,0.9)" stroke-width="1.5"/>
+        <circle class="hot-disc" r="10" fill="rgba(24,19,15,0.88)"/>
+        <circle class="hot-core" r="3.8" fill="#e8c292"/>
+        <!-- Floating Tooltip Card (Reveals on Hover / Focus) -->
+        <g class="hot-card" id="desk-card-sofa" filter="url(#deskCardShadow)">
+          <rect x="-96" y="-32" width="192" height="32" rx="16" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.7)" stroke-width="1"/>
+          <text id="desk-text-sofa" x="0" y="-16" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600">Slate 3-Seater · ৳ 41.5k</text>
+        </g>
+      </g>
+
+      <!-- 3. Single Sofa Hotspot (1430, 676) -->
+      <g class="svg-hotspot" data-cat="chair" transform="translate(1430, 676)" role="button" aria-label="Cycle Single Sofa">
+        <circle class="hit-area" r="38"/>
+        <circle class="hot-aura" r="16" fill="none" stroke="rgba(198,146,85,0.75)" stroke-width="1.3"/>
+        <circle class="hot-ring" r="16" fill="none" stroke="rgba(198,146,85,0.9)" stroke-width="1.5"/>
+        <circle class="hot-disc" r="10" fill="rgba(24,19,15,0.88)"/>
+        <circle class="hot-core" r="3.8" fill="#e8c292"/>
+        <!-- Floating Tooltip Card (Reveals on Hover / Focus) -->
+        <g class="hot-card" id="desk-card-chair" filter="url(#deskCardShadow)">
+          <rect x="-92" y="-32" width="184" height="32" rx="16" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.7)" stroke-width="1"/>
+          <text id="desk-text-chair" x="0" y="-16" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600">Midnight Chair · ৳ 16.5k</text>
+        </g>
+      </g>
+
+      <!-- ================= ONBOARDING INTERACTION GUIDE HAND (DESKTOP) ================= -->
+      <g id="desk-guide-hand" class="guide-hand-group" transform="translate(803, 556)">
+        <circle class="hand-tap-ripple" cx="0" cy="0" r="14" fill="none" stroke="#e8c292" stroke-width="2"/>
+        <image href="hand.svg" x="-27" y="-8" width="56" height="56" class="animated-hand"/>
+        <!-- Callout Banner -->
+        <g class="guide-callout" transform="translate(36, 44)" filter="url(#deskCardShadow)">
+          <rect x="-62" y="-14" width="124" height="28" rx="14" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.85)" stroke-width="1.2"/>
+          <text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700">Tap to Change ↻</text>
+        </g>
+      </g>
+
+    </svg>
+
+    <!-- MOBILE STAGE (410 x 900) -->
+    <svg class="room-svg-hero mobile-stage" id="mobSvg" viewBox="0 0 410 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OTOBI Living Studio Mobile">
+      <defs>
+        <radialGradient id="mobVig" cx="50%" cy="50%" r="72%">
+          <stop offset="65%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.36"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 1. Mobile Room Background -->
+      <image href="mob_bg.png" width="410" height="900" preserveAspectRatio="none"/>
+
+      <!-- 2. MOBILE FURNITURE LAYERS -->
+      <!-- Mobile Furniture Layer 1: Bookshelf (Left) -->
+      <g id="mob-shelf-group">
+        <image id="mob-shelf-A" class="opt on" href="mob_bookshelf_1.png" width="410" height="900" preserveAspectRatio="none"/>
+        <image id="mob-shelf-B" class="opt" href="mob_bookshelf_2.png" width="410" height="900" preserveAspectRatio="none"/>
+        <image id="mob-shelf-C" class="opt" href="mob_bookshelf_3.png" width="410" height="900" preserveAspectRatio="none"/>
+      </g>
+
+      <!-- Mobile Furniture Layer 2: Big Sofa (Center) -->
+      <g id="mob-sofa-group">
+        <image id="mob-sofa-A" class="opt on" href="mob_sofa_a.png" width="410" height="900" preserveAspectRatio="none"/>
+        <image id="mob-sofa-B" class="opt" href="mob_sofa_b.png" width="410" height="900" preserveAspectRatio="none"/>
+        <image id="mob-sofa-C" class="opt" href="mob_sofa_c.png" width="410" height="900" preserveAspectRatio="none"/>
+      </g>
+
+      <!-- Mobile Furniture Layer 3: Single Sofa (Right) -->
+      <g id="mob-chair-group">
+        <image id="mob-chair-A" class="opt on" href="mob_chair_a.png" width="410" height="900" preserveAspectRatio="none"/>
+        <image id="mob-chair-B" class="opt" href="mob_chair_b.png" width="410" height="900" preserveAspectRatio="none"/>
+        <image id="mob-chair-C" class="opt" href="mob_chair_c.png" width="410" height="900" preserveAspectRatio="none"/>
+      </g>
+
+      <!-- Cinematic Vignette -->
+      <rect width="410" height="900" fill="url(#mobVig)" pointer-events="none"/>
+
+      <!-- ================= LUXURY MINIMALIST MOBILE HOTSPOTS ================= -->
+
+      <!-- 1. Bookshelf Hotspot (76, 354) -->
+      <g class="svg-hotspot" data-cat="shelf" transform="translate(76, 354)" role="button" aria-label="Cycle Bookshelf">
+        <circle class="hit-area" r="32"/>
+        <circle class="hot-aura" r="14" fill="none" stroke="rgba(198,146,85,0.75)" stroke-width="1.2"/>
+        <circle class="hot-ring" r="14" fill="none" stroke="rgba(198,146,85,0.9)" stroke-width="1.3"/>
+        <circle class="hot-disc" r="8.5" fill="rgba(24,19,15,0.88)"/>
+        <circle class="hot-core" r="3.2" fill="#e8c292"/>
+        <!-- Floating Card -->
+        <g class="hot-card" id="mob-card-shelf">
+          <rect x="-72" y="-28" width="144" height="28" rx="14" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.7)" stroke-width="1"/>
+          <text id="mob-text-shelf" x="0" y="-14" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.5" font-weight="600">Teak Shelf · ৳ 24.5k</text>
+        </g>
+      </g>
+
+      <!-- 2. Big Sofa Hotspot (180, 467) -->
+      <g class="svg-hotspot" data-cat="sofa" transform="translate(180, 467)" role="button" aria-label="Cycle Big Sofa">
+        <circle class="hit-area" r="32"/>
+        <circle class="hot-aura" r="14" fill="none" stroke="rgba(198,146,85,0.75)" stroke-width="1.2"/>
+        <circle class="hot-ring" r="14" fill="none" stroke="rgba(198,146,85,0.9)" stroke-width="1.3"/>
+        <circle class="hot-disc" r="8.5" fill="rgba(24,19,15,0.88)"/>
+        <circle class="hot-core" r="3.2" fill="#e8c292"/>
+        <!-- Floating Card -->
+        <g class="hot-card" id="mob-card-sofa">
+          <rect x="-76" y="-28" width="152" height="28" rx="14" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.7)" stroke-width="1"/>
+          <text id="mob-text-sofa" x="0" y="-14" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.5" font-weight="600">Slate Sofa · ৳ 41.5k</text>
+        </g>
+      </g>
+
+      <!-- 3. Single Sofa Hotspot (340, 511) -->
+      <g class="svg-hotspot" data-cat="chair" transform="translate(340, 511)" role="button" aria-label="Cycle Single Sofa">
+        <circle class="hit-area" r="32"/>
+        <circle class="hot-aura" r="14" fill="none" stroke="rgba(198,146,85,0.75)" stroke-width="1.2"/>
+        <circle class="hot-ring" r="14" fill="none" stroke="rgba(198,146,85,0.9)" stroke-width="1.3"/>
+        <circle class="hot-disc" r="8.5" fill="rgba(24,19,15,0.88)"/>
+        <circle class="hot-core" r="3.2" fill="#e8c292"/>
+        <!-- Floating Card -->
+        <g class="hot-card" id="mob-card-chair">
+          <rect x="-72" y="-28" width="144" height="28" rx="14" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.7)" stroke-width="1"/>
+          <text id="mob-text-chair" x="0" y="-14" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.5" font-weight="600">Armchair · ৳ 16.5k</text>
+        </g>
+      </g>
+
+      <!-- ================= ONBOARDING INTERACTION GUIDE HAND (MOBILE) ================= -->
+      <g id="mob-guide-hand" class="guide-hand-group" transform="translate(180, 467)">
+        <circle class="hand-tap-ripple" cx="0" cy="0" r="12" fill="none" stroke="#e8c292" stroke-width="2"/>
+        <image href="hand.svg" x="-20" y="-6" width="42" height="42" class="animated-hand"/>
+        <g class="guide-callout" transform="translate(28, 36)">
+          <rect x="-50" y="-11" width="100" height="22" rx="11" fill="rgba(16,12,10,0.95)" stroke="rgba(198,146,85,0.85)" stroke-width="1"/>
+          <text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="'Plus Jakarta Sans', sans-serif" font-size="9" font-weight="700">Tap to Change ↻</text>
+        </g>
+      </g>
+
+    </svg>
+
+    <!-- Night Lighting Mood Effects -->
+    <div class="night-overlay"></div>
+    <div class="lamp-bloom"></div>
+
+  </main>
+
+  <!-- Interaction Notification Toast -->
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+/* ======================================================================
+   OTOBI BESPOKE ARCHITECTURAL STUDIO ENGINE
+   ====================================================================== */
+
+const CATALOG = [
+  {
+    id: 'sofa',
+    label: 'Big Sofa',
+    opts: [
+      { name: 'Slate 3-Seater', price: 41500 },
+      { name: 'Tan Leather Sectional', price: 56000 },
+      { name: 'Ash Noir Minimalist', price: 47500 }
+    ]
+  },
+  {
+    id: 'chair',
+    label: 'Single Sofa',
+    opts: [
+      { name: 'Midnight Armchair', price: 16500 },
+      { name: 'Tan Leather Club Chair', price: 21500 },
+      { name: 'Ash Lounge Chair', price: 18500 }
+    ]
+  },
+  {
+    id: 'shelf',
+    label: 'Bookshelf',
+    opts: [
+      { name: 'Teak Display Shelf', price: 24500 },
+      { name: 'Walnut Bookcase Unit', price: 29500 },
+      { name: 'Nordic Oak Open Shelf', price: 22000 }
+    ]
+  }
+];
+
+const LET = ['A', 'B', 'C'];
+const state = { sofa: 0, chair: 0, shelf: 0, isNight: false };
+let guideDismissed = false;
+
+/* Dismiss Onboarding Guide Hand on First Interaction */
+function dismissGuide() {
+  if (guideDismissed) return;
+  guideDismissed = true;
+  const guides = document.querySelectorAll('.guide-hand-group');
+  if (guides.length && typeof gsap !== 'undefined') {
+    gsap.to(guides, {
+      opacity: 0,
+      scale: 0.7,
+      duration: 0.35,
+      ease: 'power2.in',
+      onComplete: () => {
+        guides.forEach(g => g.remove());
+      }
+    });
+  } else {
+    guides.forEach(g => g.remove());
+  }
+}
+
+// Global first interaction listeners
+window.addEventListener('pointerdown', dismissGuide, { once: true });
+window.addEventListener('keydown', dismissGuide, { once: true });
+
+/* Web Audio API Subtle Luxury Click Feedback */
+let audioCtx = null;
+function playSoftClick() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(540, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(280, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+  } catch(e) {}
+}
+
+/* Initialize Top Category Navigation (Zero-Shift DOM Structure) */
+const categoryNav = document.getElementById('categoryNav');
+CATALOG.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nav-cat-btn';
+  btn.dataset.cat = cat.id;
+  btn.innerHTML = `<span>${cat.label}</span><span class="nav-badge" id="top-badge-${cat.id}">A</span>`;
+
+  btn.addEventListener('click', () => {
+    cycleCategory(cat.id);
+  });
+  categoryNav.appendChild(btn);
+});
+
+/* Calculate Total Catalog Price */
+function getTotalPrice() {
+  return CATALOG.reduce((sum, cat) => sum + cat.opts[state[cat.id]].price, 0);
+}
+
+/* Animated Price Counter (Fixed Width, No Reflow) */
+const priceObj = { val: 0 };
+function updatePriceDisplay(animate = true) {
+  const target = getTotalPrice();
+  const el = document.getElementById('topPrice');
+  if (!animate || typeof gsap === 'undefined') {
+    priceObj.val = target;
+    el.textContent = `৳ ${target.toLocaleString('en-US')}`;
+    return;
+  }
+  gsap.to(priceObj, {
+    val: target,
+    duration: 0.45,
+    ease: 'power2.out',
+    onUpdate: () => {
+      el.textContent = `৳ ${Math.round(priceObj.val).toLocaleString('en-US')}`;
+    }
+  });
+}
+
+/* Switch Category with Fluid Transition and Visual Feedback */
+function setCategory(catId, targetIdx, isInteractive = true) {
+  const cat = CATALOG.find(c => c.id === catId);
+  if (!cat) return;
+  const prevIdx = state[catId];
+  if (prevIdx === targetIdx && isInteractive) return;
+
+  state[catId] = targetIdx;
+
+  if (isInteractive) {
+    dismissGuide();
+    playSoftClick();
+
+    // Tactile micro-bounce on the corresponding hotspot
+    document.querySelectorAll(`.svg-hotspot[data-cat="${catId}"]`).forEach(spot => {
+      const disc = spot.querySelector('.hot-disc');
+      const core = spot.querySelector('.hot-core');
+      if (disc && typeof gsap !== 'undefined') {
+        gsap.fromTo(disc,
+          { scale: 0.86 },
+          { scale: 1, duration: 0.35, ease: 'back.out(2)' }
+        );
+      }
+      if (core && typeof gsap !== 'undefined') {
+        gsap.fromTo(core,
+          { scale: 1.5, fill: '#ffffff' },
+          { scale: 1, fill: '#e8c292', duration: 0.4, ease: 'power2.out' }
+        );
+      }
+    });
+
+    // Price Pill subtle gold shimmer
+    const pricePill = document.querySelector('.live-price-pill');
+    if (pricePill && typeof gsap !== 'undefined') {
+      gsap.fromTo(pricePill,
+        { borderColor: 'rgba(198, 146, 85, 0.85)', boxShadow: '0 0 18px rgba(198, 146, 85, 0.45)' },
+        { borderColor: 'rgba(255, 255, 255, 0.12)', boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)', duration: 0.7, ease: 'power2.out' }
+      );
+    }
+  }
+
+  // Cross-fade both Desktop and Mobile viewports with strict single-active state
+  ['desk', 'mob'].forEach(prefix => {
+    const prevEl = document.getElementById(`${prefix}-${catId}-${LET[prevIdx]}`);
+    const nextEl = document.getElementById(`${prefix}-${catId}-${LET[targetIdx]}`);
+
+    // Fade out previous layer & completely hide on complete
+    if (prevEl && prevEl !== nextEl) {
+      if (typeof gsap !== 'undefined' && isInteractive) {
+        gsap.to(prevEl, {
+          opacity: 0,
+          duration: 0.3,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            prevEl.classList.remove('on');
+            prevEl.style.display = 'none';
+          }
+        });
+      } else {
+        prevEl.classList.remove('on');
+        prevEl.style.display = 'none';
+        prevEl.style.opacity = '0';
+      }
+    }
+
+    // Fade in new layer with subtle crisp lighting settle
+    if (nextEl) {
+      nextEl.style.display = 'block';
+      nextEl.classList.add('on');
+      if (typeof gsap !== 'undefined' && isInteractive) {
+        gsap.fromTo(nextEl,
+          { opacity: 0, filter: 'brightness(1.06)' },
+          { opacity: 1, filter: 'brightness(1)', duration: 0.42, ease: 'power2.out' }
+        );
+      } else {
+        nextEl.style.opacity = '1';
+        nextEl.style.filter = 'none';
+      }
+    }
+  });
+
+  // Update Top Nav Badge with Transform Scale Pulse (Zero Layout Reflow)
+  const badge = document.getElementById(`top-badge-${catId}`);
+  if (badge) {
+    badge.textContent = LET[targetIdx];
+    if (isInteractive && typeof gsap !== 'undefined') {
+      gsap.fromTo(badge, { scale: 0.72 }, { scale: 1, duration: 0.3, ease: 'back.out(2.2)' });
+    }
+  }
+
+  // Highlight button using box-shadow & border-color ONLY (Never changes geometry)
+  if (isInteractive) {
+    const btn = categoryNav.querySelector(`[data-cat="${catId}"]`);
+    if (btn) {
+      btn.classList.add('highlighted');
+      setTimeout(() => btn.classList.remove('highlighted'), 500);
+    }
+  }
+
+  // Update Floating Tooltip Cards
+  const activeOpt = cat.opts[targetIdx];
+  const deskTextEl = document.getElementById(`desk-text-${catId}`);
+  if (deskTextEl) {
+    deskTextEl.textContent = `${activeOpt.name} · ৳ ${(activeOpt.price/1000).toFixed(1)}k`;
+  }
+  const mobTextEl = document.getElementById(`mob-text-${catId}`);
+  if (mobTextEl) {
+    mobTextEl.textContent = `${activeOpt.name} · ৳ ${(activeOpt.price/1000).toFixed(1)}k`;
+  }
+
+  if (isInteractive) {
+    showToast(`${cat.label}: ${activeOpt.name} (৳ ${activeOpt.price.toLocaleString('en-US')})`);
+  }
+
+  updatePriceDisplay(isInteractive);
+}
+
+function cycleCategory(catId) {
+  const cat = CATALOG.find(c => c.id === catId);
+  if (!cat) return;
+  const nextIdx = (state[catId] + 1) % cat.opts.length;
+  setCategory(catId, nextIdx, true);
+}
+
+/* Hotspots Click Listeners (Native SVG Desktop & Mobile) */
+document.querySelectorAll('.svg-hotspot').forEach(hotspot => {
+  hotspot.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cycleCategory(hotspot.dataset.cat);
+  });
+});
+
+/* Shuffle Button with Multi-category Synchronization */
+document.getElementById('btnShuffle').addEventListener('click', () => {
+  dismissGuide();
+  playSoftClick();
+  CATALOG.forEach(cat => {
+    const randomIdx = Math.floor(Math.random() * cat.opts.length);
+    setCategory(cat.id, randomIdx, true);
+  });
+  showToast('Curated room combination generated');
+});
+
+/* Ambient Evening Lighting Mood */
+const btnMood = document.getElementById('btnMood');
+const canvasStage = document.getElementById('canvasStage');
+const moodIcon = document.getElementById('moodIcon');
+const moodText = document.getElementById('moodText');
+
+btnMood.addEventListener('click', () => {
+  dismissGuide();
+  playSoftClick();
+  state.isNight = !state.isNight;
+  canvasStage.classList.toggle('night', state.isNight);
+  moodIcon.textContent = state.isNight ? '🌙' : '☀️';
+  moodText.textContent = state.isNight ? 'Evening' : 'Day';
+  showToast(state.isNight ? 'Ambient Lighting: Evening Warmth' : 'Ambient Lighting: Natural Daylight');
+});
+
+/* Minimal Floating Toast */
+const toast = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+}
+
+/* Initialize Room State on Load */
+function init() {
+  CATALOG.forEach(cat => {
+    const activeIdx = state[cat.id];
+    // Hide all non-active, show active
+    ['desk', 'mob'].forEach(prefix => {
+      cat.opts.forEach((_, idx) => {
+        const el = document.getElementById(`${prefix}-${cat.id}-${LET[idx]}`);
+        if (el) {
+          if (idx === activeIdx) {
+            el.style.display = 'block';
+            el.style.opacity = '1';
+            el.classList.add('on');
+          } else {
+            el.style.display = 'none';
+            el.style.opacity = '0';
+            el.classList.remove('on');
+          }
+        }
+      });
+    });
+
+    const activeOpt = cat.opts[activeIdx];
+    const deskTextEl = document.getElementById(`desk-text-${cat.id}`);
+    if (deskTextEl) deskTextEl.textContent = `${activeOpt.name} · ৳ ${(activeOpt.price/1000).toFixed(1)}k`;
+    const mobTextEl = document.getElementById(`mob-text-${cat.id}`);
+    if (mobTextEl) mobTextEl.textContent = `${activeOpt.name} · ৳ ${(activeOpt.price/1000).toFixed(1)}k`;
+
+    const badge = document.getElementById(`top-badge-${cat.id}`);
+    if (badge) badge.textContent = LET[activeIdx];
+  });
+
+  updatePriceDisplay(false);
+}
+
+init();
+</script>
+
+</body>
+</html>
