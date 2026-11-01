@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>OTOBI — Before & After Slider 300x250</title>
+
+  <!-- Google Fonts: Luxury Serif & Modern Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- GSAP Core Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Standard ClickTag Definition -->
+  <script type="text/javascript">
+    var clickTag = "https://www.otobi.com/";
+  </script>
+
+  <style>
+    /* --- Core Resets --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Standard ad container wrapper - do NOT modify body styling */
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    /* --- Primary Banner Stage --- */
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: ew-resize;
+      background-color: #14110e;
+      visibility: hidden; /* Prevent FOUC */
+      touch-action: none;
+    }
+
+    /* --- Visual Image Assets --- */
+    .room-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    #img-before {
+      z-index: 1;
+    }
+
+    #img-after {
+      z-index: 2;
+      will-change: clip-path;
+      clip-path: polygon(180px 0px, 300px 0px, 300px 250px, 120px 250px);
+    }
+
+    /* --- Framing Legibility Vignettes --- */
+    #vignette-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 48px;
+      z-index: 6;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(8, 6, 5, 0.72) 0%, rgba(8, 6, 5, 0.2) 65%, transparent 100%);
+    }
+
+    #vignette-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 48px;
+      z-index: 6;
+      pointer-events: none;
+      background: linear-gradient(0deg, rgba(8, 6, 5, 0.65) 0%, rgba(8, 6, 5, 0.15) 65%, transparent 100%);
+    }
+
+    /* --- SVG Diagonal Laser Divider Line --- */
+    #divider-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* --- Luxury Slider Puck / Holder --- */
+    #slider-handle {
+      position: absolute;
+      top: 125px; /* # BANNER SIZE */
+      left: 150px; /* # BANNER SIZE */
+      width: 36px;
+      height: 36px;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      will-change: left, transform;
+      pointer-events: auto;
+    }
+
+    #handle-puck {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(42, 33, 26, 0.94) 0%, rgba(16, 13, 10, 0.96) 100%);
+      border: 1.5px solid #fae0b8;
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.5),
+        0 0 12px rgba(229, 185, 130, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    #banner:hover #handle-puck,
+    #banner.is-dragging #handle-puck {
+      transform: scale(1.08);
+      border-color: #ffffff;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(240, 205, 155, 0.75),
+        inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .h-chevron {
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    #banner:hover .h-chevron-left {
+      transform: translateX(-1px);
+    }
+
+    #banner:hover .h-chevron-right {
+      transform: translateX(1px);
+    }
+
+    .h-notch {
+      width: 1.5px;
+      height: 11px;
+      background: linear-gradient(180deg, rgba(250, 224, 184, 0.3) 0%, #ffffff 50%, rgba(250, 224, 184, 0.3) 100%);
+      border-radius: 1px;
+    }
+
+    /* --- Top Navigation: Wordmark & Minimal Status Capsule --- */
+    #top-nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 42px;
+      padding: 9px 11px 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    #brand-title {
+      height: 22px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7));
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    #brand-title:hover {
+      transform: scale(1.04);
+      opacity: 0.95;
+    }
+
+    /* Frosted Minimal Indicator Capsule */
+    #mode-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 10px;
+      background: rgba(14, 11, 9, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+      cursor: pointer;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #mode-capsule:hover {
+      border-color: rgba(229, 185, 130, 0.55);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 10px rgba(229, 185, 130, 0.25);
+    }
+
+    .capsule-label {
+      color: rgba(255, 255, 255, 0.48);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .capsule-label.active {
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(250, 224, 184, 0.6);
+    }
+
+    .capsule-sep {
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 7px;
+    }
+
+    /* --- Side-Bottom Minimal CTA Button --- */
+    #cta-btn {
+      position: absolute;
+      bottom: 9px;
+      right: 10px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5.5px 13px;
+      background: linear-gradient(135deg, #fae0b8 0%, #d89f5f 100%);
+      color: #141009;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35), 0 0 10px rgba(216, 159, 95, 0.3);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+
+    #cta-btn:hover {
+      background: linear-gradient(135deg, #fff2db 0%, #e6aa68 100%);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 14px rgba(230, 170, 104, 0.5);
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    #cta-arrow {
+      font-size: 9.5px;
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    #cta-btn:hover #cta-arrow {
+      transform: translateX(2px);
+    }
+
+    /* 1px Inset Border */
+    #ad-border {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      z-index: 50;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard DSP/GDN Hidden Validator Link -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="hidden-validator"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner" role="region" aria-label="OTOBI Living Room Before and After Makeover Slider">
+    
+    <!-- Base Layer: Before Room -->
+    <img src="before.png" id="img-before" class="room-layer" alt="OTOBI Before Makeover" />
+    
+    <!-- Revealing Clipped Layer: After Room -->
+    <img src="after.png" id="img-after" class="room-layer" alt="OTOBI After Makeover" />
+
+    <!-- SVG Diagonal Laser Line -->
+    <svg id="divider-svg" viewBox="0 0 300 250" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="laser-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.1" />
+          <stop offset="15%" stop-color="#fae0b8" stop-opacity="0.9" />
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="85%" stop-color="#fae0b8" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+      <!-- Wide Ambient Beam Trace -->
+      <line id="laser-glow" x1="180" y1="0" x2="120" y2="250" stroke="rgba(235,195,140,0.5)" stroke-width="4.5" stroke-linecap="round" />
+      <!-- Razor Core Beam -->
+      <line id="laser-core" x1="180" y1="0" x2="120" y2="250" stroke="url(#laser-grad)" stroke-width="1.8" />
+    </svg>
+
+    <!-- Tactile Luxury Slider Handle -->
+    <div id="slider-handle" role="slider" aria-label="Before and After Comparison Slider" aria-valuemin="10" aria-valuemax="90" aria-valuenow="50">
+      <div id="handle-puck">
+        <svg class="h-chevron h-chevron-left" width="5" height="9" viewBox="0 0 5 9" fill="none">
+          <path d="M4 1L1 4.5L4 8" stroke="#fae0b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="h-notch"></div>
+        <svg class="h-chevron h-chevron-right" width="5" height="9" viewBox="0 0 5 9" fill="none">
+          <path d="M1 1L4 4.5L1 8" stroke="#fae0b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Framing Depth Vignettes -->
+    <div id="vignette-top"></div>
+    <div id="vignette-bottom"></div>
+
+    <!-- Top Bar: Minimal Brand & Status Capsule -->
+    <header id="top-nav">
+      <img src="Logo.png" id="brand-title" alt="OTOBI" />
+      <div id="mode-capsule">
+        <span class="capsule-label" id="lbl-before">Before</span>
+        <span class="capsule-sep">/</span>
+        <span class="capsule-label active" id="lbl-after">After</span>
+      </div>
+    </header>
+
+    <!-- Side-Bottom Minimal CTA Button -->
+    <button type="button" id="cta-btn">
+      <span>Explore</span>
+      <span id="cta-arrow">→</span>
+    </button>
+
+    <!-- 1px Inset Border -->
+    <div id="ad-border"></div>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      var BANNER_WIDTH = 300;   // # BANNER SIZE
+      var BANNER_HEIGHT = 250;  // # BANNER SIZE
+      var SLANT = 30;           // Diagonal offset (+30px top, -30px bottom)
+
+      // Clamping limits for manual drag: allow gliding virtually all the way to the edges
+      var MIN_X = 8;
+      var MAX_X = 292;
+
+      // Elements
+      var banner = document.getElementById("banner");
+      var imgAfter = document.getElementById("img-after");
+      var laserCore = document.getElementById("laser-core");
+      var laserGlow = document.getElementById("laser-glow");
+      var sliderHandle = document.getElementById("slider-handle");
+      var topNav = document.getElementById("top-nav");
+      var ctaBtn = document.getElementById("cta-btn");
+      var brandTitle = document.getElementById("brand-title");
+      var modeCapsule = document.getElementById("mode-capsule");
+      var lblBefore = document.getElementById("lbl-before");
+      var lblAfter = document.getElementById("lbl-after");
+
+      // State
+      var currentX = 150;
+      var isDragging = false;
+      var autoplayTimeline = null;
+      var idleTimer = null;
+      var IDLE_DELAY = 2200; // 2.2s of inactivity before idle autoplay resumes
+      var pointerStartX = 0;
+      var pointerStartY = 0;
+
+      // Update Slider Visuals (Continuous Geometry across all bounds)
+      function updateSlider(x) {
+        currentX = Math.max(MIN_X, Math.min(MAX_X, x));
+
+        var topX = currentX + SLANT;
+        var botX = currentX - SLANT;
+
+        if (topX <= BANNER_WIDTH && botX >= 0) {
+          // Standard Quad when line spans top to bottom within container
+          imgAfter.style.clipPath = 'polygon(' + topX + 'px 0px, ' + BANNER_WIDTH + 'px 0px, ' + BANNER_WIDTH + 'px ' + BANNER_HEIGHT + 'px, ' + botX + 'px ' + BANNER_HEIGHT + 'px)';
+          laserCore.setAttribute('x1', topX);
+          laserCore.setAttribute('y1', 0);
+          laserCore.setAttribute('x2', botX);
+          laserCore.setAttribute('y2', BANNER_HEIGHT);
+          laserGlow.setAttribute('x1', topX);
+          laserGlow.setAttribute('y1', 0);
+          laserGlow.setAttribute('x2', botX);
+          laserGlow.setAttribute('y2', BANNER_HEIGHT);
+        } else if (topX > BANNER_WIDTH && botX >= 0) {
+          // Right edge intersection when moved far to the right
+          var yr = (BANNER_HEIGHT * (topX - BANNER_WIDTH)) / (2 * SLANT);
+          imgAfter.style.clipPath = 'polygon(' + BANNER_WIDTH + 'px ' + yr + 'px, ' + BANNER_WIDTH + 'px ' + BANNER_HEIGHT + 'px, ' + botX + 'px ' + BANNER_HEIGHT + 'px)';
+          laserCore.setAttribute('x1', BANNER_WIDTH);
+          laserCore.setAttribute('y1', yr);
+          laserCore.setAttribute('x2', botX);
+          laserCore.setAttribute('y2', BANNER_HEIGHT);
+          laserGlow.setAttribute('x1', BANNER_WIDTH);
+          laserGlow.setAttribute('y1', yr);
+          laserGlow.setAttribute('x2', botX);
+          laserGlow.setAttribute('y2', BANNER_HEIGHT);
+        } else if (topX <= BANNER_WIDTH && botX < 0) {
+          // Left edge intersection when moved far to the left
+          var yl = (BANNER_HEIGHT * topX) / (2 * SLANT);
+          imgAfter.style.clipPath = 'polygon(' + topX + 'px 0px, ' + BANNER_WIDTH + 'px 0px, ' + BANNER_WIDTH + 'px ' + BANNER_HEIGHT + 'px, 0px ' + BANNER_HEIGHT + 'px, 0px ' + yl + 'px)';
+          laserCore.setAttribute('x1', topX);
+          laserCore.setAttribute('y1', 0);
+          laserCore.setAttribute('x2', 0);
+          laserCore.setAttribute('y2', yl);
+          laserGlow.setAttribute('x1', topX);
+          laserGlow.setAttribute('y1', 0);
+          laserGlow.setAttribute('x2', 0);
+          laserGlow.setAttribute('y2', yl);
+        }
+
+        // Handle position
+        sliderHandle.style.left = currentX + 'px';
+        sliderHandle.setAttribute('aria-valuenow', Math.round((currentX / BANNER_WIDTH) * 100));
+
+        // Active state label update
+        if (currentX < 140) {
+          lblAfter.classList.add('active');
+          lblBefore.classList.remove('active');
+        } else if (currentX > 160) {
+          lblBefore.classList.add('active');
+          lblAfter.classList.remove('active');
+        } else {
+          lblBefore.classList.add('active');
+          lblAfter.classList.add('active');
+        }
+      }
+
+      // Exit click handler
+      function handleAdExit(e) {
+        if (e) e.stopPropagation();
+        window.open(window.clickTag, "_blank");
+      }
+
+      function stopAutoplay() {
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+        if (autoplayTimeline) {
+          autoplayTimeline.kill();
+          autoplayTimeline = null;
+        }
+      }
+
+      function scheduleIdleAutoplay() {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(function() {
+          startAutoplay();
+        }, IDLE_DELAY);
+      }
+
+      function startAutoplay() {
+        if (isDragging) return;
+        if (autoplayTimeline) {
+          autoplayTimeline.kill();
+        }
+
+        // Determine destination based on current slider position
+        var firstTarget = currentX > 150 ? 22 : 278;
+        var secondTarget = firstTarget === 22 ? 278 : 22;
+
+        var playObj = { x: currentX };
+        var distToFirst = Math.abs(currentX - firstTarget);
+        var initialDuration = Math.max(0.6, (distToFirst / 256) * 1.8);
+
+        autoplayTimeline = gsap.timeline({
+          onUpdate: function() {
+            updateSlider(playObj.x);
+          }
+        });
+
+        // 1. Initial glide to the nearest opposite state
+        autoplayTimeline
+          .to(playObj, { x: firstTarget, duration: initialDuration, ease: "power2.inOut" })
+          .to({}, { duration: 0.9 });
+
+        // 2. Looping continuous sweep
+        var loopTimeline = gsap.timeline({
+          repeat: -1,
+          onUpdate: function() {
+            updateSlider(playObj.x);
+          }
+        });
+
+        loopTimeline
+          .to(playObj, { x: secondTarget, duration: 1.8, ease: "power2.inOut" })
+          .to({}, { duration: 0.9 })
+          .to(playObj, { x: firstTarget, duration: 1.8, ease: "power2.inOut" })
+          .to({}, { duration: 0.9 });
+
+        autoplayTimeline.add(loopTimeline);
+      }
+
+      // Smooth glide helper for capsule clicks
+      function glideTo(targetX) {
+        stopAutoplay();
+        gsap.to({ x: currentX }, {
+          x: targetX,
+          duration: 0.65,
+          ease: "power2.out",
+          onUpdate: function() {
+            updateSlider(this.targets()[0].x);
+          },
+          onComplete: function() {
+            scheduleIdleAutoplay();
+          }
+        });
+      }
+
+      // Capsule toggle
+      modeCapsule.addEventListener("click", function(e) {
+        e.stopPropagation();
+        glideTo(currentX > 150 ? MIN_X : MAX_X);
+      });
+
+      // --- Responsive Pointer Drag Handling ---
+      function getBannerX(e) {
+        var rect = banner.getBoundingClientRect();
+        return e.clientX - rect.left;
+      }
+
+      banner.addEventListener("pointerdown", function(e) {
+        // Exclude direct CTA or brand clicks
+        if (e.target.closest("#cta-btn") || e.target.closest("#brand-title") || e.target.closest("#mode-capsule")) {
+          return;
+        }
+
+        isDragging = true;
+        pointerStartX = e.clientX;
+        pointerStartY = e.clientY;
+        stopAutoplay();
+        banner.classList.add("is-dragging");
+
+        if (banner.setPointerCapture) {
+          try { banner.setPointerCapture(e.pointerId); } catch(err) {}
+        }
+
+        var x = getBannerX(e);
+        updateSlider(x);
+      });
+
+      banner.addEventListener("pointermove", function(e) {
+        if (!isDragging) return;
+        var x = getBannerX(e);
+        updateSlider(x);
+      });
+
+      function onPointerEnd(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        banner.classList.remove("is-dragging");
+
+        if (banner.releasePointerCapture) {
+          try { banner.releasePointerCapture(e.pointerId); } catch(err) {}
+        }
+
+        // Tap vs. Drag detection: movement under 5px is treated as an exit click
+        var moveDist = Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY);
+        if (moveDist < 5) {
+          var handleRect = sliderHandle.getBoundingClientRect();
+          var onHandle = (
+            e.clientX >= handleRect.left - 4 &&
+            e.clientX <= handleRect.right + 4 &&
+            e.clientY >= handleRect.top - 4 &&
+            e.clientY <= handleRect.bottom + 4
+          );
+          if (!onHandle) {
+            handleAdExit(e);
+          }
+        }
+
+        // Restart idle animation if user stops interacting
+        scheduleIdleAutoplay();
+      }
+
+      banner.addEventListener("pointerup", onPointerEnd);
+      banner.addEventListener("pointercancel", onPointerEnd);
+
+      // Buttons exit
+      ctaBtn.addEventListener("click", handleAdExit);
+      brandTitle.addEventListener("click", handleAdExit);
+
+      // --- Entrance & Autoplay Choreography ---
+      gsap.set(banner, { visibility: "visible" });
+      updateSlider(150);
+
+      // Entrance animation
+      gsap.from(banner, { opacity: 0, duration: 0.5, ease: "power2.out" });
+      gsap.from(topNav, { y: -8, opacity: 0, duration: 0.45, ease: "power2.out" });
+      gsap.from(ctaBtn, { y: 8, opacity: 0, duration: 0.45, ease: "power2.out" });
+      gsap.from(sliderHandle, { scale: 0, opacity: 0, duration: 0.6, ease: "back.out(1.8)" });
+      gsap.from("#divider-svg", { opacity: 0, duration: 0.5 });
+
+      // Start initial idle sweep after intro reveal
+      setTimeout(function() {
+        startAutoplay();
+      }, 900);
+    });
+  </script>
+</body>
+</html>

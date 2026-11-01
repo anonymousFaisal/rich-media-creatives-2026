@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>OTOBI — Modern vs. Classic 300x250</title>
+
+  <!-- Google Fonts: Luxury Serif & Modern Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- GSAP Core Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Standard ClickTag Definition -->
+  <script type="text/javascript">
+    var clickTag = "https://www.otobi.com/";
+  </script>
+
+  <style>
+    /* --- Core Resets --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Standard ad container wrapper - do NOT modify body styling */
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    /* --- Primary Banner Stage --- */
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #14110e;
+      visibility: hidden; /* Prevent FOUC */
+    }
+
+    /* --- Visual Image Assets --- */
+    #img-modern {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    #curtain-classic {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      z-index: 2;
+      will-change: width;
+    }
+
+    #img-classic {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      max-width: none;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* --- Luminous Wipe Ray Line --- */
+    #wipe-ray {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2.5px;
+      height: 250px; /* # BANNER SIZE */
+      z-index: 10;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.95) 25%,
+        rgba(240, 205, 155, 1) 50%,
+        rgba(255, 255, 255, 0.95) 75%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      box-shadow: 0 0 16px 3.5px rgba(235, 195, 140, 0.95), 0 0 30px 6px rgba(235, 195, 140, 0.4);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(0px);
+      will-change: transform, opacity;
+    }
+
+    /* --- Framing Legibility Vignettes --- */
+    #vignette-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 48px;
+      z-index: 6;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(8, 6, 5, 0.72) 0%, rgba(8, 6, 5, 0.2) 65%, transparent 100%);
+    }
+
+    #vignette-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 44px;
+      z-index: 6;
+      pointer-events: none;
+      background: linear-gradient(0deg, rgba(8, 6, 5, 0.65) 0%, rgba(8, 6, 5, 0.15) 65%, transparent 100%);
+    }
+
+    /* --- Top Navigation: Minimal Wordmark & Tactile Switcher --- */
+    #top-nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 42px;
+      padding: 9px 11px 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #brand-logo {
+      height: 25px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+      cursor: pointer;
+      pointer-events: auto;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #brand-logo:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+
+    /* Tactile Floating Theme Switch Pill */
+    #switch-pill-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: rgba(14, 11, 9, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 2px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      pointer-events: auto;
+      cursor: pointer;
+      width: 146px;
+      height: 26px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #switch-pill-wrap:hover {
+      border-color: rgba(229, 185, 130, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(229, 185, 130, 0.25);
+    }
+
+    #active-thumb {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(216, 159, 95, 0.4) 100%);
+      border: 1px solid rgba(229, 185, 130, 0.75);
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transform: translateX(0%);
+    }
+
+    .theme-tab-btn {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 100%;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.58);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0 4px;
+      transition: color 0.3s ease;
+    }
+
+    .theme-tab-btn.active {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #btn-modern.active .pip {
+      background: #c8d6e5;
+      box-shadow: 0 0 6px #c8d6e5;
+    }
+
+    #btn-classic.active .pip {
+      background: #e5b982;
+      box-shadow: 0 0 6px #e5b982;
+    }
+
+    /* --- Minimal Side-Bottom CTA Button --- */
+    #cta-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5.5px 13px;
+      background: linear-gradient(135deg, #fae0b8 0%, #d89f5f 100%);
+      color: #141009;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35), 0 0 10px rgba(216, 159, 95, 0.3);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+
+    #cta-btn:hover {
+      background: linear-gradient(135deg, #fff2db 0%, #e6aa68 100%);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 14px rgba(230, 170, 104, 0.5);
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    #cta-arrow {
+      font-size: 9.5px;
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    #cta-btn:hover #cta-arrow {
+      transform: translateX(2px);
+    }
+
+    /* 1px Inset Border */
+    #ad-border {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      z-index: 50;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard DSP/GDN Hidden Validator Link -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="hidden-validator"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner" role="region" aria-label="OTOBI Living Room Theme Switcher Banner">
+    
+    <!-- Image Layers: Modern (Base) & Classic (Curtain Reveal) -->
+    <img src="modern.png" id="img-modern" alt="OTOBI Modern Living" />
+    
+    <div id="curtain-classic">
+      <img src="classic.png" id="img-classic" alt="OTOBI Classic Living" />
+    </div>
+
+    <!-- Luminous Wipe Ray -->
+    <div id="wipe-ray"></div>
+
+    <!-- Framing Depth Vignettes -->
+    <div id="vignette-top"></div>
+    <div id="vignette-bottom"></div>
+
+    <!-- Top Bar: Clean Minimal Brand & Tactile Switcher -->
+    <header id="top-nav">
+      <img src="Logo.png" id="brand-logo" alt="OTOBI — Space . Solved" />
+
+      <nav id="switch-pill-wrap" role="tablist" aria-label="Toggle Living Room Style">
+        <span id="active-thumb" aria-hidden="true"></span>
+        <button type="button" class="theme-tab-btn active" id="btn-modern" data-style="modern" role="tab" aria-selected="true">
+          <span class="pip" aria-hidden="true"></span>
+          <span>Modern</span>
+        </button>
+        <button type="button" class="theme-tab-btn" id="btn-classic" data-style="classic" role="tab" aria-selected="false">
+          <span class="pip" aria-hidden="true"></span>
+          <span>Classic</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Side-Bottom Minimal CTA Button -->
+    <button type="button" id="cta-btn">
+      <span>Explore</span>
+      <span id="cta-arrow">→</span>
+    </button>
+
+    <!-- 1px Inset Border -->
+    <div id="ad-border"></div>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const banner = document.getElementById("banner");
+      const btnModern = document.getElementById("btn-modern");
+      const btnClassic = document.getElementById("btn-classic");
+      const switchWrap = document.getElementById("switch-pill-wrap");
+      const activeThumb = document.getElementById("active-thumb");
+      const curtainClassic = document.getElementById("curtain-classic");
+      const wipeRay = document.getElementById("wipe-ray");
+      const ctaBtn = document.getElementById("cta-btn");
+      const topNav = document.getElementById("top-nav");
+
+      let currentStyle = "modern";
+      let userInteracted = false;
+      let autoTimer = null;
+
+      // Reveal banner stage cleanly (Prevent FOUC)
+      gsap.set(banner, { visibility: "visible" });
+
+      // Clean Entrance Animations
+      gsap.from(topNav, { y: -8, opacity: 0, duration: 0.45, ease: "power2.out" });
+      gsap.from(ctaBtn, { y: 8, opacity: 0, duration: 0.45, ease: "power2.out" });
+
+      // Subtle CTA Breath after delay
+      setTimeout(() => {
+        gsap.timeline({ repeat: -1, repeatDelay: 4 })
+          .to(ctaBtn, { scale: 1.05, duration: 0.35, ease: "power1.out" })
+          .to(ctaBtn, { scale: 1, duration: 0.35, ease: "power1.in" });
+      }, 1500);
+
+      // Architectural Curtain Wipe Transition
+      function switchTheme(targetStyle) {
+        if (currentStyle === targetStyle) return;
+        currentStyle = targetStyle;
+
+        // Slide the active thumb pill with spring curve
+        gsap.to(activeThumb, {
+          xPercent: targetStyle === "classic" ? 100 : 0,
+          duration: 0.38,
+          ease: "power2.out"
+        });
+
+        // Toggle button states
+        btnModern.classList.toggle("active", targetStyle === "modern");
+        btnModern.setAttribute("aria-selected", targetStyle === "modern");
+        btnClassic.classList.toggle("active", targetStyle === "classic");
+        btnClassic.setAttribute("aria-selected", targetStyle === "classic");
+
+        gsap.killTweensOf([curtainClassic, wipeRay]);
+
+        if (targetStyle === "classic") {
+          // Wipe from Left (0px) to Right (300px)
+          gsap.fromTo(
+            curtainClassic,
+            { width: "0px" },
+            {
+              width: "300px", /* # BANNER SIZE */
+              duration: 0.65,
+              ease: "power2.inOut",
+              onComplete: () => {
+                curtainClassic.style.width = "100%";
+              }
+            }
+          );
+
+          gsap.fromTo(
+            wipeRay,
+            { x: 0, opacity: 1 },
+            {
+              x: 300, /* # BANNER SIZE */
+              opacity: 0,
+              duration: 0.65,
+              ease: "power2.inOut"
+            }
+          );
+        } else {
+          // Wipe from Right (300px) back to Left (0px)
+          gsap.fromTo(
+            curtainClassic,
+            { width: "300px" }, /* # BANNER SIZE */
+            {
+              width: "0px",
+              duration: 0.65,
+              ease: "power2.inOut",
+              onComplete: () => {
+                curtainClassic.style.width = "0%";
+              }
+            }
+          );
+
+          gsap.fromTo(
+            wipeRay,
+            { x: 300, opacity: 1 }, /* # BANNER SIZE */
+            {
+              x: 0,
+              opacity: 0,
+              duration: 0.65,
+              ease: "power2.inOut"
+            }
+          );
+        }
+      }
+
+      // User interaction handlers
+      function handleUserAction(targetStyle) {
+        userInteracted = true;
+        if (autoTimer) clearTimeout(autoTimer);
+        switchTheme(targetStyle);
+      }
+
+      btnModern.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleUserAction("modern");
+      });
+
+      btnClassic.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleUserAction("classic");
+      });
+
+      // Clicking anywhere on the switcher capsule toggles
+      switchWrap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleUserAction(currentStyle === "modern" ? "classic" : "modern");
+      });
+
+      // Mobile Touch Swipe Handling
+      let touchStartX = 0;
+      banner.addEventListener("touchstart", (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+
+      banner.addEventListener("touchend", (e) => {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (diff > 35) {
+          handleUserAction("modern");
+        } else if (diff < -35) {
+          handleUserAction("classic");
+        }
+      }, { passive: true });
+
+      // Automated Demo Switch: preview classic after 3.2s if untouched
+      autoTimer = setTimeout(() => {
+        if (!userInteracted) {
+          switchTheme("classic");
+          autoTimer = setTimeout(() => {
+            if (!userInteracted) {
+              switchTheme("modern");
+            }
+          }, 6000);
+        }
+      }, 1500);
+
+      // Main Ad Exit Handlers
+      function handleAdExit(e) {
+        if (e) e.stopPropagation();
+        console.log("OTOBI Ad Exit ->", window.clickTag);
+        window.open(window.clickTag, "_blank");
+      }
+
+      ctaBtn.addEventListener("click", handleAdExit);
+      banner.addEventListener("click", handleAdExit);
+    });
+  </script>
+</body>
+</html>
