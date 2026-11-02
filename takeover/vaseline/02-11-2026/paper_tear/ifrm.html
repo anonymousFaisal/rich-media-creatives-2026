@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=1902,height=900" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Vaseline Deep Healing Paper Tear Takeover</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script type="text/javascript">
+      var clickTag = "https://www.vaseline.com";
+    </script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      .canvas-wrapper {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+        background: transparent !important;
+      }
+
+      .container {
+        width: 100vw;   /* # BANNER SIZE: 100vw */
+        height: 100vh;  /* # BANNER SIZE: 100vh */
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: transparent !important;
+        touch-action: none;
+      }
+
+      .layer-full {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      /* 1. Base Rough Skin Model Layer (model.png) */
+      .model-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* 2. Revealed Smooth Skin Texture & Torn Paper Frame (tear.png) */
+      .tear-layer-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: auto;
+        visibility: hidden;
+        clip-path: polygon(0 0, 0 0, 0 0);
+      }
+
+      .ad-click-target {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      /* 3. SVG Peel Flap & Shadow Overlay */
+      .peel-svg-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      /* 4. Interactive Touch Grab Zone (Bottom-Left Corner) */
+      .corner-grab-zone {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 440px;
+        height: 440px;
+        z-index: 30;
+        cursor: grab;
+        touch-action: none;
+        visibility: hidden;
+      }
+
+      .corner-grab-zone:active {
+        cursor: grabbing;
+      }
+
+      /* 5. Interactive Teaser Badge / Call to Action */
+      .peel-teaser-badge {
+        position: absolute;
+        bottom: 180px;
+        left: 175px;
+        background: #ffffff;
+        color: #002b66;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        padding: 9px 20px;
+        border-radius: 30px;
+        box-shadow: 0 8px 24px rgba(0, 20, 60, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        pointer-events: none;
+        z-index: 28;
+        visibility: hidden;
+        opacity: 0;
+        border: 1px solid rgba(0, 43, 102, 0.12);
+        animation: pulseTeaser 1.6s ease-in-out infinite;
+      }
+
+      .peel-teaser-badge span.arrow {
+        color: #004ba0;
+        font-size: 14px;
+        transition: transform 0.2s ease;
+      }
+
+      @keyframes pulseTeaser {
+        0%, 100% {
+          transform: scale(1) translateY(0);
+        }
+        50% {
+          transform: scale(1.06) translateY(-3px);
+        }
+      }
+
+      /* 6. Product Pop-out & CTA in Space to Right of Model (product.png) */
+      .product-wrapper {
+        position: absolute;
+        top: 50%;
+        left: 74%;
+        transform: translate(-50%, -50%);
+        z-index: 35;
+        pointer-events: auto;
+        visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        text-decoration: none;
+        filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.55));
+      }
+
+      .product-img {
+        width: 290px;
+        height: auto;
+        max-height: 590px;
+        object-fit: contain;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+
+      .product-wrapper:hover .product-img {
+        transform: scale(1.04);
+      }
+
+      .cta-badge {
+        margin-top: 20px;
+        background: linear-gradient(135deg, #002b66 0%, #004ba0 100%);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 11px 26px;
+        border-radius: 25px;
+        box-shadow: 0 8px 20px rgba(0, 43, 102, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: transform 0.2s ease, background 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .product-wrapper:hover .cta-badge {
+        transform: scale(1.06);
+        background: linear-gradient(135deg, #003680 0%, #005bc5 100%);
+      }
+
+      @media screen and (max-width: 1200px) {
+        .product-wrapper {
+          left: 78%;
+        }
+        .product-img {
+          width: 220px;
+        }
+      }
+
+      @media screen and (max-width: 768px) {
+        .product-wrapper {
+          left: 50%;
+          top: 60%;
+        }
+        .product-img {
+          width: 180px;
+        }
+        .peel-teaser-badge {
+          bottom: 120px;
+          left: 80px;
+          font-size: 10px;
+          padding: 7px 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Hidden standard validator anchor for clickTag -->
+    <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="hiddenClickTag"></a>
+
+    <div class="canvas-wrapper">
+      <div class="container" id="adContainer">
+
+        <!-- 1. Base Model with Rough Skin (model.png) -->
+        <div class="model-wrap" id="modelWrap">
+          <img src="model.png" alt="Vaseline Model" class="layer-full" id="modelImg" />
+        </div>
+
+        <!-- 2. Revealed Smooth Skin Texture & Torn Paper Frame (tear.png) -->
+        <div class="tear-layer-wrap" id="tearLayerWrap">
+          <a href="javascript:void(window.open(clickTag))" target="_blank" rel="noopener noreferrer" class="ad-click-target" id="adClickTarget">
+            <img src="tear.png" alt="Vaseline Healed Skin Texture" class="layer-full" id="tearImg" />
+          </a>
+        </div>
+
+        <!-- 3. SVG Peel Flap & Shadow Overlay -->
+        <svg class="peel-svg-layer" id="peelSvg" viewBox="0 0 1902 900" preserveAspectRatio="none">
+          <defs>
+            <filter id="curlDropShadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="-4" dy="8" stdDeviation="8" flood-color="#001438" flood-opacity="0.55" />
+            </filter>
+            <!-- Realistic Newsprint / Paper Backside Gradient -->
+            <linearGradient id="backsideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="25%" stop-color="#f5f7fa" />
+              <stop offset="65%" stop-color="#d6dfea" />
+              <stop offset="90%" stop-color="#abbad0" />
+              <stop offset="100%" stop-color="#8496b0" />
+            </linearGradient>
+            <!-- Specular Fold Crease Highlight -->
+            <linearGradient id="foldHighlightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+              <stop offset="50%" stop-color="rgba(255,255,255,0.95)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+            </linearGradient>
+            <!-- Deep Underfold Cast Shadow onto revealed ad -->
+            <linearGradient id="underfoldShadowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="rgba(0,18,50,0.6)" />
+              <stop offset="50%" stop-color="rgba(0,18,50,0.25)" />
+              <stop offset="100%" stop-color="rgba(0,18,50,0)" />
+            </linearGradient>
+          </defs>
+
+          <!-- Shadow cast under the curl onto revealed ad -->
+          <path id="underfoldShadow" fill="url(#underfoldShadowGrad)" opacity="0.85" />
+          <!-- Curled Flap showing paper backside -->
+          <path id="curlFlap" fill="url(#backsideGrad)" filter="url(#curlDropShadow)" />
+          <!-- Specular Crease Highlight line along fold -->
+          <path id="foldCreaseLine" stroke="url(#foldHighlightGrad)" stroke-width="3" fill="none" stroke-linecap="round" />
+        </svg>
+
+        <!-- 4. Interactive Grab Zone (Bottom-Left Grab Area) -->
+        <div class="corner-grab-zone" id="cornerGrabZone"></div>
+
+        <!-- 5. Teaser Badge & Instruction -->
+        <div class="peel-teaser-badge" id="teaserBadge">
+          <span>Tear to Reveal</span>
+          <span class="arrow">&#10148;</span>
+        </div>
+
+        <!-- 6. Product Pop-out & CTA in Space to Right of Model (product.png) -->
+        <a href="javascript:void(window.open(clickTag))" class="product-wrapper" id="productWrapper" target="_blank" rel="noopener noreferrer">
+          <img src="product.png" alt="Vaseline Product" class="product-img" id="productImg" />
+          <div class="cta-badge" id="ctaBtn">
+            <span>Shop Now</span>
+            <span style="font-size:16px;">&rarr;</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- HIGH-PERFORMANCE DIRECT PAPER TEAR ENGINE -->
+    <script>
+      (function () {
+        const adContainer = document.getElementById("adContainer");
+        const modelWrap = document.getElementById("modelWrap");
+        const tearLayerWrap = document.getElementById("tearLayerWrap");
+        const peelSvg = document.getElementById("peelSvg");
+        const curlFlap = document.getElementById("curlFlap");
+        const underfoldShadow = document.getElementById("underfoldShadow");
+        const foldCreaseLine = document.getElementById("foldCreaseLine");
+        const cornerGrabZone = document.getElementById("cornerGrabZone");
+        const teaserBadge = document.getElementById("teaserBadge");
+        const productWrapper = document.getElementById("productWrapper");
+
+        // Canonical 1902 x 900 Coordinates (Bottom corner tilted up)
+        const corner0 = { x: 0, y: 900 };
+        const teaserCorner = { x: 340, y: 640 };
+        const cornerPos = { x: corner0.x, y: corner0.y };
+
+        // Precise boundary polygon of Vaseline tear.png strip
+        const stripPoly = [
+          { x: 0, y: 900 },
+          { x: 0, y: 702 },
+          { x: 50, y: 669 },
+          { x: 100, y: 636 },
+          { x: 150, y: 602 },
+          { x: 200, y: 568 },
+          { x: 250, y: 588 },
+          { x: 300, y: 559 },
+          { x: 350, y: 526 },
+          { x: 400, y: 477 },
+          { x: 450, y: 448 },
+          { x: 500, y: 423 },
+          { x: 550, y: 390 },
+          { x: 600, y: 362 },
+          { x: 650, y: 339 },
+          { x: 700, y: 356 },
+          { x: 750, y: 328 },
+          { x: 800, y: 309 },
+          { x: 850, y: 286 },
+          { x: 900, y: 256 },
+          { x: 950, y: 230 },
+          { x: 1000, y: 209 },
+          { x: 1050, y: 193 },
+          { x: 1100, y: 174 },
+          { x: 1150, y: 137 },
+          { x: 1200, y: 119 },
+          { x: 1250, y: 92 },
+          { x: 1300, y: 67 },
+          { x: 1350, y: 85 },
+          { x: 1400, y: 72 },
+          { x: 1450, y: 51 },
+          { x: 1500, y: 26 },
+          { x: 1550, y: 11 },
+          { x: 1600, y: 0 },
+          { x: 1650, y: 0 },
+          { x: 1700, y: 0 },
+          { x: 1750, y: 0 },
+          { x: 1800, y: 44 },
+          { x: 1850, y: 49 },
+          { x: 1901, y: 256 },
+          { x: 1901, y: 283 },
+          { x: 1850, y: 307 },
+          { x: 1800, y: 314 },
+          { x: 1750, y: 330 },
+          { x: 1700, y: 354 },
+          { x: 1650, y: 371 },
+          { x: 1600, y: 382 },
+          { x: 1550, y: 390 },
+          { x: 1500, y: 418 },
+          { x: 1450, y: 465 },
+          { x: 1400, y: 475 },
+          { x: 1350, y: 495 },
+          { x: 1300, y: 499 },
+          { x: 1250, y: 516 },
+          { x: 1200, y: 535 },
+          { x: 1150, y: 550 },
+          { x: 1100, y: 561 },
+          { x: 1050, y: 589 },
+          { x: 1000, y: 610 },
+          { x: 950, y: 627 },
+          { x: 900, y: 646 },
+          { x: 850, y: 663 },
+          { x: 800, y: 674 },
+          { x: 750, y: 691 },
+          { x: 700, y: 706 },
+          { x: 650, y: 714 },
+          { x: 600, y: 733 },
+          { x: 550, y: 760 },
+          { x: 500, y: 800 },
+          { x: 450, y: 828 },
+          { x: 400, y: 834 },
+          { x: 350, y: 853 },
+          { x: 300, y: 872 },
+          { x: 250, y: 889 },
+          { x: 200, y: 899 },
+          { x: 150, y: 899 }
+        ];
+
+        let isPeeled = false;
+        let isDragging = false;
+        let autoTimerTimeout = null;
+        let idlePulseTween = null;
+
+        let grabOffsetX = 0;
+        let grabOffsetY = 0;
+        let lastClientX = 0;
+        let lastClientY = 0;
+        let velocityX = 0;
+        let velocityY = 0;
+        let lastTime = 0;
+
+        // Sutherland-Hodgman Polygon Clipper
+        function clipPolygon(poly, M, dir, keepPositive) {
+          const out = [];
+          for (let i = 0; i < poly.length; i++) {
+            const p1 = poly[i];
+            const p2 = poly[(i + 1) % poly.length];
+            const f1 = (p1.x - M.x) * dir.x + (p1.y - M.y) * dir.y;
+            const f2 = (p2.x - M.x) * dir.x + (p2.y - M.y) * dir.y;
+
+            if (keepPositive ? f1 >= 0 : f1 <= 0) out.push(p1);
+            if ((f1 > 0 && f2 < 0) || (f1 < 0 && f2 > 0)) {
+              const t = f1 / (f1 - f2);
+              out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+            }
+          }
+          return out;
+        }
+
+        // Geometric Reflection across Fold Axis M
+        function reflectPoint(p, M, dir, len) {
+          const dist = ((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / len;
+          return {
+            x: p.x - 2 * dist * (dir.x / len),
+            y: p.y - 2 * dist * (dir.y / len)
+          };
+        }
+
+        // Master Peel Renderer - Reveals smooth skin texture dynamically
+        function renderPeel(cx, cy) {
+          const dx = cx - corner0.x;
+          const dy = cy - corner0.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 4) {
+            tearLayerWrap.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+            curlFlap.setAttribute("d", "");
+            underfoldShadow.setAttribute("d", "");
+            foldCreaseLine.setAttribute("d", "");
+            return;
+          }
+
+          const M = { x: (corner0.x + cx) / 2, y: (corner0.y + cy) / 2 };
+          const dir = { x: dx, y: dy };
+
+          // Peeled portion of the strip (behind fold line M) - this is REVEALED
+          const peeledPoly = clipPolygon(stripPoly, M, dir, false);
+
+          if (peeledPoly.length >= 3) {
+            // Reveal tear.png precisely inside the peeled area
+            const polyStr =
+              "polygon(" +
+              peeledPoly
+                .map((p) => `${((p.x / 1902) * 100).toFixed(2)}% ${((p.y / 900) * 100).toFixed(2)}%`)
+                .join(", ") +
+              ")";
+
+            tearLayerWrap.style.clipPath = polyStr;
+
+            // Curled flap showing the backside of the paper
+            const flapPoly = peeledPoly.map((p) => reflectPoint(p, M, dir, dist));
+            let flapD = `M ${flapPoly[0].x.toFixed(1)} ${flapPoly[0].y.toFixed(1)}`;
+            for (let i = 1; i < flapPoly.length; i++) {
+              flapD += ` L ${flapPoly[i].x.toFixed(1)} ${flapPoly[i].y.toFixed(1)}`;
+            }
+            flapD += " Z";
+            curlFlap.setAttribute("d", flapD);
+
+            // Fold crease line & shadow
+            const foldIntersections = [];
+            for (let i = 0; i < peeledPoly.length; i++) {
+              const p = peeledPoly[i];
+              const f = Math.abs((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / dist;
+              if (f < 2.0) foldIntersections.push(p);
+            }
+
+            if (foldIntersections.length >= 2) {
+              const p1 = foldIntersections[0];
+              const p2 = foldIntersections[foldIntersections.length - 1];
+
+              foldCreaseLine.setAttribute(
+                "d",
+                `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+              );
+
+              const sDist = 26;
+              const nx = (dir.x / dist) * sDist;
+              const ny = (dir.y / dist) * sDist;
+              underfoldShadow.setAttribute(
+                "d",
+                `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} L ${(p2.x + nx).toFixed(1)} ${(p2.y + ny).toFixed(1)} L ${(p1.x + nx).toFixed(1)} ${(p1.y + ny).toFixed(1)} Z`
+              );
+            } else {
+              foldCreaseLine.setAttribute("d", "");
+              underfoldShadow.setAttribute("d", "");
+            }
+          } else {
+            tearLayerWrap.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+            curlFlap.setAttribute("d", "");
+            underfoldShadow.setAttribute("d", "");
+            foldCreaseLine.setAttribute("d", "");
+          }
+        }
+
+        // Teaser Corner Idle Pulse
+        function startIdlePulse() {
+          if (idlePulseTween) idlePulseTween.kill();
+          idlePulseTween = gsap.to(cornerPos, {
+            x: 360,
+            y: 620,
+            duration: 1.15,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y)
+          });
+        }
+
+        function stopIdlePulse() {
+          if (idlePulseTween) {
+            idlePulseTween.kill();
+            idlePulseTween = null;
+          }
+        }
+
+        // Complete Peel All the Way & Reveal Product in Right Space
+        function finishPeel(velocityDuration) {
+          if (isPeeled) return;
+          isPeeled = true;
+
+          stopIdlePulse();
+          cancelTimer();
+
+          if (teaserBadge) gsap.to(teaserBadge, { opacity: 0, scale: 0.5, duration: 0.25 });
+          if (cornerGrabZone) cornerGrabZone.style.display = "none";
+
+          const duration = velocityDuration || 0.85;
+
+          gsap.to(cornerPos, {
+            x: 4600,
+            y: -450,
+            duration: duration,
+            ease: "power2.out",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+            onComplete: () => {
+              tearLayerWrap.style.clipPath = "none";
+              peelSvg.style.display = "none";
+
+              // 3D Product Pop-Out in Empty Space to Right of Model
+              gsap.set(productWrapper, { visibility: "visible" });
+              gsap.fromTo(
+                productWrapper,
+                { scale: 0.35, opacity: 0, rotation: -5 },
+                {
+                  scale: 1,
+                  opacity: 1,
+                  rotation: 0,
+                  duration: 1.2,
+                  ease: "back.out(1.7)",
+                  onComplete: () => {
+                    // Continuous gentle floating animation
+                    gsap.to(productWrapper, {
+                      y: "-=10",
+                      duration: 2.2,
+                      repeat: -1,
+                      yoyo: true,
+                      ease: "sine.inOut"
+                    });
+                  }
+                }
+              );
+            }
+          });
+        }
+
+        // 4.5-Second Auto-Tear Fallback
+        function startTimer() {
+          cancelTimer();
+          autoTimerTimeout = setTimeout(() => {
+            finishPeel(1.3);
+          }, 4500);
+        }
+
+        function cancelTimer() {
+          if (autoTimerTimeout) {
+            clearTimeout(autoTimerTimeout);
+            autoTimerTimeout = null;
+          }
+        }
+
+        // Translate Pointer Coordinates to 1902 x 900 Canvas Space
+        function getCanvasPos(e) {
+          const rect = adContainer.getBoundingClientRect();
+          const scaleX = 1902 / rect.width;
+          const scaleY = 900 / rect.height;
+          return {
+            x: (e.clientX - rect.left) * scaleX,
+            y: (e.clientY - rect.top) * scaleY
+          };
+        }
+
+        // Pointer Event Handlers (2D Freeform Dragging)
+        function onPointerStart(e) {
+          if (isPeeled) return;
+          const pos = getCanvasPos(e);
+
+          const dx = pos.x - cornerPos.x;
+          const dy = pos.y - cornerPos.y;
+          const distToCorner = Math.sqrt(dx * dx + dy * dy);
+
+          const isNearCorner = distToCorner < 320;
+          const isBottomLeftZone = pos.x < 480 && pos.y > 520;
+
+          if (!isNearCorner && !isBottomLeftZone) return;
+
+          try {
+            adContainer.setPointerCapture(e.pointerId);
+          } catch (err) {}
+
+          isDragging = true;
+          stopIdlePulse();
+          cancelTimer();
+
+          lastClientX = pos.x;
+          lastClientY = pos.y;
+          lastTime = Date.now();
+
+          grabOffsetX = cornerPos.x - pos.x;
+          grabOffsetY = cornerPos.y - pos.y;
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging || isPeeled) return;
+          const pos = getCanvasPos(e);
+
+          const now = Date.now();
+          const dt = now - lastTime || 16;
+          velocityX = (pos.x - lastClientX) / dt;
+          velocityY = (pos.y - lastClientY) / dt;
+          lastClientX = pos.x;
+          lastClientY = pos.y;
+          lastTime = now;
+
+          // Freeform 2D Dragging
+          cornerPos.x = pos.x + grabOffsetX;
+          cornerPos.y = pos.y + grabOffsetY;
+          renderPeel(cornerPos.x, cornerPos.y);
+
+          // Once dragged past halfway across canvas, complete peel
+          if (cornerPos.x > 950) {
+            isDragging = false;
+            finishPeel(0.65);
+          }
+        }
+
+        function onPointerEnd(e) {
+          if (!isDragging || isPeeled) return;
+          isDragging = false;
+          try {
+            adContainer.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+
+          const dx = cornerPos.x - corner0.x;
+          const dy = cornerPos.y - corner0.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          // If swiped forward or dragged past teaser tab, peel all the way
+          const isFling = velocityX > 0.4 || velocityY < -0.4;
+          const isFar = dist > 420 || cornerPos.x > 480 || cornerPos.y < 540;
+
+          if (isFar || isFling) {
+            finishPeel(0.75);
+          } else {
+            // Smooth snap-back to teaser corner with rubber-band physics
+            gsap.to(cornerPos, {
+              x: teaserCorner.x,
+              y: teaserCorner.y,
+              duration: 0.55,
+              ease: "back.out(1.5)",
+              onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+              onComplete: () => {
+                startIdlePulse();
+                startTimer();
+              }
+            });
+          }
+        }
+
+        adContainer.addEventListener("pointerdown", onPointerStart);
+        adContainer.addEventListener("pointermove", onPointerMove);
+        adContainer.addEventListener("pointerup", onPointerEnd);
+        adContainer.addEventListener("pointercancel", onPointerEnd);
+
+        // Storytelling Sequence Controller
+        function runCreativeSequence() {
+          isPeeled = false;
+          isDragging = false;
+
+          // Reset all GSAP tweens
+          gsap.killTweensOf([modelWrap, tearLayerWrap, productWrapper, teaserBadge, cornerPos]);
+          stopIdlePulse();
+          cancelTimer();
+
+          gsap.set(cornerGrabZone, { visibility: "hidden", display: "block" });
+          gsap.set(teaserBadge, { visibility: "hidden", opacity: 0 });
+
+          gsap.set(modelWrap, { visibility: "visible", opacity: 0, scale: 0.98 });
+          gsap.set(tearLayerWrap, {
+            visibility: "visible",
+            clipPath: "polygon(0 0, 0 0, 0 0)"
+          });
+          gsap.set(peelSvg, { display: "block" });
+          gsap.set(productWrapper, { visibility: "hidden", scale: 0.35, opacity: 0, y: 0 });
+
+          curlFlap.setAttribute("d", "");
+          underfoldShadow.setAttribute("d", "");
+          foldCreaseLine.setAttribute("d", "");
+
+          cornerPos.x = corner0.x;
+          cornerPos.y = corner0.y;
+
+          // Phase 1: Model appears with rough skin
+          gsap.to(modelWrap, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.9,
+            ease: "power2.out",
+            onComplete: () => {
+              // Phase 2: Prompt user to interact — peel corner open to teaser position
+              gsap.delayedCall(0.3, () => {
+                gsap.to(cornerPos, {
+                  x: teaserCorner.x,
+                  y: teaserCorner.y,
+                  duration: 0.9,
+                  ease: "power2.out",
+                  onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+                  onComplete: () => {
+                    cornerGrabZone.style.visibility = "visible";
+                    gsap.set(teaserBadge, { visibility: "visible" });
+                    gsap.to(teaserBadge, { opacity: 1, duration: 0.4 });
+
+                    startIdlePulse();
+                    startTimer();
+                  }
+                });
+              });
+            }
+          });
+        }
+
+        // Launch after initial delay
+        setTimeout(runCreativeSequence, 350);
+      })();
+    </script>
+  </body>
+</html>
