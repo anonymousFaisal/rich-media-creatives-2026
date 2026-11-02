@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- # BANNER SIZE -->
+  <meta name="ad.size" content="width=250,height=450" />
+  <title>Upay Unmadona - Floating Creative (250x450 Mobile Mockup)</title>
+
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script type="text/javascript">
+    var clickTag = "https://www.upaybd.com/";
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --font-status: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* # BANNER SIZE */
+    html, body {
+      width: 250px;   /* # BANNER SIZE: Canvas Width */
+      height: 450px;  /* # BANNER SIZE: Canvas Height */
+      overflow: hidden;
+      background: transparent !important;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* ================= 3D MOBILE DEVICE CONTAINER (250x450) ================= */
+    .phone-wrapper {
+      position: relative;
+      width: 242px;   /* # BANNER SIZE: Phone Chassis Width */
+      height: 442px;  /* # BANNER SIZE: Phone Chassis Height */
+      transform: translateX(280px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Metallic Chassis with Multi-Layered Borders */
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #2c3038 0%, #16181f 50%, #0a0c10 100%);
+      padding: 4px;
+      box-shadow: 
+        0 12px 28px rgba(0, 0, 0, 0.65),
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Hardware Buttons */
+    .phone-btn-power {
+      position: absolute;
+      right: -3px;
+      top: 85px;
+      width: 3px;
+      height: 38px;
+      background: linear-gradient(to right, #1a1c22, #3c404a);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phone-btn-vol-up {
+      position: absolute;
+      left: -3px;
+      top: 75px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    .phone-btn-vol-down {
+      position: absolute;
+      left: -3px;
+      top: 112px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* Screen Viewport */
+    .screen-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: #ffb100 url('./bg_floating.png') center center / cover no-repeat;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+      cursor: pointer;
+    }
+
+    /* Top Hardware Status Bar */
+    .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 20px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+      font-family: var(--font-status);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #1a2233;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    .status-time { letter-spacing: -0.2px; }
+    .status-icons { display: flex; align-items: center; gap: 4px; font-size: 8px; }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 12px;
+      background: #000000;
+      border-radius: 12px;
+      z-index: 85;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .island-camera-dot {
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: #081524;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* ================= CREATIVE CANVAS & ELEMENTS ================= */
+    .container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Prominent Sunburst Rotating Rays */
+    .sunburst-wrap {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 360px;
+      height: 360px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.65; /* Made more prominent */
+    }
+
+    .sunburst-rays {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+    }
+
+    /* Prominent Stage Lighting Behind Products */
+    .stage-glow-ambient {
+      position: absolute;
+      top: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 250px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 215, 0, 0.6) 0%,
+        rgba(255, 140, 0, 0.25) 50%,
+        transparent 75%
+      );
+      filter: blur(18px);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .stage-glow {
+      position: absolute;
+      top: 135px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 225, 75, 0.7) 35%,
+        rgba(255, 175, 0, 0.3) 60%,
+        transparent 80%
+      );
+      filter: blur(14px);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Common Visual Elements (FOUC protected) */
+    .asset-item {
+      position: absolute;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 1. Main Title: "উপায় উন্মাদনা চলছে" */
+    #mainMnemonic {
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 170px;
+      height: auto;
+      z-index: 15;
+      filter: drop-shadow(0 4px 10px rgba(0, 20, 80, 0.25));
+    }
+
+    /* ================= BACKGROUND PRIZES (BIGGER & MOVED DOWN - ZERO OVERLAP) ================= */
+    .bg-products-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Smart TV (bigger & moved down) */
+    #prodTv {
+      top: 142px;
+      left: 46px;
+      width: 76px;    /* Increased size */
+      height: auto;
+      z-index: 5;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+    }
+
+    /* Double Door Refrigerator (bigger & moved down) */
+    #prodFridge {
+      top: 128px;
+      left: 146px;
+      width: 44px;    /* Increased size */
+      height: auto;
+      z-index: 5;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+    }
+
+    /* PS5 Console + Controller (bigger & moved down) */
+    #prodPs5 {
+      top: 140px;
+      left: 110px;
+      width: 38px;    /* Increased size */
+      height: auto;
+      z-index: 6;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+    }
+
+    /* Left Motorcycles (Yamaha) */
+    #prodBikesLeft {
+      top: 154px;
+      left: 4px;
+      width: 90px;
+      height: auto;
+      z-index: 7;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.28));
+    }
+
+    /* Right Electric Scooters */
+    #prodBikesRight {
+      top: 156px;
+      right: 4px;
+      width: 80px;
+      height: auto;
+      z-index: 7;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.28));
+    }
+
+    /* ================= HERO CAR STAGE ================= */
+    .car-stage {
+      position: absolute;
+      top: 157px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 206px;
+      height: 125px;
+      z-index: 10;
+      visibility: hidden;
+    }
+
+    #carImg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
+    }
+
+    /* Headlight Flares */
+    .headlight-flare {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(135, 206, 250, 0.8) 40%, transparent 70%);
+      filter: blur(1.5px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 11;
+    }
+    .flare-left { top: 40px; left: 34px; }
+    .flare-right { top: 40px; right: 34px; }
+
+    /* ================= BOTTOM CONTENTS (MOVED TO BOTTOM WITH 3PX GAP) ================= */
+    /* Prize Breakdown Badge ("মেগা প্রাইজ গাড়ি" moved further down - no overlap with car) */
+    #mnemonicBadge {
+      top: 305px;    /* Positioned below car bumper */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 216px;
+      height: auto;
+      z-index: 14;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
+    }
+
+    /* Tagline Text */
+    #taglineText {
+      top: 378px;    /* Over footer */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 196px;
+      height: auto;
+      z-index: 14;
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.7));
+    }
+
+    /* Footer Info: Exactly 3px from bottom edge */
+    #footerInfo {
+      position: absolute;
+      bottom: 3px;   /* Exact 3px gap from very bottom */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 186px;
+      height: auto;
+      z-index: 14;
+    }
+
+    /* Confetti Canvas Layer */
+    #confettiCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Clickable CTA overlay */
+    .click-target {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 90;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden clickTag anchor for ad validator compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="adValidatorAnchor"></a>
+
+  <!-- 3D Mobile Mockup Wrapper -->
+  <div class="phone-wrapper" id="phoneWrapper">
+    <div class="phone-chassis">
+      <!-- Hardware Buttons -->
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <!-- Screen Viewport -->
+      <div class="screen-viewport" id="screenViewport">
+
+        <!-- Top Hardware Status Bar -->
+        <div class="phone-status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-camera-dot"></div>
+        </div>
+
+        <!-- Creative Content Container -->
+        <div class="container" id="container">
+
+          <!-- Prominent Sunburst Rotating Rays -->
+          <div class="sunburst-wrap">
+            <svg class="sunburst-rays" id="sunburstRays" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="rayGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#ffd700" stop-opacity="0.75" />
+                  <stop offset="100%" stop-color="#ff9100" stop-opacity="0.1" />
+                </radialGradient>
+              </defs>
+              <g fill="url(#rayGrad)">
+                <polygon points="100,100 92,0 108,0" />
+                <polygon points="100,100 135,15 145,26" />
+                <polygon points="100,100 174,48 181,62" />
+                <polygon points="100,100 196,92 196,108" />
+                <polygon points="100,100 181,138 174,152" />
+                <polygon points="100,100 145,174 135,185" />
+                <polygon points="100,100 108,200 92,200" />
+                <polygon points="100,100 65,185 55,174" />
+                <polygon points="100,100 26,152 19,138" />
+                <polygon points="100,100 4,108 4,92" />
+                <polygon points="100,100 19,62 26,48" />
+                <polygon points="100,100 55,26 65,15" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Prominent Stage Lighting Behind Products -->
+          <div class="stage-glow-ambient" id="stageGlowAmbient"></div>
+          <div class="stage-glow" id="stageGlow"></div>
+
+          <!-- 1. Main Title: "উপায় উন্মাদনা চলছে" -->
+          <img src="./main_mnemonic.png" id="mainMnemonic" class="asset-item" alt="উপায় উন্মাদনা চলছে" />
+
+          <!-- Background Products Layer (Behind Hero Car) -->
+          <div class="bg-products-layer" id="bgProductsLayer">
+            <!-- Smart TV -->
+            <img src="./tv.png" id="prodTv" class="asset-item" alt="Smart TV" />
+            <!-- Refrigerator -->
+            <img src="./fridge.png" id="prodFridge" class="asset-item" alt="Fridge" />
+            <!-- PS5 -->
+            <img src="./ps5.png" id="prodPs5" class="asset-item" alt="PlayStation 5" />
+            <!-- Left Bikes (Yamaha) -->
+            <img src="./bikes_left.png" id="prodBikesLeft" class="asset-item" alt="Bikes" />
+            <!-- Right Electric Scooters -->
+            <img src="./bikes_right.png" id="prodBikesRight" class="asset-item" alt="EV Scooters" />
+          </div>
+
+          <!-- 2. Hero Car Stage (Front & Center) -->
+          <div class="car-stage" id="carStage">
+            <img src="./car.png" id="carImg" alt="মেগা প্রাইজ গাড়ি" />
+            <div class="headlight-flare flare-left" id="flareLeft"></div>
+            <div class="headlight-flare flare-right" id="flareRight"></div>
+          </div>
+
+          <!-- 3. Bottom Prize Pills Badge (Moved Down - No Overlap with Car) -->
+          <img src="./mnemonic.png" id="mnemonicBadge" class="asset-item" alt="Prize Breakdown" />
+
+          <!-- 4. Tagline Text: "উপায়-এ সবচেয়ে বেশি লেনদেন করে জিতে নিন" -->
+          <img src="./text.png" id="taglineText" class="asset-item" alt="উপায়-এ সবচেয়ে বেশি লেনদেন করে জিতে নিন" />
+
+          <!-- 5. Footer Info: Exactly 3px from bottom -->
+          <img src="./footer_info.png" id="footerInfo" class="asset-item" alt="Upay Footer" />
+
+          <!-- Confetti Particle Canvas -->
+          <canvas id="confettiCanvas"></canvas>
+
+          <!-- ClickTarget for ClickTag -->
+          <div class="click-target" id="clickTarget" title="উপায় উন্মাদনা - বিস্তারিত জানুন"></div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const phoneWrapper = document.getElementById("phoneWrapper");
+      const sunburstRays = document.getElementById("sunburstRays");
+      const stageGlow = document.getElementById("stageGlow");
+      const stageGlowAmbient = document.getElementById("stageGlowAmbient");
+      const mainMnemonic = document.getElementById("mainMnemonic");
+      const prodTv = document.getElementById("prodTv");
+      const prodFridge = document.getElementById("prodFridge");
+      const prodPs5 = document.getElementById("prodPs5");
+      const prodBikesLeft = document.getElementById("prodBikesLeft");
+      const prodBikesRight = document.getElementById("prodBikesRight");
+      const carStage = document.getElementById("carStage");
+      const flareLeft = document.getElementById("flareLeft");
+      const flareRight = document.getElementById("flareRight");
+      const mnemonicBadge = document.getElementById("mnemonicBadge");
+      const taglineText = document.getElementById("taglineText");
+      const footerInfo = document.getElementById("footerInfo");
+      const clickTarget = document.getElementById("clickTarget");
+      const canvas = document.getElementById("confettiCanvas");
+
+      // Set canvas size
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 234;
+      canvas.height = rect.height || 434;
+      const ctx = canvas.getContext("2d");
+
+      // ================= CELEBRATORY CONFETTI SYSTEM =================
+      let confettiParticles = [];
+      let confettiActive = false;
+      const confettiColors = ["#ffd700", "#ffb100", "#004b93", "#00c3ff", "#ffffff", "#ff4757", "#2ed573"];
+
+      function triggerConfetti() {
+        confettiParticles = [];
+        const count = 55;
+        const originX = canvas.width / 2;
+        const originY = 320; // Around the badge area
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI / 180) * (-40 - Math.random() * 100); // Fan out upwards
+          const speed = 4 + Math.random() * 6.5;
+          confettiParticles.push({
+            x: originX + (Math.random() - 0.5) * 60,
+            y: originY + (Math.random() - 0.5) * 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 3 + Math.random() * 4,
+            width: 4 + Math.random() * 5,
+            height: 3 + Math.random() * 4,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            opacity: 1,
+            gravity: 0.16,
+            drag: 0.985
+          });
+        }
+
+        confettiActive = true;
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        if (!confettiActive) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let activeCount = 0;
+        for (let p of confettiParticles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.rotation += p.vRot;
+          p.opacity -= 0.012;
+
+          if (p.opacity > 0 && p.y < canvas.height + 20) {
+            activeCount++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.globalAlpha = Math.max(0, p.opacity);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.width / 2, -p.height / 2, p.width, p.height);
+            ctx.restore();
+          }
+        }
+
+        if (activeCount > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiActive = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      // Continuous Sunburst Rotation
+      gsap.to(sunburstRays, {
+        rotation: 360,
+        repeat: -1,
+        duration: 25,
+        ease: "none"
+      });
+
+      // Ambient light pulse
+      gsap.to([stageGlow, stageGlowAmbient], {
+        scale: 1.12,
+        opacity: 0.85,
+        duration: 2,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut"
+      });
+
+      // Reveal all elements to prevent FOUC
+      gsap.set([
+        mainMnemonic, prodTv, prodFridge, prodPs5, 
+        prodBikesLeft, prodBikesRight, carStage, 
+        mnemonicBadge, taglineText, footerInfo
+      ], {
+        visibility: "visible"
+      });
+
+      // ================= MASTER SEAMLESS TIMELINE =================
+      const masterTl = gsap.timeline();
+
+      // 1. Phone slides in smoothly from the right
+      masterTl.to(phoneWrapper, {
+        x: 0,
+        opacity: 1,
+        duration: 0.55,
+        ease: "power2.out"
+      });
+
+      // 2. Title slams down right as phone enters ("উপায় উন্মাদনা চলছে")
+      masterTl.from(mainMnemonic, {
+        y: -30,
+        scale: 0.5,
+        opacity: 0,
+        duration: 0.55,
+        ease: "back.out(1.7)"
+      }, "-=0.35");
+
+      // 3. Hero Car moves into screen FIRST (driving forward, scaling up into central spotlight)
+      masterTl.fromTo(carStage, 
+        { scale: 0.18, y: 40, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
+        "-=0.2"
+      );
+
+      // Headlight flash as the car arrives
+      masterTl.to([flareLeft, flareRight], {
+        opacity: 0.95,
+        scale: 1.25,
+        duration: 0.2,
+        yoyo: true,
+        repeat: 1,
+        ease: "power1.inOut"
+      }, "-=0.2");
+
+      masterTl.to([flareLeft, flareRight], {
+        opacity: 0.35,
+        scale: 1,
+        duration: 0.25
+      });
+
+      // 4. Products move in behind the car ONE BY ONE
+      // Product 1: TV drops down in background
+      masterTl.from(prodTv, {
+        y: -22,
+        scale: 0.6,
+        opacity: 0,
+        duration: 0.38,
+        ease: "back.out(1.4)"
+      }, "-=0.15");
+
+      // Product 2: Refrigerator drops in on right
+      masterTl.from(prodFridge, {
+        y: -22,
+        scale: 0.6,
+        opacity: 0,
+        duration: 0.38,
+        ease: "back.out(1.4)"
+      }, "-=0.2");
+
+      // Product 3: PS5 springs up in center-back nestled on car roof
+      masterTl.from(prodPs5, {
+        y: 15,
+        scale: 0.5,
+        opacity: 0,
+        duration: 0.35,
+        ease: "back.out(1.7)"
+      }, "-=0.2");
+
+      // Product 4: Yamaha Bikes ride in from left side behind car
+      masterTl.from(prodBikesLeft, {
+        x: -35,
+        opacity: 0,
+        duration: 0.42,
+        ease: "power2.out"
+      }, "-=0.15");
+
+      // Product 5: Electric Scooters ride in from right side behind car
+      masterTl.from(prodBikesRight, {
+        x: 35,
+        opacity: 0,
+        duration: 0.42,
+        ease: "power2.out"
+      }, "-=0.28");
+
+      // 5. Bottom Badge snaps into place below the car + CONFETTI BURST!
+      masterTl.from(mnemonicBadge, {
+        scale: 0.65,
+        y: 15,
+        opacity: 0,
+        duration: 0.45,
+        ease: "back.out(1.5)",
+        onStart: triggerConfetti
+      }, "-=0.15");
+
+      // 6. Tagline & Brand Footer Slide Up
+      masterTl.from([taglineText, footerInfo], {
+        y: 10,
+        opacity: 0,
+        duration: 0.35,
+        stagger: 0.1,
+        ease: "power2.out"
+      }, "-=0.2");
+
+      // ================= Rest State Micro-Animations =================
+      // Subtle floating idle on Hero Car
+      gsap.to(carStage, {
+        y: "-=3",
+        duration: 2.2,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 0.1
+      });
+
+      // Subtle floating idle on Background Products
+      gsap.to([prodTv, prodFridge, prodPs5, prodBikesLeft, prodBikesRight], {
+        y: "-=2",
+        duration: 2.8,
+        yoyo: true,
+        repeat: -1,
+        stagger: 0.1,
+        ease: "sine.inOut"
+      });
+
+      // Headlight soft pulse
+      gsap.to([flareLeft, flareRight], {
+        opacity: 0.55,
+        scale: 1.1,
+        duration: 1.6,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut"
+      });
+
+      // Click handler
+      clickTarget.addEventListener("click", () => {
+        if (typeof clickTag !== "undefined" && clickTag) {
+          window.open(clickTag, "_blank");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

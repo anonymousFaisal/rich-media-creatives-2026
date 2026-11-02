@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="Reachable Ads" />
+  <!-- # BANNER SIZE -->
+  <meta name="ad.size" content="width=250,height=450" />
+  <title>উপায় উন্মাদনা - মেগা প্রাইজ আনবক্সিং (Mobile Mockup 250x450)</title>
+
+  <!-- ClickTag Implementation -->
+  <script type="text/javascript">
+    var clickTag = "https://www.upaybd.com/";
+  </script>
+
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --font-status: 'Plus Jakarta Sans', sans-serif;
+      --font-bn: 'Hind Siliguri', -apple-system, sans-serif;
+    }
+
+    /* # BANNER SIZE */
+    html, body {
+      width: 250px;   /* # BANNER SIZE: Canvas Width */
+      height: 450px;  /* # BANNER SIZE: Canvas Height */
+      overflow: hidden;
+      background: transparent !important;
+      font-family: var(--font-bn);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* ================= 3D MOBILE DEVICE CONTAINER (250x450) ================= */
+    .phone-wrapper {
+      position: relative;
+      width: 242px;   /* # BANNER SIZE: Phone Chassis Width */
+      height: 442px;  /* # BANNER SIZE: Phone Chassis Height */
+      transform: translateX(280px); /* Pre-entrance slide anchor */
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Metallic Phone Chassis */
+    .phone-chassis {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #2c3038 0%, #16181f 50%, #0a0c10 100%);
+      padding: 4px;
+      box-shadow: 
+        0 12px 28px rgba(0, 0, 0, 0.65),
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Hardware Buttons */
+    .phone-btn-power {
+      position: absolute;
+      right: -3px;
+      top: 85px;
+      width: 3px;
+      height: 38px;
+      background: linear-gradient(to right, #1a1c22, #3c404a);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phone-btn-vol-up {
+      position: absolute;
+      left: -3px;
+      top: 75px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    .phone-btn-vol-down {
+      position: absolute;
+      left: -3px;
+      top: 112px;
+      width: 3px;
+      height: 30px;
+      background: linear-gradient(to left, #1a1c22, #3c404a);
+      border-radius: 2px 0 0 2px;
+    }
+
+    /* Screen Viewport */
+    .screen-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: #ffb100 url('./bg_floating.png') center center / cover no-repeat;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+      cursor: pointer;
+    }
+
+    /* Top Hardware Status Bar */
+    .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      pointer-events: none;
+      font-family: var(--font-status);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #1a2233;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    .status-time { letter-spacing: -0.2px; }
+    .status-icons { display: flex; align-items: center; gap: 4px; font-size: 8px; }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 12px;
+      background: #000000;
+      border-radius: 12px;
+      z-index: 85;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .island-camera-dot {
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: #081524;
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Screen Glass Glare */
+    .screen-glare {
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 80%;
+      height: 140%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0.03) 35%,
+        transparent 60%
+      );
+      transform: rotate(15deg);
+      pointer-events: none;
+      z-index: 78;
+    }
+
+    /* Home Indicator Bar */
+    .home-bar {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 55px;
+      height: 3px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 2px;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    /* Creative Content Container */
+    .container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* ================= LIGHT WORK BEHIND ================= */
+    /* Ambient Sunburst Rotating Rays */
+    .sunburst-wrap {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 340px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+      mix-blend-mode: overlay;
+    }
+
+    .sunburst-rays {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+    }
+
+    /* Radiant Stage Glow behind Vehicles & Car */
+    .stage-glow {
+      position: absolute;
+      top: 155px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(255, 215, 0, 0.35) 50%, transparent 70%);
+      filter: blur(14px);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Common Visual Elements (FOUC Protected) */
+    .asset-item {
+      position: absolute;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 1. Main Title Typography - Zero Overlap Position */
+    #mainMnemonic {
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 162px;
+      height: auto;
+      z-index: 15;
+      filter: drop-shadow(0 4px 10px rgba(0, 20, 80, 0.25));
+    }
+
+    /* ================= SCENE 1: LUXURY 3D MYSTERY GIFT BOX ================= */
+    /* Positioned Lower with Generous Breathing Room from Title */
+    #giftStage {
+      position: absolute;
+      top: 165px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 20;
+      cursor: pointer;
+      visibility: hidden; /* FOUC Protected */
+    }
+
+    /* Floor Contact Shadow (Synchronized inside giftStage) */
+    .gift-shadow {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 122px;
+      height: 16px;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.15) 50%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* 3D Gift Box Container */
+    #giftBoxContainer {
+      position: relative;
+      width: 132px;
+      height: 116px;
+      z-index: 5;
+      transform-origin: bottom center;
+    }
+
+    /* Ornate Volumetric Golden Satin Bow */
+    #boxBow {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86px;
+      height: 46px;
+      z-index: 10;
+      transform-origin: 50% 28px;
+    }
+
+    /* 3D Box Lid */
+    #boxLid {
+      position: absolute;
+      top: 0;
+      left: -5px;
+      width: 142px;
+      height: 25px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #17488a 0%, #0d3060 50%, #061c3c 100%);
+      border: 1px solid rgba(255, 204, 0, 0.85);
+      box-shadow: 
+        0 4px 10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.65);
+      z-index: 8;
+      transform-origin: bottom right;
+      overflow: hidden;
+    }
+
+    .lid-ribbon {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(90deg, #d97706 0%, #fde047 45%, #ffd000 70%, #b45309 100%);
+      box-shadow: 0 0 6px rgba(253, 224, 71, 0.5);
+    }
+
+    /* 3D Box Body */
+    #boxBody {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      width: 132px;
+      height: 86px;
+      border-radius: 4px 4px 10px 10px;
+      background: linear-gradient(180deg, #0d3875 0%, #082654 60%, #031530 100%);
+      border: 1px solid rgba(217, 119, 6, 0.85);
+      box-shadow: 
+        0 10px 22px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      z-index: 4;
+      overflow: hidden;
+      transform-origin: bottom center;
+    }
+
+    .body-ribbon-v {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(90deg, #d97706 0%, #fde047 45%, #ffd000 70%, #b45309 100%);
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.4);
+    }
+
+    .body-ribbon-h {
+      position: absolute;
+      top: 42%;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 50%, #b45309 100%);
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.35);
+    }
+
+    .box-gloss {
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 90%;
+      height: 140%;
+      background: linear-gradient(125deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 30%, transparent 60%);
+      transform: rotate(20deg);
+      pointer-events: none;
+    }
+
+    /* Embossed Upay Golden Medallion Seal */
+    #boxSeal {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd000 50%, #d97706 90%, #92400e 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 215, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+
+    .seal-inner {
+      font-size: 13px;
+      font-weight: 800;
+      color: #00224d;
+      letter-spacing: -0.5px;
+    }
+
+    /* User's Hand Asset & Tap Gesture */
+    #handPointerWrap {
+      position: absolute;
+      bottom: 46px;
+      right: 12px;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tapHand {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+      transform-origin: top left;
+      animation: handTapMotion 1.3s infinite ease-in-out;
+    }
+
+    .tap-ripple-ring {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: rgba(255, 235, 59, 0.4);
+      pointer-events: none;
+      animation: rippleExpand 1.3s infinite ease-out;
+    }
+
+    @keyframes handTapMotion {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(-4px, -6px) scale(0.92);
+      }
+    }
+
+    @keyframes rippleExpand {
+      0% {
+        transform: scale(0.3);
+        opacity: 0.9;
+      }
+      80% {
+        transform: scale(1.6);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.8);
+        opacity: 0;
+      }
+    }
+
+    /* Unbox Callout Badge */
+    #unboxBadge {
+      position: relative;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+      color: #002b66;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 15px;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 196, 0, 0.85);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff9900;
+      box-shadow: 0 0 6px #ff9900;
+      animation: pulseDot 1s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(0.8); opacity: 0.7; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Cinematic Burst Shockwave Behind Revealed Assets */
+    #burstShockwave {
+      position: absolute;
+      top: 225px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 235, 120, 0.85) 35%, rgba(255, 170, 0, 0.35) 60%, transparent 80%);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+    }
+
+    /* 360-Degree Confetti Particle Canvas */
+    #confettiCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* ================= SCENE 2: REVEALED PRIZE SHOWCASE (ZERO OVERLAP) ================= */
+    /* 2. Background Prizes Collective (TV, PS5, Fridge, Bikes) */
+    #vehiclesGroup {
+      top: 126px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 218px;
+      height: auto;
+      z-index: 4;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.2));
+    }
+
+    /* 3. Hero Car Stage (Car + Headlights + Bow Sparkle) */
+    .car-stage {
+      position: absolute;
+      top: 168px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 202px;
+      height: 122px;
+      z-index: 8;
+      visibility: hidden; /* FOUC Protected */
+    }
+
+    #carImg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Clean White/Cyan Headlight Flares */
+    .headlight-flare {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(135, 206, 250, 0.8) 40%, transparent 70%);
+      filter: blur(1.5px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9;
+    }
+    .flare-left { top: 40px; left: 34px; }
+    .flare-right { top: 40px; right: 34px; }
+
+    /* Elegant Specular Sparkle Directly on the Car's Ribbon Bow */
+    .bow-sparkle {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      filter: drop-shadow(0 0 4px #ffd000);
+    }
+
+    /* 4. Prize Pills Badge - Clean spacing below car bumper */
+    #mnemonicBadge {
+      top: 292px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 214px;
+      height: auto;
+      z-index: 12;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+    }
+
+    /* Badge Shimmer Ring */
+    .badge-ring {
+      position: absolute;
+      top: 290px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 216px;
+      height: 68px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255, 235, 59, 0.7);
+      pointer-events: none;
+      z-index: 13;
+      opacity: 0;
+    }
+
+    /* 5. Tagline Text */
+    #taglineText {
+      top: 364px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: auto;
+      z-index: 14;
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.7));
+    }
+
+    /* 6. Footer Brand Info */
+    #footerInfo {
+      top: 388px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 182px;
+      height: auto;
+      z-index: 14;
+    }
+
+    /* Clickable Overlay for Full Surface Tap / Exit */
+    .click-target {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 90;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden clickTag anchor for ad validator compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="adValidatorAnchor"></a>
+
+  <!-- 3D Mobile Mockup Wrapper -->
+  <div class="phone-wrapper" id="phoneWrapper">
+    <div class="phone-chassis">
+      <!-- Hardware Buttons -->
+      <div class="phone-btn-power"></div>
+      <div class="phone-btn-vol-up"></div>
+      <div class="phone-btn-vol-down"></div>
+
+      <!-- Screen Viewport -->
+      <div class="screen-viewport" id="screenViewport">
+
+        <!-- Top Hardware Status Bar -->
+        <div class="phone-status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="island-camera-dot"></div>
+        </div>
+
+        <!-- Screen Glass Glare -->
+        <div class="screen-glare"></div>
+
+        <!-- Home Indicator Bar -->
+        <div class="home-bar"></div>
+
+        <!-- Creative Content Container -->
+        <div class="container" id="container">
+
+          <!-- Sunburst Rotating Rays (Light Work Behind) -->
+          <div class="sunburst-wrap">
+            <svg class="sunburst-rays" id="sunburstRays" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="rayGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+                  <stop offset="60%" stop-color="#ffd500" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#ff9100" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <g fill="url(#rayGrad)">
+                <polygon points="100,100 92,0 108,0" />
+                <polygon points="100,100 135,15 145,26" />
+                <polygon points="100,100 174,48 181,62" />
+                <polygon points="100,100 196,92 196,108" />
+                <polygon points="100,100 181,138 174,152" />
+                <polygon points="100,100 145,174 135,185" />
+                <polygon points="100,100 108,200 92,200" />
+                <polygon points="100,100 65,185 55,174" />
+                <polygon points="100,100 26,152 19,138" />
+                <polygon points="100,100 4,108 4,92" />
+                <polygon points="100,100 19,62 26,48" />
+                <polygon points="100,100 55,26 65,15" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Stage Glow Behind Vehicles & Car -->
+          <div class="stage-glow" id="stageGlow"></div>
+
+          <!-- Shockwave Burst Circle -->
+          <div id="burstShockwave"></div>
+
+          <!-- 1. Main Title: "উপায় উন্মাদনা চলছে" -->
+          <img src="./main_mnemonic.png" id="mainMnemonic" class="asset-item" alt="উপায় উন্মাদনা চলছে" />
+
+          <!-- ================= SCENE 1: LUXURY 3D MYSTERY GIFT BOX ================= -->
+          <div id="giftStage">
+            <!-- Floor Contact Shadow - Synchronized with the box -->
+            <div class="gift-shadow" id="giftShadow"></div>
+
+            <div id="giftBoxContainer">
+              <!-- Ornate Golden Satin Ribbon Bow -->
+              <div id="boxBow">
+                <svg viewBox="0 0 100 55" width="86" height="46" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="bowGrad" cx="45%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="25%" stop-color="#fef08a" />
+                      <stop offset="65%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#b45309" />
+                    </radialGradient>
+                    <linearGradient id="ribbonTailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fef08a" />
+                      <stop offset="50%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#b45309" />
+                    </linearGradient>
+                    <filter id="bowShadow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="rgba(0,0,0,0.4)" />
+                    </filter>
+                  </defs>
+                  <!-- Left Loop -->
+                  <path d="M 50 28 C 28 6, 4 10, 12 26 C 18 38, 40 31, 50 28 Z" fill="url(#bowGrad)" filter="url(#bowShadow)" stroke="#b45309" stroke-width="0.75" />
+                  <path d="M 46 27 C 32 14, 16 16, 22 26 C 28 32, 40 29, 46 27 Z" fill="#b45309" opacity="0.35" />
+                  <!-- Right Loop -->
+                  <path d="M 50 28 C 72 6, 96 10, 88 26 C 82 38, 60 31, 50 28 Z" fill="url(#bowGrad)" filter="url(#bowShadow)" stroke="#b45309" stroke-width="0.75" />
+                  <path d="M 54 27 C 68 14, 84 16, 78 26 C 72 32, 60 29, 54 27 Z" fill="#b45309" opacity="0.35" />
+                  <!-- Left Swallowtail Ribbon Tail -->
+                  <path d="M 42 30 C 32 42, 20 48, 10 52 L 20 48 L 25 53 C 32 45, 38 36, 42 30 Z" fill="url(#ribbonTailGrad)" opacity="0.95" />
+                  <!-- Right Swallowtail Ribbon Tail -->
+                  <path d="M 58 30 C 68 42, 80 48, 90 52 L 80 48 L 75 53 C 68 45, 62 36, 58 30 Z" fill="url(#ribbonTailGrad)" opacity="0.95" />
+                  <!-- Center Knot with highlight -->
+                  <ellipse cx="50" cy="28" rx="9" ry="7.5" fill="url(#bowGrad)" stroke="#b45309" stroke-width="1" />
+                  <circle cx="48" cy="26" r="2.5" fill="#ffffff" opacity="0.8" />
+                </svg>
+              </div>
+
+              <!-- 3D Box Lid -->
+              <div id="boxLid">
+                <div class="lid-ribbon"></div>
+              </div>
+
+              <!-- 3D Box Body -->
+              <div id="boxBody">
+                <div class="body-ribbon-v"></div>
+                <div class="body-ribbon-h"></div>
+                <div class="box-gloss"></div>
+                <!-- Upay Golden Medallion Seal -->
+                <div id="boxSeal">
+                  <span class="seal-inner">উপায়</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hand Pointer Asset & Ripple Ring -->
+            <div id="handPointerWrap">
+              <div class="tap-ripple-ring"></div>
+              <img src="./hand.svg" id="tapHand" alt="ট্যাপ করুন" />
+            </div>
+
+            <!-- Tap to Open Callout Badge -->
+            <div id="unboxBadge">
+              <span class="pulse-dot"></span>
+              <span>উপহারটি খুলতে ট্যাপ করুন</span>
+            </div>
+          </div>
+
+          <!-- Confetti Canvas for 360-degree burst -->
+          <canvas id="confettiCanvas"></canvas>
+
+          <!-- ================= SCENE 2: REVEALED PRIZE SHOWCASE ================= -->
+          <!-- 2. Background Prizes Collective (TV, PS5, Fridge, Bikes) -->
+          <img src="./vehicles_group.png" id="vehiclesGroup" class="asset-item" alt="Prizes Group" />
+
+          <!-- 3. Hero Car Stage (Car + Headlights + Bow Sparkle) -->
+          <div class="car-stage" id="carStage">
+            <img src="./car.png" id="carImg" alt="মেগা প্রাইজ গাড়ি" />
+            <div class="headlight-flare flare-left" id="flareLeft"></div>
+            <div class="headlight-flare flare-right" id="flareRight"></div>
+            <!-- Diamond Sparkle Twinkle on Car Ribbon Bow -->
+            <div class="bow-sparkle" id="bowSparkle">
+              <svg viewBox="0 0 24 24" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 12 0 Q 12 12, 24 12 Q 12 12, 12 24 Q 12 12, 0 12 Q 12 12, 12 0 Z" fill="#ffffff" />
+                <circle cx="12" cy="12" r="3.5" fill="#ffd000" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4. Prize Pills Badge -->
+          <img src="./mnemonic.png" id="mnemonicBadge" class="asset-item" alt="Prize Breakdown" />
+          <div class="badge-ring" id="badgeRing"></div>
+
+          <!-- 5. Tagline Text: "উপায়-এ সবচেয়ে বেশি লেনদেন করে জিতে নিন" -->
+          <img src="./text.png" id="taglineText" class="asset-item" alt="উপায়-এ সবচেয়ে বেশি লেনদেন করে জিতে নিন" />
+
+          <!-- 6. Footer Info: 16268, upay logo, www.upaybd.com -->
+          <img src="./footer_info.png" id="footerInfo" class="asset-item" alt="Upay Footer" />
+
+          <!-- ClickTarget for ClickTag -->
+          <div class="click-target" id="clickTarget" title="উপায় উন্মাদনা - বিস্তারিত জানুন"></div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const phoneWrapper = document.getElementById("phoneWrapper");
+      const sunburstRays = document.getElementById("sunburstRays");
+      const mainMnemonic = document.getElementById("mainMnemonic");
+      const giftStage = document.getElementById("giftStage");
+      const giftBoxContainer = document.getElementById("giftBoxContainer");
+      const giftShadow = document.getElementById("giftShadow");
+      const boxBow = document.getElementById("boxBow");
+      const boxLid = document.getElementById("boxLid");
+      const boxBody = document.getElementById("boxBody");
+      const handPointerWrap = document.getElementById("handPointerWrap");
+      const unboxBadge = document.getElementById("unboxBadge");
+      const burstShockwave = document.getElementById("burstShockwave");
+      const stageGlow = document.getElementById("stageGlow");
+      const vehiclesGroup = document.getElementById("vehiclesGroup");
+      const carStage = document.getElementById("carStage");
+      const flareLeft = document.getElementById("flareLeft");
+      const flareRight = document.getElementById("flareRight");
+      const bowSparkle = document.getElementById("bowSparkle");
+      const mnemonicBadge = document.getElementById("mnemonicBadge");
+      const badgeRing = document.getElementById("badgeRing");
+      const taglineText = document.getElementById("taglineText");
+      const footerInfo = document.getElementById("footerInfo");
+      const clickTarget = document.getElementById("clickTarget");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const ctx = confettiCanvas.getContext("2d");
+
+      // Set canvas resolution
+      confettiCanvas.width = 234;
+      confettiCanvas.height = 434;
+
+      let hasUnboxed = false;
+      let autoUnboxTimeout = null;
+
+      // 1. Continuous Sunburst Rotation (Light work behind)
+      gsap.to(sunburstRays, {
+        rotation: 360,
+        repeat: -1,
+        duration: 30,
+        ease: "none"
+      });
+
+      // 2. Phone Entrance Animation (Smooth Slide In from Right - Zero FOUC)
+      gsap.to(phoneWrapper, {
+        x: 0,
+        opacity: 1,
+        duration: 0.85,
+        ease: "power3.out",
+        delay: 0.1,
+        onComplete: startCreativeTimeline
+      });
+
+      // Master Creative Timeline for Scene 1
+      function startCreativeTimeline() {
+        const introTl = gsap.timeline();
+
+        // Reveal Scene 1 elements smoothly without any flash or jump
+        gsap.set([mainMnemonic, giftStage], {
+          visibility: "visible"
+        });
+
+        // Step 1: Main Title Slam ("উপায় উন্মাদনা চলছে")
+        introTl.from(mainMnemonic, {
+          y: -40,
+          scale: 0.3,
+          opacity: 0,
+          duration: 0.75,
+          ease: "back.out(1.8)"
+        });
+
+        // Step 2: 3D Gift Box AND its Shadow bounce in TOGETHER as one cohesive unit
+        introTl.from(giftStage, {
+          scale: 0.3,
+          y: 40,
+          opacity: 0,
+          duration: 0.7,
+          ease: "back.out(1.5)"
+        }, "-=0.35");
+
+        // Step 3: Subtle ambient floating bob on the gift box and breathing shadow
+        gsap.to(giftBoxContainer, {
+          y: -4,
+          duration: 1.5,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+
+        gsap.to(giftShadow, {
+          scaleX: 0.9,
+          opacity: 0.7,
+          duration: 1.5,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+
+        // Auto-unbox fallback after 2.8s if user hasn't clicked
+        autoUnboxTimeout = setTimeout(() => {
+          if (!hasUnboxed) {
+            triggerUnboxing();
+          }
+        }, 2800);
+      }
+
+      // Confetti Explosion System
+      const confettiParticles = [];
+      const colors = ["#ffc400", "#ffffff", "#002b66", "#38bdf8", "#f59e0b", "#fde047"];
+
+      function createConfettiBurst(originX, originY) {
+        for (let i = 0; i < 54; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 8 + 3.5;
+          confettiParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.8,
+            size: Math.random() * 5 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            opacity: 1,
+            gravity: 0.24,
+            life: 1
+          });
+        }
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let active = false;
+
+        for (let p of confettiParticles) {
+          if (p.life > 0) {
+            active = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.rotation += p.vRot;
+            p.life -= 0.02;
+            p.opacity = Math.max(0, p.life);
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.globalAlpha = p.opacity;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+            ctx.restore();
+          }
+        }
+
+        if (active) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      // 3. Cinematic Unboxing Trigger & Grand KV Emergence
+      function triggerUnboxing() {
+        if (hasUnboxed) return;
+        hasUnboxed = true;
+        if (autoUnboxTimeout) clearTimeout(autoUnboxTimeout);
+
+        const unboxTl = gsap.timeline();
+
+        // 1. Anticipation Rumble on Box
+        unboxTl.to(giftBoxContainer, {
+          scale: 1.06,
+          rotation: 2.5,
+          duration: 0.08,
+          yoyo: true,
+          repeat: 2,
+          ease: "power1.inOut"
+        });
+
+        // Prompt & Hand fade away instantly
+        unboxTl.to([handPointerWrap, unboxBadge], {
+          opacity: 0,
+          scale: 0.7,
+          duration: 0.18,
+          ease: "power2.in"
+        }, 0);
+
+        // 2. Exploding Untie Bow & Box Lid
+        unboxTl.to(boxBow, {
+          y: -50,
+          rotation: 35,
+          scale: 1.4,
+          opacity: 0,
+          duration: 0.35,
+          ease: "power2.out"
+        }, 0.2);
+
+        unboxTl.to(boxLid, {
+          y: -75,
+          rotation: -28,
+          opacity: 0,
+          duration: 0.42,
+          ease: "power2.out"
+        }, 0.22);
+
+        // Radiant Shockwave Flare from Box Center
+        unboxTl.fromTo(burstShockwave,
+          { scale: 0.1, opacity: 1 },
+          { scale: 2.6, opacity: 0, duration: 0.55, ease: "power2.out" },
+          0.24
+        );
+
+        // 360-degree confetti explosion from core
+        unboxTl.call(() => {
+          createConfettiBurst(117, 220);
+        }, null, 0.25);
+
+        // Box body dissolves outward
+        unboxTl.to(boxBody, {
+          y: 40,
+          scale: 0.6,
+          opacity: 0,
+          duration: 0.3,
+          ease: "power2.in"
+        }, 0.26);
+
+        unboxTl.to(giftShadow, { opacity: 0, duration: 0.25 }, 0.26);
+
+        // 3. Reveal Scene 2 Assets
+        unboxTl.call(() => {
+          gsap.set([vehiclesGroup, carStage, mnemonicBadge, taglineText, footerInfo], {
+            visibility: "visible"
+          });
+          giftStage.style.pointerEvents = "none";
+        }, null, 0.3);
+
+        // Background vehicles fan outward like wings from the burst core
+        unboxTl.fromTo(vehiclesGroup,
+          { scale: 0.2, y: 50, opacity: 0 },
+          { scale: 1, y: 0, opacity: 1, duration: 0.7, ease: "power3.out" },
+          0.32
+        );
+
+        // Hero Blue Car surges forward directly from the exploding gift box!
+        unboxTl.fromTo(carStage,
+          { scale: 0.15, y: 60, opacity: 0 },
+          { scale: 1, y: 0, opacity: 1, duration: 0.85, ease: "back.out(1.4)" },
+          0.36
+        );
+
+        // Stage Lighting Crescendo Pulse
+        unboxTl.fromTo(stageGlow,
+          { scale: 0.85, opacity: 0.4 },
+          { scale: 1.35, opacity: 1, duration: 0.4, yoyo: true, repeat: 1, ease: "power2.out" },
+          0.38
+        );
+
+        // Headlights Flash & Beam Glow
+        unboxTl.to([flareLeft, flareRight], {
+          opacity: 1,
+          scale: 1.4,
+          duration: 0.22,
+          ease: "power1.in",
+          yoyo: true,
+          repeat: 1
+        }, 0.8);
+
+        unboxTl.to([flareLeft, flareRight], {
+          opacity: 0.45,
+          scale: 1,
+          duration: 0.28
+        }, 1.05);
+
+        // Specular Sparkle Twinkle on the Car's Yellow Bow Knot
+        unboxTl.fromTo(bowSparkle,
+          { scale: 0, rotation: 0, opacity: 0 },
+          { scale: 1.5, rotation: 90, opacity: 1, duration: 0.4, yoyo: true, repeat: 1, ease: "power2.out" },
+          0.88
+        );
+
+        // Prize Pills Badge slams into position
+        unboxTl.fromTo(mnemonicBadge,
+          { scale: 0.7, y: 30, opacity: 0 },
+          { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.6)" },
+          0.85
+        );
+
+        // Golden Badge Ring Ripple
+        unboxTl.fromTo(badgeRing,
+          { scale: 0.95, opacity: 0 },
+          { scale: 1.06, opacity: 0.85, duration: 0.42, ease: "power1.out", yoyo: true, repeat: 1 },
+          1.12
+        );
+
+        // Tagline Text Slides in
+        unboxTl.fromTo(taglineText,
+          { y: 15, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" },
+          1.18
+        );
+
+        // Footer Info Reveal
+        unboxTl.fromTo(footerInfo,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" },
+          1.32
+        );
+
+        // Resting Animation Loops
+        unboxTl.call(() => {
+          // Subtle idle hover on Hero Car
+          gsap.to(carStage, {
+            y: "-=3px",
+            duration: 2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+          });
+
+          // Periodic delicate sparkle on the car ribbon bow every 3.5s
+          gsap.fromTo(bowSparkle,
+            { scale: 0, rotation: 0, opacity: 0 },
+            {
+              scale: 1.3,
+              rotation: 90,
+              opacity: 1,
+              duration: 0.4,
+              yoyo: true,
+              repeat: 1,
+              repeatDelay: 3.5,
+              ease: "power2.out"
+            }
+          );
+
+          // Subtle badge ring pulse every 4s
+          gsap.to(badgeRing, {
+            opacity: 0.7,
+            scale: 1.04,
+            duration: 0.5,
+            repeat: -1,
+            repeatDelay: 4,
+            yoyo: true,
+            ease: "power1.inOut"
+          });
+        });
+      }
+
+      // Interaction Handlers
+      // Clicking gift stage triggers unboxing immediately
+      giftStage.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerUnboxing();
+      });
+
+      // Full surface click target
+      clickTarget.addEventListener("click", () => {
+        if (!hasUnboxed) {
+          triggerUnboxing();
+        } else {
+          // If already revealed, exit to clickTag destination
+          window.open(clickTag, "_blank");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
