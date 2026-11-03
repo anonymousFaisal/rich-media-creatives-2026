@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <title>Meril Petroleum Jelly - 300x250</title>
+
+  <!-- Google Display / ClickTag Standard -->
+  <script type="text/javascript">
+    var clickTag = "https://squaretoiletries.com/";
+  </script>
+
+  <!-- Google Fonts: Hind Siliguri (Bengali) & Plus Jakarta Sans (English/Accents) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* --- Core Reset & Box Sizing --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #07192f;
+      overflow: hidden;
+      font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #07192f;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); /* IAB Standard Border */
+    }
+
+    /* All visual assets hidden initially to prevent FOUC */
+    .fouc-guard {
+      visibility: hidden;
+    }
+
+    /* Absolute Asset Layering Standard */
+    .banner-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+    }
+
+    /* Background image */
+    #bg-img {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    /* Snow & Atmospheric Frost Canvas */
+    #snow-canvas {
+      z-index: 2;
+    }
+
+    /* Brand Logo */
+    #logo-wrap {
+      position: absolute;
+      top: 13px;
+      left: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+    }
+
+    #brand-logo {
+      height: 22px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 20, 50, 0.6));
+    }
+
+    /* Winter Badge */
+    #winter-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #winter-badge span.icon {
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    #winter-badge span.text {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #e0f2fe;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    /* Text Reveal Wrap & Dynamic Mask */
+    #text-reveal-wrap {
+      position: absolute;
+      top: 48px;
+      left: 14px;
+      width: 175px;
+      z-index: 8;
+      /* Dynamic clip reveal driven by rolling lid */
+      clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+      will-change: clip-path;
+    }
+
+    #headline-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      color: #93c5fd;
+      line-height: 1.3;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    #headline-main {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(5, 20, 45, 0.7);
+    }
+
+    #headline-main span.highlight {
+      background: linear-gradient(135deg, #ff71bd 0%, #ffc0e5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    #headline-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #dbeafe;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #headline-sub .bullet {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ff2a9d;
+      box-shadow: 0 0 6px #ff2a9d;
+    }
+
+    /* Product Stage: Shadow, Rolling Lid, Final KV */
+    #product-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Contact Shadow under Jar */
+    #product-shadow {
+      position: absolute;
+      top: 182px;
+      left: 154px;
+      width: 115px;
+      height: 20px;
+      background: radial-gradient(ellipse at center, rgba(3, 11, 24, 0.85) 0%, rgba(3, 11, 24, 0.35) 45%, rgba(3, 11, 24, 0) 75%);
+      border-radius: 50%;
+      filter: blur(3px);
+      transform-origin: center center;
+      z-index: 5;
+    }
+
+    /* Rolling Lid (Top View) */
+    #product-top {
+      position: absolute;
+      top: 86px;
+      left: 172px;
+      width: 82px;
+      height: 82px;
+      z-index: 7;
+      transform-origin: 50% 50%;
+      filter: drop-shadow(0 6px 14px rgba(3, 15, 35, 0.5));
+      will-change: transform, opacity;
+    }
+
+    /* Final 3D Key Visual Jar */
+    #product-kv {
+      position: absolute;
+      top: 64px;
+      left: 150px;
+      width: 122px;
+      height: auto;
+      z-index: 7;
+      filter: drop-shadow(0 10px 18px rgba(3, 15, 35, 0.65));
+      transform-origin: center 80%;
+      will-change: transform, opacity;
+    }
+
+    /* Radial Frost Shockwave / Flash on Climax */
+    #frost-flash {
+      position: absolute;
+      top: 65px;
+      left: 150px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(186, 230, 253, 0.5) 40%, rgba(232, 1, 142, 0.2) 65%, rgba(255, 255, 255, 0) 75%);
+      z-index: 6;
+      pointer-events: none;
+      transform-origin: center center;
+      opacity: 0;
+    }
+
+    /* Glowing Petal/Frost aura */
+    #aura-glow {
+      position: absolute;
+      top: 50px;
+      left: 135px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 1, 142, 0.25) 0%, rgba(56, 189, 248, 0.15) 50%, rgba(0, 0, 0, 0) 70%);
+      filter: blur(14px);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* High-Converting CTA Button */
+    #cta-btn {
+      position: absolute;
+      top: 194px;
+      left: 14px;
+      height: 33px;
+      padding: 0 16px;
+      background: linear-gradient(135deg, #ff1a8c 0%, #d80075 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(216, 0, 117, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      z-index: 10;
+      cursor: pointer;
+      overflow: hidden;
+      text-decoration: none;
+      transform-origin: left center;
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease;
+    }
+
+    #cta-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 18px rgba(216, 0, 117, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    #cta-btn span.label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+      line-height: 1;
+    }
+
+    #cta-btn span.arrow {
+      font-size: 11px;
+      color: #ffffff;
+      line-height: 1;
+      transform: translateX(0);
+      transition: transform 0.2s ease;
+    }
+
+    #cta-btn:hover span.arrow {
+      transform: translateX(3px);
+    }
+
+    /* Diagonal Shimmer Sheen across CTA */
+    #cta-sheen {
+      position: absolute;
+      top: -20px;
+      left: -60px;
+      width: 30px;
+      height: 80px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(25deg);
+      pointer-events: none;
+    }
+
+    /* Hidden validator anchor for ad audit compliance */
+    #hidden-validator {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner" role="banner" aria-label="Meril Petroleum Jelly Banner">
+    <!-- Hidden Ad Validator Anchor -->
+    <a id="hidden-validator" href="javascript:void(window.open(clickTag))" aria-hidden="true" tabindex="-1"></a>
+
+    <!-- Layer 0: Background Graphic -->
+    <img src="bg.png" id="bg-img" class="banner-layer" alt="Winter Twilight Background" />
+
+    <!-- Layer 1: Ambient Frost Aura -->
+    <div id="aura-glow" class="fouc-guard"></div>
+
+    <!-- Layer 2: Interactive Snow Canvas -->
+    <canvas id="snow-canvas" class="banner-layer" width="300" height="250"></canvas>
+
+    <!-- Layer 3: Brand Logo -->
+    <div id="logo-wrap" class="fouc-guard">
+      <img src="logo_tight.png" id="brand-logo" alt="Meril Brand Logo" />
+    </div>
+
+    <!-- Layer 4: Winter Season Badge -->
+    <div id="winter-badge" class="fouc-guard">
+      <span class="icon">❄️</span>
+      <span class="text">শীতের যত্ন</span>
+    </div>
+
+    <!-- Layer 5: Dynamic Clip-Revealed Typography Behind Rolling Product -->
+    <div id="text-reveal-wrap" class="fouc-guard">
+      <div id="headline-kicker">শীতের পরশে...</div>
+      <div id="headline-main">
+        কোমল ত্বকের<br />
+        <span class="highlight">পূর্ণ সুরক্ষা</span>
+      </div>
+      <div id="headline-sub">
+        <span class="bullet"></span>
+        <span>১০০% খাঁটি পেট্রোলিয়াম জেলি</span>
+      </div>
+    </div>
+
+    <!-- Layer 6: Product Visual Stage -->
+    <div id="product-stage">
+      <!-- Ground Drop Shadow -->
+      <div id="product-shadow" class="fouc-guard"></div>
+
+      <!-- Frost Bloom Shockwave -->
+      <div id="frost-flash"></div>
+
+      <!-- Rolling Lid (Top View) -->
+      <img src="top_tight.png" id="product-top" class="fouc-guard" alt="Meril Lid Top View" />
+
+      <!-- Final Key Visual (3D Jar) -->
+      <img src="product_tight.png" id="product-kv" class="fouc-guard" alt="Meril Petroleum Jelly 3D Jar" />
+    </div>
+
+    <!-- Layer 7: Call to Action -->
+    <a id="cta-btn" class="fouc-guard" href="javascript:void(0)" aria-label="Order Meril Petroleum Jelly Now">
+      <span class="label">অর্ডার করুন</span>
+      <span class="arrow">➔</span>
+      <div id="cta-sheen"></div>
+    </a>
+  </div>
+
+  <!-- GSAP Library (Local Flat + CDN Fallback) -->
+  <script src="gsap.min.js"></script>
+  <script>
+    if (typeof gsap === "undefined") {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"><\/script>');
+    }
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. ClickTag Exit Integration
+      const banner = document.getElementById("banner");
+      const ctaBtn = document.getElementById("cta-btn");
+
+      function handleClick(e) {
+        if (e) e.stopPropagation();
+        window.open(clickTag, "_blank");
+      }
+
+      banner.addEventListener("click", handleClick);
+      ctaBtn.addEventListener("click", handleClick);
+
+      // 2. High-Performance Winter Snow Simulation
+      initSnowfall();
+
+      // 3. GSAP Master Cinematic Timeline
+      initBannerAnimation();
+    });
+
+    // --- Snowfall System ---
+    function initSnowfall() {
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = 300; /* # BANNER SIZE */
+      const h = 250; /* # BANNER SIZE */
+
+      // 22 subtle atmospheric snowflakes
+      const flakes = [];
+      for (let i = 0; i < 22; i++) {
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.5 + 0.6,
+          speedY: Math.random() * 0.55 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.35,
+          alpha: Math.random() * 0.65 + 0.25,
+          osc: Math.random() * Math.PI * 2,
+        });
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.speedY;
+          f.osc += 0.02;
+          f.x += f.speedX + Math.sin(f.osc) * 0.2;
+
+          if (f.y > h + 5) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    // --- GSAP Animation Choreography ---
+    function initBannerAnimation() {
+      const topLid = document.getElementById("product-top");
+      const prodKv = document.getElementById("product-kv");
+      const shadow = document.getElementById("product-shadow");
+      const textWrap = document.getElementById("text-reveal-wrap");
+      const logo = document.getElementById("logo-wrap");
+      const badge = document.getElementById("winter-badge");
+      const cta = document.getElementById("cta-btn");
+      const sheen = document.getElementById("cta-sheen");
+      const flash = document.getElementById("frost-flash");
+      const aura = document.getElementById("aura-glow");
+
+      // Prevent FOUC: reveal all elements via GSAP
+      gsap.set(".fouc-guard", { visibility: "visible" });
+
+      // Resting resting position of topLid is left: 172px.
+      // We start it rolling from off-screen left: x = -270px.
+      // Total roll travel distance = 270px.
+      // Since diameter = 82px, circumference = 82 * PI = 257.6px.
+      // 270px roll corresponds closely to ~378 degrees (approx 1 full rotation).
+      const startX = -270;
+      const endX = 0;
+      const totalRotation = 380; // Clockwise roll
+
+      // Initial visual states
+      gsap.set(topLid, {
+        x: startX,
+        rotation: 0,
+        opacity: 1,
+      });
+
+      gsap.set(prodKv, {
+        opacity: 0,
+        scale: 0.45,
+        y: 20,
+      });
+
+      gsap.set(shadow, {
+        scaleX: 0.2,
+        scaleY: 0.2,
+        opacity: 0,
+      });
+
+      gsap.set(logo, {
+        y: -18,
+        opacity: 0,
+      });
+
+      gsap.set(badge, {
+        scale: 0.75,
+        opacity: 0,
+      });
+
+      gsap.set(cta, {
+        scale: 0.8,
+        y: 15,
+        opacity: 0,
+      });
+
+      gsap.set(textWrap, {
+        clipPath: "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)",
+      });
+
+      // Master Timeline
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+      // Object to animate the roll progress and synchronized text clip reveal
+      const rollState = { x: startX, progress: 0 };
+
+      // Phase 1: Rolling entrance with synchronized dynamic clip-path reveal
+      tl.to(rollState, {
+        x: endX,
+        progress: 1,
+        duration: 1.45,
+        ease: "power2.out",
+        onUpdate: () => {
+          // Update lid position & physical roll rotation
+          gsap.set(topLid, {
+            x: rollState.x,
+            rotation: rollState.progress * totalRotation,
+          });
+
+          // Text wrap starts at x = 14px, width = 175px (ends at ~189px).
+          // Lid resting position left = 172px.
+          // Current absolute X of lid center on canvas:
+          const lidCenterX = 172 + rollState.x + 41; // left + x + radius
+          // Relative to text-reveal-wrap (starts at 14px):
+          const textRelativeX = lidCenterX - 14;
+          const textPct = Math.min(100, Math.max(0, (textRelativeX / 175) * 100));
+
+          textWrap.style.clipPath = `polygon(0% 0%, ${textPct}% 0%, ${textPct}% 100%, 0% 100%)`;
+        },
+      }, 0.2);
+
+      // Phase 2: Climax transition - Lid rolls into position & snaps into 3D KV
+      tl.to(topLid, {
+        scale: 0.65,
+        rotationX: 65,
+        opacity: 0,
+        duration: 0.35,
+        ease: "power3.in",
+      }, "-=0.35");
+
+      // Flash & 3D Jar entrance
+      tl.to(flash, {
+        opacity: 0.85,
+        scale: 1.25,
+        duration: 0.18,
+        ease: "power1.out",
+      }, "<")
+      .to(flash, {
+        opacity: 0,
+        scale: 1.6,
+        duration: 0.35,
+        ease: "power2.inOut",
+      });
+
+      tl.to(prodKv, {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.65,
+        ease: "back.out(1.8)",
+      }, "<0.05");
+
+      tl.to(shadow, {
+        opacity: 0.7,
+        scaleX: 1,
+        scaleY: 1,
+        duration: 0.6,
+        ease: "power2.out",
+      }, "<");
+
+      // Phase 3: Brand branding elements reveal
+      tl.to(logo, {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        ease: "power3.out",
+      }, "-=0.4");
+
+      tl.to(badge, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.45,
+        ease: "back.out(1.6)",
+      }, "-=0.35");
+
+      // Phase 4: CTA Spring Entrance & Shimmer Sweep
+      tl.to(cta, {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.55,
+        ease: "elastic.out(1, 0.45)",
+      }, "-=0.25");
+
+      tl.fromTo(sheen, {
+        x: -40,
+      }, {
+        x: 180,
+        duration: 0.85,
+        ease: "power2.inOut",
+      }, "-=0.15");
+
+      // Phase 5: Living Idle States (Floating Product + Ambient Sheen)
+      tl.add(() => {
+        // Floating 3D Jar
+        gsap.to(prodKv, {
+          y: "-=4",
+          duration: 2.2,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+
+        // Inverse shadow breathing
+        gsap.to(shadow, {
+          scaleX: 1.06,
+          scaleY: 0.92,
+          opacity: 0.85,
+          duration: 2.2,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+
+        // Breathing warm aura
+        gsap.to(aura, {
+          scale: 1.12,
+          opacity: 0.85,
+          duration: 3.0,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+
+        // Periodic CTA sheen sweep every 3.5 seconds
+        gsap.timeline({ repeat: -1, repeatDelay: 3.2 })
+          .fromTo(sheen, { x: -40 }, { x: 180, duration: 0.85, ease: "power2.inOut" });
+      });
+
+      // Interactive 3D tilt responsiveness
+      banner.addEventListener("mousemove", (e) => {
+        const rect = banner.getBoundingClientRect();
+        const mouseX = (e.clientX - rect.left) / rect.width - 0.5;
+        const mouseY = (e.clientY - rect.top) / rect.height - 0.5;
+
+        gsap.to(prodKv, {
+          rotationY: mouseX * 12,
+          rotationX: -mouseY * 12,
+          x: mouseX * 6,
+          duration: 0.4,
+          ease: "power1.out",
+        });
+
+        gsap.to(shadow, {
+          x: mouseX * 4,
+          duration: 0.4,
+          ease: "power1.out",
+        });
+      });
+
+      banner.addEventListener("mouseleave", () => {
+        gsap.to(prodKv, {
+          rotationY: 0,
+          rotationX: 0,
+          x: 0,
+          duration: 0.6,
+          ease: "power2.out",
+        });
+
+        gsap.to(shadow, {
+          x: 0,
+          duration: 0.6,
+          ease: "power2.out",
+        });
+      });
+    }
+  </script>
+</body>
+</html>
