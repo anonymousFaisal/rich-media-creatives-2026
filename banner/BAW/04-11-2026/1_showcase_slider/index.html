@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>BAW International - 300x250</title>
+
+  <script type="text/javascript">
+    var clickTag = "https://www.baw.com.cn/";
+  </script>
+
+  <!-- Google Fonts: Syne -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Syne', -apple-system, sans-serif;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f3f6f9 60%, #e2e8f0 100%);
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #banner.grabbing {
+      cursor: grabbing;
+    }
+
+    /* Minimalist Logo in Top Left Corner */
+    #logo-corner {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    #logo {
+      height: 16px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08));
+    }
+
+    /* Minimal Dot Tracker in Top Right Corner */
+    #dots-container {
+      position: absolute;
+      top: 18px;
+      right: 16px;
+      display: flex;
+      gap: 6px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.45);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dot.active {
+      width: 18px;
+      border-radius: 4px;
+      background: #5D6445; /* Dynamic model color */
+    }
+
+    /* Main Showcase Stage (Strict 2D Stacking) */
+    #stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 5;
+    }
+
+    /* Single Clean Slanted Accent Ribbon (Always behind card-frame) */
+    #accent-ribbon {
+      position: absolute;
+      top: 36px;
+      left: 36px;
+      width: 228px;
+      height: 148px;
+      clip-path: polygon(18% 0%, 100% 0%, 82% 100%, 0% 100%);
+      -webkit-clip-path: polygon(18% 0%, 100% 0%, 82% 100%, 0% 100%);
+      background: #5D6445;
+      z-index: 2; /* Strictly behind card-frame (z-index: 5) */
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(0px, 0px);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    /* Signature Slanted Parallelogram Photo Card Frame */
+    #card-frame {
+      position: absolute;
+      top: 36px;
+      left: 36px;
+      width: 228px;
+      height: 144px;
+      z-index: 5; /* Strictly ON TOP of accent-ribbon */
+      filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.15));
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #card-mask {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      clip-path: polygon(18% 0%, 100% 0%, 82% 100%, 0% 100%);
+      -webkit-clip-path: polygon(18% 0%, 100% 0%, 82% 100%, 0% 100%);
+      background-color: #0f172a;
+    }
+
+    /* Background Slides with Multi-Plane Parallax */
+    .bg-slide {
+      position: absolute;
+      top: 0;
+      left: -20%;
+      width: 140%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.06);
+      z-index: 1;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .bg-slide.active {
+      opacity: 1;
+    }
+
+    #card-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.35) 0%, rgba(15, 23, 42, 0.02) 40%, rgba(15, 23, 42, 0.45) 100%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Car Name (Bold Automotive Typography in top-left of card) */
+    #title-wrapper {
+      position: absolute;
+      top: 10px;
+      left: 54px;
+      z-index: 10;
+      pointer-events: none;
+      overflow: hidden;
+      height: 28px;
+    }
+
+    #car-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      text-transform: capitalize;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      display: inline-block;
+      line-height: 28px;
+    }
+
+    /* Matching Studio Floor Underglow & Tire Reflection */
+    #floor-underglow {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      width: 220px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(93, 100, 69, 0.65) 0%, rgba(93, 100, 69, 0.28) 45%, rgba(93, 100, 69, 0) 75%);
+      filter: blur(6px);
+      z-index: 6; /* Under the dark contact shadow */
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity, background;
+    }
+
+    /* Ground Contact Shadow */
+    #ground-shadow {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 16px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0) 72%);
+      border-radius: 50%;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    /* Vehicle Cutouts breaking out into foreground */
+    #cars-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 12; /* Strictly in front */
+      pointer-events: none;
+    }
+
+    .car-slide {
+      position: absolute;
+      display: block;
+      opacity: 0;
+      visibility: hidden;
+      transform-origin: 50% 85%;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.08));
+    }
+
+    #car-0 {
+      /* Pony */
+      width: 172px;
+      height: auto;
+      left: 64px;
+      bottom: 24px;
+    }
+
+    #car-1 {
+      /* Brumby */
+      width: 182px;
+      height: auto;
+      left: 59px;
+      bottom: 22px;
+    }
+
+    #car-2 {
+      /* MPV M8 */
+      width: 228px;
+      height: auto;
+      left: 36px;
+      bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden validator anchor for compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="hiddenClickTagAnchor"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Clean Logo in Corner -->
+    <div id="logo-corner">
+      <img src="logo.svg" id="logo" alt="BAW International" />
+    </div>
+
+    <!-- Minimal Dot Indicator in Top Right -->
+    <div id="dots-container">
+      <div class="dot active" id="dot-0"></div>
+      <div class="dot" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+    </div>
+
+    <!-- Showcase Stage -->
+    <div id="stage">
+      <!-- Single Clean Slanted Accent Ribbon -->
+      <div id="accent-ribbon"></div>
+
+      <!-- Slanted Parallelogram Backdrop Card -->
+      <div id="card-frame">
+        <div id="card-mask">
+          <img src="pony_bg.png" class="bg-slide active" id="bg-0" alt="Pony Background" />
+          <img src="brumby_bg.png" class="bg-slide" id="bg-1" alt="Brumby Background" />
+          <img src="mpv_bg.png" class="bg-slide" id="bg-2" alt="MPV Background" />
+          <div id="card-overlay"></div>
+        </div>
+
+        <!-- Car Name inside card header -->
+        <div id="title-wrapper">
+          <span id="car-title">Pony</span>
+        </div>
+      </div>
+
+      <!-- Studio Floor Underglow & Tire Reflection Bloom -->
+      <div id="floor-underglow"></div>
+
+      <!-- Ground Contact Shadow -->
+      <div id="ground-shadow"></div>
+
+      <!-- Vehicle Cutouts breaking out into foreground -->
+      <div id="cars-wrapper">
+        <img src="pony.png" class="car-slide" id="car-0" alt="BAW Pony" />
+        <img src="brumby.png" class="car-slide" id="car-1" alt="BAW Brumby" />
+        <img src="mpv.png" class="car-slide" id="car-2" alt="BAW MPV M8" />
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP Animation Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Model Metadata with Signature Accent & Underglow Colors
+      const models = [
+        {
+          name: "Pony",
+          color: "#5D6445", // Olive / Nature Green
+          underglow: "radial-gradient(ellipse at center, rgba(93, 100, 69, 0.7) 0%, rgba(93, 100, 69, 0.28) 45%, rgba(93, 100, 69, 0) 75%)"
+        },
+        {
+          name: "Brumby",
+          color: "#209AAD", // Electric Cyan / Teal
+          underglow: "radial-gradient(ellipse at center, rgba(32, 154, 173, 0.72) 0%, rgba(32, 154, 173, 0.3) 45%, rgba(32, 154, 173, 0) 75%)"
+        },
+        {
+          name: "MPV M8",
+          color: "#e58525", // Sunset Amber / Gold
+          underglow: "radial-gradient(ellipse at center, rgba(229, 133, 37, 0.72) 0%, rgba(229, 133, 37, 0.3) 45%, rgba(229, 133, 37, 0) 75%)"
+        }
+      ];
+
+      let currentIndex = 0;
+      let isAnimating = false;
+      let activeTimeline = null;
+      let idleTween = null;
+      let bgParallaxTween = null;
+
+      const banner = document.getElementById("banner");
+      const cardFrame = document.getElementById("card-frame");
+      const accentRibbon = document.getElementById("accent-ribbon");
+      const floorUnderglow = document.getElementById("floor-underglow");
+      const carTitle = document.getElementById("car-title");
+      const groundShadow = document.getElementById("ground-shadow");
+      const dots = [
+        document.getElementById("dot-0"),
+        document.getElementById("dot-1"),
+        document.getElementById("dot-2")
+      ];
+      const cars = [
+        document.getElementById("car-0"),
+        document.getElementById("car-1"),
+        document.getElementById("car-2")
+      ];
+      const bgs = [
+        document.getElementById("bg-0"),
+        document.getElementById("bg-1"),
+        document.getElementById("bg-2")
+      ];
+
+      // Prevent FOUC: Set initial states via GSAP
+      gsap.set(cars, { visibility: "visible" });
+      gsap.set(cars[0], { opacity: 1, x: 0, y: 0, scale: 1 });
+      gsap.set([cars[1], cars[2]], { opacity: 0, x: 300, scale: 0.95 });
+      gsap.set(accentRibbon, { backgroundColor: models[0].color });
+      floorUnderglow.style.background = models[0].underglow;
+
+      // Update dots indicator with matching model accent color
+      function updateDots(index) {
+        dots.forEach((dot, i) => {
+          const isActive = i === index;
+          dot.classList.toggle("active", isActive);
+          if (isActive) {
+            dot.style.backgroundColor = models[index].color;
+          } else {
+            dot.style.backgroundColor = "rgba(148, 163, 184, 0.45)";
+          }
+        });
+      }
+
+      // Multi-Plane Living Ambient Physics
+      function startMultiPlaneLivingMotion(index) {
+        stopMultiPlaneLivingMotion();
+
+        // 1. Car floating physics
+        idleTween = gsap.to(cars[index], {
+          y: -4,
+          x: 2,
+          duration: 1.8,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        // 2. Optical background counter-parallax inside the slanted card
+        bgParallaxTween = gsap.to(bgs[index], {
+          xPercent: -4,
+          scale: 1.09,
+          duration: 2.2,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+      }
+
+      function stopMultiPlaneLivingMotion() {
+        if (idleTween) { idleTween.kill(); idleTween = null; }
+        if (bgParallaxTween) { bgParallaxTween.kill(); bgParallaxTween = null; }
+      }
+
+      // Initial Intro Sequence
+      const introTl = gsap.timeline({
+        onComplete: () => {
+          triggerSlideCycle(0, false);
+        }
+      });
+
+      introTl
+        .from("#logo-corner", { y: -15, opacity: 0, duration: 0.45, ease: "power3.out" })
+        .from("#dots-container", { y: -10, opacity: 0, duration: 0.45, ease: "power3.out" }, "<")
+        .from(cardFrame, {
+          scale: 0.9,
+          opacity: 0,
+          duration: 0.65,
+          ease: "expo.out"
+        }, "-=0.2")
+        .from(bgs[0], { scale: 1.25, duration: 0.8, ease: "power3.out" }, "<")
+        .from(carTitle, { y: 25, opacity: 0, duration: 0.45, ease: "power3.out" }, "<0.1")
+        .from(cars[0], {
+          x: -260,
+          skewX: 10,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power4.out"
+        }, "-=0.5")
+        .from(groundShadow, { scaleX: 0.4, opacity: 0, duration: 0.5, ease: "power2.out" }, "<0.1");
+
+      // Integrated Showcase Cycle per slide:
+      // 1. Reveal vehicle & background
+      // 2. Hero Expansion (Single Ribbon + Studio Floor Underglow + Car Pop)
+      // 3. Multi-Plane Living Hold
+      // 4. Smooth Retraction
+      // 5. Transition to next model
+      function triggerSlideCycle(index, needTransition = true) {
+        if (activeTimeline) activeTimeline.kill();
+        stopMultiPlaneLivingMotion();
+
+        const currentModel = models[index];
+        const currentCar = cars[index];
+        const currentBg = bgs[index];
+
+        updateDots(index);
+        gsap.set(accentRibbon, { backgroundColor: currentModel.color });
+        floorUnderglow.style.background = currentModel.underglow;
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            const nextIndex = (currentIndex + 1) % models.length;
+            goToSlide(nextIndex, 1);
+          }
+        });
+        activeTimeline = tl;
+
+        if (needTransition) {
+          tl.to(cardFrame, { x: 0, y: 0, scale: 1, duration: 0.1 });
+        }
+
+        // STEP 1: Deploy Hero State
+        // - Single Accent Ribbon expands out to bottom-right
+        // - Studio Floor Underglow & Tire Reflection blooms underneath
+        // - Card shifts slightly and Car pops forward
+        tl.to(accentRibbon, {
+          x: 20,
+          y: 22,
+          scaleY: 1.18,
+          opacity: 1,
+          duration: 0.45,
+          ease: "power3.out"
+        }, "+=0.15")
+        .to(floorUnderglow, {
+          opacity: 1,
+          scale: 1.12,
+          duration: 0.45,
+          ease: "power3.out"
+        }, "<")
+        .to(cardFrame, {
+          x: -4,
+          y: -2,
+          scale: 1.02,
+          duration: 0.45,
+          ease: "power3.out"
+        }, "<")
+        .to(currentCar, {
+          scale: 1.05,
+          duration: 0.45,
+          ease: "power3.out"
+        }, "<");
+
+        // STEP 2: Multi-Plane Living Hold (Viewer takes in the hero state)
+        tl.call(() => {
+          startMultiPlaneLivingMotion(index);
+        })
+        .to({}, { duration: 2.2 }); // 2.2s showcase hold
+
+        // STEP 3: Smooth Retraction
+        tl.call(() => {
+          stopMultiPlaneLivingMotion();
+        })
+        .to(accentRibbon, {
+          x: 0,
+          y: 0,
+          scaleY: 1,
+          opacity: 0,
+          duration: 0.35,
+          ease: "power2.inOut"
+        })
+        .to(floorUnderglow, {
+          opacity: 0,
+          scale: 0.9,
+          duration: 0.35,
+          ease: "power2.inOut"
+        }, "<")
+        .to(cardFrame, {
+          x: 0,
+          y: 0,
+          scale: 1,
+          duration: 0.35,
+          ease: "power2.inOut"
+        }, "<")
+        .to(currentCar, {
+          scale: 1,
+          x: 0,
+          y: 0,
+          duration: 0.35,
+          ease: "power2.inOut"
+        }, "<")
+        .to(currentBg, {
+          xPercent: 0,
+          scale: 1.06,
+          duration: 0.35,
+          ease: "power2.inOut"
+        }, "<");
+      }
+
+      // Slide Switch Orchestrator (Smooth, Glitch-Free GPU slide)
+      function goToSlide(nextIndex, direction = 1) {
+        if (isAnimating || nextIndex === currentIndex) return;
+        isAnimating = true;
+
+        if (activeTimeline) activeTimeline.kill();
+        stopMultiPlaneLivingMotion();
+
+        // Ensure ribbon and underglow are tucked before slide motion
+        gsap.set(accentRibbon, { opacity: 0, x: 0, y: 0, scaleY: 1 });
+        gsap.set(floorUnderglow, { opacity: 0, scale: 0.9 });
+
+        const prevIndex = currentIndex;
+        currentIndex = nextIndex;
+
+        const currentCar = cars[prevIndex];
+        const nextCar = cars[nextIndex];
+        const currentBg = bgs[prevIndex];
+        const nextBg = bgs[nextIndex];
+        const nextModel = models[nextIndex];
+
+        const outX = direction > 0 ? -300 : 300;
+        const inX = direction > 0 ? 300 : -300;
+        const skewOut = direction > 0 ? 6 : -6;
+        const skewIn = direction > 0 ? -8 : 8;
+
+        const switchTl = gsap.timeline({
+          defaults: { ease: "power3.inOut" },
+          onComplete: () => {
+            isAnimating = false;
+            triggerSlideCycle(nextIndex, false);
+          }
+        });
+
+        // 1. Kinetic typography flip
+        switchTl.to(carTitle, {
+          y: direction > 0 ? -28 : 28,
+          opacity: 0,
+          duration: 0.2,
+          onComplete: () => {
+            carTitle.innerText = nextModel.name;
+          }
+        })
+        .fromTo(carTitle,
+          { y: direction > 0 ? 28 : -28, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }
+        );
+
+        // 2. Glitch-Free Background Transition (GPU slide & fade inside card-mask)
+        gsap.set(nextBg, {
+          xPercent: direction > 0 ? 50 : -50,
+          scale: 1.15,
+          opacity: 0,
+          zIndex: 2
+        });
+
+        switchTl.to(currentBg, {
+          xPercent: direction > 0 ? -50 : 50,
+          scale: 1.1,
+          opacity: 0,
+          duration: 0.45,
+          ease: "power2.inOut"
+        }, "<")
+        .to(nextBg, {
+          xPercent: 0,
+          scale: 1.06,
+          opacity: 1,
+          duration: 0.55,
+          ease: "power3.out",
+          onComplete: () => {
+            bgs.forEach((bg, i) => {
+              if (i !== nextIndex) {
+                gsap.set(bg, { opacity: 0, xPercent: 0, zIndex: 1 });
+              }
+            });
+            gsap.set(nextBg, { zIndex: 1 });
+          }
+        }, "<0.04");
+
+        // Subtle 2D kinetic card squeeze on transition
+        switchTl.to(cardFrame, {
+          scale: 0.96,
+          skewX: direction * -1.5,
+          duration: 0.18,
+          ease: "power2.in"
+        }, "<")
+        .to(cardFrame, {
+          scale: 1,
+          skewX: 0,
+          duration: 0.45,
+          ease: "elastic.out(1, 0.5)"
+        }, ">-0.05");
+
+        // 3. Automotive Drift & Launch Acceleration
+        switchTl.to(currentCar, {
+          x: outX,
+          skewX: skewOut,
+          opacity: 0,
+          duration: 0.38,
+          ease: "power3.in"
+        }, 0);
+
+        // Ground shadow compression pulse
+        switchTl.to(groundShadow, {
+          scaleX: 0.4,
+          opacity: 0.2,
+          duration: 0.2,
+          ease: "power2.in"
+        }, 0)
+        .to(groundShadow, {
+          scaleX: 1,
+          opacity: 1,
+          duration: 0.45,
+          ease: "power3.out"
+        }, ">");
+
+        // Incoming car bursts onto stage with suspension dampening
+        gsap.set(nextCar, {
+          x: inX,
+          skewX: skewIn,
+          opacity: 0,
+          scale: 0.98
+        });
+
+        switchTl.to(nextCar, {
+          x: 0,
+          skewX: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.65,
+          ease: "power4.out"
+        }, 0.15);
+      }
+
+      // Interactive Draggable / Swipe Engine with Multi-Plane Counter-Parallax
+      let startX = 0;
+      let startY = 0;
+      let isDragging = false;
+      let dragDistance = 0;
+
+      banner.addEventListener("pointerdown", (e) => {
+        if (isAnimating) return;
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        dragDistance = 0;
+        banner.classList.add("grabbing");
+
+        if (activeTimeline) activeTimeline.pause();
+        stopMultiPlaneLivingMotion();
+
+        // Immediately tuck ribbon and underglow during drag
+        gsap.to(accentRibbon, { opacity: 0, x: 0, y: 0, duration: 0.2 });
+        gsap.to(floorUnderglow, { opacity: 0, duration: 0.2 });
+        gsap.to(cardFrame, { scale: 1, duration: 0.2 });
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging || isAnimating) return;
+        const deltaX = e.clientX - startX;
+        dragDistance = deltaX;
+
+        // Multi-Plane Physical Depth during drag:
+        const currentCar = cars[currentIndex];
+        gsap.set(currentCar, {
+          x: deltaX * 0.75,
+          skewX: -deltaX * 0.03,
+          rotation: deltaX * 0.012
+        });
+
+        gsap.set(cardFrame, {
+          x: deltaX * 0.14,
+          skewX: -deltaX * 0.015
+        });
+
+        const currentBg = bgs[currentIndex];
+        gsap.set(currentBg, {
+          xPercent: -deltaX * 0.08
+        });
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        banner.classList.remove("grabbing");
+
+        const deltaX = dragDistance;
+        const currentCar = cars[currentIndex];
+        const currentBg = bgs[currentIndex];
+
+        // Drag threshold: 30px
+        if (Math.abs(deltaX) > 30) {
+          if (deltaX < 0) {
+            // Dragged LEFT -> Next model
+            const next = (currentIndex + 1) % models.length;
+            goToSlide(next, 1);
+          } else {
+            // Dragged RIGHT -> Prev model
+            const prev = (currentIndex - 1 + models.length) % models.length;
+            goToSlide(prev, -1);
+          }
+        } else {
+          // Snap back elastically if under threshold
+          gsap.to(currentCar, {
+            x: 0,
+            skewX: 0,
+            rotation: 0,
+            scale: 1,
+            duration: 0.4,
+            ease: "elastic.out(1, 0.4)"
+          });
+          gsap.to(cardFrame, {
+            x: 0,
+            skewX: 0,
+            duration: 0.35,
+            ease: "power2.out"
+          });
+          gsap.to(currentBg, {
+            xPercent: 0,
+            duration: 0.35,
+            ease: "power2.out",
+            onComplete: () => {
+              triggerSlideCycle(currentIndex, false);
+            }
+          });
+
+          // Pure click detection
+          if (Math.abs(deltaX) < 4 && Math.abs(e.clientY - startY) < 4) {
+            window.open(clickTag, "_blank");
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
