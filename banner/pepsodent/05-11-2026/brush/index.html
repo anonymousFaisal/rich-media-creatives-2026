@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Pepsodent Double Calcium - 300x250 (Brush)</title>
+
+  <!-- Google Display / ClickTag Standard -->
+  <script type="text/javascript">
+    var clickTag = "https://www.pepsodent.com";
+  </script>
+
+  <!-- Google Fonts: Hind Siliguri for Bengali Callouts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* --- Strict Core Layout Styles --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    }
+
+    #banner {
+      position: relative;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      background: #ffffff url("white-bg.png") 0 0/300px 250px no-repeat;
+      box-sizing: border-box;
+      border: 1px solid #d9e2f0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: crosshair;
+    }
+
+    #banner.done {
+      cursor: pointer;
+    }
+
+    #banner * {
+      position: absolute;
+    }
+
+    img {
+      display: block;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .banner-layer {
+      left: 0;
+      top: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+    }
+
+    /* Animated elements initially hidden to prevent FOUC */
+    .fouc-guard {
+      visibility: hidden;
+    }
+
+    /* Brand Logo: Always visible from the start */
+    #logo {
+      left: 11px;
+      top: 13px;
+      width: 82px;
+      z-index: 10;
+      visibility: visible;
+    }
+
+    /* --- Visual Asset Placements --- */
+    #baby {
+      left: -12px;
+      top: 68px;
+      width: 196px;
+      height: 182px;
+      transform-origin: 50.5% 77%;
+      z-index: 2;
+    }
+
+    #toothGroup {
+      left: 180px;
+      top: 6px;
+      width: 116px;
+      height: 105px;
+      z-index: 3;
+    }
+
+    #toothBg {
+      left: 0;
+      top: 0;
+      width: 116px;
+      height: 105px;
+    }
+
+    #teeth {
+      left: 10px;
+      top: 6px;
+      width: 100px;
+      height: 85px;
+    }
+
+    #packshot {
+      left: 164px;
+      top: 112px;
+      width: 132px;
+      height: 50px;
+      z-index: 8;
+    }
+
+    #shine {
+      left: 164px;
+      top: 112px;
+      width: 132px;
+      height: 50px;
+      z-index: 9;
+      pointer-events: none;
+      -webkit-mask: url("packshot.png") 0 0/100% 100% no-repeat;
+      mask: url("packshot.png") 0 0/100% 100% no-repeat;
+      background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.95) 50%, transparent 65%) -140px 0/100% 100% no-repeat;
+    }
+
+    #notun {
+      left: 170px;
+      top: 103px;
+      width: 32px;
+      height: 17px;
+      transform-origin: 50% 100%;
+      z-index: 10;
+    }
+
+    /* Copy container: placed to the right with safe clearance from baby image */
+    #copy {
+      left: 184px;
+      top: 174px;
+      width: 108px;
+      height: 47px;
+      z-index: 10;
+    }
+
+    #copy img {
+      left: 0;
+      top: 0;
+      width: 108px;
+      height: 47px;
+    }
+
+    /* --- Interactive Brushing Mechanics --- */
+    #plaque {
+      left: 0;
+      top: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #germs {
+      z-index: 6;
+    }
+
+    .germ {
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c9ff7a, #5cbf26 55%, #2f7d10);
+      box-shadow: 0 0 0 2px rgba(60, 140, 20, 0.25), 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .germ i {
+      inset: -5px;
+      border-radius: 50%;
+      border: 3px dotted #4a9e1c;
+      position: absolute;
+    }
+
+    .germ:before,
+    .germ:after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 60% 60%, #1a1a1a 0, #1a1a1a 1.7px, #ffffff 2.2px);
+    }
+
+    .germ:before { left: 4px; }
+    .germ:after { right: 4px; }
+
+    .germ b {
+      position: absolute;
+      left: 8px;
+      top: 15px;
+      width: 8px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: #2b5e0e;
+    }
+
+    .poof {
+      width: 6px;
+      height: 6px;
+      margin: -3px 0 0 -3px;
+      border-radius: 50%;
+      left: 0;
+      top: 0;
+      background: #8fe04a;
+    }
+
+    /* Toothbrush Element */
+    #brush {
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      visibility: hidden;
+      z-index: 15;
+    }
+
+    #brush .neck {
+      position: absolute;
+      left: 6px;
+      top: -4px;
+      width: 64px;
+      height: 8px;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #1546c9, #3b7bff 55%, #e3173e 56%, #c4102f);
+      box-shadow: 0 2px 4px rgba(0, 30, 90, 0.3);
+    }
+
+    #brush .head {
+      position: absolute;
+      left: -12px;
+      top: -9px;
+      width: 22px;
+      height: 12px;
+      border-radius: 3px 3px 2px 2px;
+      background: repeating-linear-gradient(90deg, #ffffff 0, #ffffff 2px, #cfe0ff 2px, #cfe0ff 3px);
+      box-shadow: 0 0 0 1px #9bb8ee;
+    }
+
+    #brush .base {
+      position: absolute;
+      left: -13px;
+      top: 2px;
+      width: 26px;
+      height: 5px;
+      border-radius: 2px;
+      background: #1546c9;
+    }
+
+    .foam {
+      width: 7px;
+      height: 7px;
+      margin: -3.5px 0 0 -3.5px;
+      border-radius: 50%;
+      left: 0;
+      top: 0;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #e4f0ff 70%, #bcd6ff);
+      box-shadow: 0 0 2px rgba(80, 140, 255, 0.4);
+      z-index: 8;
+    }
+
+    /* Brushing Progress Bar */
+    #prog {
+      left: 100px;
+      top: 208px;
+      width: 100px;
+      height: 4px;
+      border-radius: 3px;
+      background: rgba(21, 70, 201, 0.15);
+      overflow: hidden;
+      z-index: 12;
+    }
+
+    #prog i {
+      left: 0;
+      top: 0;
+      height: 4px;
+      width: 100px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #3b8cff, #1546c9);
+      transform-origin: 0 50%;
+    }
+
+    #hint {
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font: 700 12px/1 "Hind Siliguri", system-ui, sans-serif;
+      color: #ffffff;
+      background: linear-gradient(90deg, #e3173e, #c4102f);
+      padding: 6px 12px 5px;
+      border-radius: 20px;
+      box-shadow: 0 3px 10px rgba(200, 20, 50, 0.35);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    /* --- Sparkle FX --- */
+    .spark {
+      width: 10px;
+      height: 10px;
+      left: 0;
+      top: 0;
+      margin: -5px 0 0 -5px;
+      background: #ffffff;
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      filter: drop-shadow(0 0 3px #6fb2ff);
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <!-- Hidden clickTag validator for DSP / GDN automated validation -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <div id="banner">
+    <!-- Brand Logo: Visible from the start -->
+    <img id="logo" src="logo.png" alt="Pepsodent Logo" />
+
+    <!-- Layer: Smiling Baby Character -->
+    <div class="banner-layer" id="Lbaby">
+      <img id="baby" class="fouc-guard" src="baby.png" alt="Happy Smiling Baby" />
+    </div>
+
+    <!-- Layer: Central Tooth Cluster -->
+    <div class="banner-layer" id="Ltooth">
+      <div id="toothGroup" class="fouc-guard">
+        <img id="toothBg" src="tooth-bg.png" alt="Tooth Shield Background" />
+        <img id="teeth" src="teeth.png" alt="Teeth Stage" />
+      </div>
+    </div>
+
+    <!-- Interactive Canvas Layer for Plaque Removal -->
+    <canvas id="plaque" width="600" height="500"></canvas>
+    <div class="banner-layer" id="germs"></div>
+    <div id="prog"><i></i></div>
+
+    <!-- Layer: End Frame Packshot & Badges -->
+    <div class="banner-layer" id="Lpack">
+      <img id="packshot" class="fouc-guard" src="packshot.png" alt="Pepsodent Double Calcium" />
+      <div id="shine"></div>
+      <img id="notun" class="fouc-guard" src="notun.png" alt="নতুন" />
+    </div>
+
+    <!-- Layer: Bengali Typography -->
+    <div class="banner-layer" id="Lcopy">
+      <div id="copy">
+        <img id="c1" class="fouc-guard" src="copy.png" alt="ডাবল ক্যালসিয়াম" />
+        <img id="c2" class="fouc-guard" src="copy.png" alt="দাঁতে পোকা থেকে" />
+        <img id="c3" class="fouc-guard" src="copy.png" alt="সুরক্ষা ম্যাক্সিমাম" />
+      </div>
+    </div>
+
+    <!-- Interactive Toothbrush Cursor -->
+    <div id="brush">
+      <div class="neck"></div>
+      <div class="base"></div>
+      <div class="head"></div>
+    </div>
+
+    <!-- Dynamic FX Layer -->
+    <div class="banner-layer" id="fx"></div>
+
+    <!-- Bengali Hint Pill -->
+    <div id="hint" class="fouc-guard">ধরে ঘষে দাঁত ব্রাশ করো!</div>
+  </div>
+
+  <!-- GSAP Library from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const banner = document.getElementById("banner");
+      const fx = document.getElementById("fx");
+      const GL = document.getElementById("germs");
+      const hint = document.getElementById("hint");
+
+      const STAGE = { cx: 150, cy: 118, s: 1.55 }; // # BANNER SIZE - Tooth stage
+      const GX = 238; // Final resting tooth group center X
+      const GY = 58.5; // Final resting tooth group center Y
+      let ended = false;
+
+      function createEl(cls, parent) {
+        const d = document.createElement("div");
+        d.className = cls;
+        (parent || fx).appendChild(d);
+        return d;
+      }
+
+      function rnd(a, b) {
+        return a + Math.random() * (b - a);
+      }
+
+      function localCoord(e) {
+        const r = banner.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * 300 / r.width, /* # BANNER SIZE */
+          y: (e.clientY - r.top) * 250 / r.height /* # BANNER SIZE */
+        };
+      }
+
+      function burst(x, y, n, cls, dist) {
+        for (let i = 0; i < n; i++) {
+          const s = createEl(cls || "spark");
+          const a = (i / n) * Math.PI * 2 + rnd(-0.2, 0.2);
+          const d = (dist || 30) * rnd(0.6, 1.2);
+          gsap.fromTo(s,
+            { x: x, y: y, scale: 0, rotation: 0, opacity: 1 },
+            {
+              x: x + Math.cos(a) * d,
+              y: y + Math.sin(a) * d,
+              scale: rnd(0.5, 1.2),
+              rotation: 120,
+              duration: rnd(0.5, 0.8),
+              ease: "power2.out"
+            }
+          );
+          gsap.to(s, { opacity: 0, scale: 0, duration: 0.3, delay: 0.5, onComplete: () => s.remove() });
+        }
+      }
+
+      // Initial End Frame positions setup
+      gsap.set(".fouc-guard", { visibility: "visible" });
+      gsap.set("#baby", { clipPath: "circle(0% at 50.5% 77%)", scale: 1.18, filter: "blur(0px)" });
+      gsap.set(["#packshot", "#notun"], { opacity: 0 });
+      gsap.set("#packshot", { x: 40, rotation: 8 });
+      gsap.set("#notun", { scale: 3, rotation: -25 });
+      gsap.set("#c1", { clipPath: "inset(0% 100% 70% 0%)", y: 6 });
+      gsap.set("#c2", { clipPath: "inset(30% 100% 38% 0%)", y: 6 });
+      gsap.set("#c3", { clipPath: "inset(62% 100% 0% 0%)", y: 6 });
+      gsap.set("#toothGroup", { x: STAGE.cx - GX, y: STAGE.cy - GY, scale: STAGE.s });
+      gsap.set("#toothBg", { scale: 0, rotation: -35, transformOrigin: "50% 50%" });
+      gsap.set("#teeth", { scale: 0, transformOrigin: "50% 55%" });
+      gsap.set(["#plaque", "#hint", "#prog"], { autoAlpha: 0 });
+      gsap.set("#prog i", { scaleX: 0 });
+      gsap.set("#brush", { x: 250, y: 200, rotation: -28 });
+
+      // Plaque Scratch-off Canvas Setup
+      const T = { x: 75.6, y: 45.9, w: 155, h: 131.75 };
+      const cv = document.getElementById("plaque");
+      const ctx = cv.getContext("2d");
+      ctx.scale(2, 2);
+
+      let germs = [];
+      let baseCount = 0;
+      let readable = true;
+      let travelled = 0;
+      let moves = 0;
+      let cleared = 0;
+      let finished = false;
+      let touched = false;
+      let lastPoint = null;
+
+      const bx = gsap.quickTo("#brush", "x", { duration: 0.12, ease: "power2" });
+      const by = gsap.quickTo("#brush", "y", { duration: 0.12, ease: "power2" });
+
+      function paintPlaque() {
+        const img = document.getElementById("teeth");
+        ctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(img, T.x, T.y, T.w, T.h);
+        ctx.globalCompositeOperation = "source-in";
+        const g = ctx.createLinearGradient(T.x, T.y, T.x + T.w, T.y + T.h);
+        g.addColorStop(0, "rgba(214,190,110,0.92)");
+        g.addColorStop(1, "rgba(176,148,70,0.92)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 300, 250); /* # BANNER SIZE */
+        ctx.globalCompositeOperation = "source-atop";
+        for (let i = 0; i < 140; i++) {
+          ctx.fillStyle = "rgba(120,96,40," + rnd(0.15, 0.45) + ")";
+          ctx.beginPath();
+          ctx.arc(rnd(T.x, T.x + T.w), rnd(T.y, T.y + T.h), rnd(0.8, 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 24;
+        ctx.strokeStyle = "rgba(0,0,0,0.85)";
+        baseCount = getRemainingPlaqueCount();
+      }
+
+      function getRemainingPlaqueCount() {
+        try {
+          const d = ctx.getImageData(T.x * 2, T.y * 2, T.w * 2, T.h * 2).data;
+          let n = 0;
+          for (let i = 3; i < d.length; i += 4 * 7) {
+            if (d[i] > 40) n++;
+          }
+          return n;
+        } catch (e) {
+          readable = false;
+          return 1;
+        }
+      }
+
+      function spawnGerms() {
+        const spots = [[115, 80], [180, 75], [140, 120], [200, 120], [120, 150], [170, 160]];
+        spots.forEach((p, i) => {
+          const g = createEl("germ", GL);
+          g.innerHTML = "<i></i><b></b>";
+          gsap.set(g, { x: p[0], y: p[1], scale: 0 });
+          gsap.to(g, { scale: rnd(0.75, 1), duration: 0.5, ease: "back.out(3)", delay: i * 0.08 });
+          gsap.to(g, {
+            x: "+=" + rnd(-6, 6),
+            y: "+=" + rnd(-5, 5),
+            rotation: rnd(-25, 25),
+            duration: rnd(0.6, 0.9),
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut",
+            delay: 0.5
+          });
+          gsap.to(g.querySelector("i"), { rotation: 360, duration: 3, repeat: -1, ease: "none" });
+          germs.push({ el: g, x: p[0], y: p[1], alive: true });
+        });
+      }
+
+      function killGerm(gm) {
+        gm.alive = false;
+        gsap.killTweensOf(gm.el);
+        const gx = gsap.getProperty(gm.el, "x");
+        const gy = gsap.getProperty(gm.el, "y");
+        gsap.to(gm.el, {
+          scale: 1.5,
+          opacity: 0,
+          rotation: 180,
+          duration: 0.3,
+          ease: "power2.out",
+          onComplete: () => gm.el.remove()
+        });
+        burst(gx, gy, 7, "poof", 18);
+      }
+
+      function scrub(p) {
+        if (finished) return;
+        if (lastPoint) {
+          ctx.beginPath();
+          ctx.moveTo(lastPoint.x, lastPoint.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          const d = Math.hypot(p.x - lastPoint.x, p.y - lastPoint.y);
+          if (p.x > T.x && p.x < T.x + T.w && p.y > T.y && p.y < T.y + T.h) {
+            travelled += d;
+          }
+        }
+        lastPoint = p;
+
+        if (Math.random() < 0.35) {
+          const f = createEl("foam");
+          gsap.fromTo(f,
+            { x: p.x + rnd(-8, 8), y: p.y + rnd(-6, 6), scale: 0 },
+            { scale: rnd(0.6, 1.4), y: "-=" + rnd(6, 16), duration: 0.6, ease: "power1.out" }
+          );
+          gsap.to(f, { opacity: 0, duration: 0.4, delay: 0.5, onComplete: () => f.remove() });
+        }
+
+        germs.forEach((gm) => {
+          if (!gm.alive) return;
+          const gx = gsap.getProperty(gm.el, "x");
+          const gy = gsap.getProperty(gm.el, "y");
+          if (Math.hypot(gx - p.x, gy - p.y) < 18) killGerm(gm);
+        });
+
+        if (++moves % 6 === 0) {
+          cleared = readable ? 1 - getRemainingPlaqueCount() / baseCount : Math.min(1, travelled / 1100);
+          gsap.to("#prog i", { scaleX: Math.min(1, cleared / 0.7), duration: 0.2 });
+          const alive = germs.filter((g) => g.alive).length;
+          if (cleared > 0.7 || (cleared > 0.55 && alive === 0)) finish();
+        }
+      }
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        germs.forEach((g) => { if (g.alive) killGerm(g); });
+        gsap.to("#prog i", { scaleX: 1, duration: 0.2 });
+
+        const finishTl = gsap.timeline();
+        finishTl.to("#plaque", { autoAlpha: 0, duration: 0.45 })
+          .to("#brush", { x: 340, y: -40, rotation: -60, duration: 0.6, ease: "power3.in" }, 0)
+          .to("#prog", { autoAlpha: 0, duration: 0.3 }, 0)
+          .add(() => { hint.textContent = "ঝকঝকে দাঁত!"; }, 0)
+          .add(() => { burst(150, 110, 12, "spark", 70); }, 0.15)
+          .fromTo("#teeth", { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.1)
+          .add(() => { triggerEndFrame(); }, 1.3);
+      }
+
+      function triggerEndFrame() {
+        if (ended) return;
+        ended = true;
+        gsap.to("#hint", { autoAlpha: 0, y: 10, duration: 0.3 });
+
+        const endTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        endTl.to("#toothGroup", { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, filter: "blur(0px)", duration: 1, ease: "power3.inOut" }, 0)
+          .to("#baby", { clipPath: "circle(150% at 50.5% 77%)", duration: 1.2, ease: "power2.inOut" }, 0.2)
+          .to("#baby", { scale: 1, duration: 1.6, ease: "power2.out" }, 0.2)
+          .add(() => { burst(87, 208, 9, "spark", 36); }, 0.55)
+          .to("#packshot", { opacity: 1, x: 0, rotation: 0, duration: 0.7, ease: "back.out(1.6)" }, 0.9)
+          .to("#notun", { opacity: 1, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(2.2)" }, 1.6)
+          .to("#c1", { clipPath: "inset(0% 0% 70% 0%)", y: 0, duration: 0.5, ease: "power2.out" }, 1.7)
+          .to("#c2", { clipPath: "inset(30% 0% 38% 0%)", y: 0, duration: 0.5, ease: "power2.out" }, 1.9)
+          .to("#c3", { clipPath: "inset(62% 0% 0% 0%)", y: 0, duration: 0.5, ease: "power2.out" }, 2.1)
+          .to("#shine", { backgroundPosition: "140px 0", duration: 0.9, ease: "power2.inOut" }, 2.6)
+          .add(initIdle, 3.0);
+      }
+
+      function initIdle() {
+        banner.classList.add("done");
+        gsap.to("#teeth", { y: -4, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#notun", { rotation: -6, duration: 0.18, ease: "sine.inOut", yoyo: true, repeat: 3, delay: 1 });
+        gsap.timeline({ repeat: -1, repeatDelay: 2.6 })
+          .set("#shine", { backgroundPosition: "-140px 0" })
+          .to("#shine", { backgroundPosition: "140px 0", duration: 0.9, ease: "power2.inOut" });
+
+        const depth = { Lbaby: 5, Ltooth: -7, Lpack: 9, Lcopy: 3 };
+        const quickProps = Object.keys(depth).map((id) => ({
+          d: depth[id],
+          x: gsap.quickTo("#" + id, "x", { duration: 0.8, ease: "power3" }),
+          y: gsap.quickTo("#" + id, "y", { duration: 0.8, ease: "power3" })
+        }));
+
+        function handleMove(e) {
+          const p = localCoord(e);
+          const nx = p.x / 150 - 1;
+          const ny = p.y / 125 - 1;
+          quickProps.forEach((o) => {
+            o.x(-nx * o.d);
+            o.y(-ny * o.d * 0.6);
+          });
+        }
+
+        banner.addEventListener("pointermove", handleMove);
+        banner.addEventListener("pointerleave", () => {
+          quickProps.forEach((o) => {
+            o.x(0);
+            o.y(0);
+          });
+        });
+      }
+
+      // Exit click handler
+      banner.addEventListener("click", () => {
+        if (!ended || !banner.classList.contains("done")) return;
+        window.open(window.clickTag, "_blank");
+      });
+
+      // Intro & Demo
+      let demoTl;
+      function runDemo() {
+        gsap.set("#brush", { visibility: "visible" });
+        demoTl = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
+        demoTl.to("#brush", { x: 120, y: 105, duration: 0.5, ease: "power2.inOut" })
+              .to("#brush", { x: 185, y: 95, duration: 0.28, ease: "sine.inOut", yoyo: true, repeat: 3 });
+        gsap.delayedCall(9.0, () => {
+          if (!touched) runAutoBrush();
+        });
+      }
+
+      function takeOver() {
+        if (touched) return;
+        touched = true;
+        if (demoTl) demoTl.kill();
+      }
+
+      banner.addEventListener("pointerdown", (e) => {
+        if (finished || !baseCount) return;
+        takeOver();
+        lastPoint = null;
+        const p = localCoord(e);
+        bx(p.x);
+        by(p.y);
+        scrub(p);
+        try { banner.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      banner.addEventListener("pointermove", (e) => {
+        if (finished || !baseCount) return;
+        const p = localCoord(e);
+        if (touched || e.buttons) {
+          bx(p.x);
+          by(p.y);
+        }
+        if (e.buttons || e.pointerType === "touch") {
+          takeOver();
+          scrub(p);
+        }
+      });
+
+      banner.addEventListener("pointerup", () => {
+        lastPoint = null;
+      });
+
+      function runAutoBrush() {
+        if (finished) return;
+        touched = true;
+        if (demoTl) demoTl.kill();
+        const pts = [];
+        const rows = 6;
+        for (let r = 0; r < rows; r++) {
+          const y = T.y + 18 + r * (T.h - 30) / (rows - 1);
+          pts.push({ x: T.x + 15, y: y }, { x: T.x + T.w - 15, y: y + 6 });
+        }
+        const autoTl = gsap.timeline();
+        const o = { x: gsap.getProperty("#brush", "x"), y: gsap.getProperty("#brush", "y") };
+        lastPoint = null;
+        pts.forEach((p) => {
+          autoTl.to(o, {
+            x: p.x,
+            y: p.y,
+            duration: 0.22,
+            ease: "sine.inOut",
+            onUpdate: () => {
+              gsap.set("#brush", { x: o.x, y: o.y });
+              scrub({ x: o.x, y: o.y });
+            }
+          });
+        });
+        autoTl.add(finish);
+      }
+
+      // Intro Timeline
+      const intro = gsap.timeline({ delay: 0.2 });
+      intro.to("#toothBg", { scale: 1, rotation: 0, duration: 0.9, ease: "back.out(1.6)" })
+        .to("#teeth", { scale: 1, duration: 0.7, ease: "back.out(2)" }, 0.35)
+        .add(paintPlaque, 1.05)
+        .to("#plaque", { autoAlpha: 1, duration: 0.5 }, 1.05)
+        .add(spawnGerms, 1.3)
+        .to(["#hint", "#prog"], { autoAlpha: 1, duration: 0.4 }, 1.8)
+        .fromTo("#hint", { y: 10 }, { y: 0, duration: 0.5, ease: "back.out(2)" }, 1.8)
+        .add(runDemo, 2.0);
+    });
+  </script>
+</body>
+</html>
