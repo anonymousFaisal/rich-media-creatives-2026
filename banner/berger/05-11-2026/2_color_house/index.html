@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <title>Berger 360 House - 300x250</title>
+
+  <script type="text/javascript">
+    var clickTag = "https://www.bergerbd.com";
+  </script>
+
+  <style>
+    /* --- Core Reset & Dimensions --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+
+    /* --- Visual Canvas & Layer Stack --- */
+    .house-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      pointer-events: none;
+    }
+
+    #wall-canvas {
+      z-index: 2;
+      display: block;
+    }
+
+    /* --- Header: Clean Brand Logo --- */
+    #brand-logo {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      height: 28px;
+      width: auto;
+      object-fit: contain;
+      z-index: 25;
+      cursor: pointer;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+      transition: transform 0.2s ease;
+    }
+
+    #brand-logo:hover {
+      transform: scale(1.04);
+    }
+
+    /* --- Redesigned Floating Top Swatch Capsule Dock --- */
+    #swatch-dock {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 30;
+      background: rgba(14, 10, 26, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 4px 6px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* Swatch Socket Slot */
+    .swatch-slot {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      position: relative;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.25s ease;
+    }
+
+    .swatch-slot.active-slot {
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 2px #ffffff;
+    }
+
+    /* Architectural Paint Chip */
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      cursor: grab;
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      overflow: hidden;
+      z-index: 2;
+      transition: box-shadow 0.2s ease;
+    }
+
+    /* Glossy 3D Resin Sheen */
+    .color-swatch::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border-radius: 8px 8px 12px 12px;
+      pointer-events: none;
+    }
+
+    /* Active Indicator Pip */
+    .swatch-slot.active-slot .color-swatch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .color-swatch:hover {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Exterior Paint Gradients */
+    #swatch-blue {
+      background: radial-gradient(circle at 35% 30%, #a0e8ff 0%, #299fd5 55%, #0b5982 100%);
+      --glow-color: rgba(41, 159, 213, 0.85);
+    }
+
+    #swatch-green {
+      background: radial-gradient(circle at 35% 30%, #9bf3c8 0%, #3ea877 55%, #185e3d 100%);
+      --glow-color: rgba(62, 168, 119, 0.85);
+    }
+
+    #swatch-brown {
+      background: radial-gradient(circle at 35% 30%, #f1cb9f 0%, #b8824e 55%, #6a3e15 100%);
+      --glow-color: rgba(184, 130, 78, 0.85);
+    }
+
+    #swatch-white {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d8e5ec 55%, #8a9da6 100%);
+      --glow-color: rgba(226, 235, 240, 0.85);
+    }
+
+    /* Traveling Paint Orb on Click */
+    .travel-orb {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 35;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.4);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Subtle Liquid Splashes at Contact */
+    .splash-drop {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 15;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- Floating Architectural Shade HUD (Bottom Left) --- */
+    #shade-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(14, 10, 26, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 5px 11px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #shade-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px #ffffff;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #shade-title {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    #shade-code {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    /* --- Animated Tutorial Hand (from hand.svg) --- */
+    #hand-guide {
+      position: absolute;
+      top: 14px;
+      right: 104px;
+      width: 30px;
+      height: 30px;
+      z-index: 40;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+    }
+
+    /* --- Stage 1: Full Experience Transition Prompt --- */
+    #experience-prompt {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      z-index: 45;
+      background: rgba(13, 6, 26, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: center;
+      width: 254px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      cursor: pointer;
+    }
+
+    .prompt-tag {
+      display: inline-block;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #00adef;
+      margin-bottom: 4px;
+    }
+
+    .prompt-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 5px;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+    }
+
+    .prompt-desc {
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.4;
+      font-weight: 400;
+    }
+
+    /* --- Stage 2: Editorial Final Key Visual --- */
+    #final-kv {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 50;
+      background: url("kv_bg.jpg") center center / cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 11px 13px 11px;
+      opacity: 0;
+      visibility: hidden;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Subtle Cinematic Vignette */
+    #final-kv::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 2, 14, 0.6) 0%,
+        rgba(7, 2, 14, 0.08) 42%,
+        rgba(7, 2, 14, 0.88) 85%,
+        rgba(7, 2, 14, 0.96) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Top Row: Brand */
+    .kv-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    #final-logo {
+      height: 27px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+      cursor: pointer;
+    }
+
+    /* Bottom Editorial Lockup */
+    .kv-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kv-badge {
+      font-size: 8px;
+      font-weight: 700;
+      color: #00adef;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+    }
+
+    .kv-headline {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.18;
+      letter-spacing: -0.3px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .kv-subtext {
+      font-size: 9px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.3;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      margin-bottom: 3px;
+    }
+
+    .kv-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #00adef;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 6px 16px;
+      border-radius: 18px;
+      box-shadow: 0 3px 12px rgba(0, 173, 239, 0.5);
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: transform 0.2s ease, background 0.2s ease;
+      letter-spacing: 0.1px;
+    }
+
+    #cta-btn:hover {
+      transform: scale(1.03);
+      background: #0098d3;
+    }
+
+    .kv-stores {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden ClickTag Validator Anchor -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Main House Canvas -->
+    <canvas id="wall-canvas" width="300" height="250" class="house-layer"></canvas>
+
+    <!-- Clean Brand Logo (Top Left) -->
+    <img src="logo.png" id="brand-logo" alt="Berger Logo" />
+
+    <!-- Redesigned Swatch Dock (Top Right Horizontal Capsule) -->
+    <div id="swatch-dock">
+      <div class="swatch-slot" id="slot-blue">
+        <div class="color-swatch" id="swatch-blue" data-color="blue" data-hex="#299fd5" data-name="Coastal Sky" data-code="B-0482"></div>
+      </div>
+      <div class="swatch-slot" id="slot-green">
+        <div class="color-swatch" id="swatch-green" data-color="green" data-hex="#3ea877" data-name="Sage Meadow" data-code="B-1142"></div>
+      </div>
+      <div class="swatch-slot" id="slot-brown">
+        <div class="color-swatch" id="swatch-brown" data-color="brown" data-hex="#b8824e" data-name="Terracotta" data-code="B-3891"></div>
+      </div>
+      <div class="swatch-slot" id="slot-white">
+        <div class="color-swatch" id="swatch-white" data-color="white" data-hex="#e2ebf0" data-name="Pearl Alabaster" data-code="B-0010"></div>
+      </div>
+    </div>
+
+    <!-- Floating Architectural Shade HUD (Bottom Left) -->
+    <div id="shade-badge">
+      <span id="shade-dot"></span>
+      <span id="shade-title">TAP OR DRAG SHADE</span>
+      <span id="shade-code">EXTERIOR</span>
+    </div>
+
+    <!-- Animated Drag Guide Hand (SVG) -->
+    <img src="hand.svg" id="hand-guide" alt="Drag guide" />
+
+    <!-- Stage 1: Full Experience Transition Prompt -->
+    <div id="experience-prompt">
+      <div class="prompt-tag">Berger 360 App</div>
+      <div class="prompt-title">Want the full experience?</div>
+      <div class="prompt-desc">To visualize unlimited Berger shades on your actual home exterior, download the Berger 360 App.</div>
+    </div>
+
+    <!-- Stage 2: Editorial Final Key Visual -->
+    <div id="final-kv">
+      <div class="kv-top">
+        <img src="logo.png" id="final-logo" alt="Berger 360" />
+      </div>
+
+      <div class="kv-bottom">
+        <div class="kv-badge">Real-Time AR Visualizer</div>
+        <div class="kv-headline">Preview Your Home in 360°</div>
+        <div class="kv-subtext">Scan your house & test 1,000+ Berger exterior shades live.</div>
+        <div class="kv-cta-row">
+          <div id="cta-btn">
+            <span>Get The App</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
+          <div class="kv-stores">iOS & Android</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP CDN Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js"></script>
+
+  <script>
+    /**
+     * # BANNER SIZE: 300x250
+     * # BANNER TYPE: Playable Interactive Banner (Liquid Exterior Engine)
+     */
+    gsap.registerPlugin(Draggable);
+
+    const banner = document.getElementById("banner");
+    const canvas = document.getElementById("wall-canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: false });
+
+    // Offscreen Compositing Canvases
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = 300; /* # BANNER SIZE */
+    maskCanvas.height = 250; /* # BANNER SIZE */
+    const mCtx = maskCanvas.getContext("2d");
+
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = 300; /* # BANNER SIZE */
+    tempCanvas.height = 250; /* # BANNER SIZE */
+    const tCtx = tempCanvas.getContext("2d");
+
+    // Colors: default (base exterior), blue, green, brown, white
+    const colorKeys = ["default", "blue", "green", "brown", "white"];
+    const colorImages = {};
+    let swatchDraggables = [];
+
+    let currentBase = "default";
+    let handTimeline;
+    let transitionTimeline;
+    let hasInteracted = false;
+    let changeCount = 0;
+    const MAX_CHANGES = 3;
+
+    // Filters to enhance exterior wall vibrancy & clarity smoothly
+    const colorFilters = {
+      default: "none",
+      blue: "saturate(1.5) contrast(1.08) brightness(1.02)",
+      green: "saturate(1.55) contrast(1.08) brightness(1.02)",
+      brown: "saturate(1.5) contrast(1.08) brightness(1.02)",
+      white: "contrast(1.12) brightness(1.10)"
+    };
+
+    // --- Preload Official House Images ---
+    let loadedCount = 0;
+    colorKeys.forEach(key => {
+      const img = new Image();
+      img.onload = () => {
+        const offCanvas = document.createElement("canvas");
+        offCanvas.width = 300; /* # BANNER SIZE */
+        offCanvas.height = 250; /* # BANNER SIZE */
+        const offCtx = offCanvas.getContext("2d");
+
+        if (colorFilters[key] && colorFilters[key] !== "none") {
+          offCtx.filter = colorFilters[key];
+        }
+        offCtx.drawImage(img, 0, 0, 300, 250);
+
+        colorImages[key] = offCanvas;
+
+        loadedCount++;
+        if (loadedCount === colorKeys.length) {
+          initCanvas();
+        }
+      };
+      img.src = `${key}.png`;
+    });
+
+    function initCanvas() {
+      currentBase = "default";
+      ctx.clearRect(0, 0, 300, 250);
+      if (colorImages["default"]) {
+        ctx.drawImage(colorImages["default"], 0, 0, 300, 250);
+      }
+    }
+
+    // --- Silky Composite Engine with Soft Screen Radial Aura ---
+    function renderComposite(activeKey, rad, originX, originY, hexColor) {
+      if (!colorImages[currentBase] || !colorImages[activeKey]) return;
+
+      // 1. Draw base house image
+      ctx.clearRect(0, 0, 300, 250);
+      ctx.drawImage(colorImages[currentBase], 0, 0, 300, 250);
+
+      // 2. Composite active color image with smoothly feathered maskCanvas
+      tCtx.clearRect(0, 0, 300, 250);
+      tCtx.drawImage(colorImages[activeKey], 0, 0, 300, 250);
+      tCtx.globalCompositeOperation = "destination-in";
+      tCtx.drawImage(maskCanvas, 0, 0, 300, 250);
+      tCtx.globalCompositeOperation = "source-over";
+
+      // 3. Draw soft-masked active color image on top of base
+      ctx.drawImage(tempCanvas, 0, 0, 300, 250);
+
+      // 4. Draw Soft, Silky Luminous Paint Aura (Screen Blend Mode - No Harsh Lines)
+      if (rad && rad > 8 && rad < 420) {
+        const fade = Math.max(0, 1 - Math.pow(rad / 420, 1.5));
+        const band = 38;
+        const inner = Math.max(0, rad - band);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+
+        const glowGrad = ctx.createRadialGradient(originX, originY, inner, originX, originY, rad);
+        glowGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        glowGrad.addColorStop(0.55, hexColor);
+        glowGrad.addColorStop(0.85, "rgba(255, 255, 255, " + (0.55 * fade) + ")");
+        glowGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+        ctx.fillStyle = glowGrad;
+        ctx.globalAlpha = 0.65 * fade;
+        ctx.beginPath();
+        ctx.arc(originX, originY, rad, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    // --- Delicate Micro-Droplet Ripple at Impact (Subtle & Organic) ---
+    function triggerSubtleSplash(originX, originY, hexColor) {
+      const numDroplets = 6;
+      for (let i = 0; i < numDroplets; i++) {
+        const drop = document.createElement("div");
+        drop.className = "splash-drop";
+        const size = 2.5 + Math.random() * 3;
+        drop.style.width = `${size}px`;
+        drop.style.height = `${size}px`;
+        drop.style.backgroundColor = hexColor;
+        drop.style.left = `${originX}px`;
+        drop.style.top = `${originY}px`;
+        banner.appendChild(drop);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 12 + Math.random() * 26;
+        const targetX = originX + Math.cos(angle) * dist;
+        const targetY = originY + Math.sin(angle) * dist + 4;
+
+        gsap.to(drop, {
+          x: targetX - originX,
+          y: targetY - originY,
+          scale: 0.2,
+          opacity: 0,
+          duration: 0.5 + Math.random() * 0.2,
+          ease: "power2.out",
+          onComplete: () => drop.remove()
+        });
+      }
+    }
+
+    // --- Smooth HUD Cross-Fade ---
+    function updateShadeHUD(name, code, hexColor) {
+      const dot = document.getElementById("shade-dot");
+      const title = document.getElementById("shade-title");
+      const codeEl = document.getElementById("shade-code");
+
+      dot.style.backgroundColor = hexColor;
+      dot.style.boxShadow = `0 0 8px ${hexColor}`;
+
+      gsap.to([title, codeEl], {
+        opacity: 0,
+        y: -3,
+        duration: 0.15,
+        ease: "power2.in",
+        onComplete: () => {
+          title.textContent = name;
+          codeEl.textContent = code;
+          gsap.fromTo([title, codeEl],
+            { opacity: 0, y: 3 },
+            { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }
+          );
+        }
+      });
+    }
+
+    // --- Buttery Smooth Radial Liquid Paint Reveal ---
+    function executeDropReveal(colorKey, originX, originY, swatchElement, hexColor) {
+      if (!colorImages[colorKey]) return;
+
+      // Count change
+      changeCount++;
+
+      // Update active slot ring in top dock
+      document.querySelectorAll(".swatch-slot").forEach(slot => {
+        slot.classList.toggle("active-slot", slot.id === `slot-${colorKey}`);
+      });
+
+      // Update HUD smoothly
+      const shadeName = swatchElement.getAttribute("data-name") || "Berger Shade";
+      const shadeCode = swatchElement.getAttribute("data-code") || "Exterior";
+      updateShadeHUD(shadeName, shadeCode, hexColor);
+
+      // Gentle micro-ripple droplets
+      triggerSubtleSplash(originX, originY, hexColor);
+
+      // Smooth Radial Expansion of the exterior paint (1.3s silky ease)
+      mCtx.clearRect(0, 0, 300, 250);
+      const revealObj = { radius: 10 };
+
+      gsap.to(revealObj, {
+        radius: 440,
+        duration: 1.3,
+        ease: "power3.out",
+        onUpdate: () => {
+          const rad = revealObj.radius;
+          const feather = Math.min(50, Math.max(20, rad * 0.35));
+          const grad = mCtx.createRadialGradient(originX, originY, Math.max(0, rad - feather), originX, originY, rad);
+          grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+          grad.addColorStop(0.72, "rgba(255, 255, 255, 0.98)");
+          grad.addColorStop(0.92, "rgba(255, 255, 255, 0.5)");
+          grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+          mCtx.fillStyle = grad;
+          mCtx.beginPath();
+          mCtx.arc(originX, originY, rad, 0, Math.PI * 2);
+          mCtx.fill();
+
+          renderComposite(colorKey, rad, originX, originY, hexColor);
+        },
+        onComplete: () => {
+          currentBase = colorKey;
+          ctx.clearRect(0, 0, 300, 250);
+          ctx.drawImage(colorImages[currentBase], 0, 0, 300, 250);
+          mCtx.clearRect(0, 0, 300, 250);
+        }
+      });
+
+      // Check if maximum allowed changes (3) has been reached
+      if (changeCount >= MAX_CHANGES) {
+        const dock = document.getElementById("swatch-dock");
+        if (dock) dock.style.pointerEvents = "none";
+        swatchDraggables.forEach(d => {
+          try { d.disable(); } catch (err) {}
+        });
+
+        gsap.to("#swatch-dock", {
+          opacity: 0,
+          y: -14,
+          duration: 0.35,
+          delay: 0.35,
+          ease: "power2.in"
+        });
+        gsap.to("#shade-badge", {
+          opacity: 0,
+          y: 12,
+          duration: 0.3,
+          delay: 0.3,
+          ease: "power2.in"
+        });
+
+        startFinalSequence();
+      }
+    }
+
+    // --- Two-Stage Final Transition Sequence ---
+    function startFinalSequence() {
+      if (transitionTimeline) transitionTimeline.kill();
+
+      const prompt = document.getElementById("experience-prompt");
+      const kv = document.getElementById("final-kv");
+
+      transitionTimeline = gsap.timeline({ delay: 0.5 });
+
+      // Stage 1: Reveal "Want the full experience?" message card
+      transitionTimeline
+        .to(prompt, {
+          autoAlpha: 1,
+          scale: 1,
+          duration: 0.45,
+          ease: "back.out(1.4)"
+        })
+        // Hold for reading time (~1.8s)
+        .to(prompt, {
+          autoAlpha: 0,
+          scale: 0.95,
+          duration: 0.3,
+          delay: 1.8,
+          ease: "power2.in"
+        })
+        // Stage 2: Sweep in the Flagship Key Visual Screen
+        .to(kv, {
+          autoAlpha: 1,
+          duration: 0.6,
+          ease: "power3.out"
+        });
+    }
+
+    // --- Replay Logic ---
+    function replayBanner() {
+      const kv = document.getElementById("final-kv");
+      const prompt = document.getElementById("experience-prompt");
+
+      gsap.to(kv, {
+        autoAlpha: 0,
+        duration: 0.3,
+        ease: "power2.in"
+      });
+      gsap.to(prompt, {
+        autoAlpha: 0,
+        duration: 0.2
+      });
+
+      initCanvas();
+
+      document.querySelectorAll(".swatch-slot").forEach(slot => {
+        slot.classList.remove("active-slot");
+      });
+
+      const dot = document.getElementById("shade-dot");
+      dot.style.backgroundColor = "#ffffff";
+      dot.style.boxShadow = "0 0 8px #ffffff";
+      document.getElementById("shade-title").textContent = "TAP OR DRAG SHADE";
+      document.getElementById("shade-code").textContent = "EXTERIOR";
+
+      const dock = document.getElementById("swatch-dock");
+      if (dock) dock.style.pointerEvents = "auto";
+      swatchDraggables.forEach(d => {
+        try {
+          d.enable();
+          gsap.set(d.target, { x: 0, y: 0, scale: 1, opacity: 1 });
+        } catch (err) {}
+      });
+
+      gsap.to("#swatch-dock", {
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        delay: 0.15,
+        ease: "power2.out"
+      });
+      gsap.to("#shade-badge", {
+        opacity: 1,
+        y: 0,
+        duration: 0.4,
+        delay: 0.15,
+        ease: "power2.out"
+      });
+
+      changeCount = 0;
+      hasInteracted = false;
+      startHandGuide();
+    }
+
+    // --- Hand Guide Loop ---
+    function startHandGuide() {
+      if (handTimeline) handTimeline.kill();
+      gsap.set("#hand-guide", { opacity: 0, x: 0, y: 0, scale: 0.95, display: "block" });
+
+      handTimeline = gsap.timeline({ repeat: -1, repeatDelay: 0.7 });
+      handTimeline
+        .to("#hand-guide", { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" })
+        .to("#hand-guide", { scale: 0.84, duration: 0.22, ease: "power1.inOut" })
+        .to("#hand-guide", { x: -35, y: 95, duration: 1.2, ease: "power2.inOut" })
+        .to("#hand-guide", { scale: 1, opacity: 0, duration: 0.3, ease: "power2.in" });
+    }
+
+    function dismissHandGuide() {
+      if (hasInteracted) return;
+      hasInteracted = true;
+      if (handTimeline) handTimeline.kill();
+      gsap.to("#hand-guide", { opacity: 0, scale: 0.7, duration: 0.25, onComplete: () => {
+        gsap.set("#hand-guide", { display: "none" });
+      }});
+    }
+
+    function getBannerCoords(element) {
+      const bRect = banner.getBoundingClientRect();
+      const elRect = element.getBoundingClientRect();
+      return {
+        x: (elRect.left + elRect.width / 2) - bRect.left,
+        y: (elRect.top + elRect.height / 2) - bRect.top
+      };
+    }
+
+    // --- Draggable Swatches Configuration ---
+    swatchDraggables = Draggable.create(".color-swatch", {
+      type: "x,y",
+      bounds: "#banner",
+      edgeResistance: 0.65,
+      cursor: "grab",
+      activeCursor: "grabbing",
+      zIndexBoost: true,
+      onPress: function () {
+        dismissHandGuide();
+        gsap.to(this.target, { scale: 1.18, duration: 0.15, ease: "power1.out" });
+      },
+      onDragEnd: function () {
+        const colorKey = this.target.getAttribute("data-color");
+        const hexColor = this.target.getAttribute("data-hex");
+        const coords = getBannerCoords(this.target);
+
+        // If dragged down into the house area (y > 48), trigger smooth drop reveal
+        if (coords.y > 48) {
+          executeDropReveal(colorKey, coords.x, coords.y, this.target, hexColor);
+        }
+
+        // Always smoothly return swatch back to its top dock socket
+        gsap.to(this.target, {
+          scale: 1,
+          x: 0,
+          y: 0,
+          duration: 0.35,
+          ease: "power3.out"
+        });
+      },
+      onClick: function () {
+        // Tapping sends a luminous paint drop from the swatch down onto the house
+        dismissHandGuide();
+        const colorKey = this.target.getAttribute("data-color");
+        const hexColor = this.target.getAttribute("data-hex");
+        const targetEl = this.target;
+
+        // 1. Subtle spring scale tap on swatch
+        gsap.timeline()
+          .to(targetEl, { scale: 0.88, duration: 0.1, ease: "power2.in" })
+          .to(targetEl, { scale: 1, duration: 0.25, ease: "back.out(2)" });
+
+        // 2. Spawn a traveling paint bead from dock down into facade center
+        const startCoords = getBannerCoords(targetEl);
+        const orb = document.createElement("div");
+        orb.className = "travel-orb";
+        orb.style.backgroundColor = hexColor;
+        orb.style.left = `${startCoords.x}px`;
+        orb.style.top = `${startCoords.y}px`;
+        banner.appendChild(orb);
+
+        const targetX = 150;
+        const targetY = 125;
+
+        gsap.to(orb, {
+          left: targetX,
+          top: targetY,
+          scale: 1.4,
+          duration: 0.28,
+          ease: "power2.in",
+          onComplete: () => {
+            orb.remove();
+            executeDropReveal(colorKey, targetX, targetY, targetEl, hexColor);
+          }
+        });
+      }
+    });
+
+    // --- Prompt Tap Handler (Skip straight to KV / clickTag) ---
+    document.getElementById("experience-prompt").addEventListener("click", () => {
+      if (transitionTimeline) transitionTimeline.kill();
+      gsap.to("#experience-prompt", { autoAlpha: 0, duration: 0.2 });
+      gsap.to("#final-kv", { autoAlpha: 1, duration: 0.4 });
+    });
+
+    // --- ClickTag Exit Handlers ---
+    document.getElementById("cta-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.open(clickTag, "_blank");
+    });
+
+    document.getElementById("brand-logo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.open(clickTag, "_blank");
+    });
+
+    document.getElementById("final-logo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.open(clickTag, "_blank");
+    });
+
+    // Start Hand Guide
+    startHandGuide();
+  </script>
+</body>
+</html>
