@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>bKash Lens - 300x250</title>
+
+  <!-- Google Fonts: Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GDN / DSP Standard ClickTag -->
+  <script type="text/javascript">
+    var clickTag = "https://creative.reachableads.com/bkash/08-11-2026/10_bkash_lens/";
+  </script>
+
+  <style>
+    /* ==========================================================================
+       Core Reset & Layout
+       ========================================================================== */
+    :root {
+      --bk: #E2136E;
+      --bk-d: #B80D57;
+      --bk-accent: #FF6FAE;
+      --success: #3ccf7a;
+      --ink: #120716;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+    }
+
+    body {
+      background-color: #ffffff;
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      font-weight: 500;
+      -webkit-font-smoothing: antialiased;
+      color: #ffffff;
+    }
+
+    #banner {
+      position: relative;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: var(--ink);
+      overflow: hidden;
+      cursor: pointer;
+      isolation: isolate;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    /* ==========================================================================
+       Scenes & Background
+       ========================================================================== */
+    #scenes {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 0;
+      isolation: isolate;
+    }
+
+    .sc {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      opacity: 0;
+      z-index: 0;
+    }
+
+    .sc img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    #shade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(18, 7, 22, 0.92) 0%, rgba(18, 7, 22, 0.78) 34%, rgba(18, 7, 22, 0.25) 56%, rgba(18, 7, 22, 0) 70%),
+        linear-gradient(0deg, rgba(18, 7, 22, 0.75) 0%, rgba(18, 7, 22, 0) 30%);
+    }
+
+    /* ==========================================================================
+       Brand Pill (Top Left)
+       ========================================================================== */
+    #brand-pill {
+      position: absolute;
+      left: 12px;
+      top: 11px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 999px;
+      padding: 2px 9px 0 3px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 19px;
+      z-index: 10;
+    }
+
+    #brand-pill .pill-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bk);
+      display: grid;
+      place-items: center;
+      margin-top: -2px;
+    }
+
+    #brand-pill .pill-icon svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    #brand-pill em {
+      font-style: normal;
+      font-weight: 500;
+      opacity: 0.75;
+      font-size: 10px;
+    }
+
+    /* ==========================================================================
+       Left Copy & Detected Offer
+       ========================================================================== */
+    #copy-block {
+      position: absolute;
+      left: 12px;
+      top: 40px;
+      width: 150px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #headline {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.22;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    #headline span {
+      color: var(--bk-accent);
+    }
+
+    #cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 18px;
+      padding: 1px 9px 0 4px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #2a0b1c;
+      opacity: 0;
+    }
+
+    #cat-pill .cat-icon {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--success);
+      display: grid;
+      place-items: center;
+      margin-top: -1px;
+    }
+
+    #cat-pill .cat-icon svg {
+      width: 8px;
+      height: 8px;
+    }
+
+    #discount-wrap {
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+      margin-top: 6px;
+      white-space: nowrap;
+      text-shadow: 0 4px 16px rgba(226, 19, 110, 0.55);
+      opacity: 0;
+    }
+
+    #discount-wrap small {
+      font-size: 20px;
+      letter-spacing: 0;
+      margin-left: 3px;
+    }
+
+    .sub-copy {
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       End Card Copy
+       ========================================================================== */
+    #end-card {
+      position: absolute;
+      left: 12px;
+      top: 44px;
+      width: 160px;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #end-card .end-a {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    #end-card .end-b {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    #end-card .end-b span {
+      color: var(--bk-accent);
+    }
+
+    #end-card .end-c {
+      font-size: 10.5px;
+      opacity: 0.85;
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       Interactive Lens & Scanner Box
+       ========================================================================== */
+    #lens {
+      position: absolute;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .bracket {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid #ffffff;
+      filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.35));
+    }
+
+    .bracket.br-tl {
+      left: 0;
+      top: 0;
+      border-right: 0;
+      border-bottom: 0;
+      border-radius: 7px 0 0 0;
+    }
+
+    .bracket.br-tr {
+      right: 0;
+      top: 0;
+      border-left: 0;
+      border-bottom: 0;
+      border-radius: 0 7px 0 0;
+    }
+
+    .bracket.br-bl {
+      left: 0;
+      bottom: 0;
+      border-right: 0;
+      border-top: 0;
+      border-radius: 0 0 0 7px;
+    }
+
+    .bracket.br-br {
+      right: 0;
+      bottom: 0;
+      border-left: 0;
+      border-top: 0;
+      border-radius: 0 0 7px 0;
+    }
+
+    #scan-line {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 0;
+      height: 2px;
+      background: var(--bk-accent);
+      box-shadow: 0 0 10px 2px rgba(255, 111, 174, 0.9);
+      opacity: 0;
+    }
+
+    #scan-beam {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 0;
+      height: 36px;
+      margin-top: -36px;
+      background: linear-gradient(rgba(255, 111, 174, 0), rgba(255, 111, 174, 0.28));
+      opacity: 0;
+    }
+
+    #scan-tag {
+      position: absolute;
+      left: -1px;
+      top: -19px;
+      background: var(--success);
+      color: #08311a;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 15px;
+      padding: 1px 7px 0 5px;
+      border-radius: 5px 5px 5px 0;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    /* ==========================================================================
+       Category Thumbnails
+       ========================================================================== */
+    #thumbnails {
+      position: absolute;
+      right: 10px;
+      bottom: 12px;
+      display: flex;
+      gap: 5px;
+      z-index: 12;
+    }
+
+    #thumbnails button {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      border: 0;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: box-shadow 0.3s;
+    }
+
+    #thumbnails button img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 68% 30%;
+      pointer-events: none;
+      display: block;
+    }
+
+    #thumbnails button.on {
+      box-shadow: 0 0 0 2px var(--bk-accent), 0 0 10px rgba(255, 111, 174, 0.8);
+    }
+
+    /* ==========================================================================
+       CTA Button
+       ========================================================================== */
+    #cta-container {
+      position: absolute;
+      left: 12px;
+      bottom: 13px;
+      z-index: 12;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--bk);
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 5px 6px 3px 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cta-btn .cta-arrow {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--bk);
+      display: grid;
+      place-items: center;
+      margin-top: -2px;
+      flex-shrink: 0;
+    }
+
+    .cta-btn .cta-arrow svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .cta-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 30px;
+      left: -50px;
+      background: linear-gradient(100deg, transparent, rgba(255, 200, 225, 0.9), transparent);
+      transform: skewX(-20deg);
+      animation: cta-shine 3s 1.5s infinite;
+    }
+
+    @keyframes cta-shine {
+      0% { left: -50px; }
+      35%, 100% { left: 120%; }
+    }
+
+    /* ==========================================================================
+       Hand Hint
+       ========================================================================== */
+    #hand-hint {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+    }
+
+    #hand-hint svg {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden clickTag validator anchor for standard compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="clicktag-validator"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <!-- Visual Scenes Layer -->
+    <div id="scenes"></div>
+
+    <!-- Gradient Shade -->
+    <div id="shade"></div>
+
+    <!-- Brand Pill -->
+    <div id="brand-pill">
+      <i class="pill-icon">
+        <svg viewBox="0 0 10 10">
+          <circle cx="4.3" cy="4.3" r="2.8" stroke="#fff" stroke-width="1.5" fill="none"/>
+          <path d="M6.4 6.4 8.8 8.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </i>
+      <span>bKash Lens <em>· অটো স্ক্যানার</em></span>
+    </div>
+
+    <!-- Left Copy Block -->
+    <div id="copy-block">
+      <div id="headline">
+        <div>ক্যামেরা ধরুন,</div>
+        <div><span>ডিল</span> খুঁজে নিন!</div>
+      </div>
+      <div id="cat-pill">
+        <i class="cat-icon">
+          <svg viewBox="0 0 8 8">
+            <path d="M1.5 4.2 3.2 5.8 6.5 2.3" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </i>
+        <span id="cat-title">শপিং</span>
+      </div>
+      <div id="discount-wrap">
+        <span id="discount-num">০%</span>
+        <small>ছাড়</small>
+      </div>
+      <div class="sub-copy">বিকাশ পেমেন্টে সর্বোচ্চ</div>
+    </div>
+
+    <!-- Final End Card Screen -->
+    <div id="end-card">
+      <div class="end-a">৫ ক্যাটাগরিতে স্পেশাল ভাউচার</div>
+      <div class="end-b">সর্বোচ্চ<br><span>৩৫% ছাড়</span></div>
+      <div class="end-c">স্ক্যান করুন, ডিল দেখুন,<br>বিকাশে পে করুন</div>
+    </div>
+
+    <!-- Interactive Lens Bounding Box -->
+    <div id="lens">
+      <div id="scan-beam"></div>
+      <div id="scan-line"></div>
+      <i class="bracket br-tl"></i>
+      <i class="bracket br-tr"></i>
+      <i class="bracket br-bl"></i>
+      <i class="bracket br-br"></i>
+      <div id="scan-tag">✓ শনাক্ত</div>
+    </div>
+
+    <!-- Category Thumbnails -->
+    <div id="thumbnails"></div>
+
+    <!-- CTA Button -->
+    <div id="cta-container">
+      <span class="cta-btn" id="cta-btn">
+        <span id="cta-label">ডিল দেখুন</span>
+        <b class="cta-arrow">
+          <svg viewBox="0 0 12 12">
+            <path d="M3 6h6M6.5 3.2 9.3 6 6.5 8.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </b>
+      </span>
+    </div>
+
+    <!-- Finger Tap Hint -->
+    <div id="hand-hint">
+      <svg viewBox="0 0 40 40">
+        <path d="M14 30V12a2.5 2.5 0 0 1 5 0v9l1-.5a2.5 2.5 0 0 1 3 1.4l.2.5 1-.4a2.4 2.4 0 0 1 3 1.6l1 3.4A9 9 0 0 1 20 38h-1a8 8 0 0 1-6.6-3.5L9 29.6a2.2 2.2 0 0 1 3.3-2.8z" fill="#fff" stroke="#2a0b1c" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- GSAP Library: Cloudflare CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Banner Logic -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      /* ==========================================================================
+         Configuration & Data
+         ========================================================================== */
+      var SCENES = [
+        { key: "shopping", label: "শীতের শপিং", pct: 35, box: [160, 42, 100, 118] },
+        { key: "travel",   label: "ট্রাভেল",     pct: 30, box: [168, 36, 112, 124] },
+        { key: "wedding",  label: "বিয়ের শপিং",  pct: 35, box: [150, 72, 138, 140] },
+        { key: "occasion", label: "জন্মদিন",     pct: 15, box: [150, 40, 142, 128] },
+        { key: "outing",   label: "আউটিং",      pct: 20, box: [112, 100, 178, 100] }
+      ];
+
+      var BENGALI_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      function toBengali(num) {
+        return String(num).replace(/[0-9]/g, function (d) {
+          return BENGALI_DIGITS[d];
+        });
+      }
+
+      /* ==========================================================================
+         DOM Elements
+         ========================================================================== */
+      var banner = document.getElementById("banner");
+      var scenesWrap = document.getElementById("scenes");
+      var thumbsWrap = document.getElementById("thumbnails");
+      var brandPill = document.getElementById("brand-pill");
+      var copyBlock = document.getElementById("copy-block");
+      var headline = document.getElementById("headline");
+      var catPill = document.getElementById("cat-pill");
+      var catTitle = document.getElementById("cat-title");
+      var discountWrap = document.getElementById("discount-wrap");
+      var discountNum = document.getElementById("discount-num");
+      var endCard = document.getElementById("end-card");
+      var lens = document.getElementById("lens");
+      var brackets = document.querySelectorAll(".bracket");
+      var scanBeam = document.getElementById("scan-beam");
+      var scanLine = document.getElementById("scan-line");
+      var scanTag = document.getElementById("scan-tag");
+      var ctaContainer = document.getElementById("cta-container");
+      var ctaLabel = document.getElementById("cta-label");
+      var handHint = document.getElementById("hand-hint");
+
+      /* ==========================================================================
+         State Variables
+         ========================================================================== */
+      var currentIndex = -1;
+      var highestZIndex = 1;
+      var isUserInteracted = false;
+      var isEnded = false;
+      var activeTimeline = null;
+      var autoAdvanceTimer = null;
+      var counterObj = { val: 0 };
+      var DWELL_DURATION = 2.9;
+
+      /* ==========================================================================
+         Dynamic Scene & Thumbnail Construction
+         ========================================================================== */
+      SCENES.forEach(function (scene, index) {
+        // Scene layer
+        var sceneDiv = document.createElement("div");
+        sceneDiv.className = "sc";
+        sceneDiv.id = "sc-" + index;
+        sceneDiv.innerHTML = '<img src="s_' + scene.key + '.webp" alt="' + scene.label + '" />';
+        scenesWrap.appendChild(sceneDiv);
+
+        // Thumbnail button
+        var thumbBtn = document.createElement("button");
+        thumbBtn.setAttribute("aria-label", scene.label);
+        thumbBtn.innerHTML = '<img src="s_' + scene.key + '.webp" alt="' + scene.label + '" />';
+        thumbBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          isUserInteracted = true;
+          goToScene(index);
+        });
+        thumbsWrap.appendChild(thumbBtn);
+      });
+
+      var thumbButtons = document.querySelectorAll("#thumbnails button");
+
+      /* ==========================================================================
+         Scene Transition & Animation Sequence
+         ========================================================================== */
+      function goToScene(index) {
+        if (activeTimeline) activeTimeline.kill();
+        if (autoAdvanceTimer) autoAdvanceTimer.kill();
+        if (isEnded) restoreFromEnd();
+
+        var scene = SCENES[index];
+        var sceneEl = document.getElementById("sc-" + index);
+        var box = scene.box;
+        currentIndex = index;
+
+        // Update active thumbnail indicator
+        thumbButtons.forEach(function (btn, i) {
+          btn.classList.toggle("on", i === index);
+        });
+
+        highestZIndex++;
+        gsap.set(sceneEl, { zIndex: highestZIndex, opacity: 1 });
+
+        activeTimeline = gsap.timeline();
+
+        // Expanding circle reveal from center of the target lens
+        var centerX = box[0] + box[2] / 2;
+        var centerY = box[1] + box[3] / 2;
+        var circleRadius = { val: 0 };
+
+        activeTimeline
+          .fromTo(circleRadius, 
+            { val: 0 }, 
+            { 
+              val: 400, 
+              duration: 0.75, 
+              ease: "power2.inOut", 
+              onUpdate: function () {
+                sceneEl.style.clipPath = "circle(" + circleRadius.val + "px at " + centerX + "px " + centerY + "px)";
+              } 
+            }, 
+            0
+          )
+          .fromTo(sceneEl.querySelector("img"), 
+            { scale: 1.12 }, 
+            { scale: 1, duration: 3, ease: "power2.out" }, 
+            0
+          )
+          .to(lens, { 
+            left: box[0], 
+            top: box[1], 
+            width: box[2], 
+            height: box[3], 
+            duration: 0.6, 
+            ease: "power3.inOut" 
+          }, 0)
+          .to(brackets, { borderColor: "#ffffff", duration: 0.2 }, 0)
+          .to(scanTag, { opacity: 0, duration: 0.15 }, 0)
+          .to([catPill, discountWrap], { opacity: 0, y: -6, duration: 0.2 }, 0)
+
+          // Scanner sweeping motion
+          .set([scanLine, scanBeam], { y: 0, opacity: 1 }, 0.5)
+          .to([scanLine, scanBeam], { y: box[3] - 2, duration: 0.7, ease: "sine.inOut" }, 0.5)
+          .to([scanLine, scanBeam], { opacity: 0, duration: 0.15 }, 1.15)
+
+          // Detection success trigger (green border + lens scale bump + detected tag)
+          .to(brackets, { borderColor: "#3ccf7a", duration: 0.15 }, 1.2)
+          .fromTo(lens, { scale: 1.06 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, 1.2)
+          .call(function () {
+            scanTag.textContent = "✓ " + scene.label + " ডিল";
+            catTitle.textContent = scene.label;
+          }, null, 1.2)
+          .fromTo(scanTag, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.3 }, 1.25)
+          .to(catPill, { opacity: 1, y: 0, duration: 0.3 }, 1.25)
+          .to(discountWrap, { opacity: 1, y: 0, duration: 0.3 }, 1.3)
+          .fromTo(counterObj, 
+            { val: 0 }, 
+            { 
+              val: scene.pct, 
+              duration: 0.7, 
+              ease: "power2.out", 
+              onUpdate: function () {
+                discountNum.textContent = toBengali(Math.round(counterObj.val)) + "%";
+              } 
+            }, 
+            1.3
+          )
+          .fromTo(discountWrap, 
+            { scale: 1 }, 
+            { scale: 1.08, duration: 0.15, yoyo: true, repeat: 1, transformOrigin: "0 70%" }, 
+            2
+          )
+
+          // Hide underlying scenes after full reveal
+          .call(function () {
+            SCENES.forEach(function (_, j) {
+              if (j !== index) {
+                gsap.set("#sc-" + j, { opacity: 0 });
+              }
+            });
+            sceneEl.style.clipPath = "";
+          }, null, 0.8);
+
+        // Schedule next scene if not interrupted by user
+        if (!isUserInteracted) {
+          autoAdvanceTimer = gsap.delayedCall(DWELL_DURATION, function () {
+            if (index < SCENES.length - 1) {
+              goToScene(index + 1);
+            } else {
+              triggerEndCard();
+            }
+          });
+        }
+      }
+
+      /* ==========================================================================
+         End Card Transition
+         ========================================================================== */
+      function triggerEndCard() {
+        isEnded = true;
+        thumbButtons.forEach(function (btn) {
+          btn.classList.remove("on");
+        });
+
+        gsap.to(lens, { opacity: 0, duration: 0.3 });
+        gsap.to(copyBlock, { opacity: 0, x: -10, duration: 0.3 });
+        gsap.set(endCard, { opacity: 1, x: 0 });
+        gsap.from("#end-card > *", { y: 12, opacity: 0, stagger: 0.12, duration: 0.5, delay: 0.2, ease: "power3.out" });
+
+        ctaLabel.textContent = "সব ডিল দেখুন";
+        gsap.fromTo(ctaContainer, { scale: 0.85 }, { scale: 1, duration: 0.5, delay: 0.5, ease: "back.out(3)" });
+        gsap.to(thumbButtons, { y: -4, duration: 0.25, stagger: 0.08, yoyo: true, repeat: 1, delay: 0.8, ease: "sine.out" });
+      }
+
+      function restoreFromEnd() {
+        isEnded = false;
+        gsap.to(lens, { opacity: 1, duration: 0.3 });
+        gsap.to(copyBlock, { opacity: 1, x: 0, duration: 0.3 });
+        gsap.to(endCard, { opacity: 0, duration: 0.2 });
+        ctaLabel.textContent = "ডিল দেখুন";
+      }
+
+      /* ==========================================================================
+         Interaction & Click Handling
+         ========================================================================== */
+      banner.addEventListener("click", function (e) {
+        // Ignore thumbnail clicks here (handled on button itself)
+        if (e.target.closest("#thumbnails")) return;
+
+        // Clicking on the interactive right/lens area switches to next scene
+        var rect = banner.getBoundingClientRect();
+        var clickX = (e.clientX - rect.left) * 300 / rect.width;
+
+        if (!isEnded && clickX > 165 && !e.target.closest("#cta-container")) {
+          isUserInteracted = true;
+          goToScene((currentIndex + 1) % SCENES.length);
+          return;
+        }
+
+        // Otherwise navigate to landing page via clickTag
+        window.open(window.clickTag || clickTag, "_blank");
+      });
+
+      /* ==========================================================================
+         Intro Animation Timeline
+         ========================================================================== */
+      function playIntro() {
+        gsap.set(lens, { left: 150, top: 40, width: 140, height: 140 });
+        gsap.from(brandPill, { y: -10, opacity: 0, duration: 0.5, delay: 0.1 });
+        gsap.from("#headline > div", { y: 14, opacity: 0, stagger: 0.12, duration: 0.5, delay: 0.2, ease: "power3.out" });
+        gsap.from(ctaContainer, { y: 12, opacity: 0, duration: 0.5, delay: 0.5 });
+        gsap.from(thumbButtons, { scale: 0, stagger: 0.06, duration: 0.4, delay: 0.5, ease: "back.out(2.5)" });
+        gsap.from(brackets, { scale: 1.8, opacity: 0, stagger: 0.05, duration: 0.4, delay: 0.2, ease: "back.out(2)" });
+
+        goToScene(0);
+
+        // Thumbnail hint motion
+        gsap.timeline({ delay: 3.6 })
+          .set(handHint, { x: 184, y: 232, scale: 1 })
+          .to(handHint, { opacity: 1, duration: 0.25 })
+          .to(handHint, { scale: 0.82, duration: 0.15, yoyo: true, repeat: 1 })
+          .to(handHint, { opacity: 0, duration: 0.25, delay: 0.3 });
+      }
+
+      // Initial start
+      playIntro();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ad.size" content="width=300,height=250">
+<title>bKash Lens 300x250</title>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+html,body{background:#efe9ee}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh}
+#ad{width:300px;height:250px;cursor:pointer;isolation:isolate;background:#120716}
+/* scenes */
+#scenes{position:absolute;inset:0;z-index:0;isolation:isolate}
+.sc{position:absolute;inset:0;overflow:hidden}
+.sc img{position:absolute;left:0;top:0;width:300px;height:250px}
+.shade{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,rgba(18,7,22,.92) 0%,rgba(18,7,22,.78) 34%,rgba(18,7,22,.25) 56%,rgba(18,7,22,0) 70%),
+             linear-gradient(0deg,rgba(18,7,22,.75) 0%,rgba(18,7,22,0) 30%)}
+/* brand pill */
+.pill{position:absolute;left:12px;top:11px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:2px 9px 0 3px;font-size:11px;font-weight:700;line-height:19px;z-index:10}
+.pill i{width:16px;height:16px;border-radius:50%;background:#E2136E;display:grid;place-items:center;margin-top:-2px}
+.pill i svg{width:10px;height:10px}
+.pill em{font-style:normal;font-weight:500;opacity:.75;font-size:10px}
+/* left copy */
+.copy{position:absolute;left:12px;top:40px;width:150px;z-index:10;pointer-events:none}
+.h{font-size:15px;font-weight:700;line-height:1.22;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.h span{color:#FF6FAE}
+.cat{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11px;font-weight:700;line-height:18px;padding:1px 9px 0 4px;border-radius:999px;background:#fff;color:#2a0b1c;opacity:0}
+.cat i{width:12px;height:12px;border-radius:50%;background:#3ccf7a;display:grid;place-items:center;margin-top:-1px}
+.cat i svg{width:8px;height:8px}
+.pct{font-size:44px;font-weight:700;line-height:1;letter-spacing:-1px;margin-top:6px;white-space:nowrap;text-shadow:0 4px 16px rgba(226,19,110,.55);opacity:0}
+.pct small{font-size:20px;letter-spacing:0;margin-left:3px}
+.sub{font-size:10px;opacity:.85;margin-top:3px;white-space:nowrap}
+.endc{position:absolute;left:12px;top:44px;width:160px;z-index:10;opacity:0;pointer-events:none}
+.endc .a{font-size:12px;font-weight:600;opacity:.85}
+.endc .b{font-size:24px;font-weight:700;line-height:1.1;margin-top:2px}
+.endc .b span{color:#FF6FAE}
+.endc .c{font-size:10.5px;opacity:.85;margin-top:5px;line-height:1.35}
+.ctaw{position:absolute;left:12px;bottom:13px;z-index:12}
+.cta{font-size:12px;padding:5px 6px 3px 12px}
+.cta b{width:19px;height:19px}
+/* lens */
+.lens{position:absolute;z-index:8;pointer-events:none}
+.br{position:absolute;width:18px;height:18px;border:2.5px solid #fff;filter:drop-shadow(0 0 4px rgba(0,0,0,.35))}
+.br.a{left:0;top:0;border-right:0;border-bottom:0;border-radius:7px 0 0 0}
+.br.b{right:0;top:0;border-left:0;border-bottom:0;border-radius:0 7px 0 0}
+.br.c{left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 7px}
+.br.d{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 7px 0}
+.scan{position:absolute;left:4px;right:4px;top:0;height:2px;background:#FF6FAE;box-shadow:0 0 10px 2px rgba(255,111,174,.9);opacity:0}
+.beam{position:absolute;left:4px;right:4px;top:0;height:36px;margin-top:-36px;background:linear-gradient(rgba(255,111,174,0),rgba(255,111,174,.28));opacity:0}
+.tagx{position:absolute;left:-1px;top:-19px;background:#3ccf7a;color:#08311a;font-size:9.5px;font-weight:700;line-height:15px;padding:1px 7px 0 5px;border-radius:5px 5px 5px 0;white-space:nowrap;opacity:0}
+/* category thumbs */
+.th{position:absolute;right:10px;bottom:12px;display:flex;gap:5px;z-index:12}
+.th button{width:24px;height:24px;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 0 0 1.5px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.35);transition:box-shadow .3s}
+.th button img{width:100%;height:100%;object-fit:cover;object-position:68% 30%}
+.th button.on{box-shadow:0 0 0 2px #FF6FAE,0 0 10px rgba(255,111,174,.8)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
+.adtag{right:5px;top:6px}
+.replay{position:absolute;right:30px;top:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.3);display:grid;place-items:center;z-index:41;opacity:0;pointer-events:none}
+.replay svg{width:12px;height:12px}
+.hand{position:absolute;left:0;top:0;width:28px;height:28px;pointer-events:none;z-index:45;opacity:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+</style>
+</head>
+<body>
+<div id="ad" class="ad">
+  <div id="scenes"></div>
+  <div class="shade"></div>
+  <div class="flash" id="flash"></div>
+
+  <div class="pill" id="pill"><i><svg viewBox="0 0 10 10"><circle cx="4.3" cy="4.3" r="2.8" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M6.4 6.4 8.8 8.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></i>bKash Lens <em>· অটো স্ক্যানার</em></div>
+
+  <div class="copy" id="copy">
+    <div class="h" id="h"><div>ক্যামেরা ধরুন,</div><div><span>ডিল</span> খুঁজে নিন!</div></div>
+    <div class="cat" id="cat"><i><svg viewBox="0 0 8 8"><path d="M1.5 4.2 3.2 5.8 6.5 2.3" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="catt">শপিং</span></div>
+    <div class="pct" id="pct"><span id="num">০%</span><small>ছাড়</small></div>
+    <div class="sub">বিকাশ পেমেন্টে সর্বোচ্চ</div>
+  </div>
+
+  <div class="endc" id="endc">
+    <div class="a">৫ ক্যাটাগরিতে স্পেশাল ভাউচার</div>
+    <div class="b">সর্বোচ্চ<br><span>৩৫% ছাড়</span></div>
+    <div class="c">স্ক্যান করুন, ডিল দেখুন,<br>বিকাশে পে করুন</div>
+  </div>
+
+  <div class="lens" id="lens"><div class="beam" id="beam"></div><div class="scan" id="scan"></div><i class="br a"></i><i class="br b"></i><i class="br c"></i><i class="br d"></i><div class="tagx" id="tagx">✓ শনাক্ত</div></div>
+
+  <div class="th" id="th"></div>
+  <div class="ctaw" id="ctaw"></div>
+  <button class="replay" id="replay" aria-label="Replay"><svg viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.5v2.2H7.8" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="hand" id="hand"><svg viewBox="0 0 40 40"><path d="M14 30V12a2.5 2.5 0 0 1 5 0v9l1-.5a2.5 2.5 0 0 1 3 1.4l.2.5 1-.4a2.4 2.4 0 0 1 3 1.6l1 3.4A9 9 0 0 1 20 38h-1a8 8 0 0 1-6.6-3.5L9 29.6a2.2 2.2 0 0 1 3.3-2.8z" fill="#fff" stroke="#2a0b1c" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+  <span class="adtag">AD</span>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>window.gsap||document.write('<script src="assets/gsap.min.js"><\/script>')</script>
+<script>
+/* Landing page. An ad server can override it with window.clickTag. */
+var clickTag = window.clickTag || "https://creative.reachableads.com/bkash/08-11-2026/10_bkash_lens/";
+var $ = function (i) { return document.getElementById(i); }, ad = $("ad");
+var DG = "০১২৩৪৫৬৭৮৯", bn = function (n) { return String(n).replace(/[0-9]/g, function (d) { return DG[d]; }); };
+var ARROW = '<svg viewBox="0 0 12 12"><path d="M3 6h6M6.5 3.2 9.3 6 6.5 8.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$("ctaw").innerHTML = '<span class="cta" id="cta">ডিল দেখুন<b>' + ARROW + '</b></span>';
+
+/* scenes: image, label, discount, and the lens box around the people (x, y, w, h) */
+var S = [
+  { k: "shopping", label: "শীতের শপিং", pct: 35, box: [160, 42, 100, 118] },
+  { k: "travel",   label: "ট্রাভেল",     pct: 30, box: [168, 36, 112, 124] },
+  { k: "wedding",  label: "বিয়ের শপিং",  pct: 35, box: [150, 72, 138, 140] },
+  { k: "occasion", label: "জন্মদিন",     pct: 15, box: [150, 40, 142, 128] },
+  { k: "outing",   label: "আউটিং",      pct: 20, box: [112, 100, 178, 100] }
+];
+var cur = -1, z = 1, user = false, ended = false, tl = null, nextCall = null, num = { v: 0 };
+var DWELL = 2.9;
+
+S.forEach(function (s, i) {
+  var d = document.createElement("div"); d.className = "sc"; d.id = "sc" + i; d.style.zIndex = 0; d.style.opacity = 0;
+  d.innerHTML = '<img src="assets/img/s_' + s.k + '.webp" alt="">'; $("scenes").appendChild(d);
+  var b = document.createElement("button"); b.innerHTML = '<img src="assets/img/s_' + s.k + '.webp" alt="' + s.label + '">';
+  b.setAttribute("aria-label", s.label);
+  b.addEventListener("click", function (e) { e.stopPropagation(); user = true; go(i); });
+  $("th").appendChild(b);
+});
+
+function go(i) {
+  if (tl) tl.kill(); if (nextCall) nextCall.kill();
+  if (ended) unend();
+  var s = S[i], el = $("sc" + i), b = s.box;
+  cur = i;
+  document.querySelectorAll("#th button").forEach(function (x, j) { x.classList.toggle("on", j === i); });
+  gsap.set(el, { zIndex: ++z, opacity: 1 });
+  tl = gsap.timeline();
+  /* reveal the new scene through a circle that grows from the lens centre */
+  var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, r = { v: 0 };
+  tl.fromTo(r, { v: 0 }, { v: 400, duration: .75, ease: "power2.inOut", onUpdate: function () { el.style.clipPath = "circle(" + r.v + "px at " + cx + "px " + cy + "px)"; } }, 0)
+    .fromTo(el.querySelector("img"), { scale: 1.12 }, { scale: 1, duration: 3, ease: "power2.out" }, 0)
+    .to("#lens", { left: b[0], top: b[1], width: b[2], height: b[3], duration: .6, ease: "power3.inOut" }, 0)
+    .to(".br", { borderColor: "#fff", duration: .2 }, 0)
+    .to("#tagx", { opacity: 0, duration: .15 }, 0)
+    .to(["#cat", "#pct"], { opacity: 0, y: -6, duration: .2 }, 0)
+    /* scan sweep */
+    .set(["#scan", "#beam"], { y: 0, opacity: 1 }, .5)
+    .to(["#scan", "#beam"], { y: b[3] - 2, duration: .7, ease: "sine.inOut" }, .5)
+    .to(["#scan", "#beam"], { opacity: 0, duration: .15 }, 1.15)
+    /* detected */
+    .fromTo("#flash", { opacity: .35 }, { opacity: 0, duration: .4 }, 1.2)
+    .to(".br", { borderColor: "#3ccf7a", duration: .15 }, 1.2)
+    .fromTo("#lens", { scale: 1.06 }, { scale: 1, duration: .4, ease: "back.out(3)" }, 1.2)
+    .call(function () { $("tagx").textContent = "✓ " + s.label + " ডিল"; $("catt").textContent = s.label; }, null, 1.2)
+    .fromTo("#tagx", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: .3 }, 1.25)
+    .to("#cat", { opacity: 1, y: 0, duration: .3 }, 1.25)
+    .to("#pct", { opacity: 1, y: 0, duration: .3 }, 1.3)
+    .fromTo(num, { v: 0 }, { v: s.pct, duration: .7, ease: "power2.out", onUpdate: function () { $("num").textContent = bn(Math.round(num.v)) + "%"; } }, 1.3)
+    .fromTo("#pct", { scale: 1 }, { scale: 1.08, duration: .15, yoyo: true, repeat: 1, transformOrigin: "0 70%" }, 2)
+    /* hide the scenes under this one once it covers the frame */
+    .call(function () { S.forEach(function (_, j) { if (j !== i) gsap.set("#sc" + j, { opacity: 0 }); }); el.style.clipPath = ""; }, null, .8);
+  if (!user) nextCall = gsap.delayedCall(DWELL, function () { i < S.length - 1 ? go(i + 1) : end(); });
+}
+
+function end() {
+  ended = true;
+  document.querySelectorAll("#th button").forEach(function (x) { x.classList.remove("on"); });
+  gsap.to("#lens", { opacity: 0, duration: .3 });
+  gsap.to("#copy", { opacity: 0, x: -10, duration: .3 });
+  gsap.set("#endc", { opacity: 1, x: 0 });
+  gsap.from("#endc > *", { y: 12, opacity: 0, stagger: .12, duration: .5, delay: .2, ease: "power3.out" });
+  $("cta").firstChild.textContent = "সব ডিল দেখুন";
+  gsap.fromTo("#ctaw", { scale: .85 }, { scale: 1, duration: .5, delay: .5, ease: "back.out(3)" });
+  gsap.to("#replay", { opacity: 1, pointerEvents: "auto", duration: .4, delay: .8 });
+  gsap.to("#th button", { y: -4, duration: .25, stagger: .08, yoyo: true, repeat: 1, delay: .8, ease: "sine.out" });
+}
+function unend() {
+  ended = false;
+  gsap.to("#lens", { opacity: 1, duration: .3 });
+  gsap.to("#copy", { opacity: 1, x: 0, duration: .3 });
+  gsap.to("#endc", { opacity: 0, duration: .2 });
+  $("cta").firstChild.textContent = "ডিল দেখুন";
+}
+
+/* tap on the picture = scan the next category; everything else opens the microsite */
+ad.addEventListener("click", function (e) {
+  if (e.target.closest("#replay,#th")) return;
+  var r = ad.getBoundingClientRect(), x = (e.clientX - r.left) * 300 / r.width;
+  if (!ended && x > 165 && !e.target.closest("#ctaw")) { user = true; go((cur + 1) % S.length); return; }
+  window.open(clickTag, "_blank");
+});
+$("replay").addEventListener("click", function (e) { e.stopPropagation(); location.reload(); });
+
+/* intro */
+gsap.set("#lens", { left: 150, top: 40, width: 140, height: 140 });
+gsap.from("#pill", { y: -10, opacity: 0, duration: .5, delay: .1 });
+gsap.from("#h > div", { y: 14, opacity: 0, stagger: .12, duration: .5, delay: .2, ease: "power3.out" });
+gsap.from("#ctaw", { y: 12, opacity: 0, duration: .5, delay: .5 });
+gsap.from("#th button", { scale: 0, stagger: .06, duration: .4, delay: .5, ease: "back.out(2.5)" });
+gsap.from(".br", { scale: 1.8, opacity: 0, stagger: .05, duration: .4, delay: .2, ease: "back.out(2)" });
+go(0);
+/* hint: a tap on the next thumbnail */
+gsap.timeline({ delay: 3.6 })
+  .set("#hand", { x: 184, y: 232, scale: 1 })
+  .to("#hand", { opacity: 1, duration: .25 })
+  .to("#hand", { scale: .82, duration: .15, yoyo: true, repeat: 1 })
+  .to("#hand", { opacity: 0, duration: .25, delay: .3 });
+</script>
+</body>
+</html>
