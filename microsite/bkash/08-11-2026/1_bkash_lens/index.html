@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#120716">
+  <title>bKash Lens – Auto Product & Deals Scanner</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Swiper.js for Touch Carousels -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <style>
+    :root {
+      --bkash-mag: #E2136E;
+      --bkash-mag-light: #FF2B8D;
+      --bkash-mag-dark: #A80D51;
+      --bkash-plum: #190a1f;
+      --bkash-dark: #110714;
+      --bkash-gold: #F5A623;
+      --lens-cyan: #00F5D4;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bkash-dark);
+      font-family: 'Baloo Da 2', 'Inter', system-ui, -apple-system, sans-serif;
+      color: #FFFFFF;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Live Camera Stream */
+    #camera-feed {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      background: #000;
+    }
+
+    #hidden-canvas {
+      display: none;
+    }
+
+    /* Top Brand HUD */
+    .top-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: calc(var(--safe-top) + 6px) 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(17, 7, 20, 0.9) 0%, rgba(17, 7, 20, 0.4) 65%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .bkash-logo-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 10px rgba(226, 19, 110, 0.7));
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.2px;
+      background: linear-gradient(90deg, #FFFFFF, #FFD2E5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-tagline {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--bkash-gold);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lens-cyan);
+      box-shadow: 0 0 8px var(--lens-cyan);
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    /* Status Instruction Banner */
+    .status-banner {
+      position: absolute;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(17, 7, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 20px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      transition: all 0.3s;
+    }
+    .status-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lens-cyan);
+      box-shadow: 0 0 8px var(--lens-cyan);
+    }
+    .scanning-active .status-banner {
+      border-color: var(--bkash-mag-light);
+      box-shadow: 0 0 20px rgba(226, 19, 110, 0.7);
+    }
+    .scanning-active .status-icon {
+      background: var(--bkash-mag-light);
+      box-shadow: 0 0 10px var(--bkash-mag-light);
+      animation: spinIcon 0.8s linear infinite;
+    }
+    @keyframes spinIcon {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.5); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Google Lens Auto-Scan Viewfinder */
+    .viewfinder-wrapper {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(78vw, 300px);
+      height: min(78vw, 300px);
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bracket {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-color: rgba(255, 255, 255, 0.9);
+      border-style: solid;
+      filter: drop-shadow(0 0 8px rgba(226, 19, 110, 0.8));
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .bracket.tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-radius: 14px 0 0 0; }
+    .bracket.tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-radius: 0 14px 0 0; }
+    .bracket.bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 14px; }
+    .bracket.br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-radius: 0 0 14px 0; }
+
+    /* Circular Auto-Hold Progress Ring (Fills 0% -> 100%) */
+    .progress-svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .progress-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 3;
+    }
+    .progress-bar {
+      fill: none;
+      stroke: var(--lens-cyan);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 880;
+      stroke-dashoffset: 880;
+      transition: stroke-dashoffset 0.12s linear, stroke 0.3s;
+      filter: drop-shadow(0 0 6px var(--lens-cyan));
+    }
+    .locking .progress-bar {
+      stroke: var(--bkash-mag-light);
+      filter: drop-shadow(0 0 12px var(--bkash-mag-light));
+    }
+
+    /* Laser Line */
+    .laser-line {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent 0%, var(--lens-cyan) 35%, var(--bkash-mag) 65%, transparent 100%);
+      box-shadow: 0 0 14px 3px rgba(0, 245, 212, 0.8), 0 0 20px 5px rgba(226, 19, 110, 0.6);
+      border-radius: 2px;
+      animation: sweepLaser 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes sweepLaser {
+      0% { top: 8px; opacity: 0.85; }
+      50% { opacity: 1; }
+      100% { top: calc(100% - 10px); opacity: 0.85; }
+    }
+    .scanning-active .laser-line {
+      height: 3.5px;
+      animation: fastLaser 0.6s ease-in-out infinite alternate;
+      background: linear-gradient(90deg, transparent 0%, #FFFFFF 40%, var(--bkash-mag-light) 60%, transparent 100%);
+      box-shadow: 0 0 20px 4px #FFFFFF, 0 0 30px 8px var(--bkash-mag);
+    }
+    @keyframes fastLaser {
+      0% { top: 12px; }
+      100% { top: calc(100% - 14px); }
+    }
+
+    /* -------------------------------------------
+       Bottom Campaign Stage (Using User's Assets)
+    -------------------------------------------- */
+    .bottom-campaign-stage {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36vh;
+      min-height: 230px;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(0deg, rgba(17, 7, 20, 0.98) 0%, rgba(17, 7, 20, 0.75) 50%, transparent 100%);
+    }
+
+    /* Character & Bags Layer */
+    .character-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .model-char {
+      position: absolute;
+      bottom: 46px;
+      left: max(8px, 2vw);
+      height: min(28vh, 210px);
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+      animation: gentleFloat 3s ease-in-out infinite alternate;
+    }
+
+    .bags-cluster {
+      position: absolute;
+      bottom: 48px;
+      right: max(10px, 3vw);
+      height: min(18vh, 135px);
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+      animation: gentleTilt 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-6px); }
+    }
+    @keyframes gentleTilt {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    /* Campaign Banner Copy ("PLAN করুন DEAL দেখুন বিকাশে পে করুন") */
+    .bottom-copy-wrap {
+      position: relative;
+      width: 100%;
+      padding: 0 16px calc(var(--safe-bottom) + 8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 15;
+    }
+
+    .bottom-copy-img {
+      width: min(92vw, 440px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 14px rgba(226, 19, 110, 0.6));
+      animation: pulseBanner 2.2s infinite ease-in-out;
+    }
+    @keyframes pulseBanner {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .auto-scan-instruction {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 6px;
+      letter-spacing: 0.3px;
+      text-align: center;
+    }
+    .auto-scan-instruction b {
+      color: var(--lens-cyan);
+    }
+
+    /* -------------------------------------------
+       bKash Deal Voucher Results Drawer
+    -------------------------------------------- */
+    .deal-drawer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-height: 86vh;
+      max-height: 86dvh;
+      background: linear-gradient(180deg, #1d0a24 0%, #110714 100%);
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+      box-shadow: 0 -14px 45px rgba(0, 0, 0, 0.85);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.16);
+      z-index: 50;
+      transform: translateY(105%);
+      transition: transform 0.4s cubic-bezier(0.18, 0.89, 0.32, 1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .deal-drawer.open {
+      transform: translateY(0%);
+    }
+
+    .drawer-handle-zone {
+      width: 100%;
+      padding: 12px 0 6px;
+      display: flex;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .drawer-handle {
+      width: 44px;
+      height: 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .drawer-hero {
+      padding: 10px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 80%;
+    }
+    .hero-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #000;
+      border: 2px solid var(--bkash-mag);
+      box-shadow: 0 4px 12px rgba(226, 19, 110, 0.4);
+      flex-shrink: 0;
+    }
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--bkash-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .hero-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #FFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .close-drawer-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      padding: 16px 0 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .deals-subheading {
+      padding: 0 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .deals-count-pill {
+      background: linear-gradient(90deg, var(--bkash-mag), var(--bkash-mag-light));
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .swiper {
+      width: 100%;
+      padding: 4px 20px 18px !important;
+      overflow: visible !important;
+    }
+    .swiper-slide {
+      width: 84% !important;
+      max-width: 330px;
+      height: auto;
+    }
+
+    .voucher-card {
+      background: linear-gradient(145deg, #2b1334 0%, #1c0c24 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 240px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .voucher-card::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 110px;
+      height: 110px;
+      background: radial-gradient(circle, rgba(226, 19, 110, 0.3) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .voucher-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .merchant-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .merchant-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .merchant-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFF;
+      line-height: 1.2;
+    }
+    .discount-badge {
+      background: linear-gradient(90deg, #FF2B8D, #E2136E);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(226, 19, 110, 0.5);
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .voucher-mid {
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+    .voucher-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .voucher-desc {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .coupon-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 166, 35, 0.14);
+      border: 1.5px dashed var(--bkash-gold);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--bkash-gold);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .coupon-code-pill:active {
+      transform: scale(0.95);
+      background: rgba(245, 166, 35, 0.3);
+    }
+    .coupon-code-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--bkash-gold);
+    }
+
+    .voucher-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avail-btn {
+      flex: 1;
+      background: #FFFFFF;
+      color: var(--bkash-mag);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s;
+    }
+    .avail-btn:active {
+      transform: scale(0.96);
+      background: #f0f0f0;
+    }
+
+    .drawer-footer {
+      padding: 0 20px calc(var(--safe-bottom) + 10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .more-info-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #FF2B8D 0%, #E2136E 100%);
+      color: #FFFFFF;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 18px rgba(226, 19, 110, 0.5);
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+      letter-spacing: -0.1px;
+    }
+    .more-info-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 10px rgba(226, 19, 110, 0.7);
+    }
+    .more-info-btn svg {
+      transition: transform 0.2s ease;
+    }
+    .more-info-btn:active svg {
+      transform: translateX(4px);
+    }
+    .rescan-action-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .rescan-action-btn:active {
+      background: rgba(255, 255, 255, 0.16);
+      transform: scale(0.98);
+    }
+
+    /* Toast Notification */
+    .toast-msg {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 80px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #110714;
+      border: 1.5px solid var(--lens-cyan);
+      color: #FFF;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- Camera Feed -->
+    <video id="camera-feed" autoplay playsinline muted></video>
+    <canvas id="hidden-canvas"></canvas>
+
+    <!-- Top Minimal HUD -->
+    <header class="top-hud">
+      <div class="brand-group">
+        <img src="./logo_1.png" alt="bKash Logo" class="bkash-logo-img">
+        <div class="brand-title-wrap">
+          <div class="brand-title">bKash Lens</div>
+          <div class="brand-tagline"><span class="live-dot"></span> অটো স্ক্যানার</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Instruction Pill -->
+    <div class="status-banner" id="status-banner">
+      <span class="status-icon"></span>
+      <span id="status-text">পণ্য স্ক্যানারে ধরুন (Hold steady to scan)</span>
+    </div>
+
+    <!-- Center Google Lens Reticle with Circular Auto-Lock Progress Ring -->
+    <div class="viewfinder-wrapper" id="viewfinder">
+      <div class="bracket tl"></div>
+      <div class="bracket tr"></div>
+      <div class="bracket bl"></div>
+      <div class="bracket br"></div>
+      
+      <!-- Auto-scan hold progress circle (0% -> 100%) -->
+      <svg class="progress-svg" viewBox="0 0 300 300">
+        <circle class="progress-track" cx="150" cy="150" r="140"></circle>
+        <circle class="progress-bar" id="progress-bar" cx="150" cy="150" r="140"></circle>
+      </svg>
+
+      <div class="laser-line"></div>
+    </div>
+
+    <!-- Bottom Campaign Stage (Model, Bags & Copy Banner) -->
+    <div class="bottom-campaign-stage">
+      <div class="character-layer">
+        <img src="./model.png" alt="Campaign Model" class="model-char">
+        <img src="./bag.png" alt="Shopping Bags" class="bags-cluster">
+      </div>
+
+      <div class="bottom-copy-wrap">
+        <img src="./bottom_copy.png" alt="Plan korun Deal dekhun bKash-e pay korun" class="bottom-copy-img">
+        <div class="auto-scan-instruction">ক্যামেরার সামনে পণ্যটি স্থির রাখুন • <b>অটো স্ক্যান হবে</b></div>
+      </div>
+    </div>
+
+    <!-- -------------------------------------------
+         bKash Deals Voucher Drawer (Results Sheet)
+    -------------------------------------------- -->
+    <div class="deal-drawer" id="deal-drawer">
+      <div class="drawer-handle-zone" id="drawer-handle-zone">
+        <div class="drawer-handle"></div>
+      </div>
+
+      <div class="drawer-hero">
+        <div class="hero-meta">
+          <img src="./logo_1.png" alt="Scanned product" class="hero-thumb" id="hero-thumb">
+          <div class="hero-text">
+            <span class="hero-badge" id="hero-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              <span id="hero-cat-label">SHOPPING DEALS</span>
+            </span>
+            <div class="hero-title" id="hero-title">Electronic Gadgets</div>
+          </div>
+        </div>
+
+        <button class="close-drawer-btn" id="close-drawer-btn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="deals-subheading">
+          <span>বিকাশ স্পেশাল ডিসকাউন্ট ভাউচার</span>
+          <span class="deals-count-pill" id="deals-count-pill">4 Offers</span>
+        </div>
+
+        <div class="swiper" id="deals-swiper">
+          <div class="swiper-wrapper" id="swiper-wrapper">
+            <!-- Dynamic Deal Ticket Cards -->
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <!-- More Information & Deals Link Button -->
+        <a href="https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html?cat=shopping" target="_blank" rel="noopener noreferrer" class="more-info-btn" id="more-info-btn">
+          <span id="more-info-text">আরও বিস্তারিত ও অফার দেখুন</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+
+        <!-- Scan Another Product Button -->
+        <button class="rescan-action-btn" id="rescan-action-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6"></path>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          আরেকটি পণ্য স্ক্যান করুন
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Toast Notification -->
+    <div class="toast-msg" id="toast-msg">কুপন কোড কপি করা হয়েছে!</div>
+
+  </div>
+
+  <script>
+    /* =========================================================
+       Exact bKash Campaign Database (Directly from User Brief)
+       ========================================================= */
+    const BKASH_CAMPAIGN_DATA = {
+      "Shopping": {
+        categoryLabel: "Shopping & Lifestyle",
+        icon: "🛍️",
+        deals: [
+          {
+            merchant: "Daraz",
+            discount: "৳50 OFF",
+            title: "Daraz Online Shopping",
+            details: "Get 50 BDT discount on orders of 399 BDT or more when paying with bKash.",
+            promoCode: null,
+            link: "https://www.daraz.com.bd/"
+          },
+          {
+            merchant: "Cartup",
+            discount: "10% CASHBACK",
+            title: "Cartup Instant Cashback",
+            details: "Enjoy 10% instant cashback (min order BDT 600, max cashback BDT 300).",
+            promoCode: null,
+            link: "https://cartup.com.bd/"
+          },
+          {
+            merchant: "Foodpanda",
+            discount: "৳70 OFF",
+            title: "Food & Grocery Delivery",
+            details: "Use codes BKASHF70 or BKASHM70 for 70 BDT off via bKash.",
+            promoCode: "BKASHF70",
+            link: "https://www.foodpanda.com.bd/"
+          },
+          {
+            merchant: "Tasty Treat",
+            discount: "Up to ৳200 OFF",
+            title: "Bakery & Treats Order",
+            details: "Save up to Tk 200 on orders over Tk 500 using code C4 via bKash.",
+            promoCode: "C4",
+            link: "https://tastytreatbd.com/"
+          }
+        ]
+      },
+      "Grocery": {
+        categoryLabel: "Supermarket & Grocery",
+        icon: "🛒",
+        deals: [
+          {
+            merchant: "Unimart & Daily Shopping",
+            discount: "10% CASHBACK",
+            title: "Supermarket 10% Cashback",
+            details: "Get 10% cashback on a minimum purchase of BDT 2,500 (max cashback BDT 250).",
+            promoCode: null,
+            link: "https://unimart.online/"
+          },
+          {
+            merchant: "Shwapno, Agora & Dhali",
+            discount: "CASHBACK / COUPON",
+            title: "Dhaka Supershop Promotions",
+            details: "Selected outlets across Dhaka (including Gulshan and Banani locations) feature periodic coupon and cashback promotions on bKash payments.",
+            promoCode: null,
+            link: "https://www.shwapno.com/"
+          }
+        ]
+      },
+      "Wedding": {
+        categoryLabel: "Weddings & Self-Care",
+        icon: "💍",
+        deals: [
+          {
+            merchant: "bKash Amazing Deals",
+            discount: "Up to ৳2,000 OFF",
+            title: "Wedding Shopping & Grooming",
+            details: "Get up to BDT 2,000 off your total bill on wedding shopping and self-care services. Min purchase BDT 5,000 with promo code S2 (valid until Dec 31, 2026).",
+            promoCode: "S2",
+            link: "https://www.bkash.com/en/deals"
+          }
+        ]
+      },
+      "Travelling": {
+        categoryLabel: "Travelling & Bookings",
+        icon: "✈️",
+        deals: [
+          {
+            merchant: "Gozayaan, ShareTrip, Shohoz & bdtickets",
+            discount: "Up to ৳4,000 OFF",
+            title: "Flight, Bus & Hotel Bookings",
+            details: "Get up to ৳4,000 off or discounts when booking through partner agencies like Gozayaan, ShareTrip, Shohoz, and bdtickets.",
+            promoCode: null,
+            link: "https://sharetrip.net/"
+          },
+          {
+            merchant: "ShareTrip Stays",
+            discount: "SPECIAL RATE",
+            title: "Domestic Hotels & Resorts",
+            details: "Use coupon code BKASHSTAY on ShareTrip for special discounted rates on domestic room categories through December 31, 2026.",
+            promoCode: "BKASHSTAY",
+            link: "https://sharetrip.net/"
+          },
+          {
+            merchant: "World Famous Tours & Travels",
+            discount: "৳4,000 CASHBACK",
+            title: "Visa Processing Fee Savings",
+            details: "Save with partner agencies during specific Visa Saver campaigns (such as up to ৳4,000 cashback on eligible visa processing fee payments).",
+            promoCode: null,
+            link: "https://www.bkash.com/en/deals"
+          },
+          {
+            merchant: "Railway & Airlines",
+            discount: "TICKET CASHBACK",
+            title: "Train, Bus & Air Travel",
+            details: "Pay with bKash on railway, bus, and airline sites like Bangladesh Railway, Biman Bangladesh Airlines, and US-Bangla Airlines.",
+            promoCode: null,
+            link: "https://eticket.railway.gov.bd/"
+          }
+        ]
+      },
+      "Outing": {
+        categoryLabel: "Outings & Resorts",
+        icon: "🏨",
+        deals: [
+          {
+            merchant: "GoZayaan Getaways",
+            discount: "Up to 68% OFF",
+            title: "Domestic Hotel & Resort Bookings",
+            details: "Get up to 68% discount (up to 65% base discount + an additional 3% exclusively for bKash payments) on domestic hotel and resort bookings.",
+            promoCode: null,
+            link: "https://gozayaan.com/"
+          },
+          {
+            merchant: "Heritage Resort",
+            discount: "৳300 CASHBACK",
+            title: "Multi-tiered Resort Cashback",
+            details: "Offers multi-tiered cashback rewards (up to ৳300 instant cashback depending on the billing slab) when paying with bKash.",
+            promoCode: null,
+            link: "https://www.heritageresortbd.com/"
+          },
+          {
+            merchant: "Padma Bridge Outings",
+            discount: "৳250 CASHBACK",
+            title: "Day Trips & D-Toll Recharge",
+            details: "Grab up to ৳250 cashback overall, including a ৳100 cashback reward when recharging your Padma Bridge D-Toll via the bKash app.",
+            promoCode: null,
+            link: "https://www.bkash.com/"
+          },
+          {
+            merchant: "Outing Eateries",
+            discount: "৳100 COUPON",
+            title: "Restaurant & Cafe Coupons",
+            details: "Card-to-bKash or DPS updates frequently drop ৳50 to ৳100 discount coupons valid at top outing eateries and supershops.",
+            promoCode: null,
+            link: "https://www.bkash.com/en/deals"
+          }
+        ]
+      },
+      "Occasions": {
+        categoryLabel: "Festivals & Occasions",
+        icon: "🎉",
+        deals: [
+          {
+            merchant: "Lifestyle Merchants",
+            discount: "৳100 COUPON",
+            title: "Festive Add Money Coupon",
+            details: "Adding ৳5,500 from a card to your bKash account can unlock a ৳100 payment coupon valid at popular lifestyle merchants.",
+            promoCode: null,
+            link: "https://www.bkash.com/en/deals"
+          },
+          {
+            merchant: "bKash Rewards Utshob",
+            discount: "50% OFF POINTS",
+            title: "Points Redemption Multiplier",
+            details: "Redeem your accumulated bKash reward points for higher cashback amounts during checkouts (points requirement sliced by 50%).",
+            promoCode: null,
+            link: "https://www.bkash.com/en/rewards"
+          },
+          {
+            merchant: "Apex & Twelve Clothing",
+            discount: "10% - 20% CASHBACK",
+            title: "Mega Merchant Festive Discounts",
+            details: "Get 10% to 20% instant cashback on wardrobe and footwear purchases during celebrations (Eid, Pahela Baishakh).",
+            promoCode: null,
+            link: "https://www.apex4u.com/"
+          },
+          {
+            merchant: "bKash DPS Specials",
+            discount: "৳500 INCENTIVE",
+            title: "Weekend DPS & Savings Specials",
+            details: "Opening a DPS scheme via the bKash app on Fridays or Saturdays can reward you with up to ৳500 in special cash incentives.",
+            promoCode: null,
+            link: "https://www.bkash.com/en/dps"
+          }
+        ]
+      }
+    };
+
+    // DOM Elements
+    const video = document.getElementById('camera-feed');
+    const canvas = document.getElementById('hidden-canvas');
+    const ctx = canvas.getContext('2d');
+    const statusBanner = document.getElementById('status-banner');
+    const statusText = document.getElementById('status-text');
+    const progressBar = document.getElementById('progress-bar');
+    const viewfinder = document.getElementById('viewfinder');
+
+    // Drawer Elements
+    const dealDrawer = document.getElementById('deal-drawer');
+    const closeDrawerBtn = document.getElementById('close-drawer-btn');
+    const rescanActionBtn = document.getElementById('rescan-action-btn');
+    const moreInfoBtn = document.getElementById('more-info-btn');
+    const moreInfoText = document.getElementById('more-info-text');
+    const drawerHandleZone = document.getElementById('drawer-handle-zone');
+    const heroThumb = document.getElementById('hero-thumb');
+    const heroCatLabel = document.getElementById('hero-cat-label');
+    const heroTitle = document.getElementById('hero-title');
+    const dealsCountPill = document.getElementById('deals-count-pill');
+    const swiperWrapper = document.getElementById('swiper-wrapper');
+    const toastMsg = document.getElementById('toast-msg');
+
+    const MICROSITE_BASE_URL = "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html";
+    const CATEGORY_MICROSITE_PARAM = {
+      "Shopping": "shopping",
+      "Grocery": "shopping",
+      "Wedding": "wedding",
+      "Travelling": "travelling",
+      "Outing": "outing",
+      "Occasions": "social"
+    };
+
+    const API_KEY = 'YOUR_GEMINI_API_KEY';
+
+    // State Variables
+    let currentStream = null;
+    let isScanning = false;
+    let swiperInstance = null;
+    let audioCtx = null;
+
+    // Auto-Scan Stability Detection Engine
+    const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 140; // ~880
+    let lastFrameData = null;
+    let motionStabilityCounter = 0;
+    const REQUIRED_STABLE_TICKS = 8; // ~1.2 seconds of steady hold
+    let autoScanTimer = null;
+
+    /* =========================================================
+       Audio Synthesizer (Futuristic Beeps)
+       ========================================================= */
+    function playBeep(type = 'lock') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const t = audioCtx.currentTime;
+
+        if (type === 'lock') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, t);
+          osc.frequency.exponentialRampToValueAtTime(1180, t + 0.1);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+          osc.start(t);
+          osc.stop(t + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, t);
+          osc.frequency.setValueAtTime(659, t + 0.08);
+          osc.frequency.setValueAtTime(784, t + 0.16);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + 0.35);
+          osc.start(t);
+          osc.stop(t + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       Auto Camera Initialization (Environment Facing)
+       ========================================================= */
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        currentStream = stream;
+        video.srcObject = stream;
+        updateStatus('পণ্য স্ক্যানারে ধরুন (Hold steady to scan)');
+
+        startAutoScanMonitoring();
+      } catch (err) {
+        console.warn('Camera error:', err);
+        updateStatus('ক্যামেরা প্রিভিউ মোড চালু');
+      }
+    }
+
+    /* =========================================================
+       Hands-Free Auto-Scan Motion Stability Engine
+       ========================================================= */
+    function startAutoScanMonitoring() {
+      if (autoScanTimer) clearInterval(autoScanTimer);
+
+      const checkCanvas = document.createElement('canvas');
+      checkCanvas.width = 32;
+      checkCanvas.height = 32;
+      const checkCtx = checkCanvas.getContext('2d');
+
+      autoScanTimer = setInterval(() => {
+        if (isScanning || dealDrawer.classList.contains('open') || !video.videoWidth) {
+          resetAutoProgress();
+          return;
+        }
+
+        checkCtx.drawImage(video, 0, 0, 32, 32);
+        const currentData = checkCtx.getImageData(0, 0, 32, 32).data;
+
+        if (lastFrameData) {
+          // Compute frame motion delta
+          let diff = 0;
+          for (let i = 0; i < currentData.length; i += 4) {
+            diff += Math.abs(currentData[i] - lastFrameData[i]);
+          }
+          const avgDiff = diff / (32 * 32);
+
+          // If held steady
+          if (avgDiff < 14) {
+            motionStabilityCounter++;
+            const progressRatio = Math.min(1, motionStabilityCounter / REQUIRED_STABLE_TICKS);
+            updateProgressRing(progressRatio);
+
+            if (motionStabilityCounter >= REQUIRED_STABLE_TICKS) {
+              // Automatically trigger scan
+              triggerScan();
+            }
+          } else {
+            // Motion detected, gently decrease hold counter
+            motionStabilityCounter = Math.max(0, motionStabilityCounter - 2);
+            updateProgressRing(motionStabilityCounter / REQUIRED_STABLE_TICKS);
+          }
+        }
+        lastFrameData = currentData;
+      }, 150);
+    }
+
+    function updateProgressRing(ratio) {
+      const offset = CIRCLE_CIRCUMFERENCE - (CIRCLE_CIRCUMFERENCE * ratio);
+      progressBar.style.strokeDashoffset = offset;
+      if (ratio > 0.4) {
+        viewfinder.classList.add('locking');
+      } else {
+        viewfinder.classList.remove('locking');
+      }
+    }
+
+    function resetAutoProgress() {
+      motionStabilityCounter = 0;
+      updateProgressRing(0);
+      viewfinder.classList.remove('locking');
+    }
+
+    /* =========================================================
+       Capture Snapshot & Execute Gemini AI Vision
+       ========================================================= */
+    function triggerScan() {
+      if (isScanning) return;
+      isScanning = true;
+      resetAutoProgress();
+
+      playBeep('lock');
+      document.body.classList.add('scanning-active');
+      updateStatus('পণ্য শনাক্ত হচ্ছে... ডিল খোঁজা হচ্ছে', true);
+
+      // Fast 320px capture for rapid upload
+      const w = video.videoWidth || 640;
+      const h = video.videoHeight || 480;
+      const maxDim = 320;
+      let tw = maxDim, th = maxDim;
+      if (w > h) th = Math.round((h / w) * maxDim);
+      else tw = Math.round((w / h) * maxDim);
+
+      canvas.width = tw;
+      canvas.height = th;
+      ctx.drawImage(video, 0, 0, tw, th);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      classifyFrame(dataUrl);
+    }
+
+    async function classifyFrame(base64DataUrl) {
+      const base64Data = base64DataUrl.split(',')[1];
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+      const prompt = `Identify the product or item shown in this photo in 2-4 words.
+Then categorize it into EXACTLY ONE of these categories:
+- 'Shopping' (electronics, gadgets, shoes, apparel, bags, cosmetics, watches, retail goods)
+- 'Grocery' (supermarket products, packaged foods, fruits, vegetables, ingredients)
+- 'Wedding' (wedding dress, bridal jewelry, sherwani, salon, groom wear, bridal accessories)
+- 'Travelling' (suitcases, backpacks, flight tickets, passports, travel accessories)
+- 'Outing' (resort, swimming pool, road trips, dining, cafe, leisure, nature)
+- 'Occasions' (gift items, festival items, party decor, celebration)
+
+Output strictly valid JSON:
+{
+  "product_name": "Recognizable Name",
+  "category": "Shopping"
+}`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [
+              { inline_data: { mime_type: "image/jpeg", data: base64Data } },
+              { text: prompt }
+            ]
+          }
+        ],
+        generationConfig: {
+          response_mime_type: "application/json",
+          temperature: 0.1
+        }
+      };
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!resp.ok) throw new Error(`Gemini status ${resp.status}`);
+        const data = await resp.json();
+        const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(jsonText);
+
+        const productName = parsed.product_name || "Scanned Product";
+        let category = parsed.category || "Shopping";
+        if (!BKASH_CAMPAIGN_DATA[category]) category = "Shopping";
+
+        renderVoucherResults(productName, category, base64DataUrl);
+      } catch (err) {
+        console.warn('Vision fallback:', err);
+        renderVoucherResults("Electronic Gadgets", "Shopping", base64DataUrl);
+      } finally {
+        isScanning = false;
+        document.body.classList.remove('scanning-active');
+      }
+    }
+
+    /* =========================================================
+       Render Premium bKash Deal Voucher Cards
+       ========================================================= */
+    function renderVoucherResults(productName, categoryKey, thumbSrc) {
+      playBeep('success');
+      updateStatus(`শনাক্ত: ${productName}`);
+
+      heroThumb.src = thumbSrc;
+      heroTitle.textContent = productName;
+      const catData = BKASH_CAMPAIGN_DATA[categoryKey] || BKASH_CAMPAIGN_DATA["Shopping"];
+      heroCatLabel.textContent = `${catData.categoryLabel.toUpperCase()} DEALS`;
+
+      // Dynamic Category Redirect URL
+      const catParam = CATEGORY_MICROSITE_PARAM[categoryKey] || 'shopping';
+      const redirectUrl = `${MICROSITE_BASE_URL}?cat=${catParam}`;
+
+      if (moreInfoBtn) {
+        moreInfoBtn.href = redirectUrl;
+      }
+      if (moreInfoText) {
+        moreInfoText.textContent = `আরও অফার ও বিস্তারিত দেখুন (${catData.categoryLabel})`;
+      }
+
+      swiperWrapper.innerHTML = '';
+      const deals = catData.deals || [];
+      dealsCountPill.textContent = `${deals.length} টি অফার`;
+
+      deals.forEach(deal => {
+        const slide = document.createElement('div');
+        slide.className = 'swiper-slide';
+
+        const codeBlock = deal.promoCode ? `
+          <div class="coupon-code-pill" onclick="copyCouponCode('${deal.promoCode}')" title="ক্লিক করে কোড কপি করুন">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>CODE: <b>${deal.promoCode}</b></span>
+          </div>
+        ` : '';
+
+        const targetLink = deal.link || redirectUrl;
+
+        slide.innerHTML = `
+          <div class="voucher-card">
+            <div>
+              <div class="voucher-top">
+                <div class="merchant-profile">
+                  <div class="merchant-logo">${catData.icon}</div>
+                  <div class="merchant-name">${deal.merchant}</div>
+                </div>
+                <div class="discount-badge">${deal.discount}</div>
+              </div>
+              <div class="voucher-mid">
+                <div class="voucher-title">${deal.title}</div>
+                <div class="voucher-desc">${deal.details}</div>
+                ${codeBlock}
+              </div>
+            </div>
+            <div class="voucher-cta-row">
+              <a href="${targetLink}" target="_blank" rel="noopener noreferrer" class="avail-btn">
+                <svg width="16" height="16" viewBox="0 0 100 100" fill="#E2136E">
+                  <path d="M50 10 L85 45 L50 80 L38 52 Z"/>
+                </svg>
+                বিকাশে পে করুন
+              </a>
+            </div>
+          </div>
+        `;
+        swiperWrapper.appendChild(slide);
+      });
+
+      if (swiperInstance) swiperInstance.destroy(true, true);
+      swiperInstance = new Swiper('#deals-swiper', {
+        slidesPerView: 'auto',
+        spaceBetween: 14,
+        centeredSlides: false,
+        grabCursor: true
+      });
+
+      dealDrawer.classList.add('open');
+    }
+
+    function closeResults() {
+      dealDrawer.classList.remove('open');
+      updateStatus('পণ্য স্ক্যানারে ধরুন (Hold steady to scan)');
+      resetAutoProgress();
+    }
+
+    /* =========================================================
+       Clipboard Copy Helper
+       ========================================================= */
+    window.copyCouponCode = function(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+      }
+      showToast(`কুপন কোড "${code}" কপি করা হয়েছে!`);
+      playBeep('lock');
+    };
+
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.add('show');
+      setTimeout(() => toastMsg.classList.remove('show'), 2200);
+    }
+
+    /* =========================================================
+       User Interaction Triggers
+       ========================================================= */
+    // Screen tap acts as instant manual scan override if user doesn't want to wait
+    video.addEventListener('click', () => {
+      if (!dealDrawer.classList.contains('open')) triggerScan();
+    });
+
+    closeDrawerBtn.addEventListener('click', closeResults);
+    rescanActionBtn.addEventListener('click', closeResults);
+    drawerHandleZone.addEventListener('click', closeResults);
+
+    function updateStatus(text, isScanningActive = false) {
+      statusText.textContent = text;
+      statusBanner.classList.toggle('scanning', isScanningActive);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      startCamera();
+    });
+  </script>
+</body>
+</html>
