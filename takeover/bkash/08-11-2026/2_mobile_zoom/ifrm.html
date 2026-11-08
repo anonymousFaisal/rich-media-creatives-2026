@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="ad.size" content="width=1920,height=1080" />
+  <!-- # BANNER SIZE: 100vw x 100vh Takeover -->
+  <title>bKash Amazing Deals - Camera Search Takeover</title>
+  <script>
+    var clickTag = "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html";
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    /* # BANNER SIZE: 100vw x 100vh Takeover */
+    :root {
+      --pink: #E2136E;
+      --pink-dark: #b80d57;
+      --dark: #1d1023;
+      --org: #F5A623;
+      --gold: #FFD24D;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: 'Hind Siliguri', 'Montserrat', system-ui, sans-serif;
+    }
+
+    .container {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: transparent !important;
+    }
+
+    /* Ambient backdrop covering host publisher content - starts 100% transparent */
+    #veil {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 45%, rgba(42, 11, 39, 0.85), rgba(14, 5, 19, 0.96));
+    }
+
+    /* Floating question chips across publisher viewport: Simply clean floating texts */
+    #chips {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .page-chip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .page-chip .em {
+      font-size: 24px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+    }
+
+    .page-chip .tx {
+      font-weight: 800;
+      font-size: 19px;
+      white-space: nowrap;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(226, 19, 110, 0.95), 0 2px 5px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.02em;
+    }
+
+    /* PHONE: 260px wide by 540px high base chassis */
+    #phone {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 260px;
+      height: 540px;
+      z-index: 10;
+      visibility: hidden;
+      pointer-events: none;
+      transform-origin: 50% 50%;
+    }
+
+    /* Hollow Phone Bezel Frame */
+    #phone-frame {
+      position: absolute;
+      inset: 0;
+      border-radius: 44px;
+      border: 12px solid #160c1c;
+      box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
+        0 0 0 2px #442d50,
+        0 30px 80px rgba(0, 0, 0, 0.7),
+        0 0 75px 12px rgba(226, 19, 110, 0.35);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Hardware Buttons */
+    #phone-frame::before {
+      content: "";
+      position: absolute;
+      left: -15px;
+      top: 110px;
+      width: 3px;
+      height: 60px;
+      border-radius: 2px 0 0 2px;
+      background: #2b1836;
+      box-shadow: 0 75px 0 #2b1836;
+    }
+
+    #phone-frame::after {
+      content: "";
+      position: absolute;
+      right: -15px;
+      top: 130px;
+      width: 3px;
+      height: 48px;
+      border-radius: 0 2px 2px 0;
+      background: #2b1836;
+    }
+
+    /* Screen Area: 236px x 516px */
+    #phone-screen {
+      position: absolute;
+      inset: 12px;
+      border-radius: 32px;
+      overflow: hidden;
+      background: transparent;
+      z-index: 2;
+    }
+
+    /* bKash App Boot Splash Screen */
+    #bkash-splash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, #f0287f, #E2136E 60%, #9e0c4c);
+      z-index: 24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #bkash-splash img {
+      width: 82px;
+      height: 82px;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
+    }
+
+    #bkash-splash span {
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ======================================================== */
+    /* SEMI-FULL-SCREEN CAMERA LAYOUT (REALISTIC 4:3 APP FORMAT) */
+    /* ======================================================== */
+
+    /* Top Camera Dock (Letterbox) */
+    #cam-top-dock {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 82px;
+      background: #0c0612;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 18px 8px;
+    }
+
+    /* Status Bar */
+    #sbar {
+      height: 32px;
+      font: 700 11px 'Montserrat';
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Dynamic Island */
+    #sbar::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      width: 74px;
+      height: 20px;
+      margin-left: -37px;
+      border-radius: 12px;
+      background: #040206;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    #cam-dot {
+      position: absolute;
+      left: 50%;
+      top: 15px;
+      margin-left: 20px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #39e75f;
+      box-shadow: 0 0 6px #39e75f;
+      z-index: 7;
+      opacity: 0;
+    }
+
+    /* Camera Top Toolbar */
+    #ctop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font: 800 11px 'Montserrat';
+      letter-spacing: 0.1em;
+    }
+
+    #ctop b {
+      color: var(--gold);
+    }
+
+    /* Center Camera Viewport (See-Through Lens) */
+    #cam-viewport {
+      position: absolute;
+      top: 82px;
+      bottom: 96px;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+      background: transparent;
+      z-index: 4;
+    }
+
+    /* Camera Feed: Transparent lens looking down onto publisher content */
+    #feed {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: transparent;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+
+    #vig {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.28) 100%);
+    }
+
+    /* Rule-of-thirds grid */
+    #cam-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+      opacity: 0;
+    }
+
+    #lens-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 35%, transparent 60%);
+    }
+
+    /* Zoom Indicator inside viewport */
+    #zv {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 8;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: var(--gold);
+      font: 800 13px 'Montserrat';
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 210, 77, 0.35);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* High-tech Autofocus Bracket */
+    #af-box {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 178px;
+      height: 60px;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      z-index: 7;
+      opacity: 0;
+      box-shadow: 0 0 14px rgba(255, 210, 77, 0.5);
+    }
+
+    #af-box::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      width: 4px;
+      height: 12px;
+      transform: translateY(-50%);
+      background: #160c1c;
+      box-shadow: 174px 0 0 #160c1c;
+    }
+
+    #af-box::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      margin: -4px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .fg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+      z-index: 8;
+      opacity: 0;
+    }
+
+    /* Bottom Camera Dock (Letterbox) */
+    #cam-bot-dock {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 96px;
+      background: #0c0612;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    #shut {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    #shut::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #E2136E, #F5A623);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .flip {
+      color: #fff;
+      font-size: 22px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Captured bKash Deal Cards inside Viewfinder */
+    #slots {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .captured-card {
+      position: absolute;
+      width: 220px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      opacity: 0;
+      transform-origin: 50% 50%;
+    }
+
+    .captured-card .card-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(226, 19, 110, 0.2);
+      border: 1.5px solid rgba(226, 19, 110, 0.3);
+      opacity: 0;
+    }
+
+    .captured-card .card-left {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .captured-card .card-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: transparent;
+    }
+
+    .captured-card .card-icon .em {
+      font-size: 24px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+    }
+
+    .captured-card .card-text {
+      font-weight: 800;
+      font-size: 19px;
+      white-space: nowrap;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(226, 19, 110, 0.95), 0 2px 5px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.02em;
+    }
+
+    .captured-card .card-badge {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(135deg, #fff3d6, #ffe5aa);
+      color: #a45300;
+      font: 800 11px 'Montserrat';
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 1px solid #ffd24d;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    /* Shutter Flash */
+    #cam-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* bKash Payment Bottom Sheet */
+    #pay-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 166px;
+      background: #ffffff;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.3);
+      padding: 16px 16px;
+      z-index: 16;
+    }
+
+    .row {
+      height: 32px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--dark);
+    }
+
+    .row em {
+      font-style: normal;
+      background: var(--org);
+      color: var(--dark);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font: 800 12px 'Montserrat';
+    }
+
+    #pay-btn {
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f0287f, #E2136E);
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 0 #a80a50;
+      cursor: pointer;
+    }
+
+    #pay-btn img {
+      width: 22px;
+      height: auto;
+    }
+
+    #tap-ripple {
+      position: absolute;
+      left: 118px;
+      top: 440px;
+      width: 64px;
+      height: 64px;
+      margin: -32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      border: 2px solid #fff;
+      z-index: 18;
+      opacity: 0;
+    }
+
+    #flood-circle {
+      position: absolute;
+      left: 118px;
+      top: 440px;
+      width: 24px;
+      height: 24px;
+      margin: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, #f0287f, #E2136E 55%, #a80a50);
+      z-index: 19;
+    }
+
+    #fc-box {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+    }
+
+    #fc-box img {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    #fc-box h3 {
+      font: 900 32px / 0.95 'Montserrat';
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ======================================================== */
+    /* KEY VISUAL (KV) FULL TAKEOVER                            */
+    /* Redirects ONLY on #cta button                            */
+    /* ======================================================== */
+    #kv {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      visibility: hidden;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: auto;
+    }
+
+    /* Desktop Background: Dekstop-KV.png */
+    .kv-bg-desktop {
+      position: absolute;
+      inset: 0;
+      background: url('./Dekstop-KV.png') no-repeat center center / cover;
+      z-index: 1;
+    }
+
+    /* Mobile Background: Mobile-KV.png */
+    .kv-bg-mobile {
+      position: absolute;
+      inset: 0;
+      background: url('./Mobile-KV.png') no-repeat center center / cover;
+      display: none;
+      z-index: 1;
+    }
+
+    /* KV CTA Container: Precisely positioned under the headline & subhead */
+    #kv-cta-wrap {
+      position: absolute;
+      left: 67.2%;
+      top: 88.5%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    /* ONLY this CTA button opens the redirect link */
+    #cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffffff, #fff2f7);
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 20px;
+      padding: 14px 44px;
+      border-radius: 40px;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 4px 0 #b30f57;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    #cta:hover {
+      transform: scale(1.05);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5), 0 4px 0 #910a44;
+    }
+
+    #shim {
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(226, 19, 110, 0.28), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+
+    /* Mobile KV Adaptation */
+    @media (max-width: 768px) {
+      .kv-bg-desktop { display: none; }
+      .kv-bg-mobile { display: block; }
+
+      #kv-cta-wrap {
+        left: 50%;
+        top: 48.8%;
+        transform: translate(-50%, -50%);
+      }
+
+      #cta {
+        padding: 10px 28px;
+        font-size: 15px;
+        gap: 8px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 3px 0 #b30f57;
+      }
+
+      #cta svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden ClickTag Validator for Compliance -->
+  <a href="javascript:void(window.open(clickTag))" id="clickTagHidden" style="display:none;" aria-hidden="true"></a>
+
+  <div class="container" id="stage">
+    <!-- Ambient host dimmer (fades in during Act 3) -->
+    <div id="veil"></div>
+
+    <!-- Live question chips floating directly over the host publisher page: Simple Clean Glowing Texts -->
+    <div id="chips">
+      <div class="page-chip" id="chip0">
+        <span class="em">💍</span>
+        <span class="tx">বিয়ের শপিং বাকি?</span>
+      </div>
+      <div class="page-chip" id="chip1">
+        <span class="em">✈️</span>
+        <span class="tx">ঘুরতে যাবেন?</span>
+      </div>
+      <div class="page-chip" id="chip2">
+        <span class="em">🍽️</span>
+        <span class="tx">ডিনারের প্ল্যান?</span>
+      </div>
+    </div>
+
+    <!-- 3D Smartphone Chassis -->
+    <div id="phone">
+      <!-- Hollow Outer Bezel -->
+      <div id="phone-frame"></div>
+
+      <!-- Phone Screen Canvas -->
+      <div id="phone-screen">
+        <!-- bKash App Boot Splash Screen (Shown first on mobile reveal) -->
+        <div id="bkash-splash">
+          <img src="./logo_1.png" alt="bKash" />
+          <span>bKash</span>
+        </div>
+
+        <!-- SEMI-FULL-SCREEN CAMERA APP -->
+        <!-- 1. Top Camera Letterbox Dock -->
+        <div id="cam-top-dock" class="cam-ui">
+          <div id="sbar">
+            <span>9:41</span>
+            <span id="cam-dot"></span>
+            <span>5G ▮▮▮</span>
+          </div>
+          <div id="ctop">
+            <span>⚡</span>
+            <b>● PHOTO</b>
+            <span>◐</span>
+          </div>
+        </div>
+
+        <!-- 2. Center Transparent Viewfinder -->
+        <div id="cam-viewport">
+          <div id="feed"></div>
+          <div id="vig"></div>
+          <div id="cam-grid"></div>
+          <div id="lens-sheen"></div>
+
+          <!-- Target Items Inside Viewfinder: Matches page text exactly until snapped! -->
+          <div id="slots">
+            <div class="captured-card" id="ft0" style="left:8px; top:54px;">
+              <i class="card-bg"></i>
+              <div class="card-left">
+                <div class="card-icon"><span class="em">💍</span></div>
+                <span class="card-text">বিয়ের শপিং বাকি?</span>
+              </div>
+              <span class="card-badge">৩৫% OFF</span>
+            </div>
+            <div class="captured-card" id="ft1" style="left:8px; top:138px;">
+              <i class="card-bg"></i>
+              <div class="card-left">
+                <div class="card-icon"><span class="em">✈️</span></div>
+                <span class="card-text">ঘুরতে যাবেন?</span>
+              </div>
+              <span class="card-badge">৩৫% OFF</span>
+            </div>
+            <div class="captured-card" id="ft2" style="left:8px; top:222px;">
+              <i class="card-bg"></i>
+              <div class="card-left">
+                <div class="card-icon"><span class="em">🍽️</span></div>
+                <span class="card-text">ডিনারের প্ল্যান?</span>
+              </div>
+              <span class="card-badge">৩৫% OFF</span>
+            </div>
+          </div>
+
+          <i id="af-box"></i>
+          <i class="fg" id="fg1"></i>
+          <i class="fg" id="fg2"></i>
+          <div class="cam-ui" id="zv">1.0×</div>
+        </div>
+
+        <!-- 3. Bottom Camera Letterbox Dock -->
+        <div id="cam-bot-dock" class="cam-ui">
+          <div class="thumb"></div>
+          <div id="shut"></div>
+          <div class="flip">⟲</div>
+        </div>
+
+        <!-- Payment Sheet -->
+        <div id="pay-sheet">
+          <div class="row">
+            <span>✓ বিকাশ ডিল অ্যাপ্লাইড</span>
+            <em>৩৫% OFF</em>
+          </div>
+          <div id="pay-btn">
+            <img src="./logo_1.png" alt="bKash">
+            <span>bKash দিয়ে পে করুন</span>
+          </div>
+        </div>
+
+        <div id="cam-flash"></div>
+        <div id="tap-ripple"></div>
+        <div id="flood-circle"></div>
+        <div id="fc-box">
+          <img src="./logo_1.png" alt="bKash">
+          <h3>যত PLAN<br>তত DEAL</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Key Visual Canvas (Redirects ONLY via #cta) -->
+    <div id="kv">
+      <!-- Responsive Photographic Backdrops -->
+      <div class="kv-bg-desktop"></div>
+      <div class="kv-bg-mobile"></div>
+
+      <!-- CTA Container (Positioned directly under the artwork's headline) -->
+      <div id="kv-cta-wrap">
+        <!-- ONLY THIS BUTTON REDIRECTS -->
+        <a id="cta" href="javascript:void(0)" onclick="window.open(clickTag, '_blank');">
+          <span>ডিল দেখুন</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+          <i id="shim"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    gsap.ticker.lagSmoothing(0);
+
+    const TX = [
+      { t: 'বিয়ের শপিং বাকি?', e: '💍' },
+      { t: 'ঘুরতে যাবেন?', e: '✈️' },
+      { t: 'ডিনারের প্ল্যান?', e: '🍽️' }
+    ];
+    // Focal offsets inside the 338px tall camera viewport (local px from viewport center: 169px)
+    const SY = [-85, 0, 85];
+    const $ = s => document.querySelector(s);
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const zo = { v: 1 };
+    const updateZoomLabel = () => { $('#zv').textContent = zo.v.toFixed(1) + '×'; };
+
+    let tl, shimTween;
+
+    function buildTimeline() {
+      if (tl) tl.kill();
+      if (shimTween) shimTween.kill();
+
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const isMobile = W <= 768;
+
+      // Phone scaling relative to viewport
+      const ps = Math.min(H * (isMobile ? 0.44 : 0.56) / 540, W * 0.78 / 260);
+      const f0 = isMobile ? 0.72 : 0.55;
+      const s0 = ps * f0;
+      const Z = Math.max(W / 218, H / 498) * 1.15;
+
+      // Camera focal stops across viewport
+      const fr = isMobile ? [[0.3, 0.36], [0.7, 0.5], [0.3, 0.64]] : [[0.22, 0.38], [0.78, 0.5], [0.32, 0.62]];
+      const stops = fr.map(([a, b]) => ({ x: W * a, y: H * b }));
+      // On-page text coordinates aligned under the viewfinder target slots
+      const pts = stops.map((P, k) => ({ x: P.x, y: P.y + SY[k] * ps }));
+      const pan = [[-30, -10], [40, 25], [-20, 35]];
+
+      // Clear Resets
+      gsap.set('#veil', { opacity: 0 });
+      gsap.set('#bkash-splash', { opacity: 1, scale: 1 });
+      gsap.set('.cam-ui', { opacity: 0 });
+      gsap.set('#cam-grid', { opacity: 0 });
+      gsap.set('#cam-dot', { opacity: 0 });
+      gsap.set('#feed', { x: 0, y: 0, scale: 1, filter: 'blur(0px)' });
+      gsap.set('#af-box, .fg', { xPercent: -50, yPercent: -50, opacity: 0 });
+      gsap.set('#cam-flash', { opacity: 0 });
+      gsap.set('#shut', { scale: 1 });
+      zo.v = 1;
+      updateZoomLabel();
+
+      gsap.set('#pay-sheet', { yPercent: 110 });
+      gsap.set('#tap-ripple', { opacity: 0, scale: 0.3 });
+      gsap.set('#flood-circle', { scale: 0 });
+      gsap.set('#fc-box', { opacity: 0, scale: 0.9 });
+      gsap.set('#pay-btn', { scale: 1 });
+      gsap.set('#chips', { opacity: 1 });
+
+      TX.forEach((d, i) => {
+        const pageChip = $('#chip' + i);
+        gsap.set(pageChip, { xPercent: -50, yPercent: -50, x: pts[i].x, y: pts[i].y, scale: s0, opacity: 0 });
+        
+        const card = $('#ft' + i);
+        gsap.set(card, { opacity: 0, scale: f0 });
+        // Initial state before camera snap: identical to the white glowing page text!
+        gsap.set(card.querySelector('.card-bg'), { opacity: 0 });
+        gsap.set(card.querySelector('.card-badge'), { opacity: 0, scale: 0.7 });
+        gsap.set(card.querySelector('.card-icon'), { background: 'transparent', width: 'auto', height: 'auto' });
+        gsap.set(card.querySelector('.card-icon .em'), { fontSize: '24px' });
+        gsap.set(card.querySelector('.card-text'), {
+          color: '#ffffff',
+          textShadow: '0 0 14px rgba(226, 19, 110, 0.95), 0 2px 5px rgba(0, 0, 0, 0.9)',
+          fontSize: '19px'
+        });
+      });
+
+      gsap.set('#kv', { opacity: 0, visibility: 'hidden', scale: 1, filter: 'none' });
+      gsap.set('#cta', { opacity: 0, scale: 0.75, y: 25 });
+      gsap.set('#shim', { left: '-60%' });
+
+      // AGGRESSIVE 360° SPIN THROW: Starts off-screen bottom-right with 395° rotation
+      const startX = W * 0.82 + 250;
+      const startY = H + 380;
+      gsap.set('#phone', {
+        xPercent: -50,
+        yPercent: -50,
+        x: startX,
+        y: startY,
+        scale: ps * 0.35,
+        rotation: 395,
+        visibility: 'hidden',
+        opacity: 0
+      });
+
+      tl = gsap.timeline();
+
+      /* ACT 1: Simple floating texts reveal -> Phone thrown in with full 360° spin -> bKash splash -> Camera app launch */
+      tl.to({}, { duration: 0.2 })
+        // Clean floating questions appear across publisher page
+        .to('.page-chip', {
+          opacity: 0.95,
+          duration: 0.6,
+          stagger: 0.12,
+          ease: 'power2.out'
+        })
+        // Aggressive Phone Throw: Full 360° rotation + momentum overshoot
+        .set('#phone', { visibility: 'visible', opacity: 1 }, '-=0.35')
+        .to('#phone', {
+          x: W / 2,
+          y: H / 2,
+          scale: ps,
+          duration: 1.1,
+          ease: 'power4.out'
+        }, '<')
+        .to('#phone', {
+          rotation: -14,
+          duration: 0.85,
+          ease: 'power3.out'
+        }, '<')
+        .to('#phone', {
+          rotation: 0,
+          duration: 0.45,
+          ease: 'back.out(2.5)'
+        }, '-=0.3')
+
+        // bKash Logo Splash Screen on Phone Reveal
+        .to('#bkash-splash img', {
+          scale: 1.1,
+          duration: 0.4,
+          yoyo: true,
+          repeat: 1,
+          ease: 'power1.inOut'
+        }, '-=0.2')
+        // Splash dissolves cleanly revealing the semi-full-screen camera app
+        .to('#bkash-splash', {
+          opacity: 0,
+          scale: 1.08,
+          duration: 0.5,
+          ease: 'power2.out'
+        }, '+=0.1')
+
+        // Camera UI docks (top & bottom letterbox bars) snap into place
+        .fromTo('#cam-top-dock', { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, '<0.1')
+        .fromTo('#cam-bot-dock', { y: 35, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, '<')
+        .fromTo('#zv', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.8)' }, '<0.1')
+        .to('#cam-grid', { opacity: 1, duration: 0.35 }, '<0.1')
+        .to('#cam-dot', { opacity: 1, duration: 0.15 }, '<')
+        .to({}, { duration: 0.2 });
+
+      /* ACT 2: Travel to each text -> lens blur & focus -> pinch zoom -> shutter snap & transform to bKash card */
+      TX.forEach((d, k) => {
+        const P = stops[k];
+        const prev = k ? stops[k - 1] : { x: W / 2 };
+        const chip = '#chip' + k;
+        const ft = '#ft' + k;
+        const card = $(ft);
+        const cardBg = card.querySelector('.card-bg');
+        const cardBadge = card.querySelector('.card-badge');
+        const cardIcon = card.querySelector('.card-icon');
+        const cardEm = card.querySelector('.card-icon .em');
+        const cardText = card.querySelector('.card-text');
+        
+        // Coordinates inside the 338px tall camera viewport: Center is at x: 118, y: 169 + SY[k]
+        const cx = 118;
+        const cy = 169 + SY[k];
+        const labelB = 'b' + k;
+        const labelZ = 'z' + k;
+        const tilt = clamp((P.x - prev.x) * 0.028, -12, 12);
+
+        tl.addLabel(labelB)
+          .to('#phone', { x: P.x, y: P.y, duration: 0.85, ease: 'power2.inOut' }, labelB)
+          .to('#phone', { rotation: tilt, duration: 0.4, ease: 'power2.out' }, labelB)
+          .to('#phone', { rotation: 0, duration: 0.45, ease: 'power2.inOut' }, labelB + '+=0.4')
+          // Viewfinder motion blur
+          .to('#feed', { filter: 'blur(3.5px)', duration: 0.3 }, labelB)
+          .to('#feed', { x: pan[k][0], y: pan[k][1], duration: 0.85, ease: 'power2.inOut' }, labelB)
+          .to('#feed', { filter: 'blur(0px)', duration: 0.25 }, labelB + '+=0.6')
+          // Seamless handoff: Page white text -> Camera white text (Identical appearance!)
+          .set(chip, { opacity: 0 }, labelB + '+=0.85')
+          .set(ft, { opacity: 1 }, labelB + '+=0.85')
+          // Yellow autofocus bracket locks on
+          .set('#af-box', { x: cx, y: cy, opacity: 0, scale: 1.6 })
+          .to('#af-box', { opacity: 1, scale: 1, duration: 0.22, ease: 'power3.out' })
+          .set('#fg1', { x: cx - 9, y: cy + 7 })
+          .set('#fg2', { x: cx + 9, y: cy - 7 })
+          .set('#feed', { transformOrigin: `${cx}px ${cy}px` })
+          .to('.fg', { opacity: 1, duration: 0.15 }, '+=0.05')
+          // Pinch to Zoom: Text remains pure white glowing text during the zoom!
+          .addLabel(labelZ)
+          .to('#af-box', { opacity: 0, duration: 0.2 }, labelZ)
+          .to('#fg1', { x: cx - 46, y: cy + 30, duration: 0.75, ease: 'power2.inOut' }, labelZ)
+          .to('#fg2', { x: cx + 46, y: cy - 30, duration: 0.75, ease: 'power2.inOut' }, labelZ)
+          .to(ft, { scale: 1.15, duration: 0.75, ease: 'power2.inOut' }, labelZ)
+          .fromTo(zo, { v: 1 }, { v: 4.6, duration: 0.75, ease: 'power2.inOut', onUpdate: updateZoomLabel, immediateRender: false }, labelZ)
+          .to('#feed', { scale: 1.6, duration: 0.75, ease: 'power2.inOut' }, labelZ)
+          
+          // SHUTTER SNAP & CAMERA FLASH
+          .to('#shut', { scale: 0.82, duration: 0.08 }, '>')
+          .to('#cam-flash', { opacity: 0.88, duration: 0.06 }, '<')
+          .to('.fg', { opacity: 0, duration: 0.1 }, '<')
+          .to('#shut', { scale: 1, duration: 0.25, ease: 'back.out(3)' })
+          .to('#cam-flash', { opacity: 0, duration: 0.3 }, '<')
+          
+          // COLOR & CARD TRANSFORMATION HAPPENS ONLY AFTER THE SNAP!
+          .to(ft, { scale: 1, duration: 0.4, ease: 'back.out(2.5)' }, '<')
+          .to(cardBg, { opacity: 1, duration: 0.25 }, '<')
+          .to(cardText, {
+            color: '#1d1023',
+            textShadow: 'none',
+            fontSize: '15px',
+            duration: 0.25
+          }, '<')
+          .to(cardIcon, {
+            background: '#fdf0f5',
+            width: 32,
+            height: 32,
+            borderRadius: '50%',
+            duration: 0.25
+          }, '<')
+          .to(cardEm, { fontSize: '16px', duration: 0.25 }, '<')
+          .to(cardBadge, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, '<0.05')
+          
+          .to(zo, { v: 1, duration: 0.4, ease: 'power2.inOut', onUpdate: updateZoomLabel }, '<')
+          .to('#feed', { scale: 1, duration: 0.4, ease: 'power2.inOut' }, '<')
+          .to('#phone', { scale: ps * 1.04, duration: 0.1, ease: 'power2.out' }, '<')
+          .to('#phone', { scale: ps, duration: 0.35, ease: 'elastic.out(1, 0.5)' }, '>')
+          .to({}, { duration: 0.1 });
+      });
+
+      /* ACT 3: Center phone, backdrop dims, payment bottom sheet slides up, tap ripple, screen flood */
+      tl.to('#phone', { x: W / 2, y: H / 2, scale: ps * 1.12, rotation: 0, duration: 0.95, ease: 'power3.inOut' })
+        // Smooth backdrop veil now dims the host publisher content
+        .to('#veil', { opacity: 1, duration: 0.8, ease: 'power2.inOut' }, '-=0.5')
+        .to('#pay-sheet', { yPercent: 0, duration: 0.6, ease: 'power3.out' }, '-=0.25')
+        .to({}, { duration: 0.35 })
+        .set('#tap-ripple', { opacity: 1, scale: 0.3 })
+        .to('#tap-ripple', { scale: 1, duration: 0.18, ease: 'power2.out' })
+        .to('#pay-btn', { scale: 0.94, duration: 0.1 }, '<')
+        .to('#pay-btn', { scale: 1, duration: 0.18, ease: 'back.out(3)' })
+        .to('#tap-ripple', { opacity: 0, scale: 1.5, duration: 0.3 }, '<')
+        .to('#flood-circle', { scale: 50, duration: 0.65, ease: 'power2.in' }, '<0.05')
+        .to('#fc-box', { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.6)' }, '-=0.25')
+        .to({}, { duration: 0.4 })
+        .to('#phone', { scale: Z, duration: 1.1, ease: 'power3.in' });
+
+      /* ACT 4: Official Key Visual Reveal with Dekstop-KV / Mobile-KV Photographic Backdrop */
+      /* Note: Redirect ONLY binds to #cta button */
+      tl.set('#kv', { visibility: 'visible', opacity: 0, scale: 1.08, filter: 'brightness(1.8) contrast(1.15)' }, '-=0.3')
+        .to('#kv', { opacity: 1, duration: 0.25 }, '<0.1')
+        .to('#kv', { scale: 1, filter: 'brightness(1) contrast(1)', duration: 0.85, ease: 'power3.out' }, '<')
+        .set(['#phone', '#veil', '#chips'], { opacity: 0 })
+        
+        // Dynamic entrance for the official CTA button on the clean KV
+        .fromTo('#cta', 
+          { scale: 0.7, opacity: 0, y: 30 }, 
+          { scale: 1, opacity: 1, y: 0, duration: 0.75, ease: 'back.out(2.2)', immediateRender: false }, 
+          '-=0.35'
+        )
+        .call(() => {
+          shimTween = gsap.to('#shim', { left: '150%', duration: 1.4, ease: 'power2.inOut', repeat: -1, repeatDelay: 2 });
+        });
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildTimeline, 300);
+    });
+
+    const seekParam = new URLSearchParams(window.location.search).get('seek');
+    window.onload = () => {
+      buildTimeline();
+      if (seekParam !== null) {
+        tl.pause();
+        tl.seek(parseFloat(seekParam), false);
+      }
+    };
+  </script>
+</body>
+</html>

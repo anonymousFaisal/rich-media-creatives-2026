@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="ad.size" content="width=1920,height=1080" />
+  <!-- # BANNER SIZE: 100vw x 100vh Takeover -->
+  <title>bKash Amazing Deals – Select Plan Takeover</title>
+  <script>
+    var clickTag = "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html";
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    /* # BANNER SIZE: 100vw x 100vh Takeover */
+    :root {
+      --mag: #E2136E;
+      --plum: #1d1023;
+      --org: #F5A623;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background: transparent !important;
+      font-family: 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    /* Stage is completely transparent on initial view to show publisher underneath */
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: transparent !important;
+      color: #fff;
+      transition: opacity 0.5s;
+      touch-action: manipulation;
+    }
+    .stage.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Ambient soft vignette for high legibility while remaining transparent */
+    .stage-backdrop {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 35%, rgba(45, 12, 38, 0.45) 0%, rgba(20, 6, 22, 0.72) 75%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .ready .stage-backdrop {
+      opacity: 1;
+    }
+
+    /* Buttons */
+    /* Bird + Flag Banner */
+    #grp {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 25;
+      pointer-events: none;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      transform-origin: center center;
+    }
+    .bird-box {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    }
+    .bird-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .bird-frame-1 {
+      opacity: 1;
+    }
+    .bird-frame-2 {
+      opacity: 0;
+    }
+
+    .tail {
+      position: absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4));
+    }
+    .rope {
+      width: 22px;
+      height: 3px;
+      background: #fff;
+      opacity: 0.95;
+      flex: none;
+    }
+    .flag-svg {
+      display: block;
+      height: auto;
+      will-change: transform;
+    }
+
+    /* 5 Plan Doors / Window Scenes */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      visibility: hidden;
+      will-change: clip-path;
+      overflow: hidden;
+    }
+    /* Master Key Visual image inside the scene */
+    .scene .kv-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+    }
+    .scene-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 38%);
+      pointer-events: none;
+    }
+    .nm {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+      line-height: 1;
+      font-weight: 800;
+      font-size: clamp(14px, 2vw, 20px);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      color: #fff;
+      pointer-events: none;
+      letter-spacing: 0.5px;
+    }
+    .pc {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+      line-height: 1;
+      font-weight: 800;
+      font-size: 13px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .sh {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(226, 19, 110, 0.25);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Bottom Character, Bags, and Copy */
+    .char-asset {
+      position: absolute;
+      bottom: 0;
+      left: max(1vw, 4px);
+      width: min(32vw, 380px);
+      height: auto;
+      max-height: 72vh;
+      object-fit: contain;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(60%);
+      transition: opacity 0.8s cubic-bezier(0.3, 1.3, 0.4, 1), transform 0.8s cubic-bezier(0.3, 1.3, 0.4, 1);
+      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.45));
+    }
+    .bag-asset {
+      position: absolute;
+      bottom: 0;
+      right: max(1vw, 4px);
+      width: min(30vw, 340px);
+      height: auto;
+      max-height: 56vh;
+      object-fit: contain;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(60%);
+      transition: opacity 0.8s cubic-bezier(0.3, 1.3, 0.4, 1), transform 0.8s cubic-bezier(0.3, 1.3, 0.4, 1);
+      filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.45));
+    }
+    .ready .char-asset {
+      opacity: 1;
+      transform: translateY(0);
+      animation: modelIdle 3.4s ease-in-out infinite alternate;
+    }
+    .ready .bag-asset {
+      opacity: 1;
+      transform: translateY(0);
+      animation: bagIdle 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes modelIdle {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(-0.6deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    @keyframes bagIdle {
+      0% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.035) translateY(-6px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Bottom copy banner */
+    .bottom-copy-wrap {
+      position: absolute;
+      bottom: calc(2.2vh + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ready .bottom-copy-wrap {
+      opacity: 1;
+    }
+    .bottom-copy-img {
+      width: min(84vw, 880px);
+      height: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+    .tap-hint {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--org);
+      font-weight: 700;
+      animation: pulse 1.2s infinite ease-in-out;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.96); }
+    }
+
+    /* Expanded KV Copy & CTA Container (Clamped & Anchored to Avoid Clipping) */
+    #ui {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    #ui.in {
+      visibility: visible;
+    }
+    .kv-copy-wrap {
+      position: absolute;
+      z-index: 22;
+      bottom: clamp(28px, 6vh, 64px);
+      left: clamp(24px, 6vw, 120px);
+      width: min(520px, 46vw);
+      max-height: calc(100vh - 140px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      opacity: 0;
+      transform: translateY(32px) scale(0.96);
+      transition: opacity 0.6s cubic-bezier(0.2, 1.2, 0.35, 1), transform 0.6s cubic-bezier(0.2, 1.2, 0.35, 1);
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+    }
+    #ui.in .kv-copy-wrap {
+      opacity: 1;
+      transform: none;
+    }
+    .kv-copy-wrap.copy-right {
+      left: auto;
+      right: clamp(24px, 6vw, 120px);
+      align-items: flex-start;
+    }
+    .kv-copy-img {
+      display: block;
+      max-width: 100%;
+      max-height: min(32vh, 260px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    /* High-impact pulsing CTA button */
+    .cta-holder {
+      margin-top: 16px;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cta {
+      pointer-events: auto;
+      display: inline-block;
+      background: #fff;
+      color: var(--mag);
+      font-weight: 800;
+      font-size: clamp(16px, 1.9vw, 22px);
+      padding: 12px 38px;
+      border-radius: 40px;
+      text-decoration: none;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25), 0 12px 25px rgba(226, 19, 110, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.25), 0 16px 30px rgba(226, 19, 110, 0.55);
+    }
+    .cta:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+    }
+    #ui.in .cta {
+      animation: pop 1.5s ease-in-out 1s infinite;
+    }
+    @keyframes pop {
+      50% { transform: scale(1.05); }
+    }
+
+    .in-detail .char-asset,
+    .in-detail .bag-asset,
+    .in-detail .bottom-copy-wrap {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .char-asset {
+        bottom: auto;
+        top: calc(53.11vh - min(36vh, 270px));
+        left: 50%;
+        transform: translateX(-50%) translateY(40%);
+        width: min(72vw, 290px);
+        max-height: 38vh;
+      }
+      .ready .char-asset {
+        transform: translateX(-50%) translateY(0);
+        animation: modelIdleMob 3.2s ease-in-out infinite alternate;
+      }
+      .bag-asset {
+        bottom: 0;
+        right: 1vw;
+        width: min(34vw, 150px);
+        max-height: 25vh;
+        z-index: 5;
+      }
+      .ready .bag-asset {
+        transform: translateY(0);
+        animation: bagIdle 2.8s ease-in-out infinite alternate;
+      }
+      @keyframes modelIdleMob {
+        0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+        50% { transform: translateX(-50%) translateY(-6px) rotate(-0.5deg); }
+        100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      }
+      .bottom-copy-wrap {
+        bottom: calc(1.5vh + env(safe-area-inset-bottom, 0px));
+        width: min(94vw, 420px);
+      }
+      .kv-copy-wrap,
+      .kv-copy-wrap.copy-right {
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%) translateY(32px) scale(0.96);
+        width: min(92vw, 360px);
+        align-items: center;
+        text-align: center;
+      }
+      #ui.in .kv-copy-wrap,
+      #ui.in .kv-copy-wrap.copy-right {
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      .kv-copy-img {
+        max-height: 22vh;
+      }
+      .cta {
+        padding: 10px 30px;
+        font-size: 17px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tap-hint, #ui.in .cta {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden ClickTag validator anchor -->
+  <a id="clickTagValidator" href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <div class="stage" id="stage">
+    <div class="stage-backdrop"></div>
+
+    <!-- Bottom Left Real Character Model -->
+    <img src="model.png" class="char-asset" id="charAsset" alt="bKash Model" />
+
+    <!-- Bottom Right Real Shopping Bags -->
+    <img src="bag.png" class="bag-asset" id="bagAsset" alt="Shopping Bags" />
+
+    <!-- Bottom Copy Banner -->
+    <div class="bottom-copy-wrap" id="bottomCopy">
+      <img src="bottom_copy.png" class="bottom-copy-img" alt="Plan korun. Deal dekhun. bKash-e pay korun." />
+      <span class="tap-hint">Tap a plan</span>
+    </div>
+
+    <!-- UI Overlay for expanded offer view -->
+    <div id="ui"></div>
+
+    <!-- Bird + Waving Flag Banner -->
+    <div id="grp">
+      <div class="tail" id="tail">
+        <svg id="flag" class="flag-svg" viewBox="0 0 540 96" aria-label="Joto Plans, Toto Deals">
+          <defs>
+            <linearGradient id="flagGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#E2136E" />
+              <stop offset="100%" stop-color="#b8005f" />
+            </linearGradient>
+            <filter id="flagShadow" x="-10%" y="-20%" width="120%" height="150%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity="0.35" />
+            </filter>
+          </defs>
+          <!-- Animated Waving Ribbon Flag -->
+          <path fill="url(#flagGrad)" stroke="#F5A623" stroke-width="3" filter="url(#flagShadow)"
+                d="M 2 10 Q 135 -6 270 10 T 538 10 L 538 86 Q 405 102 270 86 T 2 86 Z">
+            <animate attributeName="d" dur="1.2s" repeatCount="indefinite"
+                     values="M 2 10 Q 135 -6 270 10 T 538 10 L 538 86 Q 405 102 270 86 T 2 86 Z;
+                             M 2 10 Q 135 24 270 10 T 538 10 L 538 86 Q 405 68 270 86 T 2 86 Z;
+                             M 2 10 Q 135 -6 270 10 T 538 10 L 538 86 Q 405 102 270 86 T 2 86 Z" />
+          </path>
+          <!-- Flag Text -->
+          <text x="270" y="58" text-anchor="middle" fill="#ffffff" font-size="36" font-weight="800" font-family="'Baloo Da 2',system-ui,sans-serif" letter-spacing="0.5">Joto Plans, Toto Deals</text>
+        </svg>
+        <div class="rope"></div>
+      </div>
+      <!-- Animated Bird Box alternating between logo_1 and logo_2 -->
+      <div class="bird-box" id="birdBox">
+        <img src="logo_1.png" class="bird-frame-1" id="birdFrame1" alt="bKash Bird Up" />
+        <img src="logo_2.png" class="bird-frame-2" id="birdFrame2" alt="bKash Bird Down" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ##############################################
+    // # 5 PILLARS DATA - REORDERED 1..5 TO MATCH BOUNDING BOXES
+    // ##############################################
+    // Door 1 (Wedding):         1.png - 35% OFF
+    // Door 2 (Outing):          2.png - 20% OFF
+    // Door 3 (Occasions):       3.png - 15% OFF
+    // Door 4 (Travelling):      4.png - 30% OFF
+    // Door 5 (Shopping):        5.png - 25% OFF
+    const D = [
+      {
+        id: "wedding",
+        l: "Wedding",
+        p: "35% OFF",
+        cat: "wedding",
+        redirect: "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html?cat=wedding",
+        kvDesk: "kv_desktop_wedding.png",
+        copyDesk: "copy_desktop_wedding.png",
+        kvMob: "kv_mobile_wedding.png",
+        copyMob: "copy_mobile_wedding.png",
+        wDesk: 493, hDesk: 254, wMob: 231, hMob: 115
+      },
+      {
+        id: "outing",
+        l: "Outing",
+        p: "20% OFF",
+        cat: "outing",
+        redirect: "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html?cat=outing",
+        kvDesk: "kv_desktop_outing.png",
+        copyDesk: "copy_desktop_outing.png",
+        kvMob: "kv_mobile_outing.png",
+        copyMob: "copy_mobile_outing.png",
+        wDesk: 592, hDesk: 265, wMob: 334, hMob: 145
+      },
+      {
+        id: "occasions",
+        l: "Occasions",
+        p: "15% OFF",
+        cat: "social",
+        redirect: "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html?cat=social",
+        kvDesk: "kv_desktop_occasion.png",
+        copyDesk: "copy_desktop_occasion.png",
+        kvMob: "kv_mobile_occasion.png",
+        copyMob: "copy_mobile_occasion.png",
+        wDesk: 683, hDesk: 240, wMob: 367, hMob: 127
+      },
+      {
+        id: "travel",
+        l: "Travelling",
+        p: "30% OFF",
+        cat: "travelling",
+        redirect: "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html?cat=travelling",
+        kvDesk: "kv_desktop_travel.png",
+        copyDesk: "copy_desktop_travel.png",
+        kvMob: "kv_mobile_travel.png",
+        copyMob: "copy_mobile_travel.png",
+        wDesk: 667, hDesk: 338, wMob: 336, hMob: 172
+      },
+      {
+        id: "shopping",
+        l: "Shopping",
+        p: "25% OFF",
+        cat: "shopping",
+        redirect: "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/Bkash/8-11-26/microsite/index.html?cat=shopping",
+        kvDesk: "kv_desktop_shopping.png",
+        copyDesk: "copy_desktop_shopping.png",
+        kvMob: "kv_mobile_shopping.png",
+        copyMob: "copy_mobile_shopping.png",
+        wDesk: 664, hDesk: 263, wMob: 289, hMob: 117
+      }
+    ];
+
+    const $ = s => document.querySelector(s);
+    const stage = $('#stage');
+    const grp = $('#grp');
+    const tail = $('#tail');
+    const ui = $('#ui');
+    const flag = $('#flag');
+    const birdFrame1 = $('#birdFrame1');
+    const birdFrame2 = $('#birdFrame2');
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+    const eio = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const eo = t => 1 - Math.pow(1 - t, 3);
+
+    // Spring class from the reference physics engine
+    class Sp {
+      constructor(x, k = 95, z = 0.9) {
+        this.x = this.t = x;
+        this.v = 0;
+        this.k = k;
+        this.c = 2 * z * Math.sqrt(k);
+      }
+      step(dt) {
+        this.v += (this.k * (this.t - this.x) - this.c * this.v) * dt;
+        this.x += this.v * dt;
+      }
+    }
+
+    let W, H, cw, gap, x0, bt, bh, bw, fw, C = [];
+    let t0 = 0, last = 0, ready = false, sel = -1, dir = 0, selT0 = 0, p = 0;
+    let snap = null, hov = -1, userHover = false, tm = [], fcx = -1e9;
+    let activeBirdUpdater = null;
+    const G = 2600;
+    const T_ = (f, ms) => tm.push(setTimeout(f, ms));
+    const isMobile = () => window.innerWidth <= 768;
+
+    const colCx = i => {
+      const w = (cw - gap * 4) / 5;
+      return x0 + i * (w + gap) + w / 2;
+    };
+
+    function measure() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const mob = isMobile();
+
+      if (mob) {
+        // Mobile Bounding Box (Bounding-box.png 410 x 900)
+        // Cards span: x = 13..396 (w = 384px, 93.66% of 410)
+        // Card y = 478..635 (h = 158px, 17.56% of 900)
+        // Gap: 5px (1.22% of 410)
+        cw = Math.min(W * (384 / 410), 440);
+        gap = Math.max(4, Math.round(W * (5 / 410)));
+        x0 = (W - cw) / 2;
+        bt = Math.round(H * (478 / 900));
+        bh = Math.round(H * (158 / 900));
+        bw = Math.min(88, Math.round(W * 0.20));
+        fw = Math.min(320, Math.round(W * 0.72));
+      } else {
+        // Desktop Bounding Box (Bouding-Box.png 1902 x 934)
+        // Cards span: x = 373..1528 (w = 1156px, 60.78% of 1902)
+        // Card y = 114..589 (h = 476px, 50.96% of 934)
+        // Gap: 17px (0.89% of 1902)
+        cw = Math.min(W * (1156 / 1902), 1200);
+        gap = Math.max(12, Math.round(W * (17 / 1902)));
+        x0 = (W - cw) / 2;
+        bt = Math.round(H * (114 / 934));
+        bh = Math.round(H * (476 / 934));
+        bw = Math.min(136, Math.round(W * 0.08));
+        fw = Math.min(520, Math.round(W * 0.46));
+      }
+
+      const birdBox = $('#birdBox');
+      if (birdBox) {
+        birdBox.style.width = bw + 'px';
+        birdBox.style.height = bw + 'px';
+      }
+      if (flag) {
+        flag.style.width = fw + 'px';
+      }
+    }
+
+    function init() {
+      tm.forEach(clearTimeout);
+      tm = [];
+      C.forEach(c => { c.el.remove(); c.sh.remove(); });
+      C = [];
+      ready = false;
+      sel = -1;
+      dir = 0;
+      p = 0;
+      hov = -1;
+      userHover = false;
+      fcx = -1e9;
+      snap = null;
+
+      stage.classList.remove('gone', 'ready', 'in-detail');
+      ui.className = '';
+      ui.innerHTML = '';
+      activeBirdUpdater = null;
+      tail.style.display = 'flex';
+
+      const mob = isMobile();
+
+      D.forEach((d, i) => {
+        const el = document.createElement('div');
+        el.className = 'scene';
+        
+        // Build image via DOM property so CDN/upload regex rewriters never touch template literals
+        const img = document.createElement('img');
+        img.className = 'kv-img';
+        img.alt = d.l;
+        img.src = mob ? d.kvMob : d.kvDesk;
+        el.appendChild(img);
+
+        const overlay = document.createElement('div');
+        overlay.className = 'scene-overlay';
+        el.appendChild(overlay);
+
+        const pc = document.createElement('div');
+        pc.className = 'pc';
+        pc.textContent = d.p;
+        el.appendChild(pc);
+
+        const nm = document.createElement('div');
+        nm.className = 'nm';
+        nm.textContent = d.l;
+        el.appendChild(nm);
+
+        const sh = document.createElement('div');
+        sh.className = 'sh';
+        stage.insertBefore(sh, ui);
+        stage.insertBefore(el, ui);
+
+        C.push({
+          el,
+          sh,
+          nm,
+          pc,
+          w: new Sp(1),
+          t: new Sp(0),
+          b: new Sp(0),
+          sq: new Sp(0, 220, 0.45),
+          dy: 0,
+          dv: 0,
+          rel: false,
+          fall: false,
+          land: false,
+          r: { x: 0, y: 0, w: 0, h: 0 }
+        });
+      });
+
+      measure();
+      t0 = performance.now();
+      last = t0;
+
+      // Auto-prompt after 7s of idle time
+      T_(() => {
+        if (sel < 0 && !userHover && ready) {
+          const i = Math.floor(Math.random() * D.length);
+          hov = i;
+          setHot(i);
+          T_(() => sel < 0 && open(i), 900);
+        }
+      }, 7000);
+    }
+
+    function setHot(i) {
+      C.forEach((c, k) => {
+        if (i < 0) {
+          c.w.t = 1;
+          c.t.t = 0;
+          c.b.t = 0;
+        } else if (k === i) {
+          c.w.t = 2.6;
+          c.t.t = -16;
+          c.b.t = 16;
+        } else {
+          c.w.t = 0.75;
+          c.t.t = 12;
+          c.b.t = -12;
+        }
+      });
+    }
+
+    // Bird animation with wing flapping (logo_1 / logo_2 toggle)
+    function birdStep(T) {
+      const A = 3700, B0 = 3950, B = 1800;
+      let x, y, a = 0, slow = false;
+      const mob = isMobile();
+      const perchX = W / 2 - bw / 2;
+      const perchY = mob ? Math.max(8, H * 0.015) : Math.max(10, H * 0.025);
+
+      if (T < A) {
+        const u = T / A, e = -(Math.cos(Math.PI * u) - 1) / 2;
+        x = lerp(-bw - 14, W + fw + 46, e);
+        const flyY = mob ? (bt - bw * 0.9) : (H * 0.06);
+        y = flyY + Math.sin(T / 230) * 6;
+        a = Math.sin(T / 260) * 3;
+        fcx = x - 16 - fw / 2;
+      } else if (T < B0) {
+        x = -bw - 80;
+        y = mob ? bt - bw : H * 0.18;
+        fcx = 1e9;
+        tail.style.display = 'none';
+      } else if (T < B0 + B) {
+        const u = (T - B0) / B;
+        const startY = mob ? bt - bw : H * 0.18;
+        const f = v => {
+          const q = cl(v, 0, 1);
+          return [lerp(-bw - 80, perchX, eo(q)), lerp(startY, perchY, eo(q)) - Math.sin(q * Math.PI) * H * 0.06];
+        };
+        [x, y] = f(u);
+        const [x1, y1] = f(u + 0.02);
+        a = cl(Math.atan2(y1 - y, x1 - x) * 57.3 * 0.7, -25, 25) * (1 - u * u);
+        slow = u > 0.8;
+      } else {
+        x = perchX;
+        y = perchY + Math.sin(T / 500) * 3;
+        slow = true;
+      }
+
+      // Alternate flapping between logo_1 (wing up) and logo_2 (wing down)
+      const flapSpeed = slow ? 380 : 130;
+      const isUp = Math.floor(T / flapSpeed) % 2 === 0;
+      if (birdFrame1 && birdFrame2) {
+        birdFrame1.style.opacity = isUp ? '1' : '0';
+        birdFrame2.style.opacity = isUp ? '0' : '1';
+      }
+
+      grp.style.transform = `translate(${x}px,${y}px) rotate(${a}deg)`;
+    }
+
+    // High-precision physical simulation frame loop
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
+      last = now;
+      const T = now - t0;
+
+      if (sel < 0) {
+        birdStep(T);
+      } else {
+        // Once the logo sits in the KV, it stops animating completely
+        if (birdFrame1 && birdFrame2) {
+          birdFrame1.style.opacity = '1';
+          birdFrame2.style.opacity = '0';
+        }
+      }
+
+      const sum = C.reduce((s, c) => s + c.w.x, 0);
+      const av = cw - gap * 4;
+      let x = x0;
+
+      if (dir !== 0) {
+        const dur = dir > 0 ? 950 : 750;
+        const q = cl((now - selT0) / dur, 0, 1);
+        p = dir > 0 ? eio(q) : 1 - eio(q);
+        if (q >= 1 && dir < 0) {
+          sel = -1;
+          dir = 0;
+          p = 0;
+          setHot(-1);
+          hov = -1;
+        } else if (q >= 1) {
+          dir = 0;
+        }
+      }
+
+      C.forEach((c, i) => {
+        if (!c.rel && (fcx >= colCx(i) - 30 || T > 3300)) {
+          c.rel = true;
+          c.fall = true;
+          c.dy = -(bt + bh + 60);
+          c.dv = 0;
+          c.el.style.visibility = c.sh.style.visibility = 'visible';
+        }
+        [c.w, c.t, c.b, c.sq].forEach(s => s.step(dt));
+        if (c.fall) {
+          c.dv += G * dt;
+          c.dy += c.dv * dt;
+          if (c.dy >= 0 && c.dv > 0) {
+            const s = c.dv;
+            c.dy = 0;
+            if (s > 420) {
+              c.dv = -s * 0.2;
+              c.sq.v += s * 0.14;
+            } else {
+              c.dv = 0;
+              c.fall = false;
+              c.land = true;
+            }
+          }
+        }
+        const w = av * c.w.x / sum;
+        const top = bt + c.t.x + c.dy + c.sq.x;
+        const bot = bt + bh + c.b.x + c.dy;
+        c.r = { x, y: top, w, h: bot - top };
+        x += w + gap;
+      });
+
+      if (!ready && (C.every(c => c.land) || T > 4300)) {
+        ready = true;
+        stage.classList.add('ready');
+      }
+
+      C.forEach((c, i) => {
+        let R = c.r, rad = 20, isSel = i === sel;
+        if (isSel) {
+          R = {
+            x: lerp(snap.x, 0, p),
+            y: lerp(snap.y, 0, p),
+            w: lerp(snap.w, W, p),
+            h: lerp(snap.h, H, p)
+          };
+          rad = lerp(20, 0, p);
+        }
+        const vis = R.y + R.h > 2;
+        c.el.style.visibility = c.sh.style.visibility = (c.rel && vis) ? 'visible' : 'hidden';
+        c.el.style.zIndex = isSel ? 15 : 3;
+
+        // Clip path window accurately cuts onto the full 100vw x 100vh KV
+        c.el.style.clipPath = `inset(${Math.max(R.y, 0).toFixed(1)}px ${(W - R.x - R.w).toFixed(1)}px ${(H - R.y - R.h).toFixed(1)}px ${R.x.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+
+        const sh = c.sh.style;
+        sh.transform = `translate(${R.x}px,${R.y}px)`;
+        sh.width = R.w + 'px';
+        sh.height = R.h + 'px';
+        sh.opacity = isSel ? 1 - p : 1;
+
+        const cx = R.x + R.w / 2;
+        const hs = cl((c.w.x - 1) / 1.7, 0, 1);
+        const fade = sel < 0 ? 1 : isSel ? cl(1 - p * 2.5, 0, 1) : 0;
+        c.nm.style.transform = `translate(${cx}px,${R.y + R.h - 16}px) translate(-50%,-100%)`;
+        c.nm.style.opacity = fade;
+        c.pc.style.transform = `translate(${cx}px,${R.y + 16}px) translate(-50%,0)`;
+        c.pc.style.opacity = hs * fade;
+      });
+    }
+
+    // Expanding Selected Plan to full screen
+    function open(i) {
+      if (sel >= 0 || !ready) return;
+      sel = i;
+      dir = 1;
+      selT0 = performance.now();
+      snap = { ...C[i].r };
+      userHover = true;
+      stage.classList.add('in-detail');
+      tail.style.display = 'none';
+
+      const d = D[i];
+      const mob = isMobile();
+      const copyImg = mob ? d.copyMob : d.copyDesk;
+      const copyW = mob ? d.wMob : d.wDesk;
+      const copyH = mob ? d.hMob : d.hDesk;
+      const isShopping = d.id === 'shopping';
+
+      ui.innerHTML = `
+        <div class="kv-copy-wrap ${isShopping ? 'copy-right' : ''}" id="kvCopyWrap">
+          <img class="kv-copy-img" id="kvCopyImg" width="${copyW}" height="${copyH}" alt="${d.l} Offer" />
+          <div class="cta-holder">
+            <a class="cta" id="ctaBtn" href="#">Deals dekhun</a>
+          </div>
+        </div>
+      `;
+
+      const copyEl = document.getElementById('kvCopyImg');
+      if (copyEl) copyEl.src = copyImg;
+
+      clickTag = d.redirect;
+      const ctaBtn = document.getElementById('ctaBtn');
+      if (ctaBtn) {
+        ctaBtn.href = d.redirect;
+        ctaBtn.target = "_blank";
+        ctaBtn.onclick = e => {
+          e.preventDefault();
+          window.open(d.redirect, "_blank");
+        };
+      }
+
+      // Smoothly animate bKash bird to sit directly above the copy text
+      const updateBirdPos = () => {
+        if (sel !== i) return;
+        const copyWrap = document.getElementById('kvCopyWrap');
+        if (!copyWrap) return;
+        const rect = copyWrap.getBoundingClientRect();
+        const mob = isMobile();
+        const scaledBw = bw * 1.45;
+        const targetX = mob 
+          ? Math.round(W / 2 - scaledBw / 2) 
+          : Math.round(Math.min(W - scaledBw - 24, Math.max(24, rect.left)));
+        const targetY = Math.round(Math.max(16, rect.top - scaledBw - 12));
+        gsap.to(grp, {
+          x: targetX,
+          y: targetY,
+          scale: 1.45,
+          rotation: 0,
+          transformOrigin: "0 0",
+          duration: 0.85,
+          ease: "power3.inOut"
+        });
+      };
+      activeBirdUpdater = updateBirdPos;
+
+      // Position immediately with reserved layout box and re-confirm upon image decode
+      requestAnimationFrame(updateBirdPos);
+      if (copyEl && copyEl.decode) {
+        copyEl.decode().then(updateBirdPos).catch(updateBirdPos);
+      } else if (copyEl) {
+        copyEl.onload = updateBirdPos;
+      }
+
+      T_(() => {
+        if (sel === i && dir >= 0) {
+          ui.className = 'in';
+        }
+      }, 720);
+    }
+
+    function back() {
+      if (sel < 0 || dir < 0) return;
+      ui.className = '';
+      stage.classList.remove('in-detail');
+      dir = -1;
+      selT0 = performance.now();
+
+      // Return bird to top perch and restore standard scale
+      const mob = isMobile();
+      const perchX = W / 2 - bw / 2;
+      const perchY = mob ? Math.max(8, H * 0.015) : Math.max(10, H * 0.025);
+      gsap.to(grp, {
+        x: perchX,
+        y: perchY,
+        scale: 1.0,
+        rotation: 0,
+        duration: 0.75,
+        ease: "power3.inOut"
+      });
+    }
+
+    function hit(e) {
+      if (e.clientY < bt - 30 || e.clientY > bt + bh + 30) return -1;
+      for (let i = 0; i < C.length; i++) {
+        const r = C[i].r;
+        if (e.clientX >= r.x - gap / 2 && e.clientX <= r.x + r.w + gap / 2) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    stage.addEventListener('pointermove', e => {
+      if (!ready || sel >= 0) return;
+      const i = hit(e);
+      stage.style.cursor = i >= 0 ? 'pointer' : '';
+      if (i !== hov) {
+        hov = i;
+        setHot(i);
+        if (i >= 0) userHover = true;
+      }
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      if (sel < 0 && hov >= 0) {
+        hov = -1;
+        setHot(-1);
+      }
+    });
+
+    stage.addEventListener('click', e => {
+      if (e.target.closest('button,a,.cta') || !ready || sel >= 0) return;
+      const i = hit(e);
+      if (i >= 0) open(i);
+    });
+
+    window.addEventListener('resize', () => {
+      measure();
+      // Update KV image sources if breakpoint crossed
+      const mob = isMobile();
+      C.forEach((c, idx) => {
+        const kvImg = c.el.querySelector('.kv-img');
+        if (kvImg) kvImg.src = mob ? D[idx].kvMob : D[idx].kvDesk;
+      });
+      if (sel >= 0 && typeof activeBirdUpdater === 'function') {
+        activeBirdUpdater();
+      }
+    });
+
+    // Start
+    init();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

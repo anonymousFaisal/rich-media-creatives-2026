@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bKash Amazing Deals – Takeover Demo v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--mag:#E2136E;--plum:#1d1023;--org:#F5A623}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#e9e6e4;font-family:'Baloo Da 2','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;overflow:hidden}
+.page{position:absolute;inset:0;background:repeating-linear-gradient(#e9e6e4 0 22px,#dcd8d6 22px 34px,#e9e6e4 34px 70px)}
+.stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4a1640 0,var(--plum) 62%);color:#fff;transition:opacity .5s;touch-action:manipulation}
+.stage.gone{opacity:0;pointer-events:none}
+.btn{position:absolute;z-index:30;border:0;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font:700 13px/1 inherit;font-family:inherit;padding:9px 14px;cursor:pointer;top:calc(12px + env(safe-area-inset-top,0px))}
+.x{right:14px;width:36px;height:36px;padding:0;font-size:22px;border-radius:50%}
+.back{right:60px;opacity:0;pointer-events:none;transition:opacity .4s}.back.on{opacity:1;pointer-events:auto}
+.replay{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:40;border:0;border-radius:20px;padding:8px 14px;background:var(--org);color:var(--plum);font:700 14px inherit;font-family:inherit;cursor:pointer}
+/* bird + flag */
+#grp{position:absolute;left:0;top:0;z-index:12;pointer-events:none;will-change:transform}
+.bird{display:block;width:100%}
+.tail{position:absolute;right:100%;top:44%;transform:translateY(-50%);display:flex;align-items:center;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.rope{width:16px;height:3px;background:#fff;opacity:.85;flex:none}
+.wing{transform-origin:60px 50px;animation:flap .26s ease-in-out infinite alternate}
+#grp.slow .wing{animation-duration:.8s}
+@keyframes flap{to{transform:rotate(-24deg) scaleY(.8)}}
+/* scenes = full-screen images seen through animated windows */
+.scene{position:fixed;inset:0;z-index:3;pointer-events:none;visibility:hidden;will-change:clip-path}
+.scene>*{position:absolute;left:0;top:0;white-space:nowrap;line-height:1}
+.gl{border-radius:50%;background:radial-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 68%)}
+.rg{border-radius:50%;border:2px solid rgba(255,255,255,.22)}
+.sj{text-align:center}
+.shade{inset:0;width:100%;height:100%;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 48%)}
+.nm{font-weight:800;font-size:clamp(14px,2vw,20px);text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pc{font-weight:800;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sh{position:absolute;left:0;top:0;z-index:2;border-radius:20px;box-shadow:0 18px 30px rgba(0,0,0,.4);visibility:hidden;pointer-events:none}
+.char,.bags{position:absolute;bottom:0;z-index:4;pointer-events:none}
+.char{left:max(2vw,8px);width:min(22vw,170px);min-width:96px}
+.bags{right:max(2vw,8px);width:min(24vw,190px);min-width:104px}
+.char,.bags{opacity:0;transform:translateY(60%);transition:all .8s cubic-bezier(.3,1.3,.4,1)}
+.ready .char,.ready .bags{opacity:1;transform:none}
+.foot{position:absolute;bottom:calc(3vh + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s}
+.ready .foot{opacity:1}
+.foot b{display:block;font-size:clamp(15px,2.4vw,22px);font-weight:800}
+.foot span{font-size:13px;color:var(--org);font-weight:700;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* expanded copy */
+#ui{position:absolute;inset:0;z-index:11;display:flex;flex-direction:column;justify-content:flex-end;padding:0 7vw calc(6vh + env(safe-area-inset-bottom,0px));pointer-events:none;text-align:center}
+#ui .txt{max-width:720px;margin:0 auto}
+#ui .txt>*{opacity:0;transform:translateY(26px);transition:all .6s cubic-bezier(.2,.9,.3,1)}
+#ui.in .txt>*{opacity:1;transform:none}
+#ui.in .txt>:nth-child(2){transition-delay:.1s}#ui.in .txt>:nth-child(3){transition-delay:.2s}#ui.in .txt>:nth-child(4){transition-delay:.3s}#ui.in .txt>:nth-child(5){transition-delay:.4s}
+.q{font-weight:700;font-size:clamp(16px,2.4vw,24px);opacity:.92}
+#ui h2{font-size:clamp(56px,11vw,120px);line-height:.92;font-weight:800;text-shadow:0 6px 0 rgba(0,0,0,.2)}
+.c{font-weight:700;font-size:clamp(17px,2.6vw,28px);line-height:1.2;margin:8px 0 16px}
+.cta{pointer-events:auto;display:inline-block;background:#fff;color:var(--mag);font-weight:800;font-size:20px;padding:12px 34px;border-radius:40px;text-decoration:none;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+#ui.in .cta{animation:pop 1.5s ease-in-out 1s infinite}
+@keyframes pop{50%{transform:scale(1.06)}}
+#ui small{display:block;margin-top:14px;opacity:.75;font-size:12px}
+@media(prefers-reduced-motion:reduce){.wing,.foot span,#ui.in .cta{animation:none}}
+</style>
+</head>
+<body>
+<div class="page"></div>
+<button class="replay" id="replay">↻ Replay takeover</button>
+<div class="stage" id="stage">
+  <button class="btn x" id="x" aria-label="Close">×</button>
+  <button class="btn back" id="back">← Other plans</button>
+
+  <svg class="char" viewBox="0 0 120 190"><!-- placeholder character -->
+    <ellipse cx="60" cy="186" rx="44" ry="5" fill="rgba(0,0,0,.35)"/>
+    <rect x="38" y="120" width="18" height="62" rx="8" fill="#2b2b4a"/><rect x="62" y="120" width="18" height="62" rx="8" fill="#2b2b4a"/>
+    <rect x="28" y="58" width="64" height="72" rx="24" fill="#E2136E"/><rect x="10" y="64" width="18" height="56" rx="9" fill="#E2136E" transform="rotate(14 19 64)"/>
+    <circle cx="60" cy="38" r="24" fill="#f2c29b"/><path d="M36 36C36 6 84 6 84 36C74 22 52 22 36 36Z" fill="#1d1023"/>
+    <path d="M52 44Q60 52 68 44" stroke="#8a3b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+  <svg class="bags" viewBox="0 0 160 150"><!-- placeholder bags -->
+    <ellipse cx="80" cy="146" rx="70" ry="5" fill="rgba(0,0,0,.35)"/>
+    <path d="M18 64Q18 40 34 40Q50 40 50 64" stroke="#fff" stroke-width="4" fill="none"/><rect x="6" y="62" width="58" height="82" rx="6" fill="#F5A623"/>
+    <path d="M62 42Q62 14 80 14Q98 14 98 42" stroke="#fff" stroke-width="4" fill="none"/><rect x="52" y="40" width="58" height="104" rx="6" fill="#E2136E"/>
+    <path d="M110 70Q110 50 124 50Q138 50 138 70" stroke="#fff" stroke-width="4" fill="none"/><rect x="98" y="68" width="56" height="76" rx="6" fill="#5de0c0"/>
+  </svg>
+  <div class="foot"><b>Plan korun. Deal dekhun. bKash-e pay korun.</b><span>Tap a plan</span></div>
+
+  <div id="ui"></div>
+
+  <div id="grp">
+    <div class="tail" id="tail">
+      <svg id="flag" viewBox="0 0 520 92" aria-label="Joto Plans, Toto Deals">
+        <path fill="#E2136E" stroke="#F5A623" stroke-width="3" d="M2 8Q132 -6 262 8T518 8L518 80Q388 94 258 80T2 80Z">
+          <animate attributeName="d" dur="1.3s" repeatCount="indefinite" values="M2 8Q132 -6 262 8T518 8L518 80Q388 94 258 80T2 80Z;M2 8Q132 22 262 8T518 8L518 80Q388 66 258 80T2 80Z;M2 8Q132 -6 262 8T518 8L518 80Q388 94 258 80T2 80Z"/>
+        </path>
+        <text x="260" y="58" text-anchor="middle" fill="#fff" font-size="40" font-weight="800" font-family="Baloo Da 2,system-ui,sans-serif">Joto Plans, Toto Deals</text>
+      </svg>
+      <div class="rope"></div>
+    </div>
+    <!-- placeholder bird: swap for the real bKash bird -->
+    <svg class="bird" viewBox="0 0 140 90">
+      <path d="M24 52L2 40L8 56L0 68L28 60Z" fill="#fff"/><ellipse cx="62" cy="52" rx="40" ry="22" fill="#fff"/>
+      <circle cx="104" cy="40" r="15" fill="#fff"/><path d="M117 37L137 44L117 49Z" fill="#F5A623"/><circle cx="108" cy="37" r="3" fill="#1d1023"/>
+      <g class="wing"><path d="M40 50C50 10 90 0 110 6C94 22 86 40 80 60Z" fill="#E2136E" stroke="#fff" stroke-width="3"/></g>
+    </svg>
+  </div>
+</div>
+
+<script>
+/* Each card is a WINDOW onto a full-screen scene. The scene never moves or scales;
+   only the window (clip-path) resizes. Hover = window widens. Click = window grows to full screen.
+   To use real art: set each .scene background to a full-screen cover image instead of the emoji art. */
+const D=[
+ {l:'Wedding',e:'💍',s:['💐','🎊'],a:'#d4175f',b:'#5e0b2e',p:'35% OFF',q:'Planning a wedding?',c:'35% discount on outfits, jewelry & gifts when you plan with bKash Payment'},
+ {l:'Shopping',e:'🛍️',s:['👗','👜'],a:'#f7ae2e',b:'#b85f00',p:'25% OFF',q:'Winter wardrobe time?',c:'25% off fashion & lifestyle when you pay with bKash Payment'},
+ {l:'Travelling',e:'✈️',s:['🏖️','🧳'],a:'#f0287f',b:'#7d0940',p:'30% OFF',q:'Trip on the cards?',c:'30% off hotels, resorts & bookings when you plan with bKash Payment'},
+ {l:'Outing',e:'☕',s:['🍰','🥤'],a:'#14a3a5',b:'#064a52',p:'20% OFF',q:'Dinner, cafe or mela?',c:'20% off restaurants & cafés when you pay with bKash Payment'},
+ {l:'Occasions',e:'🎉',s:['🎁','🎈'],a:'#8a3cb8',b:'#2f1048',p:'15% OFF',q:'Dawat at home?',c:'15% off gifting, décor & parties when you plan with bKash Payment'}
+];
+const $=s=>document.querySelector(s),stage=$('#stage'),grp=$('#grp'),tail=$('#tail'),flag=$('#flag'),ui=$('#ui'),backB=$('#back');
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eo=t=>1-Math.pow(1-t,3);
+class Sp{constructor(x,k=95,z=.9){this.x=this.t=x;this.v=0;this.k=k;this.c=2*z*Math.sqrt(k)}step(dt){this.v+=(this.k*(this.t-this.x)-this.c*this.v)*dt;this.x+=this.v*dt}}
+let W,H,cw,gap,x0,bt,bh,bw,fw,C=[],t0=0,last=0,ready=false,sel=-1,dir=0,selT0=0,p=0,snap=null,hov=-1,userHover=false,tm=[],fcx=-1e9;
+const G=2600,bg=d=>`linear-gradient(165deg,${d.a},${d.b})`;
+const T_=(f,ms)=>tm.push(setTimeout(f,ms));
+const colCx=i=>{const w=(cw-gap*4)/5;return x0+i*(w+gap)+w/2};
+
+function measure(){
+  W=innerWidth;H=innerHeight;cw=Math.min(900,W*.92);gap=W<600?6:10;x0=(W-cw)/2;bt=H*.21;bh=H*.52;bw=Math.min(130,W*.2);fw=Math.min(480,W*.64);
+  grp.style.width=bw+'px';flag.style.width=fw+'px';
+  const s=Math.min(.34*H,.42*W);
+  C.forEach((c,i)=>{const cx=colCx(i),q=c.el;
+    const pos=(el,x,y,sz,rot)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.fontSize=sz+'px';el.style.transform=`translate(-50%,-50%) rotate(${rot||0}deg)`};
+    const g=q.querySelector('.gl'),r=q.querySelector('.rg');
+    [[g,1.7],[r,2.5]].forEach(([el,k])=>{el.style.width=el.style.height=s*k+'px';el.style.left=cx+'px';el.style.top=H*.44+'px';el.style.transform='translate(-50%,-50%)'});
+    pos(q.querySelector('.sj'),cx,H*.44,s);
+    pos(q.querySelector('.s1'),Math.abs(W-2*cx)<.15*W?W*.8:W-cx,H*.3,s*.4,12);
+    pos(q.querySelector('.s2'),cx<W*.5?W*.78:W*.22,H*.56,s*.3,-14);
+  });
+}
+function init(){
+  tm.forEach(clearTimeout);tm=[];C.forEach(c=>{c.el.remove();c.sh.remove()});C=[];
+  ready=false;sel=-1;dir=0;p=0;hov=-1;userHover=false;fcx=-1e9;snap=null;
+  stage.classList.remove('gone','ready');ui.className='';ui.innerHTML='';backB.classList.remove('on');tail.style.display='flex';
+  D.forEach((d,i)=>{
+    const el=document.createElement('div');el.className='scene';
+    el.style.background=`radial-gradient(rgba(255,255,255,.16) 2px,transparent 3px) 0 0/44px 44px,${bg(d)}`;
+    el.innerHTML=`<div class="gl"></div><div class="rg"></div><div class="sc s1">${d.s[0]}</div><div class="sc s2">${d.s[1]}</div><div class="sj">${d.e}</div><div class="shade"></div><div class="pc">${d.p}</div><div class="nm">${d.l}</div>`;
+    const sh=document.createElement('div');sh.className='sh';
+    stage.insertBefore(sh,$('#ui'));stage.insertBefore(el,$('#ui'));
+    C.push({el,sh,nm:el.querySelector('.nm'),pc:el.querySelector('.pc'),w:new Sp(1),t:new Sp(0),b:new Sp(0),sq:new Sp(0,220,.45),dy:0,dv:0,rel:false,fall:false,land:false,r:{x:0,y:0,w:0,h:0}});
+  });
+  measure();t0=performance.now();
+  T_(()=>{if(sel<0&&!userHover&&ready){const i=Math.floor(Math.random()*D.length);hov=i;setHot(i);T_(()=>sel<0&&open(i),900)}},7000);
+}
+function setHot(i){C.forEach((c,k)=>{
+  if(i<0){c.w.t=1;c.t.t=0;c.b.t=0}
+  else if(k===i){c.w.t=2.7;c.t.t=-16;c.b.t=16}
+  else{c.w.t=.75;c.t.t=12;c.b.t=-12}})}
+function birdStep(T){
+  const A=3700,B0=3950,B=1800;let x,y,a=0,slow=false;
+  const perchX=W/2-bw/2,perchY=Math.max(10,H*.03);
+  if(T<A){const u=T/A,e=-(Math.cos(Math.PI*u)-1)/2;x=lerp(-bw-14,W+fw+46,e);y=H*.06+Math.sin(T/230)*6;a=Math.sin(T/260)*3;fcx=x-16-fw/2}
+  else if(T<B0){x=-bw-80;y=H*.2;fcx=1e9;tail.style.display='none'}
+  else if(T<B0+B){
+    const u=(T-B0)/B,f=v=>{const q=cl(v,0,1);return[lerp(-bw-80,perchX,eo(q)),lerp(H*.2,perchY,eo(q))-Math.sin(q*Math.PI)*H*.06]};
+    [x,y]=f(u);const[x1,y1]=f(u+.02);a=cl(Math.atan2(y1-y,x1-x)*57.3*.7,-25,25)*(1-u*u);slow=u>.8;
+  }else{x=perchX;y=perchY+Math.sin(T/500)*3;slow=true}
+  grp.classList.toggle('slow',slow);
+  grp.style.transform=`translate(${x}px,${y}px) rotate(${a}deg)`;
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.033,(now-last)/1000||.016);last=now;const T=now-t0;
+  birdStep(T);
+  const sum=C.reduce((s,c)=>s+c.w.x,0),av=cw-gap*4;let x=x0;
+  if(dir!==0){const dur=dir>0?950:750,q=cl((now-selT0)/dur,0,1);p=dir>0?eio(q):1-eio(q);
+    if(q>=1&&dir<0){sel=-1;dir=0;p=0;setHot(-1);hov=-1}else if(q>=1)dir=0}
+  C.forEach((c,i)=>{
+    if(!c.rel&&(fcx>=colCx(i)-30||T>3300)){c.rel=true;c.fall=true;c.dy=-(bt+bh+60);c.dv=0;c.el.style.visibility=c.sh.style.visibility='visible'}
+    [c.w,c.t,c.b,c.sq].forEach(s=>s.step(dt));
+    if(c.fall){c.dv+=G*dt;c.dy+=c.dv*dt;
+      if(c.dy>=0&&c.dv>0){const s=c.dv;c.dy=0;if(s>420){c.dv=-s*.2;c.sq.v+=s*.14}else{c.dv=0;c.fall=false;c.land=true}}}
+    const w=av*c.w.x/sum,top=bt+c.t.x+c.dy+c.sq.x,bot=bt+bh+c.b.x+c.dy;
+    c.r={x,y:top,w,h:bot-top};x+=w+gap;
+  });
+  if(!ready&&(C.every(c=>c.land)||T>4300)){ready=true;stage.classList.add('ready')}
+  C.forEach((c,i)=>{
+    let R=c.r,rad=20,isSel=i===sel;
+    if(isSel){const F={x:0,y:0,w:W,h:H};R={x:lerp(snap.x,0,p),y:lerp(snap.y,0,p),w:lerp(snap.w,W,p),h:lerp(snap.h,H,p)};rad=lerp(20,0,p)}
+    const vis=R.y+R.h>2;c.el.style.visibility=c.sh.style.visibility=(c.rel&&vis)?'visible':'hidden';
+    c.el.style.zIndex=isSel?10:3;
+    c.el.style.clipPath=`inset(${Math.max(R.y,0).toFixed(1)}px ${(W-R.x-R.w).toFixed(1)}px ${(H-R.y-R.h).toFixed(1)}px ${R.x.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+    const sh=c.sh.style;sh.transform=`translate(${R.x}px,${R.y}px)`;sh.width=R.w+'px';sh.height=R.h+'px';sh.opacity=isSel?1-p:1;
+    const cx=R.x+R.w/2,hs=cl((c.w.x-1)/1.7,0,1),fade=sel<0?1:isSel?cl(1-p*2.5,0,1):0;
+    c.nm.style.transform=`translate(${cx}px,${R.y+R.h-16}px) translate(-50%,-100%)`;c.nm.style.opacity=fade;
+    c.pc.style.transform=`translate(${cx}px,${R.y+16}px) translate(-50%,0)`;c.pc.style.opacity=hs*fade;
+  });
+}
+function open(i){
+  if(sel>=0||!ready)return;sel=i;dir=1;selT0=performance.now();snap={...C[i].r};userHover=true;
+  const d=D[i];
+  ui.innerHTML=`<div class="txt"><p class="q">${d.q}</p><h2>${d.p}</h2><p class="c">${d.c}</p><a class="cta" href="#">Deals dekhun</a><small>Placeholder offer · T&amp;C apply</small></div>`;
+  ui.querySelector('.cta').onclick=e=>e.preventDefault();
+  T_(()=>{if(sel===i&&dir>=0){ui.className='in';backB.classList.add('on')}},720);
+}
+function back(){if(sel<0||dir<0)return;ui.className='';backB.classList.remove('on');dir=-1;selT0=performance.now()}
+function hit(e){
+  if(e.clientY<bt-30||e.clientY>bt+bh+30)return -1;
+  for(let i=0;i<C.length;i++){const r=C[i].r;if(e.clientX>=r.x-gap/2&&e.clientX<=r.x+r.w+gap/2)return i}return -1}
+stage.addEventListener('pointermove',e=>{
+  if(!ready||sel>=0)return;const i=hit(e);stage.style.cursor=i>=0?'pointer':'';
+  if(i!==hov){hov=i;setHot(i);if(i>=0)userHover=true}});
+stage.addEventListener('pointerleave',()=>{if(sel<0&&hov>=0){hov=-1;setHot(-1)}});
+stage.addEventListener('click',e=>{if(e.target.closest('button,a')||!ready||sel>=0)return;const i=hit(e);if(i>=0)open(i)});
+backB.onclick=back;
+$('#x').onclick=()=>stage.classList.add('gone');
+$('#replay').onclick=init;
+addEventListener('resize',measure);
+init();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

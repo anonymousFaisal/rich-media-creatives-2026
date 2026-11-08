@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- # BANNER SIZE: 100vw x 100vh -->
+<title>bKash Amazing Deals - Camera Search Takeover (mock)</title>
+<script>var clickTag="https://www.bkash.com";</script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+:root{--pink:#E2136E;--dark:#1d1023;--org:#F5A623}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#e9e6e4;font-family:'Hind Siliguri','Montserrat',system-ui,sans-serif}
+/* demo only: fake publisher page. In production html/body are transparent */
+.page{position:fixed;inset:0;background:repeating-linear-gradient(#e9e6e4 0 22px,#d8d4d2 22px 34px,#e9e6e4 34px 70px)}
+.container{position:fixed;inset:0;overflow:hidden}
+#veil{position:absolute;inset:0;z-index:5;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(64,16,58,.8),rgba(18,7,24,.93))}
+/* tiny texts living on the page (phone covers them when it arrives) */
+#chips{position:absolute;inset:0;z-index:8;pointer-events:none}
+/* PHONE: designed at 260x540, scaled by GSAP */
+#phone{position:absolute;left:0;top:0;width:260px;height:540px;z-index:10;visibility:hidden;pointer-events:none}
+#phone:before{content:"";position:absolute;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(226,19,110,.4),rgba(226,19,110,0) 64%);z-index:-1}
+.body{position:absolute;inset:0;border-radius:42px;background:linear-gradient(145deg,#3d2c48,#14091a);box-shadow:inset 0 0 0 2px #5d4768,0 30px 60px rgba(0,0,0,.6)}
+.screen{position:absolute;inset:12px;border-radius:31px;overflow:hidden;background:#12071a}
+.dark{position:absolute;inset:0;background:#0b0610;z-index:20}
+/* camera viewfinder */
+.feed{position:absolute;inset:-30%;z-index:1;background:radial-gradient(circle at 30% 40%,rgba(226,19,110,.38) 0 46px,transparent 48px),radial-gradient(circle at 72% 58%,rgba(245,166,35,.32) 0 34px,transparent 36px),radial-gradient(circle at 55% 22%,rgba(255,255,255,.2) 0 20px,transparent 22px),radial-gradient(circle at 22% 80%,rgba(255,255,255,.15) 0 30px,transparent 32px),radial-gradient(circle at 80% 85%,rgba(226,19,110,.3) 0 26px,transparent 28px),linear-gradient(160deg,#2f1436,#12071a)}
+.vig{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6))}
+.sbar{position:absolute;left:0;right:0;top:0;height:34px;z-index:6;font:700 11px 'Montserrat';color:#fff;display:flex;justify-content:space-between;align-items:center;padding:4px 20px 0}
+.sbar:after{content:"";position:absolute;left:50%;top:8px;width:74px;height:20px;margin-left:-37px;border-radius:12px;background:#0b0610}
+.ctop{position:absolute;top:42px;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:0 18px;color:#fff;font:800 11px 'Montserrat';letter-spacing:.1em}
+.ctop b{color:#ffd24d}
+.cbot{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:6;background:rgba(0,0,0,.45)}
+.shut{position:absolute;left:50%;bottom:20px;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:4px solid #fff}
+.shut:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.thumb{position:absolute;left:22px;bottom:26px;width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#E2136E,#F5A623)}
+.flip{position:absolute;right:26px;bottom:34px;color:#fff;font-size:22px}
+.zoomv{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.55);color:#ffd24d;font:800 13px 'Montserrat';padding:4px 11px;border-radius:20px}
+.af{position:absolute;left:0;top:0;width:160px;height:58px;border:2px solid #ffd24d;border-radius:6px;z-index:7;opacity:0}
+.fg{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid #fff;box-shadow:0 0 12px rgba(0,0,0,.4);z-index:8;opacity:0}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:15;pointer-events:none}
+/* pay sheet (middle moment) */
+.sheet{position:absolute;left:0;right:0;top:362px;height:154px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.12);padding:14px 12px;z-index:12}
+.row{height:30px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;color:var(--dark)}
+.row em{font-style:normal;background:var(--org);color:var(--dark);border-radius:20px;padding:3px 10px;font:800 12px 'Montserrat'}
+.pay{height:50px;border-radius:14px;background:linear-gradient(135deg,#f0287f,#E2136E);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #a80a50}
+.tap{position:absolute;left:118px;top:443px;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,255,255,.6);border:2px solid #fff;z-index:16}
+.flood{position:absolute;left:118px;top:443px;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f0287f,#E2136E 55%,#a80a50);z-index:17}
+.fc{position:absolute;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.fc i{font-style:normal;width:54px;height:54px;border-radius:50%;background:#fff;color:var(--pink);font-size:32px;font-weight:900;line-height:54px;margin-bottom:12px}
+.fc h3{font:900 34px/.95 'Montserrat'}
+/* copy chips: tiny white text on page -> big caption card in the phone */
+.chip{position:absolute;left:0;top:0;width:212px;height:64px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ft{z-index:5}
+.chip .bgc{position:absolute;inset:0;border-radius:16px;background:#fff;box-shadow:0 6px 16px rgba(226,19,110,.25)}
+.chip .em{position:relative;font-size:26px}
+.chip .tx{position:relative;font-weight:700;font-size:22px;white-space:nowrap;color:#fff;text-shadow:0 0 12px rgba(226,19,110,.9)}
+/* key visual */
+#kv{position:absolute;inset:0;z-index:40;visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:0 6vw;background:radial-gradient(ellipse at 50% 40%,#f0287f,#E2136E 50%,#8a0a44);cursor:pointer}
+#kv:before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.14) 2px,transparent 3px) 0 0/46px 46px}
+#kv>*{position:relative}
+.kvb{width:min(110px,24vw);margin-bottom:10px}
+#kv h1{font:900 clamp(46px,8.5vw,112px)/.92 'Montserrat';text-shadow:0 6px 0 rgba(0,0,0,.18)}
+.tag{font-weight:700;font-size:clamp(22px,3.2vw,38px);margin-top:12px}
+.sub{font:800 clamp(12px,1.4vw,16px) 'Montserrat';letter-spacing:.14em;text-transform:uppercase;color:var(--org);margin-top:4px}
+.pils{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap;justify-content:center}
+.pil{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:30px;padding:6px 14px;font-weight:700;font-size:clamp(13px,1.4vw,16px)}
+#cta{position:relative;display:inline-flex;align-items:center;gap:10px;overflow:hidden;background:#fff;color:var(--pink);font-weight:800;font-size:20px;padding:14px 38px;border-radius:40px;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+#shim{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(226,19,110,.25),transparent);transform:skewX(-20deg)}
+/* dev bar (remove in production) */
+#dev{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:100;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:22px;color:#fff;font:600 12px system-ui}
+#dev button{border:0;border-radius:14px;padding:5px 11px;font:700 12px system-ui;cursor:pointer}
+#dev input{width:min(32vw,260px)}
+</style>
+</head>
+<body>
+<div class="page"></div>
+<div class="container" id="stage">
+  <div id="veil"></div>
+  <div id="chips"></div>
+
+  <div id="phone">
+    <div class="body"></div>
+    <div class="screen">
+      <div class="feed"></div><div class="vig"></div>
+      <div class="sbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="ctop cam"><span>⚡</span><b>● PHOTO</b><span>◐</span></div>
+      <div id="slots"></div>
+      <i class="af"></i><i class="fg fg1"></i><i class="fg fg2"></i>
+      <div class="zoomv cam" id="zv">1.0×</div>
+      <div class="cbot cam"><i class="thumb"></i><i class="shut"></i><span class="flip">⟲</span></div>
+      <div class="sheet">
+        <div class="row"><span>✓ Amazing Deal applied</span><em>35% OFF</em></div>
+        <div class="pay">bKash দিয়ে পে করুন</div>
+      </div>
+      <div class="flash"></div>
+      <div class="tap"></div>
+      <div class="flood"></div>
+      <div class="fc"><i>✓</i><h3>Amazing<br>Deals</h3></div>
+      <div class="dark"></div>
+    </div>
+  </div>
+
+  <div id="kv">
+    <svg class="kvb" viewBox="0 0 140 90"><path d="M24 52L2 40L8 56L0 68L28 60Z" fill="#fff"/><ellipse cx="62" cy="52" rx="40" ry="22" fill="#fff"/><circle cx="104" cy="40" r="15" fill="#fff"/><path d="M117 37L137 44L117 49Z" fill="#F5A623"/><circle cx="108" cy="37" r="3" fill="#1d1023"/><path d="M40 50C50 10 90 0 110 6C94 22 86 40 80 60Z" fill="#F5A623" stroke="#fff" stroke-width="3"/></svg>
+    <h1>Amazing<br>Deals</h1>
+    <p class="tag">যত প্ল্যান, তত ডিল</p>
+    <p class="sub">Joto Plans, Toto Deals</p>
+    <div class="pils"><span class="pil">💍 বিয়ে</span><span class="pil">🛍️ শপিং</span><span class="pil">✈️ ভ্রমণ</span><span class="pil">☕ আউটিং</span><span class="pil">🎉 অনুষ্ঠান</span></div>
+    <a id="cta" href="javascript:void(0)"><span>ডিল দেখুন</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><i id="shim"></i></a>
+  </div>
+</div>
+
+<div id="dev"><button id="rp">↻ Replay</button><button id="pp">❚❚</button><input id="sc" type="range" min="0" max="1000" value="0"><span id="tm">0.0s</span></div>
+
+<script>
+/* ===== COPY: 3 tiny texts the camera hunts for ===== */
+const TX=[{t:'বিয়ের শপিং বাকি?',e:'💍'},{t:'ঘুরতে যাবেন?',e:'✈️'},{t:'ডিনারের প্ল্যান?',e:'🍽️'}];
+const SY=[-100,-20,60];   // where each caption sits on the phone screen (offset from phone centre, local px)
+const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const zo={v:1},zl=()=>{$('#zv').textContent=zo.v.toFixed(1)+'×'};
+TX.forEach((d,i)=>{
+  const m=`<i class="bgc"></i><span class="em">${d.e}</span><span class="tx">${d.t}</span>`;
+  $('#chips').insertAdjacentHTML('beforeend',`<div class="chip" id="chip${i}">${m}</div>`);
+  $('#slots').insertAdjacentHTML('beforeend',`<div class="chip ft" id="ft${i}" style="left:12px;top:${258+SY[i]-32}px">${m}</div>`);
+});
+let tl,shim;
+function build(){
+  if(tl)tl.kill();if(shim)shim.kill();
+  const W=innerWidth,H=innerHeight,mob=W<=768;
+  const ps=Math.min(H*(mob?.44:.56)/540,W*.78/260),half=130*ps;   // phone scale
+  const f0=mob?.7:.48,s0=ps*f0;                                      // tiny text scale (local / page)
+  const Z=Math.max(W/218,H/498)*1.08;                                // zoom-through scale
+  const fr=mob?[[.3,.36],[.7,.5],[.3,.64]]:[[.2,.4],[.8,.52],[.3,.6]];   // where the phone parks
+  const stops=fr.map(([a,b])=>({x:W*a,y:H*b}));
+  const pts=stops.map((P,k)=>({x:P.x,y:P.y+SY[k]*ps}));              // page text sits exactly under its caption slot
+  const pan=[[-30,-10],[40,25],[-20,35]];
+  /* resets */
+  gsap.set('#veil',{opacity:0});
+  gsap.set('#phone',{xPercent:-50,yPercent:-50,x:W/2,y:H/2,scale:ps,rotation:0,opacity:0,visibility:'hidden'});
+  gsap.set('.dark',{opacity:1});gsap.set('.cam',{opacity:0});
+  gsap.set('.feed',{x:0,y:0,scale:1,filter:'blur(0px)'});
+  gsap.set('.af,.fg',{xPercent:-50,yPercent:-50,opacity:0});gsap.set('.flash',{opacity:0});gsap.set('.shut',{scale:1});
+  zo.v=1;zl();
+  gsap.set('.sheet',{yPercent:110});gsap.set('.tap',{opacity:0,scale:.3});gsap.set('.flood',{scale:0});gsap.set('.fc',{opacity:0,scale:.9});
+  gsap.set('.pay',{scale:1});gsap.set('#chips',{opacity:1});
+  TX.forEach((d,i)=>{
+    ['#chip'+i,'#ft'+i].forEach(id=>{const c=$(id);
+      gsap.set(c.querySelector('.bgc'),{opacity:0});gsap.set(c.querySelector('.tx'),{color:'#fff',textShadow:'0 0 12px rgba(226,19,110,.9)'});gsap.set(c.querySelector('.em'),{opacity:0})});
+    gsap.set('#chip'+i,{xPercent:-50,yPercent:-50,x:pts[i].x,y:pts[i].y,scale:s0,opacity:0});
+    gsap.set('#ft'+i,{opacity:0,scale:f0});
+  });
+  gsap.set('#kv',{opacity:0,visibility:'hidden',scale:1,filter:'none'});gsap.set('#cta',{opacity:0,scale:.85});gsap.set('.pil',{opacity:0,y:18});
+  gsap.set('#shim',{left:'-60%'});
+
+  tl=gsap.timeline({onUpdate(){$('#sc').value=tl.progress()*1000;$('#tm').textContent=tl.time().toFixed(1)+'s'}});
+
+  /* ACT 1: veil in, tiny texts appear on the page, phone appears and the camera app wakes up */
+  tl.to({},{duration:.4})
+    .to('#veil',{opacity:1,duration:.7,ease:'power1.inOut'})
+    .to('#chips .chip',{opacity:.95,duration:.5,stagger:.15},'<0.3')
+    .set('#phone',{visibility:'visible',opacity:0,scale:ps*.6,y:H/2+70,rotation:-6},'<')
+    .to('#phone',{opacity:1,scale:ps,y:H/2,rotation:0,duration:.9,ease:'back.out(1.5)'},'<')
+    .to('.dark',{opacity:.35,duration:.06},'<0.5').to('.dark',{opacity:.9,duration:.06}).to('.dark',{opacity:.2,duration:.08}).to('.dark',{opacity:1,duration:.05})
+    .to('.dark',{opacity:0,duration:.3})
+    .to('.cam',{opacity:1,duration:.4,stagger:.08},'<0.1')
+    .to({},{duration:.3});
+
+  /* ACT 2: per text -> travel (feed blurs) > autofocus > pinch zoom (text grows) > shutter > caption stays big */
+  TX.forEach((d,k)=>{
+    const P=stops[k],prev=k?stops[k-1]:{x:W/2},chip='#chip'+k,ft='#ft'+k,c=$(ft);
+    const bg=c.querySelector('.bgc'),tx=c.querySelector('.tx'),em=c.querySelector('.em');
+    const cx=118,cy=258+SY[k],b='b'+k,z='z'+k,tilt=cl((P.x-prev.x)*.02,-9,9);
+    tl.addLabel(b)
+      .to('#phone',{x:P.x,y:P.y,duration:.85,ease:'power2.inOut'},b)
+      .to('#phone',{rotation:tilt,duration:.4,ease:'power2.out'},b)
+      .to('#phone',{rotation:0,duration:.45,ease:'power2.inOut'},b+'+=0.4')
+      .to('.feed',{filter:'blur(3px)',duration:.3},b)
+      .to('.feed',{x:pan[k][0],y:pan[k][1],duration:.85,ease:'power2.inOut'},b)
+      .to('.feed',{filter:'blur(0px)',duration:.25},b+'+=0.6')               // autofocus as it arrives
+      .set(chip,{opacity:0},b+'+=0.85').set(ft,{opacity:1},b+'+=0.85')        // page text -> same text seen through the camera
+      .set('.af',{x:cx,y:cy,opacity:0,scale:1.6})
+      .to('.af',{opacity:1,scale:1,duration:.22,ease:'power3.out'})
+      .set('.fg1',{x:cx-9,y:cy+7}).set('.fg2',{x:cx+9,y:cy-7})
+      .set('.feed',{transformOrigin:`${cx+70.8}px ${cy+154.8}px`})
+      .to('.fg',{opacity:1,duration:.15},'+=0.05')
+      .addLabel(z)                                                           // pinch zoom
+      .to('.af',{opacity:0,duration:.2},z)
+      .to('.fg1',{x:cx-46,y:cy+30,duration:.75,ease:'power2.inOut'},z)
+      .to('.fg2',{x:cx+46,y:cy-30,duration:.75,ease:'power2.inOut'},z)
+      .to(ft,{scale:1.12,duration:.75,ease:'power2.inOut'},z)
+      .fromTo(zo,{v:1},{v:4.6,duration:.75,ease:'power2.inOut',onUpdate:zl,immediateRender:false},z)
+      .to('.feed',{scale:1.6,duration:.75,ease:'power2.inOut'},z)
+      .to('.shut',{scale:.86,duration:.08},'>')                              // shutter + flash, caption locks in
+      .to('.flash',{opacity:.85,duration:.06},'<').to('.fg',{opacity:0,duration:.1},'<')
+      .to('.shut',{scale:1,duration:.25,ease:'back.out(3)'})
+      .to('.flash',{opacity:0,duration:.3},'<')
+      .to(ft,{scale:1,duration:.4,ease:'back.out(2.5)'},'<')
+      .to(bg,{opacity:1,duration:.3},'<').to(tx,{color:'#1d1023',textShadow:'0 0 0 rgba(0,0,0,0)',duration:.3},'<').to(em,{opacity:1,duration:.3},'<')
+      .to(zo,{v:1,duration:.4,ease:'power2.inOut',onUpdate:zl},'<').to('.feed',{scale:1,duration:.4,ease:'power2.inOut'},'<')
+      .to('#phone',{scale:ps*1.04,duration:.1,ease:'power2.out'},'<')
+      .to('#phone',{scale:ps,duration:.35,ease:'elastic.out(1,0.5)'},'>')
+      .to({},{duration:.1});
+  });
+
+  /* ACT 3: phone centres, relatable moment = paying with bKash, then dive into the screen */
+  tl.to('#phone',{x:W/2,y:H/2,scale:ps*1.12,rotation:0,duration:.95,ease:'power3.inOut'})
+    .to('.sheet',{yPercent:0,duration:.6,ease:'power3.out'},'-=0.15')
+    .to({},{duration:.35})
+    .set('.tap',{opacity:1,scale:.3})
+    .to('.tap',{scale:1,duration:.18,ease:'power2.out'})
+    .to('.pay',{scale:.94,duration:.1},'<')
+    .to('.pay',{scale:1,duration:.18,ease:'back.out(3)'})
+    .to('.tap',{opacity:0,scale:1.5,duration:.3},'<')
+    .to('.flood',{scale:50,duration:.65,ease:'power2.in'},'<0.05')
+    .to('.fc',{opacity:1,scale:1,duration:.4,ease:'back.out(1.6)'},'-=0.25')
+    .to({},{duration:.4})
+    .to('#phone',{scale:Z,duration:1.1,ease:'power3.in'});
+
+  /* ACT 4: key visual + CTA */
+  tl.set('#kv',{visibility:'visible',opacity:0,scale:1.15,filter:'brightness(3) contrast(1.2)'},'-=0.3')
+    .to('#kv',{opacity:1,duration:.2},'<0.1')
+    .to('#kv',{scale:1,filter:'brightness(1) contrast(1)',duration:.85,ease:'power3.out'},'<')
+    .set(['#phone','#veil','#chips'],{opacity:0})
+    .to('.pil',{opacity:1,y:0,duration:.45,stagger:.07,ease:'back.out(2)'},'-=0.5')
+    .fromTo('#cta',{scale:.6,opacity:0,y:35},{scale:1,opacity:1,y:0,duration:.65,ease:'elastic.out(1.2,0.5)',immediateRender:false},'-=0.3')
+    .call(()=>{shim=gsap.to('#shim',{left:'150%',duration:1.4,ease:'power2.inOut',repeat:-1,repeatDelay:2})});
+
+  const seek=new URLSearchParams(location.search).get('seek');
+  if(seek!==null){tl.pause();tl.seek(parseFloat(seek),false)}
+}
+$('#rp').onclick=()=>{build();$('#pp').textContent='❚❚'};
+$('#pp').onclick=e=>{tl.paused()?(tl.play(),e.target.textContent='❚❚'):(tl.pause(),e.target.textContent='▶')};
+$('#sc').oninput=e=>{tl.pause();$('#pp').textContent='▶';tl.progress(e.target.value/1000)};
+$('#kv').onclick=()=>window.open(clickTag,'_blank');
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(build,300)});
+window.onload=build;
+</script>
+</body>
+</html>
