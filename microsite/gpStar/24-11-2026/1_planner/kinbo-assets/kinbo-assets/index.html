@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinbo Purchase Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="mode-desktop lang-en">
+
+<div class="device-toggle" role="group" aria-label="Preview">
+  <button class="on" id="dDesk" onclick="setMode('desktop')">🖥 Desktop</button>
+  <button id="dMob" onclick="setMode('mobile')">📱 Mobile</button>
+</div>
+
+<div class="stage">
+<div class="app" id="app">
+  <div class="shell">
+    <!-- Rail (desktop) -->
+    <nav class="rail">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5l2 2 3.5-3.5"/></svg></div>
+      <button class="rail-btn on" title="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
+      <button class="rail-btn" title="Plans" onclick="flashCanvas()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+      <button class="rail-btn" title="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+      <button class="rail-btn" title="Wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2" fill="currentColor"/></svg></button>
+      <div class="rail-sp"></div>
+      <div class="me">N</div>
+    </nav>
+
+    <!-- Chat -->
+    <main class="chat">
+      <header class="chat-head">
+        <div class="bot-av"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5l2 2 3.5-3.5"/></svg></div>
+        <div class="head-t"><b data-i="brand">Kinbo</b><span data-i="online">Online · plans in seconds</span></div>
+        <div class="lang"><button class="on" id="lEn" onclick="setLang('en')">EN</button><button id="lBn" onclick="setLang('bn')">বাং</button></div>
+        <button class="icon-btn hide-m" title="New plan" onclick="headerNew()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="plans-pill" onclick="toggleCanvas(true)">🎯 <span data-i="myPlans">My plans</span> <i id="pc">2</i></button>
+      </header>
+      <div class="mini" id="mini" hidden onclick="toggleCanvas(true)"></div>
+      <div class="msgs" id="msgs"><div class="msgs-in" id="msgsIn"><div class="day" data-i="today">Today</div></div></div>
+      <footer class="composer">
+        <form class="comp-in" onsubmit="send(event)">
+          <input id="inp" autocomplete="off" placeholder="Type what you want to buy…">
+          <button type="button" class="mic" title="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button class="send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <div class="foot" data-i="foot">Payments via <b>bKash</b> · Demo prototype, sample prices</div>
+      </footer>
+    </main>
+
+    <!-- Plan canvas -->
+    <section class="canvas" id="canvas">
+      <div class="cv-head">
+        <div><h2 data-i="cvTitle">Your plan</h2><p><span class="live"></span><span data-i="cvLive">Updates live as you chat</span></p></div>
+        <button class="icon-btn cv-close" onclick="toggleCanvas(false)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="cv-body" id="cvBody"></div>
+    </section>
+  </div>
+
+  <div class="sheet" id="sheet"><div class="sheet-bg" onclick="closeSheet(false)"></div><div class="sheet-p" id="sheetP"></div></div>
+  <div class="confetti" id="confetti"></div>
+  <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#E60154"/><stop offset="1" stop-color="#FA0070"/></linearGradient></defs></svg>
+</div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
