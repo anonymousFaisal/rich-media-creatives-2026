@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Lens</title>
+    <link rel="icon" href="./All/KNT Logo.png" type="image/x-icon">
+       <link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+/>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+   <style>
+    *{
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    html, body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+    }
+    body{
+        height: 100vh;
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom left, #3d93f0, #92b6ee);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+    .container{
+        height: 100vh;
+        width: 100vw;
+        position: relative;
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+    }
+    #video, #preview-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+        z-index: 1;
+        background: #000;
+    }
+    #preview-img {
+        z-index: 10;
+    }
+    #capture-btn {
+        position: absolute;
+        bottom: 5%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.85);
+        color: #3d93f0;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+        outline: none;
+        font-size: 0;
+    }
+    #capture-btn:hover, #capture-btn.active {
+        background: #3d93f0;
+        box-shadow: 0 4px 16px rgba(61,147,240,0.4);
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    #capture-btn:after {
+        content: '';
+        display: block;
+        width: 60px;
+        height: 60px;
+        background: #fff;
+        border-radius: 50%;
+        margin: 10px auto;
+        box-shadow: 0 0 0 4px rgba(61,147,240,0.1);
+    }
+    @keyframes capture-btn-animation {
+        0% {
+            transform: translate(-50%, -50%) scale(1);
+            color: #3d93f0;
+        }
+        50% {
+            transform: translate(-50%, -50%) scale(.8);
+            color: #fff;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(1);
+            color: #3d93f0;
+        }
+    }
+    #result-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+    #result-container p{
+        font-size: 1.5rem;
+        color: #fff;
+        font-weight: bold;
+        background-color: rgba(0,0,0,0.2);
+        backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .myswiper{
+ bottom: 15% !important;
+     position: absolute;
+      left: 0;
+            width: 100vw;
+            animation: fadeIn 1s ease-in-out forwards;
+            overflow: hidden;
+z-index: 99999;
+    }
+    @keyframes fadeIn {
+        from{
+            opacity: 0;
+        }
+        to{
+            opacity: 1;
+        }
+    }
+    @media (max-width: 768px) {
+        .myswiper{
+            bottom: 18.5% !important;
+        }
+        .last{
+            position: absolute;
+            bottom: 20% !important;
+          
+            
+        }
+    }
+       .swiper {
+      width: 100vw;
+      z-index: 9999 !important;
+      display: none;
+      background: transparent;
+      padding: 0;
+    }    .swiper-slide {
+      background-position: center;
+      background-size: contain;
+      background: transparent;
+      width: 40vw !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    
+    .swiper-slide img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      object-fit: contain;
+      max-width: 100%;
+      max-height: 100%;
+    }
+        .logo1{
+            position: absolute;
+            top: 2%;
+            right: 2%;
+            width: 15vw;
+
+            z-index: 99999;
+        }
+        .logo2{
+            position: absolute;
+            top: 5%;
+            left: 2%;
+            width: 15vw;
+            z-index: 99999;
+        }
+        .text1{
+    position: absolute;
+    bottom: 1%;
+    left: 50%;
+    transform: translateX( -50%);
+    z-index: 99999999;
+    width: 25vw;
+    display: none;
+    
+    
+}
+
+.last{
+    position: absolute;
+    bottom: 1%;
+    left: 50%;
+    transform: translateX( -50%);
+    z-index: 99999999;
+    width: 20vw;
+    
+}
+.reload{
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate( -50%, -50%);
+    z-index: 99999999;
+    width: 10vw;
+    display: none;
+    cursor: pointer;
+}
+
+    @media (max-width: 768px) {
+        .reload{
+            width: 20vw;
+            top:20%;
+        }
+        .logo1{
+            width: 22vw;
+            right: 3%;
+        }
+        .logo2{
+            width: 40vw;
+            left: 3%;
+            top:4%;
+        }
+                .text1{
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform: translateX( -50%);
+    z-index: 99999999;
+    width: 60vw;
+    
+}
+.last{
+    width: 70vw;
+    bottom: 10%;
+}
+     
+.myswiper{
+    left: 0%;
+    width: 100vw;
+}
+      .swiper {
+      width: 100vw;
+      z-index: 9999 !important;
+      display: none;
+      background: transparent;
+      padding: 0;
+      overflow: visible;
+    }   
+     .swiper-slide {
+      width: 70vw !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+    .swiper-wrapper{
+        width: 100%;
+        height: 100%;
+        align-items: center !important;
+    }
+  
+    }
+
+        .loader {
+ width:30%;
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+}
+
+.loading{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 99999999;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(3px);
+        display: none;
+
+}
+.swiper-slide-shadow-left{
+background-image: none !important;
+}
+@keyframes multiGlow {
+    0% {
+      box-shadow: 0 0 30px 15px rgba(255, 0, 0, 0.7);
+      background: radial-gradient(circle, rgba(255, 0, 0, 0.35), transparent);
+    }
+    25% {
+      box-shadow: 0 0 40px 20px rgba(0, 255, 0, 0.7);
+      background: radial-gradient(circle, rgba(0, 255, 0, 0.35), transparent);
+    }
+    50% {
+      box-shadow: 0 0 50px 25px rgba(0, 0, 255, 0.7);
+      background: radial-gradient(circle, rgba(0, 0, 255, 0.35), transparent);
+    }
+    75% {
+      box-shadow: 0 0 40px 20px rgba(255, 255, 0, 0.7);
+      background: radial-gradient(circle, rgba(255, 255, 0, 0.35), transparent);
+    }
+    100% {
+      box-shadow: 0 0 30px 15px rgba(255, 0, 0, 0.7);
+      background: radial-gradient(circle, rgba(255, 0, 0, 0.35), transparent);
+    }
+  }
+  
+  .multi-glow {
+    animation: multiGlow 3.5s infinite ease-in-out;
+    border-radius: 20px;
+    transition: all 0.6s ease;
+  }
+
+  .gpswiper {
+    height: 50vh;
+    width: 100%;
+  }
+  @media (max-width: 768px) {
+    .gpswiper {
+        height: 35vh;
+    }
+  }
+  
+  .gpswiper .swiper-wrapper {
+    height: 100%;
+  }
+  
+  
+  
+
+   </style>
+
+</head>
+<body>
+    <div class="container">
+        <video id="video" autoplay playsinline style="width:100vw;height:100vh;object-fit:cover;"></video>
+        <button id="capture-btn" aria-label="Take Picture"></button>
+        <img id="preview-img" style="display:none;" />
+        <div id="result-container" style="display:none;">
+            <p id="result-text"></p>
+        </div>
+        <img src="./All/KNT Logo.png" alt="" class="logo1">
+                <img src="./All/GP Logo.png" alt="" class="logo2">
+                <img src="./click.png" alt="" class="text1">
+                <img src="./track.png" alt="" class="last">
+                <img src="./reload.png" alt="" class="reload">
+
+       <div class="myswiper">
+         <div class="swiper gpswiper">
+            <div class="swiper-wrapper">
+        
+            </div>
+        </div>
+       </div>
+      <div class="loading">
+         <img src="./loading.gif" alt="" class="loader">
+      </div>
+    </div>
+    <script>
+        var imageData;
+    function isMobile() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+    var loading = document.querySelector('.loading');
+    var track = document.querySelector('.last');
+    var text = document.querySelector('.text1');
+    var reload = document.querySelector('.reload');
+        var captureBtn = document.getElementById('capture-btn');
+    var previewImg = document.getElementById('preview-img');
+    var swiperWrapper = document.querySelector('.swiper-wrapper');
+    var mainswiper = document.querySelector('.swiper');
+    var myswiper = document.querySelector('.myswiper');
+    const products = {
+            'Beauty & Accessories':[
+                "./Beauty & Accessories/1.jpg",
+                "./Beauty & Accessories/2.jpg",
+                "./Beauty & Accessories/3.jpg",
+                "./Beauty & Accessories/4.jpg",
+
+
+            ],
+       
+            'Fashion': [
+                "./Fashion/1.jpg",
+                "./Fashion/2.jpg",
+                "./Fashion/3.jpg",
+                "./Fashion/4.jpg",
+                "./Fashion/5.jpg",
+   
+           
+                
+            ],
+            'Food': [
+               "./Food/1.jpg",
+               "./Food/2.jpg",
+               "./Food/3.jpg",
+               "./Food/4.jpg",
+                "./Food/5.jpg",
+        
+                
+            ],
+            'Gadgets': [
+                "./Gadgets/1.jpg",
+                "./Gadgets/2.jpg",
+                "./Gadgets/3.jpg",
+                "./Gadgets/4.jpg",
+
+         
+          
+            ],
+            'Electronics': [
+                "./Electronics/1.jpg",
+                "./Electronics/2.jpg",
+                "./Electronics/3.jpg",
+                "./Electronics/4.jpg",
+                "./Electronics/5.jpg",
+       
+
+            ],
+            'Grocery': [
+               "./Grocery/1.jpg",
+               "./Grocery/2.jpg",
+               "./Grocery/3.jpg",
+               "./Grocery/4.jpg",
+               "./Grocery/5.jpg",
+                "./Grocery/6.jpg",
+                "./Grocery/7.jpg",
+                "./Grocery/8.jpg",
+        
+            ],
+            'Other': [
+ 
+               
+                "./Other/img2.jpg",
+                "./Other/star.png",
+                "./Other/img.jpg",
+                "./Other/star.png",
+
+
+                
+            
+            ],
+        };
+        const links = {
+            'Beauty & Accessories': 'https://mygp.grameenphone.com/mygp/card/29084?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_Eid_Zone_Fashion_GPDM_Gpstar_eiduladha_Starlens_fashion&utm_term=CPM&utm_content=Banner',
+            'Fashion': 'https://mygp.grameenphone.com/mygp/card/29084?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_Eid_Zone_Fashion_GPDM_Gpstar_eiduladha_Starlens_fashion&utm_term=CPM&utm_content=Banner',
+            'Food': 'https://mygp.grameenphone.com/mygp/card/29090?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_Eid_Zone_Food_GPDM_Gpstar_eiduladha_Starlens_food&utm_term=CPM&utm_content=Banner',
+            'Gadgets': 'https://mygp.grameenphone.com/mygp/card/29075?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_Eid_Zone_Gadgets+_&_Electronics_GPDM_Gpstar_eiduladha_Starlens_sgadgetnelectronic&utm_term=CPM&utm_content=Banner',
+            'Electronics': 'https://mygp.grameenphone.com/mygp/card/29072?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_Eid_Zone_Home+_Appliances_GPDM_Gpstar_eiduladha_Starlens_home&utm_term=CPM&utm_content=Banner',
+            'Grocery': 'https://mygp.grameenphone.com/mygp/card/29087?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_Eid_Zone_Grocery_GPDM_Gpstar_eiduladha_Starlens_grocery&utm_term=CPM&utm_content=Banner',
+            'Other': 'https://mygp.grameenphone.com/mygp/pack/internet/4955-4954-2975-4448-4447?utm_source=Reachable&utm_medium=Display&utm_campaign=Telco_STAR_starpacks_GPDM_Gpstar_eiduladha_Starlens_starpacks&utm_term=CPM&utm_content=Banner ',
+        };
+
+                    var gpswiper = new Swiper(".gpswiper", {
+                        effect: "coverflow",
+                        grabCursor: true,
+                        centeredSlides: true,
+                        slidesPerView: 'auto',
+                        spaceBetween: 30,
+                        loop:true,
+                        autoplay: {
+                            delay: 2500,
+                            disableOnInteraction: false,
+                        },
+
+                        coverflowEffect: {
+                            rotate: 0,
+                            stretch: 0,
+                            depth: 300,
+                            modifier: 2,
+                            slideShadows: true,
+                        },
+                        
+                        });
+                        products['Gadgets'].forEach(item => {
+                       
+                            gpswiper.appendSlide(`<div class="swiper-slide"><img src="${item}" alt="Gadgets"></div>`)
+                            
+                        });
+                        gpswiper.appendSlide(`<div class="swiper-slide"><img src="./All/star.png" alt="GP Logo"></div>`);                    
+                         
+
+                        function reloadPage(){
+                                 gpswiper.destroy(true, true);
+        swiperWrapper.innerHTML = '';
+        captureBtn.style.display = 'block';
+        previewImg.style.display = 'none';
+        reload.style.display= 'none';
+        const video = document.getElementById('video');
+        
+        video.style.display = 'block';
+           text.style.display = 'none';
+                        track.style.display = 'block';
+                        loading.style.display = 'none';
+        gpswiper = new Swiper(".gpswiper", {
+            effect: "coverflow",
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: 'auto',
+            spaceBetween: 200,
+            loop:true,
+            autoplay: {
+                delay: 2500,
+                disableOnInteraction: false,
+            },
+
+            coverflowEffect: {
+                rotate: 0,
+                stretch: 0,
+                depth: 300,
+                modifier: 2,
+                slideShadows: true,
+            },
+            
+            });
+                        startCamera();
+                        }
+    async function startCamera() {
+        const constraints = {
+            video: {
+                facingMode: isMobile() ? { exact: "environment" } : "user"
+            },
+            audio: false
+        };
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            const video = document.getElementById('video');
+            video.style.objectFit = 'contain';
+            video.srcObject = stream;
+        } catch (err) {
+            alert('Could not access the camera: ' + err.message);
+        }
+    }
+
+    function sendImage(imageData) {
+        loading.style.display = 'block';
+        callApi();
+    }
+
+
+    reload.addEventListener('click', reloadPage);
+
+
+    captureBtn.addEventListener('click', function() {
+        captureBtn.style.animation = 'capture-btn-animation .4s ease-in-out';
+        captureBtn.addEventListener('animationend', function() {
+            captureBtn.style.animation = '';
+        });
+        const video = document.getElementById('video');
+        
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+         imageData = canvas.toDataURL('image/png');
+        sendImage(imageData);
+
+        // Pause/stop the camera
+        const stream = video.srcObject;
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+
+        // Show preview
+        previewImg.src = imageData;
+        previewImg.style.display = 'block';
+        video.style.display = 'none';
+        captureBtn.style.display = 'none';
+    });
+
+    // Hide preview and restart camera on click
+    previewImg.addEventListener('click', reloadPage);
+
+    startCamera();
+
+
+      function callApi() {
+        const category = [
+            'Fashion',
+            'Food',
+            'Gadgets',
+            'Electronics',
+            'Grocery',
+    "Other"
+        ];
+
+        
+        const command = 'detect what kind of image is this. answer in one word and answer should be in ' +
+            category.map(item => `"${item}"`).join(',') +'. if the answer is not in the list, and there is any signle person focused on the image, answer should be "Fashion" .if image is related to electric devices answer should be "Gadgets" ,if image is related to electric components answer should be "Electronics" else image is not related to any of the category or there is no person focused on the image, answer should be "Other",if the image is related to food, answer should be "Food" and if the image is related to grocery or image is related to coocked food or coocking ingredients, answer should be "Grocery",if image is related to any Beauty products it should be "Beauty & Accessories".';
+
+        // Create a 512x512 canvas and draw the imageData onto it
+        const img = new Image();
+        img.onload = function () {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // object-fit: cover logic
+            const imgAspect = img.width / img.height;
+            const canvasAspect = 1;
+            let sx, sy, sWidth, sHeight;
+            if (imgAspect > canvasAspect) {
+                sHeight = img.height;
+                sWidth = sHeight * canvasAspect;
+                sx = (img.width - sWidth) / 2;
+                sy = 0;
+            } else {
+                sWidth = img.width;
+                sHeight = sWidth / canvasAspect;
+                sx = 0;
+                sy = (img.height - sHeight) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, 512, 512);
+
+            // Get the resized base64
+            const resizedBase64 = canvas.toDataURL('image/png').split(',')[1];
+            try{
+            fetch('https://apex.reachableads.com/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ imageBase64: resizedBase64, command: command })
+            }).then(response => response.json())
+                .then(data => {
+                
+                    console.log(data.shoe);
+                    console.log(products[`${data.shoe}`]);
+                    var isOther = ()=> data.shoe === 'Other';
+                   
+                    gpswiper.removeAllSlides();
+                    gpswiper.update();
+                    products[data.shoe].forEach(item => {
+                       
+                        gpswiper.appendSlide(`<div class="swiper-slide"><img src="${item}" alt="${data.shoe}"></div>`)
+                        
+                    });
+                   !isOther() && gpswiper.appendSlide(`<div class="swiper-slide"><img src="./All/star.png" alt="GP Logo"></div>`);  
+                    setTimeout(() => {
+                                          
+                        track.style.display = 'none';
+                        gpswiper.update();
+                        gpswiper.destroy(true, true);
+                        if(isOther()){
+                            swiperWrapper.style.width = 'auto'
+                            myswiper.style.width = 'auto';
+                            myswiper.style.left = '50%';
+                            swiperWrapper.querySelectorAll('.swiper-slide').forEach(slide => {
+                                slide.style.width =isMobile()? '50vw': '30vw';
+                            });
+                            if (isMobile()){
+                                text.style.bottom = '65%';
+                            }else{
+                                text.style.bottom = '1%';
+                            }
+                            myswiper.style.transform = 'translateX(-50%)';
+                        }else{
+                            swiperWrapper.querySelectorAll('.swiper-slide').forEach(slide => {
+                                slide.style.width =isMobile()? '70vw': '40vw';
+                            });
+                            if (isMobile()){
+                                text.style.bottom = '50%';
+                            }else{
+                                text.style.bottom = '1%';
+                            }
+                            swiperWrapper.style.width = '100%';
+                            myswiper.style.width = '100%';
+                            myswiper.style.left = '0%';
+                            myswiper.style.transform = 'translateX(0%)';
+
+                        
+                        }
+                       
+                        gpswiper =new Swiper(".gpswiper", {
+                            direction:isOther()? "vertical":'horizontal',
+                            effect: "coverflow",
+                            grabCursor: true,
+                            centeredSlides: true,
+                            slidesPerView: 'auto',
+                            spaceBetween:isOther()?(isMobile()?-window.innerHeight/10: window.innerHeight/10): isMobile()?window.innerWidth/2.3: window.innerWidth ,
+                            loop:true,
+                            autoplay: {
+                                delay: 2500,
+                                disableOnInteraction: false,
+                            },
+                            coverflowEffect: {
+                                rotate: 0,
+                                stretch: 0,
+                                depth: 300,
+                                modifier: 2,
+                                slideShadows: false,
+                            },
+                        // on image click
+                        on: {
+                            click: function(e) {
+                                const clickedSlide = e.clickedSlide;
+                                if (clickedSlide) {
+                                    const img = clickedSlide.querySelector('img');
+                                    
+                                    if (img) {
+                                            const imgSrc = img.src;
+                                            if (imgSrc.endsWith('star.png')) {
+                                                window.open(links['Other'], '_blank');
+                                            } else {
+                                                window.open(links[`${data.shoe}`], '_blank');
+                                            }
+                                        
+                                    }
+                                }
+                            },
+                        },
+                        });
+                        mainswiper.style.opacity = '0';
+                        mainswiper.style.display = 'block';
+                        // Set initial slide based on index % 2
+                        const totalSlides = gpswiper.slides.length;
+                        const centerIndex = Math.floor(totalSlides / 2) + (totalSlides % 2);
+                        gpswiper.slideTo(centerIndex, 0);
+                        gpswiper.update();
+
+                        setTimeout(() => {
+                            text.style.display = 'block';
+                            loading.style.display = 'none';
+                            mainswiper.style.opacity ='1';
+                            reload.style.display = 'block';
+                           
+                        }, 700);
+                    }, 200);
+                    
+              
+
+                    
+
+                });
+            }catch(err){
+                loading.style.display = 'none';
+            }
+
+        };
+        img.src = imageData;
+    }
+
+
+    </script>
+</body>
+</html>
