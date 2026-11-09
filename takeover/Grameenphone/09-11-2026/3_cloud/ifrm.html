@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Grameenphone Cloud - Takeover Creative</title>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      html,
+      body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      .container {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+      }
+
+      .container.ready {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* ========================================================
+         PHASE 1: 3D POLAROID TOSS & SUCTION STYLES
+         ======================================================== */
+      .projectile-wrap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        will-change: transform, opacity;
+        transform-origin: center center;
+        perspective: 900px;
+        transform-style: preserve-3d;
+        z-index: 95;
+      }
+
+      .projectile-card {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        border-radius: 6px;
+        padding: 0;
+        box-shadow: 0 4px 12px rgba(0, 70, 160, 0.15);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-sizing: border-box;
+        transform-origin: center center;
+        backface-visibility: hidden;
+        transition: background 0.22s ease, padding 0.22s ease, box-shadow 0.22s ease, border-radius 0.22s ease;
+      }
+
+      .projectile-card.is-polaroid {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 5px 5px 16px 5px;
+        box-shadow: 0 16px 36px rgba(0, 45, 120, 0.32), 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+      }
+
+      .projectile-img-box {
+        width: 100%;
+        height: 100%;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #eaf1f8;
+        position: relative;
+        flex: 1;
+      }
+
+      .projectile-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .projectile-badge {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(0, 115, 230, 0.92);
+        color: #ffffff;
+        font-size: 8px;
+        font-weight: 800;
+        padding: 2px 5.5px;
+        border-radius: 6px;
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: scale(0.7);
+        transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1.4);
+      }
+
+      .projectile-card.is-polaroid .projectile-badge {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* ========================================================
+         BOTTOM-RIGHT ANCHOR (COPY + CLOUD LOGO + EXPLORE CTA)
+         ======================================================== */
+      .brand-corner-group {
+        position: absolute;
+        bottom: 16px;
+        right: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        pointer-events: auto;
+        z-index: 110;
+      }
+
+      /* Copy Banner (Over the Cloud) */
+      .cloud-copy-wrap {
+        position: relative;
+        margin-bottom: 6px;
+        opacity: 0;
+        transform: translateY(-14px);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        transition: opacity 0.3s ease;
+      }
+
+      .cloud-copy-wrap.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .copy-banner {
+        max-width: 290px;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 6px 14px rgba(0, 70, 160, 0.28));
+      }
+
+      /* Cloud Logo Hub */
+      .cloud-hub {
+        position: relative;
+        width: 140px;
+        height: 92px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .cloud-pulse-ring {
+        position: absolute;
+        width: 140px;
+        height: 108px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 163, 255, 0.45) 0%, rgba(0, 115, 230, 0) 70%);
+        pointer-events: none;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+      }
+
+      .gp_cloud_logo {
+        width: 130px;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 8px 18px rgba(0, 115, 230, 0.42));
+        transform-origin: center bottom;
+        transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1), filter 0.22s ease;
+      }
+
+      .cloud-hub:hover .gp_cloud_logo {
+        transform: scale(1.08) translateY(-2px);
+        filter: drop-shadow(0 14px 26px rgba(0, 163, 255, 0.85));
+      }
+
+      .cloud-hub:hover .cloud-pulse-ring {
+        opacity: 0.95 !important;
+        transform: scale(1.3) !important;
+        filter: blur(3px);
+      }
+
+      /* Floating Callout Pill */
+      .cloud-callout {
+        position: absolute;
+        top: -34px;
+        right: 0px;
+        white-space: nowrap;
+        background: #ffffff;
+        color: #005bb5;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 18px;
+        box-shadow: 0 4px 14px rgba(0, 80, 180, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        opacity: 0;
+        transform: translateY(10px) scale(0.9);
+        pointer-events: none;
+        border: 1.5px solid rgba(0, 163, 255, 0.3);
+      }
+
+      .cloud-callout::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        right: 58px;
+        width: 9px;
+        height: 9px;
+        background: #ffffff;
+        border-right: 1.5px solid rgba(0, 163, 255, 0.3);
+        border-bottom: 1.5px solid rgba(0, 163, 255, 0.3);
+        transform: rotate(45deg);
+      }
+
+      .cloud-callout .badge-dot {
+        width: 7px;
+        height: 7px;
+        background: #00c853;
+        border-radius: 50%;
+        box-shadow: 0 0 6px #00c853;
+        animation: blink 1.2s infinite ease-in-out;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.8); }
+      }
+
+      /* Explore GP Cloud CTA (Under the Cloud Logo - Visible from Start) */
+      .cloud-cta-wrap {
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
+
+      .cta-btn {
+        background: linear-gradient(135deg, #0080ff 0%, #0052cc 100%);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 7px 15px;
+        border-radius: 20px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 5px 15px rgba(0, 115, 230, 0.42);
+        white-space: nowrap;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .cta-btn:hover {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 8px 20px rgba(0, 115, 230, 0.6);
+      }
+
+      /* ========================================================
+         PHASE 2: QUARTER ROUNDED RADIAL CAROUSEL GALLERY
+         ======================================================== */
+      .radial-gallery-wrapper {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        z-index: 90;
+      }
+
+      .radial-gallery-wrapper.active {
+        pointer-events: auto;
+      }
+
+      /* Subtle radial ambient glow behind quarter carousel (True circular quadrant) */
+      .radial-glow-backdrop {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 530px;
+        height: 530px;
+        border-radius: 530px 0 0 0;
+        background: radial-gradient(
+          circle at bottom right,
+          rgba(0, 120, 240, 0.18) 0%,
+          rgba(0, 163, 255, 0.09) 50%,
+          rgba(0, 140, 255, 0.02) 75%,
+          transparent 100%
+        );
+        pointer-events: none;
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        opacity: 0;
+        transform: scale(0.6);
+        transform-origin: bottom right;
+      }
+
+
+      /* Radial Cards Stage */
+      .radial-stage {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: auto;
+        touch-action: none;
+      }
+
+      .carousel-card {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 135px;
+        height: 175px;
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 6px 6px 20px 6px;
+        box-shadow: 0 14px 30px rgba(0, 45, 120, 0.24), 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: grab;
+        transform-origin: center center;
+        will-change: transform, opacity;
+        transition: box-shadow 0.25s ease;
+      }
+
+      .carousel-card:active {
+        cursor: grabbing;
+      }
+
+      .carousel-card:hover {
+        box-shadow: 0 18px 38px rgba(0, 115, 230, 0.4), 0 0 0 2px #00a3ff;
+      }
+
+      .card-img-wrap {
+        width: 100%;
+        height: 130px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #f0f4f9;
+        position: relative;
+      }
+
+      .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+      }
+
+      .card-badge {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(0, 115, 230, 0.9);
+        color: #ffffff;
+        font-size: 8.5px;
+        font-weight: 800;
+        padding: 2.5px 5.5px;
+        border-radius: 7px;
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+
+      .card-label {
+        margin-top: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #005bb5;
+        letter-spacing: 0.2px;
+        text-align: center;
+      }
+
+      /* ========================================================
+         MOBILE OPTIMIZATIONS (Scoped to real mobile devices)
+         ======================================================== */
+      body.is-mobile .brand-corner-group {
+        bottom: 24px;
+        right: 24px;
+      }
+
+      body.is-mobile .cloud-copy-wrap {
+        margin-bottom: 18px;
+      }
+
+      body.is-mobile .cloud-hub {
+        width: 100px;
+        height: 66px;
+      }
+
+      body.is-mobile .gp_cloud_logo {
+        width: 90px;
+      }
+
+      body.is-mobile .copy-banner {
+        max-width: 215px;
+      }
+
+      body.is-mobile .cloud-cta-wrap {
+        margin-top: 2px;
+      }
+
+      body.is-mobile .cloud-callout {
+        top: -34px;
+        font-size: 11px;
+        padding: 5px 11px;
+      }
+
+      body.is-mobile .cta-btn {
+        font-size: 11px;
+        padding: 6.5px 14px;
+      }
+
+      body.is-mobile .carousel-card {
+        width: 115px;
+        height: 155px;
+        padding: 5px 5px 18px 5px;
+        border-radius: 12px;
+      }
+
+      body.is-mobile .card-img-wrap {
+        height: 115px;
+        border-radius: 8px;
+      }
+
+      body.is-mobile .card-label {
+        font-size: 9.5px;
+      }
+
+      /* Mobile true circular quadrant matching 250px cards arc radius */
+      body.is-mobile .radial-glow-backdrop {
+        width: 365px;
+        height: 365px;
+        border-radius: 365px 0 0 0;
+        background: radial-gradient(
+          circle at bottom right,
+          rgba(0, 120, 240, 0.22) 0%,
+          rgba(0, 163, 255, 0.12) 55%,
+          rgba(0, 140, 255, 0.03) 75%,
+          transparent 100%
+        );
+      }
+
+      body.is-mobile .projectile-wrap {
+        max-width: 175px;
+        max-height: 220px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Unified Bottom-Right Brand Anchor (Copy Over Cloud + Logo + CTA Under Cloud) -->
+      <div class="brand-corner-group" id="brandCornerGroup">
+        <!-- 1. Copy Banner Over Cloud (Reveals on Click) -->
+        <div class="cloud-copy-wrap" id="cloudCopyWrap">
+          <img src="./copy.png" alt="GP Cloud Backup" class="copy-banner" />
+        </div>
+
+        <!-- 2. Interactive / Jumping Cloud Logo Hub -->
+        <div class="cloud-hub" id="cloudHub" title="Grameenphone Cloud">
+          <div class="cloud-pulse-ring" id="cloudPulseRing"></div>
+          <img src="./cloud_logo_blue.png" alt="GP Cloud" class="gp_cloud_logo" id="cloudLogo" />
+          <div class="cloud-callout" id="cloudCallout">
+            <span class="badge-dot"></span>
+            <span>Photos Saved! Click to view</span>
+          </div>
+        </div>
+
+        <!-- 3. Explore GP Cloud CTA Button (Under Cloud Logo) -->
+        <div class="cloud-cta-wrap" id="cloudCtaWrap">
+          <a
+            href="javascript:void(window.open(window.clickTag || 'https://www.grameenphone.com'))"
+            class="cta-btn"
+            id="ctaBtn"
+          >
+            <span>Explore GP Cloud</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quarter-Rounded Radial Carousel Gallery -->
+      <div class="radial-gallery-wrapper" id="radialGallery">
+        <div class="radial-glow-backdrop" id="radialGlow"></div>
+
+        <!-- Dynamic Drag Stage for Radial Cards -->
+        <div class="radial-stage" id="radialStage"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const container = document.querySelector(".container");
+        const cloudHub = document.getElementById("cloudHub");
+        const cloudLogo = document.getElementById("cloudLogo");
+        const cloudPulseRing = document.getElementById("cloudPulseRing");
+        const cloudCallout = document.getElementById("cloudCallout");
+        const cloudCopyWrap = document.getElementById("cloudCopyWrap");
+        const cloudCtaWrap = document.getElementById("cloudCtaWrap");
+
+        const radialGallery = document.getElementById("radialGallery");
+        const radialGlow = document.getElementById("radialGlow");
+        const radialStage = document.getElementById("radialStage");
+
+        const isMobile = (function () {
+          try {
+            if (window.parent && window.parent !== window && window.parent.innerWidth) {
+              return window.parent.innerWidth <= 768;
+            }
+          } catch (e) {}
+          return window.screen.width <= 768;
+        })();
+
+        if (isMobile) {
+          document.body.classList.add("is-mobile");
+        }
+
+        // Reveal container once initialized (Prevents FOUC)
+        container.classList.add("ready");
+
+        // Initially keep cloud logo tucked away until scroll trigger fires
+        if (window.gsap) {
+          gsap.set(cloudLogo, { scale: 0, opacity: 0, rotation: -20 });
+          gsap.set(cloudPulseRing, { opacity: 0, scale: 0.2 });
+        }
+
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        let storedImagesList = [];
+        let completedProjectiles = 0;
+        let totalProjectiles = 0;
+        let jumpAnimationTimeline = null;
+        let isGalleryOpen = false;
+        let isGalleryTransitioning = false;
+
+        // Radial Carousel Mathematics State (Infinite Looping & Autoplay)
+        let cards = [];
+        let currentRotationAngle = 0; // In degrees
+        let targetRotationAngle = 0;
+        let rotationTween = null;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let angleAtDragStart = 0;
+        const angleStep = 24; // Degrees between adjacent cards
+        const centerFocusAngle = 48; // Degrees in quadrant where the active card is centered
+
+        // Continuous Smooth Autoloop State
+        let isAutoloopActive = false;
+        let autoloopTicker = null;
+        let autoloopResumeTimer = null;
+        let isCardsEntranceComplete = false;
+        const AUTOLOOP_SPEED = 0.16; // Degrees per frame - smooth constant drift
+        const NON_INTERACTION_DELAY = 2000; // Turns on after 2.0s of non-interaction
+
+        function startContinuousAutoloop() {
+          if (!isGalleryOpen || isDragging || !isCardsEntranceComplete || isGalleryTransitioning) return;
+          if (isAutoloopActive) return;
+          isAutoloopActive = true;
+          if (!autoloopTicker) {
+            autoloopTicker = function () {
+              if (!isAutoloopActive || isDragging || !isGalleryOpen || isGalleryTransitioning) return;
+              currentRotationAngle -= AUTOLOOP_SPEED;
+              targetRotationAngle = currentRotationAngle;
+              layoutRadialCards(false);
+            };
+            gsap.ticker.add(autoloopTicker);
+          }
+        }
+
+        function stopContinuousAutoloop() {
+          isAutoloopActive = false;
+          if (autoloopTicker) {
+            gsap.ticker.remove(autoloopTicker);
+            autoloopTicker = null;
+          }
+          if (autoloopResumeTimer) {
+            clearTimeout(autoloopResumeTimer);
+            autoloopResumeTimer = null;
+          }
+        }
+
+        function scheduleAutoloopResume() {
+          stopContinuousAutoloop();
+          if (isGalleryOpen && !isDragging && isCardsEntranceComplete && !isGalleryTransitioning) {
+            autoloopResumeTimer = setTimeout(function () {
+              if (isGalleryOpen && !isDragging && isCardsEntranceComplete && !isGalleryTransitioning) {
+                startContinuousAutoloop();
+              }
+            }, NON_INTERACTION_DELAY);
+          }
+        }
+
+        function onUserInteraction() {
+          stopContinuousAutoloop();
+          scheduleAutoloopResume();
+        }
+
+        // Fallback images from Grameenphone article
+        const fallbackImages = [
+          "https://creative.reachableads.com/DemoNews/assets/NewsportalArticle1.webp",
+          "https://creative.reachableads.com/DemoNews/assets/NewsportalArticle2.webp",
+          "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/AMazeVenture/CaseStudy/Case_gp-ai-stylist.png",
+          "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/AMazeVenture/CaseStudy/Case_gp-star-lens.png",
+          "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/AMazeVenture/CaseStudy/Case_samsung-s25-ultra.png",
+          "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/AMazeVenture/CaseStudy/Case_berger.png",
+          "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/AMazeVenture/CaseStudy/Case_apex.png",
+          "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/AMazeVenture/CaseStudy/Case_senora.png"
+        ];
+
+        /* ========================================================
+           PHASE 1: SUCTION & 3D POLAROID TOSS MECHANICS
+           ======================================================== */
+        function pulseLogo() {
+          if (window.gsap) {
+            gsap.fromTo(
+              cloudLogo,
+              { scale: 1 },
+              {
+                scale: 1.14,
+                duration: 0.14,
+                repeat: 1,
+                yoyo: true,
+                ease: "power2.out",
+                transformOrigin: "center bottom",
+              },
+            );
+            // Dynamic pulse ring ripple upon catching card
+            gsap.fromTo(
+              cloudPulseRing,
+              { scale: 0.8, opacity: 0.75 },
+              { scale: 1.45, opacity: 0, duration: 0.35, ease: "power2.out" }
+            );
+          }
+        }
+
+        function animateProjectile(image, index) {
+          const wrap = document.createElement("div");
+          wrap.className = "projectile-wrap projectile";
+          wrap.style.width = image.width + "px";
+          wrap.style.height = image.height + "px";
+
+          const card = document.createElement("div");
+          card.className = "projectile-card";
+
+          const imgBox = document.createElement("div");
+          imgBox.className = "projectile-img-box";
+
+          const img = document.createElement("img");
+          img.src = image.src;
+          img.alt = image.alt || "";
+          img.draggable = false;
+
+          const badge = document.createElement("div");
+          badge.className = "projectile-badge";
+          badge.innerHTML = `
+            <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            GP Cloud
+          `;
+
+          imgBox.appendChild(img);
+          imgBox.appendChild(badge);
+          card.appendChild(imgBox);
+          wrap.appendChild(card);
+          container.appendChild(wrap);
+
+          const rawStartX = image.x + image.width / 2;
+          const rawStartY = image.y + image.height / 2;
+
+          const winW = window.innerWidth;
+          const winH = window.innerHeight;
+
+          // Clamp start position so below-the-fold or bottom photos enter visibly
+          let startX = Math.max(30, Math.min(winW - 50, rawStartX));
+          let startY = rawStartY;
+          if (rawStartY > winH - 30) {
+            // Photos from below the fold launch in from the lower visible region
+            startY = winH + 15;
+            startX = (winW * 0.15) + ((index % 3) * (winW * 0.28));
+          }
+
+          const logoRect = cloudLogo.getBoundingClientRect();
+          const endX = logoRect.left + logoRect.width / 2;
+          const endY = logoRect.top + logoRect.height / 2;
+
+          // Alternating flight arch and 3D tumble directions for tactile card flutter
+          const flipDir = index % 2 === 0 ? 1 : -1;
+          const lateralWiggle = (index % 3 - 1) * (isMobile ? 22 : 35);
+
+          // Check if photo originates in the lower half / bottom of screen
+          const isFromBottom = startY > winH * 0.48;
+
+          let controlX, controlY;
+          if (isFromBottom) {
+            // Grand fountain arc: launches UP into upper 25-35% of screen, then cascades DOWN into cloud
+            const peakY = Math.max(70, Math.min(winH * 0.28, Math.min(startY, endY) - (isMobile ? 360 : 300)));
+            controlY = peakY;
+            controlX = Math.min(startX, endX) - (isMobile ? 65 : 45) + lateralWiggle;
+          } else {
+            const distance = Math.hypot(endX - startX, endY - startY);
+            const arcHeight = Math.min(240, Math.max(90, distance * 0.3));
+            controlX = (startX + endX) / 2 + lateralWiggle;
+            controlY = (startY + endY) / 2 - arcHeight;
+          }
+
+          const targetScale = Math.min(
+            0.12,
+            Math.max(0.035, 20 / Math.max(image.width, image.height)),
+          );
+          const delay = 0.16 + index * 0.19;
+
+          function positionAt(progress) {
+            const inverse = 1 - progress;
+            return {
+              x:
+                inverse * inverse * startX +
+                2 * inverse * progress * controlX +
+                progress * progress * endX,
+              y:
+                inverse * inverse * startY +
+                2 * inverse * progress * controlY +
+                progress * progress * endY,
+            };
+          }
+
+          function updateProjectile(progress) {
+            const point = positionAt(progress);
+
+            // Phase 1: Morph into polaroid card in first 10%
+            if (progress >= 0.08 && !card.classList.contains("is-polaroid")) {
+              card.classList.add("is-polaroid");
+            } else if (progress < 0.08 && card.classList.contains("is-polaroid")) {
+              card.classList.remove("is-polaroid");
+            }
+
+            // Dynamics: Lift slightly up at start, then shrink towards cloud
+            let scale;
+            if (progress < 0.18) {
+              scale = 1 + (0.08 * (progress / 0.18));
+            } else {
+              const p = (progress - 0.18) / 0.82;
+              scale = 1.08 - (1.08 - targetScale) * p;
+            }
+
+            // 3D Toss Tumble Rotations
+            const rotX = Math.sin(progress * Math.PI) * 26 * flipDir;
+            const rotY = Math.sin(progress * Math.PI * 1.5) * 32 * flipDir;
+            const rotZ = Math.sin(progress * Math.PI) * 18 * flipDir - (progress * 15 * flipDir);
+
+            // Opacity: Crisp during flight, soft vanish inside cloud
+            const opacity = progress > 0.88 ? 1 - (progress - 0.88) / 0.12 : 1;
+
+            wrap.style.transform =
+              "translate3d(" +
+              point.x +
+              "px, " +
+              point.y +
+              "px, 0) translate(-50%, -50%) scale(" +
+              scale +
+              ")";
+
+            card.style.transform =
+              "rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) rotateZ(" + rotZ + "deg)";
+
+            wrap.style.opacity = opacity;
+          }
+
+          updateProjectile(0);
+
+          if (prefersReducedMotion) {
+            wrap.remove();
+            pulseLogo();
+            onProjectileComplete();
+            return;
+          }
+
+          if (window.gsap) {
+            const progress = { value: 0 };
+            gsap.to(progress, {
+              value: 1,
+              duration: 1.25,
+              delay: delay,
+              ease: "power2.inOut",
+              onUpdate: function () {
+                updateProjectile(progress.value);
+              },
+              onComplete: function () {
+                wrap.remove();
+                pulseLogo();
+                onProjectileComplete();
+              },
+            });
+            return;
+          }
+
+          setTimeout(function () {
+            wrap.remove();
+            pulseLogo();
+            onProjectileComplete();
+          }, (delay + 1.25) * 1000);
+        }
+
+        function onProjectileComplete() {
+          completedProjectiles++;
+          if (completedProjectiles >= totalProjectiles) {
+            startPhase2Idle();
+          }
+        }
+
+        /* ========================================================
+           PHASE 2A: PLAYFUL JUMPING / BOUNCING CLOUD LOGO
+           ======================================================== */
+        function startPhase2Idle() {
+          if (isGalleryOpen) return;
+
+          // Tell host wrapper to shrink iframe canvas to corner box
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "reachable-gp-resize", state: "corner" }, "*");
+          }
+
+          if (!window.gsap) return;
+
+          // Pulse ring behind cloud
+          gsap.to(cloudPulseRing, {
+            opacity: 0.85,
+            scale: 1.35,
+            duration: 1.2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+
+          // Playful continuous jump & squash-stretch bounce
+          jumpAnimationTimeline = gsap.timeline({ repeat: -1, repeatDelay: 0.5 });
+          jumpAnimationTimeline
+            // Anticipation crouch
+            .to(cloudLogo, {
+              scaleY: 0.82,
+              scaleX: 1.15,
+              y: 0,
+              duration: 0.22,
+              ease: "power2.in",
+            })
+            // Leap up with vertical stretch
+            .to(cloudLogo, {
+              y: -24,
+              scaleY: 1.2,
+              scaleX: 0.88,
+              duration: 0.38,
+              ease: "power2.out",
+            })
+            // Peak hang
+            .to(cloudLogo, {
+              y: -22,
+              scaleY: 1.05,
+              scaleX: 0.96,
+              duration: 0.08,
+            })
+            // Fall back down with impact squash
+            .to(cloudLogo, {
+              y: 0,
+              scaleY: 0.8,
+              scaleX: 1.2,
+              duration: 0.28,
+              ease: "power3.in",
+            })
+            // Rebound settle
+            .to(cloudLogo, {
+              y: 0,
+              scaleY: 1,
+              scaleX: 1,
+              duration: 0.35,
+              ease: "elastic.out(1.4, 0.4)",
+            });
+
+          // Reveal floating callout pill
+          gsap.to(cloudCallout, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.55,
+            delay: 0.2,
+            ease: "back.out(1.8)",
+          });
+
+          // Ambient subtle float on the callout pill
+          gsap.to(cloudCallout, {
+            y: -4,
+            duration: 1.4,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: 0.8,
+          });
+        }
+
+        /* ========================================================
+           PHASE 2B: QUARTER-ROUNDED RADIAL CAROUSEL (INFINITE LOOP)
+           ======================================================== */
+        function getArcRadius() {
+          return isMobile ? 250 : 410;
+        }
+
+        function createGalleryCards() {
+          radialStage.innerHTML = "";
+          cards = [];
+
+          // Collect unique, valid images from suction or fallbacks
+          let displayImages = storedImagesList.map(item => item.src).filter(Boolean);
+          if (displayImages.length < 8) {
+            displayImages = displayImages.concat(fallbackImages);
+          }
+          // Ensure we have at least 8 to 10 cards for seamless full-circle looping
+          while (displayImages.length < 8) {
+            displayImages = displayImages.concat(displayImages);
+          }
+          displayImages = displayImages.slice(0, 10);
+
+          displayImages.forEach((src, idx) => {
+            const card = document.createElement("div");
+            card.className = "carousel-card";
+            card.dataset.index = idx;
+            card.innerHTML = `
+              <div class="card-img-wrap">
+                <img src="${src}" alt="Saved Photo ${idx + 1}" loading="lazy" />
+                <span class="card-badge">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  GP Cloud
+                </span>
+              </div>
+              <span class="card-label">Photo #${idx + 1} Saved</span>
+            `;
+
+            // Clicking any card brings it into center focus
+            card.addEventListener("click", function (e) {
+              e.stopPropagation();
+              onUserInteraction();
+              focusCard(idx);
+            });
+
+            radialStage.appendChild(card);
+            gsap.set(card, { xPercent: 50, yPercent: 50 });
+            cards.push({ element: card, index: idx });
+          });
+        }
+
+        /**
+         * Positions cards along a quarter-circle arc centered at the bottom-right corner.
+         * Implements seamless infinite looping: cards wrap continuously.
+         */
+        function layoutRadialCards(animated) {
+          if (!cards.length) return;
+
+          const radius = getArcRadius();
+          const cornerOffsetX = isMobile ? 40 : 40;
+          const cornerOffsetY = isMobile ? 40 : 40;
+          const totalSpan = cards.length * angleStep;
+
+          cards.forEach((cardObj, i) => {
+            // Calculate base wrapped angle so cards cycle infinitely
+            let rawAngle = ((i * angleStep + currentRotationAngle) % totalSpan);
+            if (rawAngle < -totalSpan / 2) rawAngle += totalSpan;
+            if (rawAngle > totalSpan / 2) rawAngle -= totalSpan;
+
+            const cardAngle = centerFocusAngle + rawAngle;
+            const rad = (cardAngle * Math.PI) / 180;
+
+            // Polar coordinates relative to bottom-right corner
+            const x = -(Math.cos(rad) * radius) - cornerOffsetX;
+            const y = -(Math.sin(rad) * radius) - cornerOffsetY;
+
+            // Tangential rotation
+            const tangentRotation = centerFocusAngle - cardAngle;
+
+            // Distance from center focus
+            const distanceFromCenter = Math.abs(cardAngle - centerFocusAngle);
+            const normalizedDist = Math.min(distanceFromCenter / (angleStep * 2.3), 1);
+
+            // Culling and smooth fading outside visible quadrant window (-10° to 105°)
+            let opacity = 0;
+            if (cardAngle >= -10 && cardAngle <= 106) {
+              opacity = Math.max(0.18, 1 - (normalizedDist * 0.72));
+              // Soft fade-out at edges so wrap is 100% invisible
+              if (cardAngle < 12) opacity *= Math.max(0, (cardAngle - (-10)) / 22);
+              if (cardAngle > 84) opacity *= Math.max(0, (106 - cardAngle) / 22);
+            }
+
+            const scale = 1.08 - (normalizedDist * 0.32);
+            const zIndex = Math.round(100 - distanceFromCenter);
+
+            cardObj.element.style.zIndex = zIndex;
+            cardObj.element.style.pointerEvents = opacity > 0.35 ? "auto" : "none";
+
+            if (animated) {
+              gsap.to(cardObj.element, {
+                x: x,
+                y: y,
+                rotation: tangentRotation,
+                scale: scale,
+                opacity: opacity,
+                duration: 0.45,
+                ease: "power2.out",
+                overwrite: "auto",
+              });
+            } else {
+              gsap.set(cardObj.element, {
+                x: x,
+                y: y,
+                rotation: tangentRotation,
+                scale: scale,
+                opacity: opacity,
+              });
+            }
+          });
+        }
+
+        function focusCard(index) {
+          const totalSpan = cards.length * angleStep;
+          let rawAngle = ((index * angleStep + currentRotationAngle) % totalSpan);
+          if (rawAngle < -totalSpan / 2) rawAngle += totalSpan;
+          if (rawAngle > totalSpan / 2) rawAngle -= totalSpan;
+
+          targetRotationAngle -= rawAngle;
+          animateRotationToTarget();
+        }
+
+        // Infinite rotation (no clamping bounds)
+        function rotateBy(deltaAngle) {
+          targetRotationAngle += deltaAngle;
+          animateRotationToTarget();
+        }
+
+        function animateRotationToTarget() {
+          if (rotationTween) {
+            rotationTween.kill();
+            rotationTween = null;
+          }
+          if (!window.gsap) {
+            currentRotationAngle = targetRotationAngle;
+            layoutRadialCards(false);
+            return;
+          }
+          const proxy = { val: currentRotationAngle };
+          rotationTween = gsap.to(proxy, {
+            val: targetRotationAngle,
+            duration: 0.45,
+            ease: "power3.out",
+            onUpdate: function () {
+              currentRotationAngle = proxy.val;
+              layoutRadialCards(false);
+            },
+            onComplete: function () {
+              rotationTween = null;
+              scheduleAutoloopResume();
+            },
+          });
+        }
+
+        /* ========================================================
+           INTERACTIVE GESTURE & WHEEL CONTROL
+           ======================================================== */
+        function initInteractions() {
+          // Infinite Mouse Wheel along Arc
+          radialStage.addEventListener(
+            "wheel",
+            function (e) {
+              e.preventDefault();
+              onUserInteraction();
+              const delta = e.deltaY > 0 ? -14 : 14;
+              rotateBy(delta);
+            },
+            { passive: false }
+          );
+
+          // Drag / Swipe Gestures
+          function onPointerDown(e) {
+            onUserInteraction();
+            isDragging = true;
+            dragStartX = e.clientX || (e.touches && e.touches[0].clientX);
+            dragStartY = e.clientY || (e.touches && e.touches[0].clientY);
+            angleAtDragStart = currentRotationAngle;
+            if (rotationTween) {
+              rotationTween.kill();
+              rotationTween = null;
+            }
+          }
+
+          function onPointerMove(e) {
+            if (!isDragging) return;
+            onUserInteraction();
+            const currentX = e.clientX || (e.touches && e.touches[0].clientX);
+            const currentY = e.clientY || (e.touches && e.touches[0].clientY);
+            const deltaX = currentX - dragStartX;
+            const deltaY = currentY - dragStartY;
+
+            // Dragging along the quarter arc
+            const projectedDelta = (deltaX - deltaY) * 0.14;
+            targetRotationAngle = angleAtDragStart + projectedDelta;
+            currentRotationAngle = targetRotationAngle;
+            layoutRadialCards(false);
+          }
+
+          function onPointerUp() {
+            if (!isDragging) return;
+            isDragging = false;
+            // Snap to nearest card cleanly
+            const snappedAngle = Math.round(targetRotationAngle / angleStep) * angleStep;
+            targetRotationAngle = snappedAngle;
+            animateRotationToTarget();
+            onUserInteraction();
+          }
+
+          radialStage.addEventListener("mousedown", onPointerDown);
+          window.addEventListener("mousemove", onPointerMove);
+          window.addEventListener("mouseup", onPointerUp);
+
+          radialStage.addEventListener("touchstart", onPointerDown, { passive: true });
+          window.addEventListener("touchmove", onPointerMove, { passive: true });
+          window.addEventListener("touchend", onPointerUp);
+        }
+
+        /* ========================================================
+           OPEN & CLOSE TRANSITIONS
+           ======================================================== */
+        function toggleGallery() {
+          if (isGalleryTransitioning) return;
+          if (isGalleryOpen) {
+            closeGallery();
+          } else {
+            openQuarterCarousel();
+          }
+        }
+
+        function openQuarterCarousel() {
+          if (isGalleryTransitioning) return;
+          isGalleryTransitioning = true;
+          isGalleryOpen = true;
+          isCardsEntranceComplete = false;
+          stopContinuousAutoloop();
+
+          // Clean up any in-flight projectiles if clicked early
+          document.querySelectorAll(".projectile").forEach(el => {
+            gsap.killTweensOf(el);
+            el.remove();
+          });
+
+          // Safely pause jump loop and smoothly land cloud logo to resting position (y: 0)
+          if (jumpAnimationTimeline) jumpAnimationTimeline.pause();
+          gsap.killTweensOf(cloudLogo);
+          gsap.to(cloudLogo, {
+            y: 0,
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            scale: 0.95,
+            duration: 0.22,
+            ease: "power2.out",
+          });
+
+          gsap.to(cloudCallout, { opacity: 0, scale: 0.8, duration: 0.2 });
+          gsap.to(cloudPulseRing, { opacity: 0, duration: 0.2 });
+
+          // Phase 1: Tell host iframe to expand FIRST
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "reachable-gp-resize", state: "expanded" }, "*");
+          }
+
+          // Phase 2: Wait for iframe expansion transition (430ms), THEN burst in elements
+          setTimeout(function () {
+            if (!isGalleryOpen) {
+              isGalleryTransitioning = false;
+              return;
+            }
+
+            // Make gallery wrapper active
+            radialGallery.classList.add("active");
+            radialGallery.style.visibility = "visible";
+            gsap.to(radialGallery, { opacity: 1, duration: 0.25 });
+
+            // Expand radial glow backdrop
+            gsap.to(radialGlow, {
+              opacity: 1,
+              scale: 1,
+              duration: 0.5,
+              ease: "expo.out",
+            });
+
+            // Reveal Copy Banner OVER the cloud
+            cloudCopyWrap.classList.add("active");
+            gsap.fromTo(
+              cloudCopyWrap,
+              { opacity: 0, y: -16, scale: 0.9 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.5)" }
+            );
+
+            // Build & Animate Cards bursting out from Cloud Hub
+            createGalleryCards();
+            currentRotationAngle = 0;
+            targetRotationAngle = 0;
+            layoutRadialCards(false);
+
+            // Staggered fan-out burst entrance from corner
+            const totalEntranceDuration = 0.65 + (cards.length - 1) * 0.04;
+            cards.forEach((cardObj, idx) => {
+              const cardEl = cardObj.element;
+              gsap.from(cardEl, {
+                x: 0,
+                y: 0,
+                scale: 0,
+                rotation: 0,
+                opacity: 0,
+                duration: 0.65,
+                delay: idx * 0.04,
+                ease: "back.out(1.6)",
+              });
+            });
+
+            // Settle the cloud logo as focal center
+            gsap.to(cloudLogo, {
+              scale: 0.95,
+              y: 0,
+              rotation: 0,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 0.25,
+              ease: "power2.out",
+            });
+
+            // Mark transition complete and schedule autoloop after 2.0s
+            setTimeout(function () {
+              isGalleryTransitioning = false;
+              if (!isGalleryOpen) return;
+              isCardsEntranceComplete = true;
+              scheduleAutoloopResume();
+            }, totalEntranceDuration * 1000 + 100);
+          }, 430);
+        }
+
+        function closeGallery() {
+          if (isGalleryTransitioning) return;
+          isGalleryTransitioning = true;
+          isGalleryOpen = false;
+          isCardsEntranceComplete = false;
+          stopContinuousAutoloop();
+
+          // Stop active rotation tween immediately
+          if (rotationTween) {
+            rotationTween.kill();
+            rotationTween = null;
+          }
+
+          // Kill any active card tweens
+          cards.forEach(cardObj => {
+            gsap.killTweensOf(cardObj.element);
+          });
+
+          // Phase 1: Fold cards and visuals back into (0, 0) FIRST
+          cards.forEach(cardObj => {
+            const cardEl = cardObj.element;
+            const currentOpacity = parseFloat(gsap.getProperty(cardEl, "opacity"));
+            if (currentOpacity > 0.05) {
+              gsap.to(cardEl, {
+                x: 0,
+                y: 0,
+                scale: 0,
+                rotation: 0,
+                opacity: 0,
+                duration: 0.3,
+                ease: "power2.in",
+              });
+            } else {
+              gsap.set(cardEl, { x: 0, y: 0, scale: 0, opacity: 0 });
+            }
+          });
+
+          // Hide copy banner
+          gsap.to(cloudCopyWrap, {
+            opacity: 0,
+            y: -10,
+            duration: 0.22,
+            ease: "power2.in",
+            onComplete: () => cloudCopyWrap.classList.remove("active"),
+          });
+
+          // Fade out backdrop
+          gsap.to(radialGlow, {
+            opacity: 0,
+            duration: 0.25,
+            ease: "power2.in",
+          });
+
+          gsap.to(radialGallery, {
+            opacity: 0,
+            duration: 0.3,
+            onComplete: () => {
+              radialGallery.classList.remove("active");
+              radialGallery.style.visibility = "hidden";
+              radialStage.innerHTML = "";
+              cards = [];
+
+              // Phase 2: Shrink host iframe AFTER internal animations finished
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "reachable-gp-resize", state: "corner" }, "*");
+              }
+
+              // Reset cloud logo & restart jump loop from frame 0
+              gsap.killTweensOf(cloudLogo);
+              gsap.to(cloudLogo, {
+                scale: 1,
+                y: 0,
+                rotation: 0,
+                scaleX: 1,
+                scaleY: 1,
+                duration: 0.35,
+                ease: "back.out(1.8)",
+                onComplete: function () {
+                  isGalleryTransitioning = false;
+                  if (jumpAnimationTimeline) {
+                    jumpAnimationTimeline.restart();
+                  }
+                },
+              });
+
+              // Reveal callout
+              gsap.to(cloudCallout, {
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                duration: 0.4,
+                delay: 0.15,
+                ease: "back.out(1.6)",
+              });
+              gsap.to(cloudPulseRing, { opacity: 0.85, duration: 0.4 });
+            },
+          });
+        }
+
+        /* ========================================================
+           COMMUNICATION BRIDGE & INITIALIZATION
+           ======================================================== */
+        window.addEventListener("message", function (event) {
+          if (event.source !== window.parent) return;
+
+          const data = event.data;
+          if (
+            !data ||
+            data.type !== "reachable-image-projectiles" ||
+            !Array.isArray(data.images)
+          ) {
+            return;
+          }
+
+          // Trigger bouncy cloud entrance when scroll initiates suction
+          if (window.gsap) {
+            gsap.fromTo(
+              cloudLogo,
+              { scale: 0, opacity: 0, rotation: -20 },
+              { scale: 1, opacity: 1, rotation: 0, duration: 0.65, ease: "back.out(2.2)" }
+            );
+            gsap.fromTo(
+              cloudPulseRing,
+              { scale: 0.2, opacity: 1 },
+              { scale: 1.5, opacity: 0, duration: 0.75, ease: "power2.out" }
+            );
+          }
+
+          storedImagesList = data.images.filter(
+            img => img && img.src && img.width > 0 && img.height > 0
+          );
+
+          if (!storedImagesList.length) {
+            storedImagesList = fallbackImages.map(src => ({
+              src: src,
+              x: window.innerWidth * 0.4,
+              y: window.innerHeight * 0.3,
+              width: 300,
+              height: 200,
+            }));
+          }
+
+          totalProjectiles = storedImagesList.length;
+          completedProjectiles = 0;
+
+          // Run suction animation for each image
+          storedImagesList.forEach(animateProjectile);
+        });
+
+        // Initialize drag & gesture listeners
+        initInteractions();
+        cloudHub.addEventListener("click", toggleGallery);
+
+        // Responsive resize recalculation
+        window.addEventListener("resize", function () {
+          if (isGalleryOpen) {
+            layoutRadialCards(false);
+          }
+        });
+
+        // Safety fallback: ensure corner mode activates if projectiles stall
+        setTimeout(function () {
+          if (!isGalleryOpen && storedImagesList.length > 0 && completedProjectiles < totalProjectiles) {
+            startPhase2Idle();
+          }
+        }, 8000);
+      })();
+    </script>
+  </body>
+</html>
