@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="ad.size" content="width=100vw,height=100vh" />
+<meta name="author" content="MD. Nahid Hasan" />
+<title>Breeze Leaf Reveal Takeover - V2</title>
+<script type="text/javascript">var clickTag = "https://www.ispahanitea.com/";</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100vw; /* # BANNER SIZE */
+    height: 100vh; /* # BANNER SIZE */
+    overflow: hidden;
+    background: transparent !important;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .container {
+    position: relative;
+    width: 100vw; /* # BANNER SIZE */
+    height: 100vh; /* # BANNER SIZE */
+    overflow: hidden;
+    background: transparent !important;
+  }
+
+  /* ---------- KV STAGES ---------- */
+  .stage-wrapper { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .desktop-only { display: block; }
+  .mobile-only { display: none; }
+  @media (max-width: 768px) {
+    .desktop-only { display: none !important; }
+    .mobile-only { display: block !important; }
+  }
+  .stage {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none; overflow: visible; z-index: 5;
+    will-change: transform;
+  }
+  .desktop-stage {
+    aspect-ratio: 1902 / 934;
+    width: min(100vw, calc(100vh * 1902 / 934));
+    height: min(100vh, calc(100vw * 934 / 1902));
+  }
+  .mobile-stage {
+    aspect-ratio: 410 / 900;
+    width: min(100vw, calc(100vh * 410 / 900));
+    height: min(100vh, calc(100vw * 900 / 410));
+  }
+  .bg-fullscreen {
+    position: absolute; inset: -4%; width: 108%; height: 108%;
+    object-fit: fill; z-index: 1; pointer-events: none;
+    opacity: 0; visibility: hidden;
+    transform-origin: 50% 55%;
+    will-change: transform, opacity;
+  }
+  .layer {
+    position: absolute; display: block; pointer-events: none;
+    visibility: hidden; opacity: 0; will-change: transform, opacity;
+  }
+
+  /* Copy Placement: Desktop sits on right side, Mobile centered in open sky */
+  .copy-wrap { z-index: 15; will-change: transform, opacity; }
+  #d-copy-wrap { left: 58%; top: 22%; width: 28%; }
+  #m-copy-wrap { left: 11%; top: 12%; width: 78%; }
+  .copy-wrap img { display: block; width: 100%; height: auto; }
+  .copy-shine {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  .copy-shine .band {
+    position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%;
+    background: linear-gradient(100deg,
+      rgba(255,255,255,0) 0%, rgba(255,250,225,0.85) 50%, rgba(255,255,255,0) 100%);
+  }
+
+  /* ---------- ATMOSPHERE ---------- */
+  #sunlight {
+    position: absolute; inset: -15%; z-index: 21; pointer-events: none; opacity: 0;
+    mix-blend-mode: soft-light;
+    background:
+      radial-gradient(28% 22% at 28% 30%, rgba(255,240,200,0.95), transparent 70%),
+      radial-gradient(22% 18% at 72% 58%, rgba(255,232,185,0.8), transparent 70%),
+      radial-gradient(18% 16% at 48% 86%, rgba(255,245,210,0.7), transparent 70%),
+      radial-gradient(14% 12% at 86% 18%, rgba(255,245,215,0.6), transparent 70%);
+    will-change: transform, opacity;
+  }
+
+  /* ---------- CANVAS (Particles, Canopy, Ambient Leaves) ---------- */
+  #fx {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 35; pointer-events: none; touch-action: none;
+  }
+
+  /* ---------- HERO LEAF (Act 1: Pure 2D Aerodynamic Gliding) ---------- */
+  #hero-stage { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+  #hero-leaf-wrap {
+    position: absolute; left: 0; top: 0; width: 150px; height: 150px;
+    opacity: 0; visibility: hidden; will-change: transform;
+    pointer-events: none;
+  }
+  #hero-leaf-img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    filter: drop-shadow(0 12px 16px rgba(10,25,8,0.4));
+    transform-origin: 50% 50%;
+  }
+  #hero-shadow {
+    position: absolute; left: 0; top: 0; width: 120px; height: 26px; opacity: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(6,16,4,0.6) 0%, rgba(6,16,4,0) 70%);
+    filter: blur(8px); will-change: transform, opacity;
+    pointer-events: none;
+  }
+
+  /* ---------- WIND RIBBONS ---------- */
+  #breezeSweep { position: absolute; inset: 0; z-index: 48; pointer-events: none; overflow: hidden; }
+  #windSvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wind-ribbon { fill: none; stroke-linecap: round; opacity: 0; will-change: stroke-dashoffset, opacity; }
+
+  /* ---------- EARLY PHASE PROMPT (Button-1 with Uninterrupted Idle Scale + Hover & Active Glow) ---------- */
+  #sweep-prompt {
+    position: absolute; left: 50%; top: 50%; z-index: 55;
+    transform: translate(-50%, -50%);
+    pointer-events: auto; overflow: visible;
+    opacity: 0; visibility: hidden;
+  }
+  .prompt-idle-wrap {
+    display: inline-block;
+    animation: promptIdleBreath 2.6s ease-in-out infinite;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  @keyframes promptIdleBreath {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+  .prompt-btn-interactive {
+    display: block; text-decoration: none; cursor: pointer;
+    border-radius: 999px;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), filter 0.25s ease;
+  }
+  .prompt-img-btn {
+    display: block; width: 210px; height: auto;
+    pointer-events: none;
+  }
+  @media (max-width: 768px) {
+    .prompt-img-btn { width: 170px; }
+  }
+  .prompt-btn-interactive:hover {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.7))
+            drop-shadow(0 0 20px rgba(160, 240, 80, 0.75))
+            brightness(1.1);
+  }
+  .prompt-btn-interactive:active {
+    transform: translateY(1px);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8))
+            drop-shadow(0 0 35px #a6ff38)
+            drop-shadow(0 0 60px rgba(166, 255, 56, 0.95))
+            brightness(1.25);
+  }
+
+  /* ---------- FINAL KV CTA BUTTON (Button-2 with Uninterrupted Idle Scale + Hover & Active Glow) ---------- */
+  .cta-holder {
+    position: absolute; z-index: 60; pointer-events: auto;
+    opacity: 0; visibility: hidden; will-change: transform, opacity;
+  }
+  /* Desktop: right under the copy, aligned with 'ভরপুর' (center at 76.25% of stage) */
+  #d-cta-wrap {
+    left: 68.5%; top: 45.5%;
+    width: 15.5%;
+  }
+  /* Mobile: right under the copy in sky, aligned with 'ভরপুর' (center at 61.85% of stage) */
+  #m-cta-wrap {
+    left: 39.85%; top: 27%;
+    width: 44%;
+  }
+
+  .cta-idle-wrap {
+    display: block; width: 100%;
+    animation: ctaIdleBreath 2.8s ease-in-out infinite;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  @keyframes ctaIdleBreath {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .cta-btn-interactive {
+    display: block; position: relative; width: 100%;
+    text-decoration: none; cursor: pointer;
+    border-radius: 999px;
+    filter: drop-shadow(0 10px 22px rgba(8, 28, 9, 0.55));
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), filter 0.25s ease;
+  }
+  .cta-btn-interactive img.cta-main-img {
+    display: block; width: 100%; height: auto;
+    pointer-events: none;
+  }
+  .cta-leaf-badge {
+    position: absolute;
+    top: -46%;
+    left: -5%;
+    width: 25%;
+    height: auto;
+    pointer-events: none;
+    z-index: 10;
+    transform-origin: 65% 75%;
+    filter: drop-shadow(0 4px 10px rgba(0, 20, 0, 0.45));
+    transition: filter 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .cta-leaf-badge.landed {
+    animation: leafCornerSway 3.6s ease-in-out infinite;
+  }
+  .cta-leaf-badge img {
+    display: block; width: 100%; height: auto;
+    object-fit: contain;
+    transform: rotate(-26deg);
+  }
+  @media (max-width: 768px) {
+    .cta-leaf-badge {
+      top: -48%;
+      left: -6%;
+      width: 28%;
+    }
+  }
+  @keyframes leafCornerSway {
+    0%, 100% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(7deg) scale(1.05);
+    }
+  }
+  .cta-btn-interactive:hover {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 16px 32px rgba(10, 46, 14, 0.75))
+            drop-shadow(0 0 24px rgba(170, 245, 95, 0.8))
+            brightness(1.1);
+  }
+  .cta-btn-interactive:hover .cta-leaf-badge.landed {
+    transform: rotate(12deg) translateY(-2px) scale(1.12);
+    filter: drop-shadow(0 6px 14px rgba(10, 36, 10, 0.6))
+            drop-shadow(0 0 14px rgba(170, 245, 95, 0.75));
+  }
+  .cta-btn-interactive:active {
+    transform: translateY(1px);
+    filter: drop-shadow(0 6px 14px rgba(8, 28, 9, 0.8))
+            drop-shadow(0 0 35px #a6ff38)
+            drop-shadow(0 0 60px rgba(166, 255, 56, 0.95))
+            brightness(1.25);
+  }
+  .cta-btn-interactive:active .cta-leaf-badge.landed {
+    transform: rotate(-3deg) translateY(1px) scale(0.96);
+    filter: drop-shadow(0 0 20px #a6ff38);
+  }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+  <!-- Standard IAB ClickTag Validator Anchor -->
+  <a href="javascript:void(window.open(clickTag))" id="validator-clicktag" style="display:none;" aria-hidden="true"></a>
+
+  <div class="container" id="takeoverContainer">
+    <!-- DESKTOP KV (1902 x 934) -->
+    <div class="stage-wrapper desktop-only">
+      <img src="./BG-Desktop.png" id="d-bg" class="bg-fullscreen" alt="" />
+      <div class="stage desktop-stage" id="d-stage">
+        <div id="d-copy-wrap" class="layer copy-wrap">
+          <img src="./Copy.png" id="d-copy" alt="" />
+          <div class="copy-shine" style="-webkit-mask-image:url(./Copy.png);mask-image:url(./Copy.png)"><span class="band"></span></div>
+        </div>
+        <div id="d-cta-wrap" class="cta-holder">
+          <div class="cta-idle-wrap">
+            <a class="cta-btn-interactive" id="d-cta-btn" href="javascript:void(0);" role="button">
+              <img src="./Button-2.png" class="cta-main-img" alt="অর্ডার করুন" />
+              <span class="cta-leaf-badge">
+                <img src="./leaf_b.png" alt="" />
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE KV (410 x 900) -->
+    <div class="stage-wrapper mobile-only">
+      <img src="./BG-MOBILE.png" id="m-bg" class="bg-fullscreen" alt="" />
+      <div class="stage mobile-stage" id="m-stage">
+        <div id="m-copy-wrap" class="layer copy-wrap">
+          <img src="./Copy.png" id="m-copy" alt="" />
+          <div class="copy-shine" style="-webkit-mask-image:url(./Copy.png);mask-image:url(./Copy.png)"><span class="band"></span></div>
+        </div>
+        <div id="m-cta-wrap" class="cta-holder">
+          <div class="cta-idle-wrap">
+            <a class="cta-btn-interactive" id="m-cta-btn" href="javascript:void(0);" role="button">
+              <img src="./Button-2.png" class="cta-main-img" alt="অর্ডার করুন" />
+              <span class="cta-leaf-badge">
+                <img src="./leaf_b.png" alt="" />
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sunlight"></div>
+
+    <!-- Canvas for Particle Streamlines, Leaf Canopy & Ambient Floating Leaves -->
+    <canvas id="fx"></canvas>
+
+    <!-- Act 1 Hero Leaf Falling Over Publisher Page (Pure 2D Motion) -->
+    <div id="hero-stage">
+      <div id="hero-shadow"></div>
+      <div id="hero-leaf-wrap">
+        <img src="./leaf_b.png" id="hero-leaf-img" alt="" />
+      </div>
+    </div>
+
+    <!-- Breeze Wind Ribbons -->
+    <div id="breezeSweep">
+      <svg id="windSvg" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="windGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="30%" stop-color="#c4ee85" stop-opacity="0.8" />
+            <stop offset="70%" stop-color="#ffffff" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="windGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#82c748" stop-opacity="0" />
+            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.9" />
+            <stop offset="75%" stop-color="#b4ea74" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#82c748" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="windGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="45%" stop-color="#ffffff" stop-opacity="0.95" />
+            <stop offset="80%" stop-color="#9ad95a" stop-opacity="0.75" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- Interactive Prompt (Early Phase: Button-1 with Uninterrupted Idle Scale + Hover & Active Glow) -->
+    <div id="sweep-prompt">
+      <div class="prompt-idle-wrap">
+        <a class="prompt-btn-interactive" id="prompt-btn" href="javascript:void(0);" role="button">
+          <img src="./Button-1.png" class="prompt-img-btn" alt="" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ======================================================
+     CONFIG & TIMINGS
+     ====================================================== */
+  const CONFIG = {
+    heroStart: 0.15,   // when hero leaf begins falling
+    heroFall: 3.1,     // duration of aerodynamic glide
+    gustAt: 3.65,      // breeze arrives, canopy rushes in
+    autoScatter: 2.5,  // seconds of interactive canopy before auto-reveal
+    scatterWave: 0.65, // scatter shockwave duration
+    mobileBreak: 768,
+    maxDPR: 1.5,
+    coverage: 2.8      // leaf overlap factor (higher = tighter blanket)
+  };
+
+  const LEAF_ASSETS = [
+    "leaf_a.png", "leaf_b.png", "leaf_c.png", "leaf_d.png", "leaf_e.png",
+    "leaf_f.png", "leaf_g.png", "leaf_h.png", "leaf_i.png", "leaf_j.png"
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (lo, hi, v) => Math.max(lo, Math.min(hi, v));
+  const easeBack = gsap.parseEase("back.out(1.15)");
+  const easeOut = gsap.parseEase("power3.out");
+
+  const cvs = $("fx");
+  const ctx = cvs.getContext("2d");
+  const heroWrap = $("hero-leaf-wrap");
+  const heroShadow = $("hero-shadow");
+  const sun = $("sunlight");
+  const prompt = $("sweep-prompt");
+  const windSvg = $("windSvg");
+
+  let W, H, DPR, S, isMobile, lastW = 0;
+  let sprites = [], glow = null, aromaMote = null;
+  let steamPuff = null, steamParticles = [], steamSpawnTimer = 0, steamWind = 0, steamActive = false;
+  let leaves = [], specks = [], drifters = [], ribbons = [];
+  let touchSparks = [];
+  let mode = "idle"; // idle | canopy | scatter | kv
+  let clock = 0, dirty = false, rustleR = 120;
+  let master = null, kvTl = null, autoCall = null, idle = [];
+
+  // Parallax target and current smooth values
+  let targetPX = 0, targetPY = 0;
+  let currentPX = 0, currentPY = 0;
+
+  /* ======================================================
+     SPRITES — bake offscreen assets for 60 FPS performance
+     ====================================================== */
+  const SPRITE_W = 200;
+
+  function drawProceduralLeaf(x, ox, oy, w, h) {
+    x.save(); x.translate(ox, oy);
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#74ad42"); g.addColorStop(1, "#2c6620");
+    x.fillStyle = g;
+    x.beginPath(); x.moveTo(0, h / 2);
+    x.bezierCurveTo(w * 0.25, -h * 0.1, w * 0.75, -h * 0.05, w, h / 2);
+    x.bezierCurveTo(w * 0.75, h * 1.05, w * 0.25, h * 1.1, 0, h / 2);
+    x.fill();
+    x.strokeStyle = "rgba(220,240,180,0.5)"; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(w * 0.04, h / 2);
+    x.quadraticCurveTo(w * 0.5, h * 0.42, w * 0.97, h / 2); x.stroke();
+    x.restore();
+  }
+
+  function bakeSprite(img) {
+    const aspect = img ? img.naturalHeight / img.naturalWidth : 0.42;
+    const w = SPRITE_W, h = Math.round(w * aspect), pad = 16;
+    const make = (tint, shadow) => {
+      const c = document.createElement("canvas");
+      c.width = w + pad * 2; c.height = h + pad * 2;
+      const x = c.getContext("2d");
+      if (shadow) { x.shadowColor = "rgba(4,14,3,0.5)"; x.shadowBlur = 9; x.shadowOffsetY = 3.5; }
+      if (img) x.drawImage(img, pad, pad, w, h); else drawProceduralLeaf(x, pad, pad, w, h);
+      x.shadowColor = "transparent";
+      if (tint) {
+        x.globalCompositeOperation = "source-atop";
+        x.fillStyle = tint; x.fillRect(0, 0, c.width, c.height);
+      }
+      return c;
+    };
+    return {
+      aspect,
+      base: make(null, true),
+      dark: make("rgba(3,14,2,0.42)", true),          // back-layer depth tint
+      under: make("rgba(195,215,160,0.38)", true)     // underside tint when flipped
+    };
+  }
+
+  function makeGlow() {
+    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.4, "rgba(225,245,200,0.75)");
+    g.addColorStop(1, "rgba(150,210,100,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 32, 32);
+    return c;
+  }
+
+  function makeAromaMote() {
+    // Sparkling golden aroma dewdrop
+    const c = document.createElement("canvas"); c.width = c.height = 24;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(12, 12, 0, 12, 12, 12);
+    g.addColorStop(0, "rgba(255, 255, 255, 1)");
+    g.addColorStop(0.35, "rgba(245, 230, 140, 0.9)");
+    g.addColorStop(0.75, "rgba(180, 225, 90, 0.4)");
+    g.addColorStop(1, "rgba(180, 225, 90, 0)");
+    x.fillStyle = g; x.fillRect(0, 0, 24, 24);
+    return c;
+  }
+
+  function makeSteamPuff() {
+    // 96x96 ultra-soft Gaussian vapor puff with zero hard center dot
+    const c = document.createElement("canvas");
+    c.width = c.height = 96;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+    g.addColorStop(0.25, "rgba(255, 253, 246, 0.38)");
+    g.addColorStop(0.50, "rgba(255, 255, 255, 0.20)");
+    g.addColorStop(0.75, "rgba(255, 255, 255, 0.06)");
+    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 96, 96);
+    return c;
+  }
+
+  function loadImg(src) {
+    return new Promise((res) => {
+      const i = new Image();
+      i.onload = () => res(i); i.onerror = () => res(null);
+      i.src = src;
+    });
+  }
+
+  /* ======================================================
+     DRAW HELPERS
+     ====================================================== */
+  function drawSprite(img, x, y, w, rot, sy, alpha) {
+    if (alpha <= 0.01) return;
+    const k = w / SPRITE_W;
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const syy = Math.abs(sy) < 0.06 ? (sy < 0 ? -0.06 : 0.06) : sy;
+    ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+    ctx.setTransform(DPR * c * k, DPR * s * k, -DPR * s * syy * k, DPR * c * syy * k, DPR * x, DPR * y);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+  }
+
+  function drawLeaf(L) {
+    const img = L.sy < 0 ? L.spr.under : (L.depth === 0 ? L.spr.dark : L.spr.base);
+    drawSprite(img, L.x, L.y, L.w * L.scale, L.rot, L.sy, L.alpha);
+  }
+
+  /* ======================================================
+     MEASURE
+     ====================================================== */
+  function measure() {
+    W = window.innerWidth; H = window.innerHeight;
+    isMobile = W <= CONFIG.mobileBreak;
+    DPR = Math.min(window.devicePixelRatio || 1, CONFIG.maxDPR);
+    cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+    S = Math.max(W, H) / 1000;
+    lastW = W;
+  }
+
+  /* ======================================================
+     CANOPY — dense hexagonal packing for solid coverage
+     ====================================================== */
+  function buildCanopy() {
+    leaves = [];
+    const baseW = isMobile ? clamp(75, 110, W * 0.22) : clamp(110, 175, W * 0.08);
+    rustleR = baseW * 1.35;
+    const leafArea = (Math.PI / 4) * baseW * baseW * 0.45;
+    const sp = Math.sqrt(leafArea / CONFIG.coverage / 0.866);
+    const rowH = sp * 0.866, m = baseW * 0.45;
+    let row = 0;
+    for (let y = -m; y < H + m; y += rowH, row++) {
+      for (let x = -m + (row % 2 ? sp / 2 : 0); x < W + m; x += sp) {
+        const t = Math.random();
+        const depth = t < 0.32 ? 0 : t < 0.78 ? 1 : 2;
+        const spr = sprites[(Math.random() * sprites.length) | 0];
+        const w = baseW * rand(0.85, 1.2) * (depth === 2 ? 1.12 : depth === 0 ? 1.08 : 1);
+        leaves.push({
+          spr, w, depth,
+          tx: x + rand(-0.3, 0.3) * sp,
+          ty: y + rand(-0.3, 0.3) * rowH,
+          trot: rand(-Math.PI, Math.PI),
+          x: -9999, y: -9999, rot: 0, vx: 0, vy: 0, vr: 0,
+          flex: 0, vflex: 0, sy: 1, alpha: 0, scale: 1,
+          state: "off", t0: 0, dur: 1,
+          ph: rand(0, 6.28), ph2: rand(0, 6.28)
+        });
+      }
+    }
+    leaves.sort((a, b) => a.depth - b.depth);
+  }
+
+  function launchCanopy() {
+    const now = clock;
+    leaves.forEach((L) => {
+      L.state = "fly";
+      L.t0 = now + Math.max(0, L.tx / W) * 0.75 + rand(0, 0.16) + L.depth * 0.03;
+      L.dur = rand(0.7, 1.0);
+      L.x0 = -rand(L.w, L.w + W * 0.35);
+      L.y0 = L.ty + rand(-0.35, 0.25) * H;
+      L.cx = (L.x0 + L.tx) * 0.5 + rand(-0.1, 0.1) * W;
+      L.cy = Math.min(L.y0, L.ty) - rand(0.05, 0.2) * H;
+      L.rot0 = L.trot - rand(3, 8) * (Math.random() < 0.5 ? 1 : -1);
+      L.spins = rand(1.5, 3.5) * Math.PI;
+      L.alpha = 0;
+    });
+  }
+
+  function restStep(L, f, dmp, fdmp) {
+    const wave = Math.sin(clock * 1.7 - L.tx * 0.0045 - L.ty * 0.0015 + L.ph * 0.15);
+    const lift = wave > 0 ? wave * wave : 0;
+    const gx = L.tx + Math.sin(clock * 1.25 + L.ph) * 0.8 * S + lift * 2.2 * S;
+    const gy = L.ty + Math.cos(clock * 1.05 + L.ph2) * 0.6 * S - lift * 1.4 * S;
+    const gr = L.trot + Math.sin(clock * 0.95 + L.ph2) * 0.018 + lift * 0.05;
+    L.vx = (L.vx + (gx - L.x) * 0.09 * f) * dmp;
+    L.vy = (L.vy + (gy - L.y) * 0.09 * f) * dmp;
+    L.vr = (L.vr + (gr - L.rot) * 0.08 * f) * dmp;
+    L.x += L.vx * f; L.y += L.vy * f; L.rot += L.vr * f;
+    L.vflex = (L.vflex - L.flex * 0.12 * f) * fdmp;
+    L.flex += L.vflex * f;
+    L.sy = Math.cos(L.flex) * (1 - lift * 0.07);
+  }
+
+  function stepLeaves(dt, f) {
+    const dmp = Math.pow(0.8, f), fdmp = Math.pow(0.82, f), air = Math.pow(0.985, f);
+    let alive = 0;
+    for (let i = 0; i < leaves.length; i++) {
+      const L = leaves[i];
+      if (L.state === "off" || L.state === "gone") continue;
+
+      if (L.state === "fly") {
+        const u = (clock - L.t0) / L.dur;
+        alive++;
+        if (u < 0) continue;
+        if (u >= 1) {
+          L.state = "rest";
+          L.x = L.tx; L.y = L.ty; L.rot = L.trot;
+          L.vx = rand(-0.4, 0.4); L.vy = rand(-0.4, 0.4); L.vr = 0;
+          L.flex = 0; L.vflex = rand(-0.05, 0.05);
+          L.sy = 1; L.alpha = 1; L.scale = 1;
+        } else {
+          const e = easeBack(u), k = 1 - e, r = easeOut(u);
+          L.x = k * k * L.x0 + 2 * k * e * L.cx + e * e * L.tx;
+          L.y = k * k * L.y0 + 2 * k * e * L.cy + e * e * L.ty +
+                Math.sin(u * Math.PI * 3 + L.ph) * 18 * S * (1 - u);
+          L.rot = L.rot0 + (L.trot - L.rot0) * r;
+          L.sy = Math.cos((1 - r) * L.spins);
+          L.alpha = Math.min(1, u * 5);
+          L.scale = 0.8 + 0.2 * r;
+        }
+      } else if (L.state === "rest") {
+        restStep(L, f, dmp, fdmp); alive++;
+      } else if (L.state === "wait") {
+        if (clock >= L.t0) {
+          L.state = "out"; L.vx = L.svx; L.vy = L.svy; L.age = 0;
+        } else {
+          restStep(L, f, dmp, fdmp);
+          if (clock > L.t0 - 0.15) L.vflex += 0.025 * f;
+        }
+        alive++;
+      }
+
+      /* LEAF BLOWER SCATTER: Full Opacity leaves fly completely off-screen */
+      if (L.state === "out") {
+        L.age += dt;
+        L.vx = (L.vx + Math.sign(L.vx) * 0.35 * S * f) * air;
+        L.vy = (L.vy + (Math.sign(L.vy) * 0.15 * S + Math.sin(clock * 5 + L.ph) * 0.3 * S) * f) * air;
+        L.x += L.vx * f;
+        L.y += L.vy * f;
+        L.rot += L.svr * f;
+        L.flex += L.flipV * f;
+        L.sy = Math.cos(L.flex);
+        L.scale += 0.003 * f;
+        L.alpha = 1;
+
+        const bound = L.w * 2.5;
+        if (L.x > W + bound || L.x < -bound || L.y > H + bound || L.y < -bound) {
+          L.state = "gone";
+          continue;
+        }
+        alive++;
+      }
+      drawLeaf(L);
+    }
+    if (alive === 0 && (mode === "scatter" || mode === "kv")) leaves = [];
+  }
+
+  /* ======================================================
+     INTERACTIVE TACTILE TRAIL & RUSTLE
+     Raking through leaves parts leaves and leaves a trail of sparkling aroma motes
+     ====================================================== */
+  function spawnTouchSparks(px, py, count) {
+    for (let i = 0; i < count; i++) {
+      touchSparks.push({
+        x: px + rand(-15, 15),
+        y: py + rand(-15, 15),
+        vx: rand(-2.5, 2.5) * S,
+        vy: rand(-3.5, 0.5) * S,
+        life: 0,
+        maxLife: rand(0.5, 0.9),
+        size: rand(6, 14) * (isMobile ? 0.75 : 1)
+      });
+    }
+  }
+
+  function stepTouchSparks(dt, f) {
+    for (let i = touchSparks.length - 1; i >= 0; i--) {
+      const p = touchSparks[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) { touchSparks.splice(i, 1); continue; }
+      p.x += p.vx * f;
+      p.y += p.vy * f;
+      p.size *= Math.pow(0.97, f);
+      const a = Math.sin((p.life / p.maxLife) * Math.PI) * 0.9;
+      ctx.globalAlpha = a;
+      ctx.setTransform(DPR, 0, 0, DPR, DPR * p.x, DPR * p.y);
+      ctx.drawImage(aromaMote, -p.size / 2, -p.size / 2, p.size, p.size);
+    }
+  }
+
+  function rustle(px, py, pvx, pvy) {
+    const sp = Math.min(70, Math.hypot(pvx, pvy));
+    if (sp < 0.5) return;
+    const r2 = rustleR * rustleR;
+
+    if (Math.random() < 0.45) spawnTouchSparks(px, py, isMobile ? 1 : 2);
+
+    for (let i = 0; i < leaves.length; i++) {
+      const L = leaves[i];
+      if (L.state !== "rest") continue;
+      const dx = L.x - px, dy = L.y - py, d2 = dx * dx + dy * dy;
+      if (d2 > r2) continue;
+      const d = Math.sqrt(d2) || 1, fall = 1 - d / rustleR;
+
+      const pushFactor = 0.22 * sp * fall;
+      L.vx += (dx / d) * pushFactor + pvx * 0.08 * fall;
+      L.vy += (dy / d) * pushFactor + pvy * 0.08 * fall;
+      L.vr += (Math.random() - 0.5) * 0.008 * sp * fall;
+      L.vflex += (Math.random() < 0.5 ? -1 : 1) * 0.02 * sp * fall;
+    }
+  }
+
+  /* ======================================================
+     WIND — SVG ribbons + luminous air specks
+     ====================================================== */
+  function buildWind() {
+    windSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    ribbons.forEach((r) => { gsap.killTweensOf(r.el); r.el.remove(); });
+    ribbons = [];
+    const n = isMobile ? 6 : 9, sc = isMobile ? 0.7 : 1;
+    for (let i = 0; i < n; i++) {
+      const y = H * (0.08 + (0.84 * (i + rand(-0.3, 0.3))) / (n - 1));
+      const amp = rand(15, 45) * sc, segs = 4, step = (1.25 * W) / segs;
+      const loopAt = i % 3 === 1 ? 1 + ((Math.random() * 2) | 0) : -1;
+      let x = -0.1 * W, cy = y, d = `M ${x} ${cy}`;
+      for (let s = 0; s < segs; s++) {
+        const nx = x + step, ny = y + rand(-1, 1) * amp, sg = s % 2 ? 1 : -1;
+        if (s === loopAt) {
+          const Lp = rand(28, 55) * sc, mx = x + step * 0.45, my = (cy + ny) / 2;
+          d += ` C ${x + step * 0.2} ${cy} ${mx - step * 0.15} ${my} ${mx} ${my}`;
+          d += ` C ${mx + Lp * 2} ${my - Lp * 1.6} ${mx - Lp * 1.4} ${my - Lp * 1.6} ${mx + Lp * 0.6} ${my}`;
+          d += ` C ${mx + Lp * 0.6 + step * 0.15} ${my} ${nx - step * 0.2} ${ny} ${nx} ${ny}`;
+        } else {
+          d += ` C ${x + step * 0.35} ${cy + amp * sg} ${x + step * 0.65} ${ny - amp * sg} ${nx} ${ny}`;
+        }
+        x = nx; cy = ny;
+      }
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      el.setAttribute("d", d);
+      el.setAttribute("class", "wind-ribbon");
+      el.setAttribute("stroke", `url(#windGrad${(i % 3) + 1})`);
+      el.setAttribute("stroke-width", (rand(1.2, 3.2) * sc).toFixed(2));
+      windSvg.appendChild(el);
+      const len = el.getTotalLength(), seg = len * rand(0.16, 0.26);
+      el.style.strokeDasharray = `${seg} ${len + seg}`;
+      el.style.strokeDashoffset = seg;
+      ribbons.push({ el, len, seg, dur: rand(1.1, 1.5), op: rand(0.55, 0.95) });
+    }
+  }
+
+  function windGust() {
+    steamWind = 140 * S;
+    const t = gsap.timeline();
+    ribbons.forEach((r, i) => {
+      const st = i * 0.05 + rand(0, 0.12);
+      t.fromTo(r.el, { strokeDashoffset: r.seg }, { strokeDashoffset: -r.len, duration: r.dur, ease: "power1.inOut" }, st);
+      t.fromTo(r.el, { opacity: 0 }, { opacity: r.op, duration: 0.25 }, st);
+      t.to(r.el, { opacity: 0, duration: 0.35 }, st + r.dur - 0.35);
+    });
+    spawnSpecks(isMobile ? 35 : 65);
+    return t;
+  }
+
+  function spawnSpecks(n) {
+    for (let i = 0; i < n; i++) {
+      specks.push({
+        x: -rand(0, W * 0.3), y: rand(0, H),
+        vx: rand(16, 32) * S, vy: rand(-1.5, 1.5) * S,
+        life: -rand(0, 0.7), max: rand(0.7, 1.3),
+        size: rand(2.2, 5) * Math.max(0.8, S * 0.8), ph: rand(0, 6.28)
+      });
+    }
+  }
+
+  function stepSpecks(dt, f) {
+    for (let i = specks.length - 1; i >= 0; i--) {
+      const p = specks[i];
+      p.life += dt;
+      if (p.life < 0) continue;
+      if (p.life > p.max || p.x > W + 60) { specks.splice(i, 1); continue; }
+      p.x += p.vx * f;
+      p.y += (p.vy + Math.sin(p.life * 7 + p.ph) * 0.8 * S) * f;
+      const a = Math.sin((p.life / p.max) * Math.PI) * 0.85;
+      const ang = Math.atan2(p.vy, p.vx), st = 1 + Math.hypot(p.vx, p.vy) * 0.15;
+      const c = Math.cos(ang), s = Math.sin(ang), sz = p.size;
+      ctx.globalAlpha = a;
+      ctx.setTransform(DPR * c * st, DPR * s * st, -DPR * s, DPR * c, DPR * p.x, DPR * p.y);
+      ctx.drawImage(glow, -sz, -sz, sz * 2, sz * 2);
+    }
+  }
+
+  /* ======================================================
+     AMBIENT FLOATING LEAVES (Act 4 KV)
+     ====================================================== */
+  function makeDrifter(spread) {
+    const spr = sprites[(Math.random() * sprites.length) | 0];
+    return {
+      spr,
+      w: isMobile ? rand(52, 85) : rand(85, 140),
+      x0: rand(-0.15, 0.75) * W,
+      y: spread ? rand(-0.1, 0.75) * H : -rand(40, 160),
+      t: 0, ph: rand(0, 6.28), freq: rand(1.4, 2.2),
+      amp: Math.min(W, H) * rand(0.04, 0.08),
+      drift: W * rand(0.025, 0.05), fall: H * rand(0.06, 0.1),
+      base: rand(-0.4, 0.4), alpha: 0
+    };
+  }
+
+  function stepDrifters(dt) {
+    for (let i = 0; i < drifters.length; i++) {
+      const D = drifters[i];
+      D.t += dt;
+      const ph = D.t * D.freq + D.ph, sn = Math.sin(ph), cs = Math.cos(ph);
+      D.y += D.fall * (0.35 + 0.9 * cs * cs) * dt;
+      const x = D.x0 + D.drift * D.t + D.amp * sn;
+      const sy = Math.cos(sn * 1.2);
+      D.alpha = Math.min(0.95, D.alpha + dt * 0.8);
+      if (D.y > H + 90 || x > W + 120) { drifters[i] = makeDrifter(false); continue; }
+      drawSprite(sy < 0 ? D.spr.under : D.spr.base, x, D.y, D.w, D.base + 0.55 * cs, sy, D.alpha);
+    }
+  }
+
+  /* ======================================================
+     HOT TEA STEAM SYSTEM (Procedural Thermal Vapor Wisps)
+     ====================================================== */
+  function getCupOrigin() {
+    const stage = document.getElementById(isMobile ? "m-stage" : "d-stage");
+    if (!stage) return { x: W * 0.5, y: H * 0.55, scale: 1, width: 30 };
+    const r = stage.getBoundingClientRect();
+    if (isMobile) {
+      // In BG-MOBILE (410x900): tea cup mouth is precisely centered at X: 72.0%, Y: 57.5%
+      return {
+        x: r.left + r.width * 0.720,
+        y: r.top + r.height * 0.575,
+        scale: r.width / 410,
+        width: r.width * 0.125
+      };
+    } else {
+      // In BG-Desktop (1902x934): tea cup mouth is precisely centered at X: 51.2%, Y: 58.0%
+      return {
+        x: r.left + r.width * 0.512,
+        y: r.top + r.height * 0.580,
+        scale: r.width / 1902,
+        width: r.width * 0.095
+      };
+    }
+  }
+
+  function spawnSteamPuff() {
+    const cup = getCupOrigin();
+    const mouthW = cup.width || (isMobile ? 22 : 35);
+    // Emit directly from the surface of the tea liquid inside the cup
+    const ox = cup.x + rand(-mouthW * 0.45, mouthW * 0.45);
+    const oy = cup.y + rand(-2, 2) * (cup.scale || 1);
+
+    // Balanced configuration: mobile is visible, rich, and well-blended; desktop has full plume
+    const dur = isMobile ? rand(3.2, 4.4) : rand(3.8, 5.4);
+    const baseSize = (isMobile ? rand(13, 18) : rand(18, 28)) * (cup.scale || 1);
+    const maxSize = baseSize * (isMobile ? rand(3.4, 4.6) : rand(4.2, 5.8));
+    const maxAlpha = isMobile ? rand(0.38, 0.54) : rand(0.55, 0.80);
+    const curlFreq = isMobile ? rand(1.5, 2.3) : rand(1.4, 2.0);
+    const curlAmp = (isMobile ? rand(9, 18) : rand(16, 28)) * (cup.scale || 1) * (Math.random() < 0.5 ? 1 : -1);
+    const phase = rand(0, Math.PI * 2);
+    // Vertical elongation factor: real rising steam stretches vertically into flowing wisps, never circles
+    const stretchY = rand(1.8, 2.5);
+    const stretchX = rand(0.75, 1.0);
+
+    steamParticles.push({
+      x: ox,
+      y: oy,
+      x0: ox,
+      y0: oy,
+      life: 0,
+      dur: dur,
+      baseSize: baseSize,
+      maxSize: maxSize,
+      maxAlpha: maxAlpha,
+      curlFreq: curlFreq,
+      curlAmp: curlAmp,
+      phase: phase,
+      stretchX: stretchX,
+      stretchY: stretchY,
+      rot: rand(-0.2, 0.2),
+      rotSpeed: rand(-0.15, 0.15),
+      vy: (isMobile ? rand(38, 58) : rand(44, 72)) * (cup.scale || 1),
+      vx: (isMobile ? rand(-2.5, 2.5) : rand(-4, 4)) * (cup.scale || 1)
+    });
+  }
+
+  function stepSteam(dt, f) {
+    if (!steamPuff) return;
+
+    const cup = getCupOrigin();
+
+    if (steamActive) {
+      steamSpawnTimer += dt;
+      // Controlled thermal emitter: ~12 wisps/sec on mobile (max 32), ~18/sec on desktop (max 65)
+      const spawnRate = isMobile ? 0.08 : 0.055;
+      const maxP = isMobile ? 32 : 65;
+      if (steamSpawnTimer > spawnRate) {
+        steamSpawnTimer = 0;
+        if (steamParticles.length < maxP) {
+          spawnSteamPuff();
+        }
+      }
+
+      // Continuous soft mist bed right across the liquid surface of the cup
+      // This seamlessly blends the base of the wisps so no individual circular origins are visible
+      const mw = (cup.width || (isMobile ? 22 : 35)) * 0.70;
+      const mh = mw * 0.22;
+      ctx.save();
+      ctx.globalAlpha = isMobile ? 0.28 : 0.32;
+      ctx.setTransform(DPR * (mw / 48), 0, 0, DPR * (mh / 48), DPR * cup.x, DPR * (cup.y - 1));
+      ctx.drawImage(steamPuff, -48, -48);
+      ctx.restore();
+    }
+
+    // Decay wind impulse
+    steamWind *= Math.pow(0.96, f);
+
+    for (let i = steamParticles.length - 1; i >= 0; i--) {
+      const p = steamParticles[i];
+      p.life += dt / p.dur;
+      if (p.life >= 1) {
+        steamParticles.splice(i, 1);
+        continue;
+      }
+
+      const u = p.life;
+      // Rising vertical motion with thermal buoyance
+      p.y -= (p.vy * (1 + 0.35 * u)) * dt;
+
+      // Harmonic thermal curl (natural rising steam wave)
+      const curl = Math.sin(u * p.curlFreq * Math.PI + p.phase) * p.curlAmp * Math.sqrt(u);
+      p.x = p.x0 + curl + (p.vx * u * 40) + (steamWind * u * dt * 2.2);
+
+      p.rot += p.rotSpeed * dt;
+
+      // Soft sinusoidal emergence at the cup rim (no sudden circle pop-in)
+      let alpha;
+      if (u < 0.22) {
+        alpha = Math.sin((u / 0.22) * (Math.PI / 2)) * p.maxAlpha;
+      } else {
+        alpha = Math.pow(1 - (u - 0.22) / 0.78, isMobile ? 1.2 : 1.15) * p.maxAlpha;
+      }
+
+      // Smooth expansion as thermal vapor rises and diffuses
+      const currentSize = p.baseSize + (p.maxSize - p.baseSize) * Math.pow(u, 0.7);
+
+      // Anisotropic elongation: wisps are elongated vertically near the cup, relaxing as they bloom
+      const curStretchY = p.stretchY * (1 - 0.32 * u);
+      const curStretchX = p.stretchX * (1 + 0.28 * u);
+      const scaleW = (currentSize * curStretchX) / 96;
+      const scaleH = (currentSize * curStretchY) / 96;
+
+      // Render pre-baked vapor puff
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      const cos = Math.cos(p.rot);
+      const sin = Math.sin(p.rot);
+      ctx.setTransform(
+        DPR * cos * scaleW,
+        DPR * sin * scaleW,
+        -DPR * sin * scaleH,
+        DPR * cos * scaleH,
+        DPR * p.x,
+        DPR * p.y
+      );
+      ctx.drawImage(steamPuff, -48, -48);
+      ctx.restore();
+    }
+  }
+
+  /* ======================================================
+     SMOOTH PARALLAX TILT LOGIC (Desktop Multi-layer Depth)
+     Disabled on Mobile for Zero Layout Shifts
+     ====================================================== */
+  function updateParallax(f) {
+    if (isMobile || mode !== "kv") return;
+
+    // Organic living ambient drift (Desktop only)
+    const ambX = Math.sin(clock * 0.85) * 0.18;
+    const ambY = Math.cos(clock * 0.65) * 0.12;
+
+    const effPX = clamp(-1, 1, targetPX + ambX);
+    const effPY = clamp(-1, 1, targetPY + ambY);
+
+    currentPX += (effPX - currentPX) * 0.06 * f;
+    currentPY += (effPY - currentPY) * 0.06 * f;
+
+    const kv = kvEls();
+    // Desktop 3-Plane stereoscopic parallax depth:
+    // 1. Background rolls in opposition
+    gsap.set(kv.bg, { x: -currentPX * 14, y: -currentPY * 10 });
+    // 2. Headline Copy floats forward
+    gsap.set(kv.copy, { x: currentPX * 8, y: currentPY * 6 });
+    // 3. CTA button floats in foreground with strongest depth
+    gsap.set(kv.cta, { x: currentPX * 12, y: currentPY * 8 });
+  }
+
+  let autoRustleWave = null;
+  let autoRustleTimer = 0;
+  let autoRustleNext = 1.2;
+  let autoWhisperTimer = 0;
+
+  /* ======================================================
+     RENDER LOOP (GSAP Ticker)
+     ====================================================== */
+  gsap.ticker.add((time, deltaTime) => {
+    const dt = Math.min(deltaTime / 1000, 1 / 20);
+    clock += dt;
+    const f = Math.min(dt * 60, 2.5);
+
+    updateParallax(f);
+
+    // Automatic sensory breeze sweeps on mobile
+    if (isMobile && mode === "canopy") {
+      autoRustleTimer += dt;
+      if (autoRustleTimer > autoRustleNext) {
+        autoRustleTimer = 0;
+        autoRustleNext = rand(1.4, 2.2);
+        const startY = H * rand(0.2, 0.75);
+        autoRustleWave = {
+          x0: -W * 0.15,
+          y0: startY,
+          x1: W * 1.15,
+          y1: startY + rand(-H * 0.15, H * 0.15),
+          t0: clock,
+          dur: rand(0.7, 0.95)
+        };
+      }
+      if (autoRustleWave) {
+        const u = (clock - autoRustleWave.t0) / autoRustleWave.dur;
+        if (u >= 0 && u <= 1) {
+          const rx = autoRustleWave.x0 + (autoRustleWave.x1 - autoRustleWave.x0) * u;
+          const ry = autoRustleWave.y0 + (autoRustleWave.y1 - autoRustleWave.y0) * u;
+          rustle(rx, ry, rand(16, 26) * S, rand(-4, 4) * S);
+        } else if (u > 1) {
+          autoRustleWave = null;
+        }
+      }
+    }
+
+    // Periodic mobile micro-breeze during KV idle
+    if (isMobile && mode === "kv") {
+      autoWhisperTimer += dt;
+      if (autoWhisperTimer > 4.5) {
+        autoWhisperTimer = 0;
+        drifters.push(makeDrifter(false));
+        spawnTouchSparks(W * rand(0.25, 0.75), H * rand(0.35, 0.65), 2);
+      }
+    }
+
+    const hasDraw = leaves.length || specks.length || drifters.length || touchSparks.length || steamParticles.length || steamActive;
+    if (!hasDraw) {
+      if (dirty) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height); dirty = false; }
+      return;
+    }
+    dirty = true;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+    if (steamParticles.length || steamActive) stepSteam(dt, f);
+    if (touchSparks.length) stepTouchSparks(dt, f);
+    if (drifters.length) stepDrifters(dt);
+    if (leaves.length) stepLeaves(dt, f);
+    if (specks.length) stepSpecks(dt, f);
+    ctx.globalAlpha = 1;
+  });
+
+  /* ======================================================
+     ACT 1: HERO LEAF GLIDE
+     PURE 2D AERODYNAMIC SWAY (NO PERSPECTIVE DISTORTION)
+     ====================================================== */
+  function heroSequence(tl) {
+    const hw = clamp(isMobile ? 130 : 160, isMobile ? 185 : 240, Math.min(W, H) * 0.28);
+    const hh = hw * (189 / 361);
+    const amp = isMobile ? W * 0.28 : Math.min(W * 0.22, 420);
+    const cx0 = W * (isMobile ? 0.42 : 0.38), cx1 = W * 0.5;
+    const y0 = -hh * 1.4, y1 = H * 0.56, B = H * 0.05, cycles = 1.5;
+
+    gsap.set(heroWrap, {
+      width: hw, height: hh, xPercent: -50, yPercent: -50, x: cx0, y: y0,
+      rotation: 0, autoAlpha: 1
+    });
+    gsap.set(heroShadow, { width: hw * 0.75, height: hh * 0.35, xPercent: -50, yPercent: -50, opacity: 0 });
+
+    const P = { p: 0 };
+    tl.to(P, {
+      p: 1, duration: CONFIG.heroFall, ease: "none",
+      onUpdate() {
+        const p = P.p, ph = p * cycles * Math.PI * 2;
+        const sn = Math.sin(ph), cs = Math.cos(ph);
+        const a = amp * (1 - 0.32 * p);
+        const x = cx0 + (cx1 - cx0) * p + a * sn;
+        const y = y0 + (y1 - y0) * p - B * sn * sn;
+        gsap.set(heroWrap, {
+          x, y,
+          rotation: 32 * cs * (1 - 0.22 * p)
+        });
+        gsap.set(heroShadow, {
+          x: x + hw * 0.12 + (1 - p) * 35,
+          y: y + hh * 0.48 + (1 - p) * H * 0.12,
+          opacity: 0.08 + 0.48 * p,
+          scaleX: (0.5 + 0.6 * p) * (0.75 + 0.25 * Math.abs(cs)),
+          scaleY: 0.5 + 0.6 * p
+        });
+      }
+    }, CONFIG.heroStart);
+
+    tl.to(heroWrap, { y: "-=10", rotation: "+=10", duration: 0.45, ease: "sine.out" },
+      CONFIG.heroStart + CONFIG.heroFall);
+
+    tl.to(heroWrap, {
+      x: W + hw * 2.2, y: `-=${H * 0.3}`, rotation: "+=540",
+      duration: 1.05, ease: "power2.in"
+    }, CONFIG.gustAt + 0.05);
+    tl.to(heroShadow, { opacity: 0, x: "+=180", duration: 0.4, ease: "power1.in" }, CONFIG.gustAt);
+  }
+
+  /* ======================================================
+     KV HELPERS
+     ====================================================== */
+  function kvEls() {
+    const p = isMobile ? "m" : "d";
+    return {
+      bg: $(p + "-bg"),
+      copy: $(p + "-copy-wrap"),
+      cta: $(p + "-cta-wrap"),
+      stage: $(p + "-stage"),
+      band: document.querySelector(`#${p}-copy-wrap .band`)
+    };
+  }
+
+  function showKVBase(kv) {
+    steamActive = true;
+    gsap.to(kv.bg, { autoAlpha: 1, duration: 0.8, ease: "power2.out" });
+  }
+
+  function shine(band) {
+    return gsap.fromTo(band, { xPercent: -160 }, { xPercent: 320, duration: 1.3, ease: "power2.inOut" });
+  }
+
+  /* ======================================================
+     CANOPY INTERACTIVE STATE
+     ====================================================== */
+  function enterCanopy() {
+    mode = "canopy";
+    cvs.style.pointerEvents = "auto";
+    cvs.style.cursor = "grab";
+    gsap.set(prompt, { xPercent: -50, yPercent: -50 });
+    gsap.fromTo(prompt, { autoAlpha: 0, y: 16 },
+      { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" });
+    autoCall = gsap.delayedCall(CONFIG.autoScatter, () => scatter(W * 0.5, H * 0.5));
+  }
+
+  /* ======================================================
+     SCATTER — High-velocity leaf blower scatter
+     ====================================================== */
+  function scatter(ox, oy) {
+    if (mode !== "canopy") return;
+    mode = "scatter";
+    if (autoCall) { autoCall.kill(); autoCall = null; }
+    cvs.style.pointerEvents = "none";
+    cvs.style.cursor = "";
+
+    const maxD = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy),
+                          Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy));
+    leaves.forEach((L) => {
+      if (L.state !== "rest" && L.state !== "fly") return;
+      if (L.state === "fly") { L.x = L.tx; L.y = L.ty; L.rot = L.trot; L.alpha = 1; L.scale = 1; }
+      const dx = L.x - ox, dy = L.y - oy, d = Math.hypot(dx, dy) || 1;
+      L.state = "wait";
+      L.t0 = clock + (d / maxD) * CONFIG.scatterWave + rand(0, 0.05);
+
+      const sp = rand(18, 36) * S * (1.1 - (d / maxD) * 0.4);
+      L.svx = (dx / d) * sp + rand(4, 10) * S;
+      L.svy = (dy / d) * sp - rand(2, 6) * S;
+      L.svr = rand(-0.25, 0.25);
+      L.flipV = rand(0.18, 0.38) * (Math.random() < 0.5 ? -1 : 1);
+    });
+
+    revealTextAndCTA();
+  }
+
+  /* ======================================================
+     TEXT & CTA REVEAL (Act 4: High-End Cinematic Entrance)
+     ====================================================== */
+  function revealTextAndCTA() {
+    const kv = kvEls();
+    const t = (kvTl = gsap.timeline());
+    windGust();
+
+    t.to(prompt, { autoAlpha: 0, y: -16, duration: 0.25, ease: "power2.in" }, 0);
+
+    t.set(kv.copy, { autoAlpha: 1 }, 0.2);
+    t.fromTo(kv.copy,
+      { y: 35, scale: 0.94, opacity: 0, filter: "blur(8px)" },
+      { y: 0, scale: 1, opacity: 1, filter: "blur(0px)", duration: 1.15, ease: "power3.out" },
+      0.2);
+
+    t.add(shine(kv.band), 0.85);
+
+    t.set(kv.cta, { autoAlpha: 1 }, 0.7);
+    t.fromTo(kv.cta,
+      { y: 22, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.75, ease: "back.out(1.8)" },
+      0.7);
+
+    // Pure Aerodynamic Hero Leaf Descent (Unified Harmonic Glide - No Decoupled Sideways Snap)
+    const leafBadges = document.querySelectorAll(".cta-leaf-badge");
+    leafBadges.forEach((el) => el.classList.remove("landed"));
+    gsap.set(leafBadges, { autoAlpha: 0 });
+
+    const startY = isMobile ? -H * 0.38 : -H * 0.48;
+    const startX = isMobile ? -W * 0.12 : -W * 0.10;
+    const amp = isMobile ? 48 : 65;
+    const lift = isMobile ? 16 : 22;
+    const P = { p: 0 };
+
+    const leafDrop = gsap.to(P, {
+      p: 1,
+      duration: 2.15,
+      ease: "power1.out",
+      onStart() {
+        gsap.set(leafBadges, { autoAlpha: 1 });
+      },
+      onUpdate() {
+        const p = P.p;
+        // Fade in quickly during top descent
+        if (p < 0.2) gsap.set(leafBadges, { opacity: p / 0.2 });
+        else gsap.set(leafBadges, { opacity: 1 });
+
+        // Coupled aerodynamic pendulum trajectory: x and y are bound together
+        const ph = p * 2 * Math.PI;
+        const sn = Math.sin(ph), cs = Math.cos(ph);
+        const a = amp * (1 - 0.75 * p);
+        const x = startX * (1 - p) + a * sn;
+        const y = startY * (1 - p) - lift * sn * sn;
+        const rot = 32 * cs * (1 - 0.75 * p);
+
+        gsap.set(leafBadges, {
+          x: x,
+          y: y,
+          rotation: rot,
+          scale: 1 + 0.15 * (1 - p)
+        });
+      },
+      onComplete() {
+        // Soft feather touchdown cushion settle
+        gsap.to(leafBadges, {
+          y: -3,
+          rotation: 4,
+          duration: 0.2,
+          yoyo: true,
+          repeat: 1,
+          ease: "sine.inOut",
+          onComplete() {
+            gsap.set(leafBadges, { clearProps: "transform" });
+            leafBadges.forEach((el) => el.classList.add("landed"));
+          }
+        });
+      }
+    });
+
+    t.add(leafDrop, 0.65);
+
+    t.to(sun, { opacity: isMobile ? 0.4 : 0.55, duration: 1.8 }, 0.4);
+
+    t.call(() => {
+      mode = "kv";
+      startIdle(kv);
+    }, null, 1.6);
+  }
+
+  function startIdle(kv) {
+    gsap.set(kv.copy, { clearProps: "filter" });
+    if (!isMobile) {
+      idle.push(gsap.to(kv.copy, { y: -4, duration: 2.7, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+      idle.push(gsap.to(kv.bg, { scale: 1.02, duration: 9, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+    }
+    idle.push(gsap.to(sun, { xPercent: 5, yPercent: -3, duration: 7, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+
+    const sh = gsap.timeline({ repeat: -1, repeatDelay: 5, delay: 3.5 });
+    sh.add(shine(kv.band));
+    idle.push(sh);
+
+    drifters = Array.from({ length: isMobile ? 5 : 8 }, () => makeDrifter(true));
+  }
+
+  /* ======================================================
+     CLEANUP + BUILD
+     ====================================================== */
+  function cleanup() {
+    [master, kvTl].forEach((t) => t && t.kill());
+    master = kvTl = null;
+    idle.forEach((t) => t.kill()); idle = [];
+    if (autoCall) { autoCall.kill(); autoCall = null; }
+
+    const kvAll = [...document.querySelectorAll(".layer, .bg-fullscreen, .band, .cta-holder")];
+    const leafBadges = [...document.querySelectorAll(".cta-leaf-badge")];
+    leafBadges.forEach((el) => { el.classList.remove("landed"); gsap.set(el, { clearProps: "all", autoAlpha: 0 }); });
+    gsap.killTweensOf([heroWrap, heroShadow, prompt, sun, ...leafBadges, ...kvAll]);
+    gsap.set(kvAll, { clearProps: "all" });
+    gsap.set(sun, { clearProps: "transform" });
+    gsap.set(sun, { opacity: 0 });
+
+    leaves = []; specks = []; drifters = []; touchSparks = [];
+    steamActive = false; steamParticles = []; steamSpawnTimer = 0; steamWind = 0;
+    mode = "idle"; down = null;
+    autoRustleWave = null; autoRustleTimer = 0; autoWhisperTimer = 0;
+    targetPX = targetPY = currentPX = currentPY = 0;
+    cvs.style.pointerEvents = "none";
+    gsap.set(prompt, { autoAlpha: 0, xPercent: -50, yPercent: -50 });
+    gsap.set(heroWrap, { autoAlpha: 0 });
+    gsap.set(heroShadow, { opacity: 0 });
+  }
+
+  function build() {
+    cleanup();
+    measure();
+    buildWind();
+    buildCanopy();
+    const kv = kvEls();
+    gsap.set(kv.band, { xPercent: -160, skewX: -16 });
+
+    const G = CONFIG.gustAt;
+    const tl = (master = gsap.timeline());
+
+    heroSequence(tl);
+
+    tl.call(() => { windGust(); launchCanopy(); }, null, G);
+    tl.call(() => showKVBase(kv), null, G + 0.65);
+    tl.call(enterCanopy, null, G + 1.8);
+  }
+
+  /* ======================================================
+     INTERACTION & EVENT LISTENERS
+     ====================================================== */
+  let lastP = null, down = null;
+
+  window.addEventListener("pointermove", (e) => {
+    const x = e.clientX, y = e.clientY;
+    if (lastP && mode === "canopy") rustle(x, y, x - lastP.x, y - lastP.y);
+    lastP = { x, y };
+
+    if (mode === "kv" && !isMobile) {
+      targetPX = (x / W - 0.5) * 2;
+      targetPY = (y / H - 0.5) * 2;
+    }
+
+    if (down && mode === "canopy" && Math.hypot(x - down.x, y - down.y) > 28) {
+      down = null; scatter(x, y);
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) {
+      const x = e.touches[0].clientX, y = e.touches[0].clientY;
+      if (lastP && mode === "canopy") rustle(x, y, x - lastP.x, y - lastP.y);
+      lastP = { x, y };
+
+      if (down && mode === "canopy" && Math.hypot(x - down.x, y - down.y) > 28) {
+        down = null; scatter(x, y);
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener("deviceorientation", (e) => {
+    if (isMobile || mode !== "kv" || e.gamma === null) return;
+    targetPX = clamp(-1, 1, e.gamma / 20);
+    targetPY = clamp(-1, 1, (e.beta - 45) / 20);
+  }, { passive: true });
+
+  cvs.addEventListener("pointerdown", (e) => {
+    if (mode !== "canopy") return;
+    down = { x: e.clientX, y: e.clientY };
+    lastP = { x: e.clientX, y: e.clientY };
+    cvs.style.cursor = "grabbing";
+    spawnTouchSparks(e.clientX, e.clientY, 3);
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (down && mode === "canopy") scatter(e.clientX, e.clientY);
+    down = null;
+  });
+  window.addEventListener("pointercancel", () => { down = null; lastP = null; });
+
+  const dCta = $("d-cta-btn");
+  const mCta = $("m-cta-btn");
+  if (dCta) dCta.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); window.open(clickTag, "_blank"); });
+  if (mCta) mCta.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); window.open(clickTag, "_blank"); });
+
+  const promptBtn = $("prompt-btn");
+  if (promptBtn) {
+    promptBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (mode === "canopy") scatter(W * 0.5, H * 0.5);
+    });
+  }
+  prompt.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    if (mode === "canopy") scatter(e.clientX, e.clientY);
+  });
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (Math.abs(window.innerWidth - lastW) > 50) build();
+      else {
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, CONFIG.maxDPR);
+        cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+      }
+    }, 300);
+  });
+
+  /* ======================================================
+     BOOT — load page and leaf sprites
+     ====================================================== */
+  const pageReady = new Promise((r) =>
+    document.readyState === "complete" ? r() : window.addEventListener("load", r));
+
+  Promise.all([pageReady, Promise.all(LEAF_ASSETS.map((n) => loadImg("./" + n)))])
+    .then(([, imgs]) => {
+      const ok = imgs.filter(Boolean);
+      sprites = (ok.length ? ok : [null]).map(bakeSprite);
+      glow = makeGlow();
+      aromaMote = makeAromaMote();
+      steamPuff = makeSteamPuff();
+      build();
+    });
+})();
+</script>
+</body>
+</html>
