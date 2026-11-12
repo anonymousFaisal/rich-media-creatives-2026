@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=350,height=250" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>PUSTI Atta – Banner 350x250</title>
+
+    <!-- Google Display / ClickTag Standard -->
+    <script type="text/javascript">
+      var clickTag = "https://www.tkgroupbd.net/";
+    </script>
+
+    <!-- Google Fonts: Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=block"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --color-red: #e01828;
+        --color-red-deep: #b80d1b;
+        --color-maroon: #4a1408;
+        --color-maroon-soft: #5a1506;
+        --color-saffron: #ee9c1d;
+        --color-gold: #ffb84d;
+        --color-cream: #f7ddc2;
+        --color-border: rgba(120, 60, 10, 0.28);
+        --font-brand: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+      }
+
+      html,
+      body,
+      div,
+      span,
+      a,
+      img,
+      svg,
+      i,
+      b {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        width: 350px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        overflow: hidden;
+        font-family: var(--font-brand);
+      }
+
+      #clickArea {
+        display: block;
+        width: 350px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        text-decoration: none;
+        color: inherit;
+      }
+
+      #banner {
+        position: relative;
+        width: 350px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        cursor: pointer;
+        border: 1px solid var(--color-border);
+        background: #ffffff url("bg-wood.png") center / cover no-repeat;
+      }
+
+      img {
+        display: block;
+        pointer-events: none;
+        -webkit-user-drag: none;
+      }
+
+      /* Prevent FOUC before timeline initialization */
+      .fouc-guard {
+        visibility: hidden;
+      }
+
+      .banner-el {
+        position: absolute;
+        will-change: transform, opacity;
+      }
+
+      /* --- Layer 1: Atmosphere & Sunlit Stage --- */
+      #dawnBg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          90% 80% at 50% 60%,
+          rgba(74, 31, 10, 0.92) 0%,
+          rgba(36, 14, 5, 0.96) 58%,
+          rgba(20, 7, 2, 0.98) 100%
+        );
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      #dawnWarmth {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          75% 65% at 50% 78%,
+          rgba(255, 196, 95, 0.42) 0%,
+          rgba(236, 107, 30, 0.14) 55%,
+          rgba(236, 107, 30, 0) 100%
+        );
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      #sunlightWash {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          96deg,
+          rgba(255, 247, 234, 0.9) 0%,
+          rgba(255, 243, 222, 0.68) 43%,
+          rgba(255, 236, 200, 0.12) 68%,
+          rgba(238, 156, 29, 0.22) 100%
+        );
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      #sunHalo {
+        position: absolute;
+        left: 162px;
+        top: 19px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: url("bg-yellow.png") center / cover no-repeat;
+        -webkit-mask-image: radial-gradient(circle, #000 40%, rgba(0, 0, 0, 0.65) 58%, transparent 74%);
+        mask-image: radial-gradient(circle, #000 40%, rgba(0, 0, 0, 0.65) 58%, transparent 74%);
+        z-index: 2;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      #sunRing {
+        position: absolute;
+        left: 169px;
+        top: 26px;
+        width: 166px;
+        height: 166px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 240, 200, 0.78);
+        box-shadow: 0 0 28px 6px rgba(255, 195, 75, 0.38);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* --- Layer 2: Food & Product Props (Resting KV Positions in CSS) --- */
+      #plate {
+        left: 176px;
+        top: 32px;
+        width: 152px;
+        height: 154px;
+        z-index: 3;
+        filter: drop-shadow(0 10px 14px rgba(85, 35, 0, 0.28));
+      }
+
+      .ruti-item {
+        left: 196px;
+        top: 52px;
+        width: 112px;
+        height: 112px;
+        z-index: 4;
+        filter: drop-shadow(0 4px 4px rgba(90, 45, 0, 0.3));
+      }
+
+      #rutiGlow {
+        position: absolute;
+        left: 196px;
+        top: 52px;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 46% 42%,
+          rgba(255, 252, 235, 0.78) 0%,
+          rgba(255, 224, 150, 0.32) 38%,
+          rgba(255, 255, 255, 0) 68%
+        );
+        mix-blend-mode: screen;
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      #steam {
+        position: absolute;
+        left: 202px;
+        top: 8px;
+        width: 100px;
+        height: 90px;
+        z-index: 6;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      #steam path {
+        fill: none;
+        stroke: #ffffff;
+        stroke-width: 4;
+        stroke-linecap: round;
+        opacity: 0;
+        filter: blur(0.6px);
+      }
+
+      /* --- Layer 3: Act 1 & Act 2 Storytelling Copy --- */
+      #storyBox {
+        position: absolute;
+        left: 18px;
+        top: 84px;
+        width: 210px;
+        text-align: left;
+        z-index: 9;
+        pointer-events: none;
+      }
+
+      .story-mask {
+        overflow: hidden;
+        padding: 1px 0 3px;
+      }
+
+      #storyLine1,
+      #storyLine2 {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.28;
+        color: var(--color-cream);
+      }
+
+      #storyLine3 {
+        display: block;
+        margin-top: 2px;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.22;
+        color: var(--color-gold);
+        text-shadow: 0 2px 14px rgba(255, 170, 50, 0.45);
+      }
+
+      #craftLine {
+        left: 84px;
+        top: 23px;
+        width: 250px;
+        text-align: left;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--color-maroon);
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+        z-index: 9;
+        pointer-events: none;
+      }
+
+      #craftLine b {
+        color: var(--color-red);
+        font-weight: 700;
+      }
+
+      /* --- Layer 4: Final KV Editorial Panel (100% Crisp Native Typography) --- */
+      #badge {
+        left: 14px;
+        top: 12px;
+        width: 62px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          closest-side,
+          rgba(255, 250, 242, 0.94) 55%,
+          rgba(255, 250, 242, 0) 100%
+        );
+        z-index: 10;
+      }
+
+      #logo {
+        width: 48px;
+        height: 45px;
+      }
+
+      #brandDivider {
+        position: absolute;
+        left: 79px;
+        top: 20px;
+        width: 1.5px;
+        height: 32px;
+        background: rgba(74, 20, 8, 0.25);
+        z-index: 10;
+      }
+
+      #tagline {
+        left: 88px;
+        top: 18px;
+        width: 90px;
+        z-index: 10;
+        color: var(--color-red-deep);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.18;
+      }
+
+      #tagline span {
+        display: block;
+      }
+
+      #headline {
+        left: 16px;
+        top: 72px;
+        width: 168px;
+        z-index: 10;
+        color: var(--color-maroon);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.24;
+        white-space: nowrap;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+
+      #headline b {
+        color: var(--color-red-deep);
+        font-weight: 700;
+      }
+
+      #trustPill {
+        position: absolute;
+        left: 16px;
+        top: 130px;
+        height: 25px;
+        padding: 0 12px 0 9px;
+        border-radius: 2px 6px 6px 2px;
+        border: 1px solid rgba(238, 156, 29, 0.48);
+        border-left: 3.5px solid var(--color-red);
+        background: linear-gradient(
+          90deg,
+          rgba(255, 235, 195, 0.94) 0%,
+          rgba(255, 214, 145, 0.5) 100%
+        );
+        display: inline-flex;
+        align-items: center;
+        z-index: 10;
+        will-change: transform, opacity;
+      }
+
+      #trustText {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--color-maroon-soft);
+        white-space: nowrap;
+      }
+
+      #ctaWrap {
+        position: absolute;
+        left: 16px;
+        top: 168px;
+        width: 154px;
+        display: flex;
+        justify-content: flex-start;
+        z-index: 10;
+      }
+
+      #cta {
+        position: relative;
+        height: 34px;
+        padding: 0 14px 0 16px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #e81d2e 0%, #b80d1b 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        overflow: hidden;
+        white-space: nowrap;
+        box-shadow: 0 6px 14px rgba(160, 10, 10, 0.34);
+        will-change: transform, opacity;
+      }
+
+      #ctaGlint {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 44px;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0.55),
+          rgba(255, 255, 255, 0)
+        );
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      /* --- Layer 5: Grounded Brand Shelf + Foreground Hero Pack --- */
+      #brandBar {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 350px; /* # BANNER SIZE */
+        height: 24px;
+        background: url("bg-orange.png") center / cover no-repeat;
+        border-top: 1.5px solid #f7c774;
+        z-index: 11;
+        overflow: hidden;
+      }
+
+      #brandBar::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(95, 18, 4, 0.88) 0%,
+          rgba(165, 36, 8, 0.78) 65%,
+          rgba(210, 74, 14, 0.82) 100%
+        );
+      }
+
+      #barCopy {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: #fff3de;
+      }
+
+      #barCopy::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ffd480;
+        box-shadow: 0 0 6px rgba(255, 212, 128, 0.8);
+        flex-shrink: 0;
+      }
+
+      #packShadow {
+        left: 256px;
+        top: 218px;
+        width: 82px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(45, 12, 0, 0.55) 0%,
+          rgba(45, 12, 0, 0) 72%
+        );
+        z-index: 12;
+        pointer-events: none;
+      }
+
+      #pack {
+        left: 252px;
+        top: 96px;
+        width: 88px;
+        height: 127px;
+        z-index: 13;
+        filter: drop-shadow(0 8px 10px rgba(70, 20, 0, 0.38));
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 350x250 -->
+    <a
+      id="clickArea"
+      href="javascript:void(window.open(clickTag))"
+      aria-label="পুষ্টি আটা – ভালোবাসা মিশে থাক"
+    >
+      <div id="banner">
+        <!-- Atmosphere & Sunlit Stage -->
+        <div id="dawnBg" class="fouc-guard"></div>
+        <div id="dawnWarmth" class="fouc-guard"></div>
+        <div id="sunlightWash" class="fouc-guard"></div>
+        <div id="sunHalo" class="fouc-guard"></div>
+        <div id="sunRing" class="fouc-guard"></div>
+
+        <!-- Food & Product Props -->
+        <img
+          id="plate"
+          class="banner-el fouc-guard"
+          src="plate.png"
+          width="152"
+          height="154"
+          alt=""
+        />
+        <img
+          id="ruti1"
+          class="banner-el ruti-item fouc-guard"
+          src="ruti.png"
+          width="112"
+          height="112"
+          alt=""
+        />
+        <img
+          id="ruti2"
+          class="banner-el ruti-item fouc-guard"
+          src="ruti.png"
+          width="112"
+          height="112"
+          alt=""
+        />
+        <img
+          id="ruti3"
+          class="banner-el ruti-item fouc-guard"
+          src="ruti.png"
+          width="112"
+          height="112"
+          alt=""
+        />
+        <div id="rutiGlow" class="fouc-guard"></div>
+
+        <svg
+          id="steam"
+          class="fouc-guard"
+          viewBox="0 0 100 90"
+          aria-hidden="true"
+        >
+          <path
+            id="steamPath1"
+            d="M28 88 C18 70 38 58 28 40 C20 26 34 14 28 2"
+          />
+          <path
+            id="steamPath2"
+            d="M50 90 C40 70 62 58 50 38 C42 22 56 10 50 -4"
+          />
+          <path
+            id="steamPath3"
+            d="M72 88 C62 70 82 58 72 40 C64 26 78 14 72 2"
+          />
+        </svg>
+
+        <!-- Act 1 & Act 2 Story Copy -->
+        <div id="storyBox" class="fouc-guard">
+          <div class="story-mask"><span id="storyLine1">প্রতিটা সকালে</span></div>
+          <div class="story-mask"><span id="storyLine2">কারও হাতে মাখা থাকে</span></div>
+          <div class="story-mask"><span id="storyLine3">এক মুঠো ভালোবাসা</span></div>
+        </div>
+
+        <div id="craftLine" class="banner-el fouc-guard">
+          <b>পুষ্টি</b> আটায় তৈরি গরম গরম রুটি
+        </div>
+
+        <!-- Final KV Brand & Message Hierarchy -->
+        <div id="badge" class="banner-el fouc-guard">
+          <img
+            id="logo"
+            src="logo.png"
+            width="44"
+            height="41"
+            alt="পুষ্টি"
+          />
+        </div>
+        <div id="brandDivider" class="fouc-guard"></div>
+        <div id="tagline" class="banner-el fouc-guard">
+          <span>ভালো খান</span>
+          <span>ভালো থাকুন</span>
+        </div>
+
+        <div id="headline" class="banner-el fouc-guard">
+          ভালোবাসা মিশে থাক<br /><b>পুষ্টি আটায়</b>
+        </div>
+
+        <div id="trustPill" class="fouc-guard">
+          <span id="trustText">আস্থা থাকুক অটুট</span>
+        </div>
+
+        <div id="ctaWrap">
+          <div id="cta" class="fouc-guard">
+            <span id="ctaText">এখনই কিনুন</span>
+            <svg
+              id="ctaArrow"
+              width="15"
+              height="15"
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="9" r="9" fill="#ffffff" />
+              <path
+                d="M7.5 5.5 L11 9 L7.5 12.5"
+                fill="none"
+                stroke="#E01828"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <i id="ctaGlint" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Bottom Brand Shelf & Hero Packshot -->
+        <div id="brandBar" class="fouc-guard">
+          <span id="barCopy">স্বাস্থ্যকর সকালের নাস্তার সমাধানে</span>
+        </div>
+        <div id="packShadow" class="banner-el fouc-guard"></div>
+        <img
+          id="pack"
+          class="banner-el fouc-guard"
+          src="atta.png"
+          width="88"
+          height="127"
+          alt="পুষ্টি আটা"
+        />
+      </div>
+    </a>
+
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const banner = document.getElementById("banner");
+        const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let tl;
+        let idleLoop;
+        let steamLoop;
+
+        function startIdleLife() {
+          if (reducedMotionQuery.matches) return;
+          if (idleLoop) idleLoop.kill();
+          if (steamLoop) steamLoop.kill();
+
+          gsap.set("#steam", { autoAlpha: 1 });
+          idleLoop = gsap.to("#sunHalo", {
+            scale: 1.05,
+            duration: 2.2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+          });
+
+          steamLoop = gsap.fromTo(
+            "#steam path",
+            { opacity: 0, y: 18 },
+            {
+              keyframes: { opacity: [0, 0.7, 0], y: [18, -4, -28] },
+              duration: 2.0,
+              ease: "none",
+              stagger: { each: 0.55, repeat: -1 }
+            }
+          ).seek(0.9);
+        }
+
+        function stopAllIdle() {
+          if (idleLoop) idleLoop.kill();
+          if (steamLoop) steamLoop.kill();
+        }
+
+        function buildTimeline() {
+          if (tl) tl.kill();
+          stopAllIdle();
+
+          // Reset animated state while preserving pure CSS Final KV layout
+          gsap.set(".fouc-guard", {
+            autoAlpha: 0,
+            x: 0,
+            y: 0,
+            scale: 1,
+            rotation: 0,
+            clearProps: "clipPath"
+          });
+          gsap.set("#storyLine1, #storyLine2, #storyLine3", { yPercent: 120 });
+          gsap.set("#steam path", { opacity: 0, y: 0 });
+          gsap.set("#ctaGlint", { x: -70, skewX: -20 });
+
+          // Plays once cleanly (~8.6s) and settles on the Final KV
+          tl = gsap.timeline({
+            defaults: { ease: "power3.out" }
+          });
+
+          /* ACT 1 (0.0s – 2.1s): Brand logo + poetic 3-line hook + hero Atta pack from frame 1 */
+          tl.set("#dawnBg", { autoAlpha: 1 }, 0)
+            .set("#storyBox", { autoAlpha: 1 }, 0)
+            .fromTo(
+              "#badge",
+              { autoAlpha: 0, scale: 0.75 },
+              { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.7)" },
+              0.05
+            )
+            .to("#storyLine1", { yPercent: 0, duration: 0.55, ease: "power4.out" }, 0.15)
+            .to("#storyLine2", { yPercent: 0, duration: 0.55, ease: "power4.out" }, 0.4)
+            .to("#storyLine3", { yPercent: 0, duration: 0.65, ease: "back.out(1.6)" }, 0.7)
+            .fromTo(
+              "#pack",
+              { autoAlpha: 0, x: 45, y: -36, rotation: 8, scale: 0.96 },
+              { autoAlpha: 1, x: -16, y: -36, rotation: -4, scale: 1.08, duration: 0.75, ease: "power3.out" },
+              0.35
+            )
+            .fromTo(
+              "#dawnWarmth",
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: 1.0, ease: "sine.inOut" },
+              1.0
+            )
+
+            /* SEAMLESS TRANSITION (1.95s – 2.75s): Sunrise lifts into breakfast table while pack stays on stage */
+            .to("#storyBox", { y: -14, autoAlpha: 0, duration: 0.5, ease: "power2.inOut" }, 1.95)
+            .to("#dawnBg", { autoAlpha: 0, duration: 0.9, ease: "sine.inOut" }, 2.0)
+            .to("#dawnWarmth", { autoAlpha: 0, duration: 0.9, ease: "sine.inOut" }, 2.2)
+            .to("#sunlightWash", { autoAlpha: 1, duration: 0.9, ease: "sine.inOut" }, 2.0)
+            .to("#pack", { x: 8, y: 0, rotation: 0, scale: 0.96, duration: 0.8, ease: "power3.inOut" }, 2.05)
+
+            /* ACT 2 (2.15s – 4.55s): Plate glides in beside pack, 3 rutis settle with warm steam */
+            .fromTo(
+              "#craftLine",
+              { autoAlpha: 0, x: -12 },
+              { autoAlpha: 1, x: 0, duration: 0.55, ease: "power3.out", immediateRender: false },
+              2.25
+            )
+            .fromTo(
+              "#plate",
+              { autoAlpha: 0, x: -110, y: 50, scale: 1.0, rotation: -14 },
+              { autoAlpha: 1, x: -96, y: 22, scale: 1.15, rotation: 0, duration: 0.75, ease: "power3.out", immediateRender: false },
+              2.15
+            );
+
+          [
+            ["#ruti1", -8, 22],
+            ["#ruti2", 7, 17],
+            ["#ruti3", -3, 12]
+          ].forEach((r, i) => {
+            const t = 2.7 + i * 0.34;
+            tl.fromTo(
+              r[0],
+              { autoAlpha: 0, x: -96, y: r[2] - 48, scale: 1.25, rotation: r[1] - 18 },
+              { autoAlpha: 1, x: -96, y: r[2], scale: 1.15, rotation: r[1], duration: 0.42, ease: "power3.out", immediateRender: false },
+              t
+            )
+              .to(r[0], { scaleX: 1.19, scaleY: 1.11, duration: 0.08, ease: "power2.out" }, t + 0.4)
+              .to(r[0], { scaleX: 1.15, scaleY: 1.15, duration: 0.32, ease: "elastic.out(1, 0.5)" }, t + 0.48)
+              .to("#plate", { y: 24, duration: 0.08, yoyo: true, repeat: 1 }, t + 0.4);
+          });
+
+          tl.set("#rutiGlow", { x: -96, y: 12, scale: 1.15 }, 3.85)
+            .to("#rutiGlow", { autoAlpha: 0.8, duration: 0.4, ease: "power2.out" }, 3.85)
+            .set("#steam", { autoAlpha: 1, x: -96, y: 2 }, 3.85)
+            .fromTo(
+              "#steam path",
+              { opacity: 0, y: 24 },
+              {
+                keyframes: { opacity: [0, 0.75, 0], y: [24, 0, -24] },
+                duration: 1.15,
+                ease: "none",
+                stagger: 0.14
+              },
+              3.85
+            )
+
+            /* ACT 3 (4.55s – 7.2s): Plate & pack settle into Final KV positions + editorial stack builds */
+            .to("#craftLine", { autoAlpha: 0, y: -10, duration: 0.35, ease: "power2.in" }, 4.55)
+            .to("#rutiGlow", { autoAlpha: 0, duration: 0.4 }, 4.55)
+            .fromTo(
+              "#sunHalo",
+              { autoAlpha: 0, scale: 0.65 },
+              { autoAlpha: 0.92, scale: 1, duration: 0.9, ease: "expo.out" },
+              4.65
+            )
+            .fromTo(
+              "#sunRing",
+              { autoAlpha: 0, scale: 0.7 },
+              { autoAlpha: 1, scale: 1, duration: 0.85, ease: "expo.out" },
+              4.75
+            )
+            .to("#plate, .ruti-item", { x: 0, y: 0, scale: 1, duration: 0.85, ease: "power3.inOut" }, 4.65)
+            .to("#steam", { x: 0, y: 0, duration: 0.85, ease: "power3.inOut" }, 4.65)
+            .to("#pack", { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.85, ease: "power3.inOut" }, 4.65)
+
+            /* Final KV Editorial Stack */
+            .fromTo(
+              "#brandDivider",
+              { autoAlpha: 0, scaleY: 0 },
+              { autoAlpha: 1, scaleY: 1, duration: 0.35, ease: "power3.out" },
+              5.15
+            )
+            .fromTo(
+              "#tagline",
+              { autoAlpha: 0, x: -10 },
+              { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out", immediateRender: false },
+              5.2
+            )
+            .fromTo(
+              "#headline",
+              { autoAlpha: 0, y: 12 },
+              { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out", immediateRender: false },
+              5.4
+            )
+            .fromTo(
+              "#trustPill",
+              { autoAlpha: 0, x: -16 },
+              { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out", immediateRender: false },
+              5.75
+            )
+            .fromTo(
+              "#brandBar",
+              { autoAlpha: 1, y: 26 },
+              { y: 0, duration: 0.55, ease: "power3.out", immediateRender: false },
+              5.55
+            )
+            .fromTo(
+              "#packShadow",
+              { autoAlpha: 0, scale: 0.5 },
+              { autoAlpha: 1, scale: 1, duration: 0.55, ease: "power2.out", immediateRender: false },
+              5.65
+            )
+            .fromTo(
+              "#cta",
+              { autoAlpha: 0, y: 14, scale: 0.85 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)", immediateRender: false },
+              6.05
+            )
+            .call(startIdleLife, null, 6.6)
+            .fromTo(
+              "#ctaGlint",
+              { x: -70, skewX: -20 },
+              { x: 190, skewX: -20, duration: 0.8, ease: "power2.inOut" },
+              6.75
+            )
+            .fromTo(
+              "#ctaGlint",
+              { x: -70, skewX: -20 },
+              { x: 190, skewX: -20, duration: 0.8, ease: "power2.inOut", immediateRender: false },
+              8.15
+            );
+
+          if (reducedMotionQuery.matches) {
+            tl.progress(1).pause();
+            gsap.set("#steam", { autoAlpha: 1 });
+            gsap.set("#steam path", { opacity: 0.45, y: 0 });
+          }
+
+          window.__tl = tl;
+        }
+
+        // Subtle pointer parallax on the Final KV stage
+        const haloX = gsap.quickTo("#sunHalo, #sunRing", "x", { duration: 0.6, ease: "power3" });
+        const haloY = gsap.quickTo("#sunHalo, #sunRing", "y", { duration: 0.6, ease: "power3" });
+        const packX = gsap.quickTo("#pack", "x", { duration: 0.6, ease: "power3" });
+        const packY = gsap.quickTo("#pack", "y", { duration: 0.6, ease: "power3" });
+
+        banner.addEventListener("pointermove", (e) => {
+          if (!tl || tl.time() < 6.8 || reducedMotionQuery.matches) return;
+          const rect = banner.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / 175 - 1;
+          const ny = (e.clientY - rect.top) / 125 - 1;
+          haloX(-nx * 4);
+          haloY(-ny * 3);
+          packX(nx * 5);
+          packY(ny * 3);
+        });
+
+        banner.addEventListener("pointerleave", () => {
+          if (!tl || tl.time() < 6.8) return;
+          haloX(0);
+          haloY(0);
+          packX(0);
+          packY(0);
+        });
+
+        // Hard stop idle loops before 29.5s IAB/GDN limit
+        gsap.delayedCall(29.0, stopAllIdle);
+
+        window.addEventListener("message", (e) => {
+          if (e.data === "replay") buildTimeline();
+        });
+
+        const imgs = Array.from(document.images);
+        let loaded = 0;
+
+        function startWhenReady() {
+          const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+          fontsReady.then(buildTimeline);
+        }
+
+        function onImgDone() {
+          if (++loaded === imgs.length) startWhenReady();
+        }
+
+        imgs.forEach((img) => {
+          if (img.complete) {
+            loaded++;
+          } else {
+            img.addEventListener("load", onImgDone);
+            img.addEventListener("error", onImgDone);
+          }
+        });
+
+        if (loaded === imgs.length) startWhenReady();
+      });
+    </script>
+  </body>
+</html>
