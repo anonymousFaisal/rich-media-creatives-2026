@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>PUSTI Atta – Takeover “ভালোবাসা মিশে থাক”</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    var clickTag = "https://pusti.com.bd/";
+  </script>
+  <style>
+    :root {
+      --red: #E01828;
+      --red-dark: #AE0D1A;
+      --gold: #FFC65C;
+      --cream: #FFF1DF;
+      --maroon: #4A1408;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #140904;
+      font-family: 'Hind Siliguri', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      visibility: hidden;
+    }
+
+    /* =========================================
+       1. FULL-BLEED CINEMATIC BACKDROP
+    ========================================= */
+    .layer-full { position: absolute; inset: 0; pointer-events: none; }
+
+    #bg-night {
+      background: radial-gradient(80% 70% at 50% 58%, #47200D 0%, #240F06 55%, #110602 100%);
+      z-index: 0;
+    }
+    #wood-night {
+      background: url(./bg-wood.png) center/cover no-repeat;
+      opacity: 0.22;
+      mix-blend-mode: luminosity;
+      z-index: 1;
+    }
+
+    /* Poster Dawn Backdrop */
+    #bg-dawn {
+      opacity: 0;
+      background:
+        radial-gradient(65% 65% at 38% 58%, #FFE8A3 0%, #F7B442 36%, #EC6B1E 75%, #C6400A 100%);
+      z-index: 1;
+    }
+    #bg-dawn-tex {
+      opacity: 0;
+      background: url(./bg-yellow.png) center/cover no-repeat;
+      mix-blend-mode: multiply;
+      z-index: 2;
+    }
+    #poster-rays {
+      position: absolute;
+      left: 38%;
+      top: 52%;
+      width: 160vmax;
+      height: 160vmax;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 245, 210, 0.14) 0deg 12deg,
+        rgba(255, 245, 210, 0) 12deg 24deg
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0) 65%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0) 65%);
+    }
+
+    #table-surface {
+      position: absolute;
+      left: -4vw;
+      right: -4vw;
+      bottom: -2vh;
+      height: 44vh;
+      background:
+        linear-gradient(180deg, rgba(45, 19, 7, 0.15) 0%, rgba(36, 14, 5, 0.72) 55%, rgba(20, 7, 2, 0.94) 100%),
+        url(./bg-wood.png) center bottom/cover no-repeat;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 36%, rgba(0,0,0,1) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 36%, rgba(0,0,0,1) 100%);
+      opacity: 0.92;
+      z-index: 3;
+      pointer-events: none;
+    }
+    #vignette {
+      z-index: 4;
+      background: radial-gradient(110% 95% at 50% 50%, rgba(0,0,0,0) 54%, rgba(0,0,0,0.52) 100%);
+    }
+
+    /* Full-Viewport Particle Canvas */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    /* =========================================
+       2. STORY OPENING TYPOGRAPHY (FULL-WIDTH)
+    ========================================= */
+    #story {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92vw;
+      text-align: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+    #story .line { overflow: hidden; padding: 0.4vh 0; }
+    #story .line span {
+      display: inline-block;
+      font-weight: 600;
+      font-size: clamp(28px, 4.4vw, 62px);
+      line-height: 1.25;
+      color: var(--cream);
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+    }
+    #story .l3 span {
+      font-weight: 700;
+      font-size: clamp(36px, 5.8vw, 82px);
+      color: #FFC15E;
+      text-shadow: 0 0 42px rgba(255, 175, 65, 0.6);
+    }
+
+    #chapter-tag {
+      position: absolute;
+      top: 4.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 0.9vh 2.2vw;
+      border-radius: 999px;
+      background: rgba(255, 241, 223, 0.12);
+      border: 1px solid rgba(255, 220, 170, 0.28);
+      backdrop-filter: blur(8px);
+      color: #FFE5BE;
+      font-size: clamp(14px, 1.4vw, 19px);
+      font-weight: 600;
+      white-space: nowrap;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       3. FULL-VIEWPORT COOKING STAGE (VH/VW)
+    ========================================= */
+    #cook-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .cook-el {
+      position: absolute;
+      left: 50vw;
+      top: 56vh;
+      transform: translate(-50%, -50%);
+      visibility: hidden;
+      will-change: transform, opacity;
+    }
+
+    /* Giant Wooden Chakla */
+    #chakla {
+      width: min(56vh, 72vw);
+      height: min(56vh, 72vw);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 36% 32%, rgba(255, 232, 192, 0.32) 0%, rgba(0, 0, 0, 0) 56%),
+        repeating-radial-gradient(circle at 48% 52%, rgba(92, 46, 14, 0.16) 0 5px, rgba(168, 102, 48, 0.08) 5px 14px),
+        radial-gradient(circle at 50% 50%, #DC9E5A 0%, #B77232 62%, #824616 100%);
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.62),
+        inset 0 3px 8px rgba(255, 234, 200, 0.5),
+        inset 0 -14px 28px rgba(58, 24, 4, 0.58);
+      z-index: 2;
+    }
+
+    /* Flour Mound */
+    #flour-mound {
+      width: min(34vh, 44vw);
+      height: min(34vh, 44vw);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(255, 251, 242, 0.98) 0%, rgba(248, 238, 220, 0.88) 48%, rgba(245, 230, 204, 0) 100%);
+      filter: blur(3px);
+      z-index: 3;
+    }
+
+    /* Cast-Iron Tawa + Stove Flames */
+    #tawa-glow {
+      width: min(74vh, 92vw);
+      height: min(74vh, 92vw);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(255, 118, 24, 0.72) 0%, rgba(255, 68, 8, 0.28) 54%, rgba(255, 50, 0, 0) 78%);
+      z-index: 1;
+    }
+    #tawa {
+      width: min(58vh, 74vw);
+      height: min(58vh, 74vw);
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, #4F4A46 0%, #262320 48%, #131110 78%, #080707 100%);
+      box-shadow:
+        0 0 0 8px #1D1A18,
+        0 32px 64px rgba(0, 0, 0, 0.72),
+        0 0 90px 18px rgba(255, 102, 18, 0.52);
+      z-index: 2;
+    }
+    #tawa::after {
+      content: "";
+      position: absolute;
+      inset: 5%;
+      border-radius: 50%;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.82);
+    }
+
+    /* Dough */
+    #dough {
+      width: min(22vh, 28vw);
+      height: min(22vh, 28vw);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFFDF8 0%, #F7E8CC 42%, #E5CA9E 78%, #C6A26D 100%);
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.45), inset -10px -12px 22px rgba(145, 102, 52, 0.38);
+      z-index: 4;
+    }
+
+    /* Raw Rolled Ruti */
+    #raw-ruti {
+      width: min(44vh, 56vw);
+      height: min(44vh, 56vw);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #FCF3E2 0%, #F1DFBE 62%, #E1C79C 100%);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.42);
+      z-index: 5;
+    }
+    #raw-ruti::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      opacity: 0.38;
+      background: repeating-radial-gradient(circle at 50% 50%, rgba(165, 125, 75, 0.14) 0 4px, rgba(255, 255, 255, 0) 4px 11px);
+    }
+
+    /* Giant Rolling Pin */
+    #pin {
+      width: min(64vh, 84vw);
+      height: auto;
+      z-index: 7;
+      filter: drop-shadow(0 20px 18px rgba(0, 0, 0, 0.5));
+    }
+
+    /* Cooked / Puffing Ruti */
+    #ruti-wrap {
+      width: min(46vh, 58vw);
+      height: min(46vh, 58vw);
+      z-index: 6;
+    }
+    #ruti-wrap img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.48));
+    }
+    #ruti-wrap .hi {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      opacity: 0;
+      mix-blend-mode: screen;
+      background: radial-gradient(circle at 44% 40%, rgba(255, 255, 245, 0.9) 0%, rgba(255, 240, 210, 0.4) 36%, rgba(255, 255, 255, 0) 65%);
+    }
+    #ruti-wrap .rim {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      opacity: 0;
+      box-shadow: inset 0 -16px 28px rgba(120, 60, 10, 0.42), 0 28px 36px rgba(0, 0, 0, 0.52);
+    }
+
+    /* Hero Atta Pack (Pouring Scene) */
+    #pack {
+      left: 36vw;
+      top: 34vh;
+      height: min(46vh, 64vw);
+      width: auto;
+      z-index: 8;
+      filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Steam */
+    .steam {
+      position: absolute;
+      left: 50vw;
+      top: 28vh;
+      transform: translate(-50%, -50%);
+      width: min(36vh, 48vw);
+      height: min(32vh, 42vw);
+      z-index: 12;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .steam path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.88);
+      stroke-width: 6;
+      stroke-linecap: round;
+      opacity: 0;
+      filter: blur(1.4px);
+    }
+
+    /* Interactive Tap Prompt */
+    #ring {
+      width: min(26vh, 34vw);
+      height: min(26vh, 34vw);
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      z-index: 14;
+    }
+    #hand {
+      left: 54vw;
+      top: 60vh;
+      width: min(9vh, 13vw);
+      height: auto;
+      z-index: 15;
+    }
+    #prompt {
+      top: 86vh;
+      width: max-content;
+      z-index: 15;
+    }
+    #prompt .pill {
+      display: inline-block;
+      font-weight: 700;
+      font-size: clamp(17px, 2.2vw, 24px);
+      color: #fff;
+      background: linear-gradient(135deg, #E82232 0%, #BD0D1B 100%);
+      padding: 1.1vh 2.8vw 0.9vh;
+      border-radius: 999px;
+      box-shadow: 0 14px 30px rgba(224, 24, 40, 0.45);
+    }
+    #pop-txt {
+      top: 18vh;
+      width: max-content;
+      font-weight: 700;
+      font-size: clamp(32px, 4.2vw, 54px);
+      color: #FFE5AA;
+      text-shadow: 0 6px 28px rgba(255, 145, 35, 0.78);
+      z-index: 15;
+    }
+    #hit {
+      position: absolute;
+      left: 50vw;
+      top: 56vh;
+      transform: translate(-50%, -50%);
+      width: min(54vh, 72vw);
+      height: min(54vh, 72vw);
+      border-radius: 50%;
+      z-index: 25;
+      display: none;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    /* =========================================
+       4. BRAND POSTER KEY VISUAL FINALE
+    ========================================= */
+    #kv-poster {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    /* Giant Overlapping Hero Cluster (Left-Center) */
+    #kv-plate-group {
+      position: absolute;
+      left: 22vw;
+      top: 63vh;
+      transform: translate(-50%, -50%);
+      width: min(46vh, 34vw);
+      height: min(46vh, 34vw);
+      z-index: 9;
+    }
+    #plate {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 100%;
+      height: auto;
+      z-index: 2;
+      visibility: hidden;
+      filter: drop-shadow(0 28px 36px rgba(70, 24, 0, 0.52));
+    }
+    .kv-ruti {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 72%;
+      height: auto;
+      visibility: hidden;
+      filter: drop-shadow(0 10px 14px rgba(80, 35, 0, 0.4));
+    }
+    #kv-r1 { z-index: 3; }
+    #kv-r2 { z-index: 4; margin-top: -1.4vh; margin-left: -0.6vw; }
+    #kv-r3 { z-index: 5; margin-top: -2.8vh; margin-left: 0.5vw; }
+
+    #kv-steam {
+      position: absolute;
+      left: 50%;
+      top: -6%;
+      transform: translateX(-50%);
+      width: 56%;
+      height: 44%;
+      z-index: 6;
+      overflow: visible;
+    }
+    #kv-steam path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 6;
+      stroke-linecap: round;
+      opacity: 0;
+      filter: blur(1.5px);
+    }
+
+    /* Supporting Product Family: Moida (Back-Left) & Honey (Foreground-Right) */
+    #kpack-halo {
+      position: absolute;
+      left: 38vw;
+      top: 52vh;
+      width: min(64vh, 46vw);
+      height: min(64vh, 46vw);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(255, 248, 214, 0.88) 0%, rgba(255, 220, 130, 0.35) 48%, rgba(255, 220, 130, 0) 75%);
+      visibility: hidden;
+      z-index: 4;
+    }
+    #kpack-moida {
+      position: absolute;
+      left: 31vw;
+      top: 48vh;
+      height: min(50vh, 34vw);
+      width: auto;
+      z-index: 5;
+      visibility: hidden;
+      filter: drop-shadow(0 24px 28px rgba(70, 22, 0, 0.45)) brightness(0.95);
+    }
+    #kpack {
+      position: absolute;
+      left: 42vw;
+      top: 52vh;
+      height: min(62vh, 42vw);
+      width: auto;
+      z-index: 8;
+      visibility: hidden;
+      cursor: pointer;
+      pointer-events: auto;
+      filter: drop-shadow(0 30px 38px rgba(70, 20, 0, 0.54));
+    }
+    #khoney {
+      position: absolute;
+      left: 51vw;
+      top: 67vh;
+      height: min(30vh, 22vw);
+      width: auto;
+      z-index: 10;
+      visibility: hidden;
+      filter: drop-shadow(0 22px 26px rgba(60, 18, 0, 0.5));
+    }
+
+    /* Unified Right-Side Brand Poster Lockup */
+    #kv-copy-col {
+      position: absolute;
+      right: 5vw;
+      top: 50vh;
+      transform: translateY(-50%);
+      width: 34vw;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3.2vh;
+      z-index: 12;
+    }
+    #kv-copy-glow {
+      position: absolute;
+      left: -20%;
+      top: -18%;
+      width: 140%;
+      height: 136%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(255, 232, 175, 0.54), rgba(255, 210, 120, 0));
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+    }
+    #badge {
+      width: clamp(92px, 11vh, 130px);
+      padding: 9px 13px 7px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 14px 28px rgba(110, 40, 0, 0.26);
+      visibility: hidden;
+    }
+    #badge img { width: 100%; display: block; }
+    #head {
+      width: 100%;
+      max-width: 470px;
+      height: auto;
+      display: block;
+      visibility: hidden;
+      filter: drop-shadow(0 2px 14px rgba(255, 236, 190, 0.65));
+    }
+    .kv-actions {
+      display: flex;
+      align-items: center;
+      margin-top: 0.6vh;
+    }
+    #cta {
+      position: relative;
+      height: clamp(50px, 6.4vh, 64px);
+      padding: 0 2.4vw 0 2.8vw;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(19px, 1.8vw, 25px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+      pointer-events: auto;
+      visibility: hidden;
+      box-shadow: 0 16px 34px rgba(170, 10, 10, 0.44);
+      transition: transform 0.2s ease;
+    }
+    #cta:hover { transform: translateY(-2px) scale(1.03); }
+    #cta .gl {
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 40%;
+      height: 100%;
+      transform: skewX(-20deg);
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.58), rgba(255,255,255,0));
+    }
+    #replay {
+      font-weight: 600;
+      font-size: clamp(13px, 1.15vw, 15px);
+      color: #FFF1DF;
+      background: rgba(45, 14, 4, 0.45);
+      border: 1px solid rgba(255, 230, 190, 0.3);
+      backdrop-filter: blur(6px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      white-space: nowrap;
+      visibility: hidden;
+    }
+
+    #adl {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      z-index: 30;
+      font: 600 10px/1 system-ui, sans-serif;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    /* =========================================
+       5. MOBILE PORTRAIT POSTER OVERRIDES
+    ========================================= */
+    @media (max-width: 768px) {
+      #pack { left: 46vw; top: 32vh; height: 34vh; }
+      #kv-copy-col {
+        right: auto;
+        left: 50vw;
+        top: 23vh;
+        transform: translate(-50%, -50%);
+        width: 86vw;
+        align-items: center;
+        gap: 1.8vh;
+      }
+      #badge { width: 82px; padding: 7px 10px 5px; }
+      #head { width: 82vw; max-width: 340px; }
+      #kv-plate-group { left: 28vw; top: 61vh; width: 48vw; height: 48vw; }
+      #kpack-halo { left: 56vw; top: 58vh; width: 60vw; height: 60vw; }
+      #kpack-moida { left: 48vw; top: 55vh; height: 28vh; }
+      #kpack { left: 64vw; top: 58vh; height: 34vh; }
+      #khoney { left: 78vw; top: 67vh; height: 18vh; }
+      .kv-actions {
+        position: fixed;
+        left: 50vw;
+        bottom: 5.5vh;
+        transform: translateX(-50%);
+        flex-direction: column;
+        gap: 1.2vh;
+      }
+      #cta { padding: 0 28px 0 32px; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <div class="container" id="to">
+    <!-- Full-Bleed Atmosphere -->
+    <div class="layer-full" id="bg-night"></div>
+    <div class="layer-full" id="wood-night"></div>
+    <div class="layer-full" id="bg-dawn"></div>
+    <div class="layer-full" id="bg-dawn-tex"></div>
+    <div id="poster-rays"></div>
+    <div id="table-surface"></div>
+    <div class="layer-full" id="vignette"></div>
+
+    <!-- Story Opening -->
+    <div id="story">
+      <div class="line l1"><span>প্রতিটা সকালে</span></div>
+      <div class="line l2"><span>কারও হাতে মাখা থাকে</span></div>
+      <div class="line l3"><span>এক মুঠো ভালোবাসা</span></div>
+    </div>
+    <div id="chapter-tag">পুষ্টি আটা — সকালের প্রথম উষ্ণতা</div>
+
+    <!-- Full-Viewport Cooking Stage -->
+    <div id="cook-stage">
+      <div class="cook-el" id="tawa-glow"></div>
+      <div class="cook-el" id="tawa"></div>
+      <div class="cook-el" id="chakla"></div>
+      <div class="cook-el" id="flour-mound"></div>
+      <div class="cook-el" id="dough"></div>
+      <div class="cook-el" id="raw-ruti"></div>
+
+      <div class="cook-el" id="ruti-wrap">
+        <img id="ruti-img" src="./ruti.png" alt="পুষ্টি আটার রুটি" />
+        <i class="hi"></i>
+        <i class="rim"></i>
+      </div>
+
+      <svg class="cook-el" id="pin" viewBox="0 0 330 44">
+        <defs>
+          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#E9B97A" />
+            <stop offset=".45" stop-color="#C98B4A" />
+            <stop offset="1" stop-color="#8C5626" />
+          </linearGradient>
+          <linearGradient id="hnd" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#D49A5A" />
+            <stop offset="1" stop-color="#7A4518" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="14" width="56" height="16" rx="8" fill="url(#hnd)" />
+        <rect x="274" y="14" width="56" height="16" rx="8" fill="url(#hnd)" />
+        <rect x="48" y="2" width="234" height="40" rx="20" fill="url(#wood)" />
+        <rect x="62" y="8" width="206" height="5" rx="2.5" fill="#fff" opacity=".28" />
+        <path d="M90 24 C130 20 170 28 230 22" stroke="#8C5626" stroke-width="1.2" fill="none" opacity=".35" />
+      </svg>
+
+      <img class="cook-el" id="pack" src="./atta.png" alt="পুষ্টি আটা" />
+
+      <svg class="steam" id="steam" viewBox="0 0 200 180">
+        <path d="M60 170 C40 140 80 120 60 90 C44 66 70 44 60 14" />
+        <path d="M100 176 C80 142 122 120 100 86 C84 60 112 38 100 4" />
+        <path d="M140 170 C120 140 160 120 140 90 C124 66 150 44 140 14" />
+      </svg>
+
+      <div class="cook-el" id="ring"></div>
+      <svg class="cook-el" id="hand" viewBox="0 0 54 64">
+        <path d="M20 4c3 0 5 2 5 5v18l3-1c3 0 5 2 5 4l3-1c3 0 5 2 5 4l2-1c3 0 5 2 5 5v10c0 9-7 16-16 16h-4c-6 0-11-3-14-8L4 38c-2-3-1-6 2-7 2-1 5 0 6 2l3 4V9c0-3 2-5 5-5z" fill="#fff" stroke="#4A1408" stroke-width="2.4" stroke-linejoin="round" />
+      </svg>
+      <div class="cook-el" id="prompt"><span class="pill">ট্যাপ করুন — ফুলে উঠুক রুটি!</span></div>
+      <div class="cook-el" id="pop-txt">ফুলে উঠলো!</div>
+      <div id="hit" aria-label="রুটি ফুলিয়ে তুলুন"></div>
+    </div>
+
+    <!-- Brand Poster Key Visual Finale -->
+    <div id="kv-poster">
+      <div id="kv-plate-group">
+        <img id="plate" src="./plate.png" alt="সকালের নাস্তার প্লেট" />
+        <img class="kv-ruti" id="kv-r1" src="./ruti.png" alt="" />
+        <img class="kv-ruti" id="kv-r2" src="./ruti.png" alt="" />
+        <img class="kv-ruti" id="kv-r3" src="./ruti.png" alt="" />
+        <svg id="kv-steam" viewBox="0 0 200 180">
+          <path d="M60 170 C40 140 80 120 60 90 C44 66 70 44 60 14" />
+          <path d="M100 176 C80 142 122 120 100 86 C84 60 112 38 100 4" />
+          <path d="M140 170 C120 140 160 120 140 90 C124 66 150 44 140 14" />
+        </svg>
+      </div>
+
+      <div id="kpack-halo"></div>
+      <img id="kpack-moida" src="./moida.png" alt="পুষ্টি ময়দা" />
+      <img id="kpack" src="./atta.png" alt="পুষ্টি আটা" />
+      <img id="khoney" src="./honey.png" alt="পুষ্টি মধু" />
+
+      <div id="kv-copy-col">
+        <div id="kv-copy-glow"></div>
+        <div id="badge"><img src="./logo.png" alt="পুষ্টি – ভালো খান, ভালো থাকুন" /></div>
+        <img id="head" src="./copy-love.png" alt="ভালোবাসা মিশে থাক পুষ্টি আটায়" />
+        <div class="kv-actions">
+          <div id="cta" role="link" tabindex="0">
+            <span>এখনই কিনুন</span>
+            <svg width="20" height="20" viewBox="0 0 18 18">
+              <circle cx="9" cy="9" r="9" fill="#fff" />
+              <path d="M7.5 5.5 L11 9 L7.5 12.5" fill="none" stroke="#E01828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <i class="gl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Viewport Particle Canvas -->
+    <canvas id="fx-canvas"></canvas>
+    <div id="adl">ADVERTISEMENT</div>
+  </div>
+
+  <script>
+    function exitAd() {
+      try {
+        window.open(clickTag, "_blank");
+      } catch (e) {}
+    }
+
+    (function () {
+      var $ = function (s) { return document.querySelector(s); };
+      var container = $("#to");
+
+      /* =========================================
+         FULL-VIEWPORT PARTICLE ENGINE (100vw x 100vh)
+      ========================================= */
+      var cv = $("#fx-canvas"), cx = cv.getContext("2d");
+      var P = [], streams = [], motes = [], W = window.innerWidth, H = window.innerHeight;
+
+      function resizeCanvas() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        cv.width = W * dpr;
+        cv.height = H * dpr;
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      for (var m = 0; m < 44; m++) {
+        motes.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: 0.9 + Math.random() * 2.4,
+          vy: -0.2 - Math.random() * 0.4,
+          vx: (Math.random() - 0.5) * 0.35,
+          a: 0.14 + Math.random() * 0.32
+        });
+      }
+
+      function centerOf(sel) {
+        var r = $(sel).getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+      }
+
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+
+      function burstAt(x, y, n, pow, col) {
+        for (var i = 0; i < n; i++) {
+          var a = rnd(0, Math.PI * 2), v = rnd(0.35, 1) * pow;
+          P.push({
+            x: x, y: y,
+            vx: Math.cos(a) * v, vy: Math.sin(a) * v - rnd(0, pow * 0.28),
+            g: rnd(0.03, 0.08), d: 0.945, r: rnd(1.4, 4.8),
+            life: 1, decay: rnd(0.008, 0.018), c: col || "255,250,240"
+          });
+        }
+      }
+
+      function streamBetween(x0, y0, x1, y1, dur) {
+        streams.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: dur * 60 });
+      }
+
+      gsap.ticker.add(function () {
+        cx.clearRect(0, 0, W, H);
+
+        /* Ambient motes */
+        for (var i = 0; i < motes.length; i++) {
+          var mt = motes[i];
+          mt.x += mt.vx; mt.y += mt.vy;
+          if (mt.y < -12) { mt.y = H + 12; mt.x = Math.random() * W; }
+          cx.globalAlpha = mt.a;
+          cx.fillStyle = "#FFF4E0";
+          cx.beginPath();
+          cx.arc(mt.x, mt.y, mt.r, 0, Math.PI * 2);
+          cx.fill();
+        }
+
+        /* Flour streams */
+        streams.forEach(function (s) {
+          s.t++;
+          for (var k = 0; k < 7; k++) {
+            var f = rnd(0.85, 1.15);
+            P.push({
+              x: s.x0 + rnd(-12, 12), y: s.y0 + rnd(-8, 8),
+              vx: (s.x1 - s.x0) / 28 * f, vy: (s.y1 - s.y0) / 28 * f - 1.2,
+              g: 0.09, d: 0.99, r: rnd(1.8, 4.4),
+              life: 1, decay: 0.015, c: "255,250,240"
+            });
+          }
+        });
+        streams = streams.filter(function (s) { return s.t < s.dur; });
+
+        /* Active burst particles */
+        for (var j = P.length - 1; j >= 0; j--) {
+          var p = P[j];
+          p.vx *= p.d;
+          p.vy = p.vy * p.d + p.g;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) { P.splice(j, 1); continue; }
+          cx.globalAlpha = Math.max(0, p.life) * 0.92;
+          cx.fillStyle = "rgb(" + p.c + ")";
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          cx.fill();
+        }
+        cx.globalAlpha = 1;
+      });
+
+      /* =========================================
+         CINEMATIC TIMELINE
+      ========================================= */
+      var tl, puffed = false, autoTimer, glowTw, kvSteamTw, raysTw;
+
+      function build() {
+        if (tl) tl.kill();
+        clearTimeout(autoTimer);
+        P.length = 0;
+        streams.length = 0;
+        puffed = false;
+
+        if (glowTw) glowTw.kill();
+        if (kvSteamTw) kvSteamTw.kill();
+        if (raysTw) raysTw.kill();
+        gsap.killTweensOf("#cta, #cta .gl, #ring, #hand, #kpack, #kpack-moida, #khoney, #kpack-halo");
+
+        var isMob = window.innerWidth <= 768;
+        var splitX = isMob ? "18vw" : "22vw";
+        var negSplitX = isMob ? "-18vw" : "-22vw";
+
+        /* Reset states */
+        gsap.set(".cook-el", { xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: 0, scale: 1, scaleX: 1, scaleY: 1, opacity: 0, visibility: "hidden" });
+        gsap.set("#cook-stage", { x: 0, y: 0, scale: 1 });
+        gsap.set("#story", { opacity: 1, y: 0 });
+        gsap.set("#story .line span", { yPercent: 115, opacity: 1 });
+        gsap.set("#chapter-tag", { visibility: "hidden", opacity: 0, y: -12 });
+        gsap.set("#bg-dawn, #bg-dawn-tex, #poster-rays", { opacity: 0 });
+        gsap.set("#bg-night", { opacity: 1 });
+        gsap.set("#wood-night", { opacity: 0.22 });
+        gsap.set("#ruti-wrap .hi, #ruti-wrap .rim", { opacity: 0 });
+        gsap.set("#steam path, #kv-steam path", { opacity: 0 });
+        gsap.set("#plate, .kv-ruti, #kpack, #kpack-moida, #khoney, #kpack-halo", { xPercent: -50, yPercent: -50, visibility: "hidden", opacity: 0, x: 0, y: 0, rotation: 0, scale: 1 });
+        gsap.set("#badge, #head, #cta", { visibility: "hidden", opacity: 0, x: 0, y: 0, rotation: 0, scale: 1 });
+        gsap.set("#kv-copy-glow", { opacity: 0 });
+        $("#hit").style.display = "none";
+
+        tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        /* SCENE 1: FULL-SCREEN STORY HOOK (0 - 2.7s) */
+        tl.addLabel("story")
+          .to(".l1 span", { yPercent: 0, duration: 0.7 }, "story+=0.15")
+          .to(".l2 span", { yPercent: 0, duration: 0.7 }, "story+=0.65")
+          .to(".l3 span", { yPercent: 0, duration: 0.8, ease: "back.out(1.4)" }, "story+=1.2")
+          .to("#story", { y: -36, opacity: 0, duration: 0.5, ease: "power2.in" }, "story+=2.3")
+          .set("#chapter-tag", { visibility: "visible" }, "story+=2.45")
+          .to("#chapter-tag", { opacity: 1, y: 0, duration: 0.5 }, "story+=2.45")
+
+        /* SCENE 2: CHAKLA + GIANT PACK + FLOUR CASCADE (2.6 - 5.1s) */
+          .addLabel("pack", "story+=2.6")
+          .set("#chakla", { visibility: "visible" }, "pack")
+          .fromTo("#chakla", { opacity: 0, scale: 0.75, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "back.out(1.3)" }, "pack")
+          .set("#pack", { visibility: "visible" }, "pack+=0.2")
+          .fromTo("#pack", { opacity: 0, x: "-20vw", y: "-45vh", rotation: -14 }, { opacity: 1, x: 0, y: 0, rotation: 0, duration: 0.75, ease: "back.out(1.35)" }, "pack+=0.2")
+          .call(function () {
+            var c = centerOf("#chakla");
+            burstAt(c.x, c.y, 160, 11);
+          }, null, "pack+=0.45")
+          .to("#pack", { rotation: 118, x: "-4vw", y: "-4vh", scale: 0.9, duration: 0.6, ease: "power2.inOut" }, "pack+=1.05")
+          .call(function () {
+            var p = centerOf("#pack"), c = centerOf("#chakla");
+            streamBetween(p.x + p.w * 0.2, p.y + p.h * 0.12, c.x, c.y, 0.95);
+          }, null, "pack+=1.5")
+          .set("#flour-mound", { visibility: "visible" }, "pack+=1.55")
+          .fromTo("#flour-mound", { opacity: 0, scale: 0.2 }, { opacity: 0.96, scale: 1, duration: 0.95 }, "pack+=1.55")
+          .set("#dough", { visibility: "visible" }, "pack+=1.75")
+          .fromTo("#dough", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.85, ease: "back.out(1.4)" }, "pack+=1.75")
+          .to("#pack", { x: "-32vw", y: "-36vh", rotation: 155, opacity: 0, duration: 0.55, ease: "power2.in" }, "pack+=2.45")
+
+        /* SCENE 3: MACRO KNEAD + ROLL (5.2 - 7.8s) */
+          .addLabel("knead", "pack+=2.7");
+
+        for (var k = 0; k < 3; k++) {
+          tl.to("#dough", { scaleX: 1.28, scaleY: 0.76, rotation: k % 2 ? -9 : 9, duration: 0.17, ease: "power2.out" }, "knead+=" + (k * 0.34))
+            .call(function () {
+              var c = centerOf("#dough");
+              burstAt(c.x, c.y, 24, 4.2);
+            }, null, "knead+=" + (k * 0.34 + 0.08))
+            .to("#dough", { scaleX: 0.92, scaleY: 1.09, rotation: 0, duration: 0.17, ease: "power2.inOut" }, "knead+=" + (k * 0.34 + 0.17));
+        }
+
+        tl.to("#dough", { scale: 1, duration: 0.2, ease: "elastic.out(1, 0.5)" }, "knead+=1.05")
+          .addLabel("roll", "knead+=1.15")
+          .set("#pin", { visibility: "visible" }, "roll")
+          .fromTo("#pin", { opacity: 0, y: "18vh" }, { opacity: 1, y: "-3vh", duration: 0.38 }, "roll")
+          .set("#raw-ruti", { visibility: "visible", opacity: 1, scale: 0.42 }, "roll+=0.3")
+          .to("#dough", { opacity: 0, duration: 0.22 }, "roll+=0.3")
+          .to("#pin", { y: "-14vh", duration: 0.3, ease: "sine.inOut" }, "roll+=0.35")
+          .to("#raw-ruti", { scale: 0.74, duration: 0.3, ease: "sine.inOut" }, "roll+=0.35")
+          .to("#pin", { y: "8vh", duration: 0.3, ease: "sine.inOut" }, "roll+=0.65")
+          .to("#raw-ruti", { scale: 0.9, duration: 0.3, ease: "sine.inOut" }, "roll+=0.65")
+          .to("#pin", { y: "-12vh", duration: 0.28, ease: "sine.inOut" }, "roll+=0.95")
+          .to("#raw-ruti", { scale: 1, duration: 0.28, ease: "sine.inOut" }, "roll+=0.95")
+          .to("#pin", { y: "24vh", opacity: 0, duration: 0.38, ease: "power2.in" }, "roll+=1.25")
+
+        /* SCENE 4: DRAMATIC TOSS FROM CHAKLA (LEFT) -> HOT TAWA (RIGHT) */
+          .addLabel("toss", "roll+=1.5")
+          /* Slide chakla + flour + raw-ruti to left; bring glowing tawa in on right */
+          .to("#chakla, #flour-mound, #raw-ruti", { x: negSplitX, duration: 0.65, ease: "power2.inOut" }, "toss")
+          .set("#tawa, #tawa-glow", { visibility: "visible", x: "55vw" }, "toss")
+          .to("#tawa, #tawa-glow", { opacity: 1, x: splitX, duration: 0.7, ease: "power3.out" }, "toss+=0.1")
+
+          /* Launch raw ruti in a smooth arc across the screen onto the hot tawa */
+          .to("#raw-ruti", { x: 0, y: "-24vh", scale: 1.26, rotation: 135, duration: 0.45, ease: "power2.out" }, "toss+=0.72")
+          .to("#raw-ruti", { x: splitX, y: 0, scale: 1, rotation: 260, duration: 0.42, ease: "power2.in" }, "toss+=1.17")
+
+          /* Soft doughy settle on the tawa + gentle sizzle sparks */
+          .call(function () {
+            var t = centerOf("#tawa");
+            burstAt(t.x, t.y, 42, 6.2, "255,195,105");
+            burstAt(t.x, t.y, 26, 4.5, "255,250,240");
+          }, null, "toss+=1.59")
+          .to("#raw-ruti", { scaleX: 1.07, scaleY: 0.93, duration: 0.12, ease: "power2.out" }, "toss+=1.59")
+          .to("#raw-ruti", { scaleX: 1, scaleY: 1, duration: 0.24, ease: "elastic.out(1, 0.5)" }, "toss+=1.71")
+          .to("#tawa", { scale: 1.025, duration: 0.14, yoyo: true, repeat: 1, ease: "sine.inOut" }, "toss+=1.59")
+
+          /* Smoothly pan tawa to center hero focus while chakla exits left */
+          .to("#chakla, #flour-mound", { x: "-65vw", opacity: 0, duration: 0.65, ease: "power2.in" }, "toss+=1.8")
+          .to("#tawa, #tawa-glow, #raw-ruti", { x: 0, duration: 0.75, ease: "power3.inOut" }, "toss+=1.8")
+
+          /* Toast raw ruti -> golden cooked ruti */
+          .set("#ruti-wrap", { visibility: "visible", opacity: 1, scale: 1 }, "toss+=2.25")
+          .fromTo("#ruti-img", { opacity: 0 }, { opacity: 1, duration: 0.85, ease: "power1.inOut" }, "toss+=2.25")
+          .to("#raw-ruti", { opacity: 0, duration: 0.5 }, "toss+=2.6")
+          .add(function () {
+            glowTw = gsap.to("#tawa-glow", { opacity: 0.6, scale: 1.08, duration: 0.8, yoyo: true, repeat: -1, ease: "sine.inOut" });
+          }, "toss+=2.35")
+
+        /* SCENE 5: INTERACTIVE TAP TO PUFF */
+          .addLabel("ask", "toss+=2.95")
+          .set("#prompt, #hand, #ring", { visibility: "visible" }, "ask")
+          .fromTo("#prompt", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(2)" }, "ask")
+          .fromTo("#hand", { opacity: 0, x: 24, y: 24 }, { opacity: 1, x: 0, y: 0, duration: 0.45 }, "ask+=0.12")
+          .add(function () {
+            gsap.fromTo("#ring", { opacity: 0.9, scale: 0.6 }, { opacity: 0, scale: 2.3, duration: 1.1, repeat: -1, ease: "power2.out" });
+            gsap.to("#hand", { scale: 0.86, duration: 0.35, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "30% 10%" });
+            $("#hit").style.display = "block";
+            autoTimer = setTimeout(puff, 2800);
+          }, "ask+=0.25")
+          .addPause("ask+=0.3")
+
+        /* PUFF ON TAP */
+          .addLabel("puff", "ask+=0.35")
+          .to("#prompt, #hand, #ring", { opacity: 0, scale: 0.85, duration: 0.22, ease: "power2.in", onComplete: function () { gsap.set("#prompt, #hand, #ring", { visibility: "hidden" }); } }, "puff")
+          .to("#ruti-wrap", { scale: 1.18, duration: 0.9, ease: "elastic.out(1.1, 0.35)" }, "puff")
+          .to("#ruti-wrap .hi", { opacity: 1, duration: 0.45 }, "puff")
+          .to("#ruti-wrap .rim", { opacity: 1, duration: 0.45 }, "puff")
+          .set("#pop-txt", { visibility: "visible" }, "puff+=0.08")
+          .fromTo("#pop-txt", { opacity: 0, scale: 0.5, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(2.2)" }, "puff+=0.08")
+          .fromTo("#steam path", { opacity: 0, y: -8 }, { opacity: 0.86, y: -52, duration: 0.85, stagger: 0.14, ease: "sine.out" }, "puff+=0.1")
+          .to("#steam path", { opacity: 0, y: -92, duration: 0.75, stagger: 0.12, ease: "sine.in" }, "puff+=0.95")
+          .call(function () {
+            var r = centerOf("#ruti-wrap");
+            burstAt(r.x, r.y, 56, 6.2, "255,214,140");
+          }, null, "puff+=0.05")
+
+        /* SCENE 6: FULL-BLEED BRAND POSTER FINALE */
+          .addLabel("kv", "puff+=1.4")
+          .call(function () { if (glowTw) glowTw.kill(); }, null, "kv-=0.01")
+          .to("#pop-txt, #chapter-tag", { opacity: 0, y: -18, duration: 0.35, ease: "power2.in" }, "kv")
+          .to("#tawa, #tawa-glow, #ruti-wrap", { opacity: 0, scale: 0.84, duration: 0.5, ease: "power2.in" }, "kv")
+          .to("#bg-dawn", { opacity: 1, duration: 1.25, ease: "sine.inOut" }, "kv")
+          .to("#bg-dawn-tex", { opacity: 0.28, duration: 1.25 }, "kv")
+          .to("#poster-rays", { opacity: 1, duration: 1.4 }, "kv")
+          .to("#bg-night, #wood-night", { opacity: 0, duration: 1.1 }, "kv+=0.2")
+
+          /* Overlapping Multi-Product Cluster + Plate */
+          .set("#plate, #kv-r1, #kv-r2, #kv-r3, #kpack, #kpack-moida, #khoney, #kpack-halo", { visibility: "visible" }, "kv+=0.25")
+          .fromTo("#plate", { opacity: 0, y: 120, rotation: -18, scale: 0.85 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.75, ease: "back.out(1.3)" }, "kv+=0.25")
+          .fromTo("#kv-r1", { opacity: 0, y: -220, rotation: -24 }, { opacity: 1, y: 0, rotation: 6, duration: 0.52, ease: "power3.in" }, "kv+=0.45")
+          .fromTo("#kv-r2", { opacity: 0, y: -260, rotation: 20 }, { opacity: 1, y: 0, rotation: -5, duration: 0.52, ease: "power3.in" }, "kv+=0.62")
+          .fromTo("#kv-r3", { opacity: 0, y: -300, rotation: -16 }, { opacity: 1, y: 0, rotation: 4, duration: 0.52, ease: "power3.in" }, "kv+=0.78")
+          .fromTo("#kpack-halo", { opacity: 0, scale: 0.4 }, { opacity: 0.95, scale: 1, duration: 0.9 }, "kv+=0.75")
+          .fromTo("#kpack", { opacity: 0, y: 110, rotation: -8, scale: 0.82 }, { opacity: 1, y: 0, rotation: 4, scale: 1, duration: 0.85, ease: "back.out(1.4)" }, "kv+=0.75")
+          .fromTo("#kpack-moida", { opacity: 0, x: "6vw", y: 70, rotation: 4, scale: 0.82 }, { opacity: 1, x: 0, y: 0, rotation: -11, scale: 1, duration: 0.8, ease: "back.out(1.4)" }, "kv+=0.92")
+          .fromTo("#khoney", { opacity: 0, x: "-4vw", y: 60, rotation: -6, scale: 0.8 }, { opacity: 1, x: 0, y: 0, rotation: 8, scale: 1, duration: 0.75, ease: "back.out(1.5)" }, "kv+=1.08")
+
+          /* Unified Poster Lockup */
+          .to("#kv-copy-glow", { opacity: 1, duration: 0.8 }, "kv+=0.55")
+          .set("#badge, #head, #cta", { visibility: "visible" }, "kv+=0.55")
+          .fromTo("#badge", { opacity: 0, scale: 0.4, rotation: -10 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, "kv+=0.55")
+          .fromTo("#head", { opacity: 0, y: 28, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.3)" }, "kv+=0.75")
+          .fromTo("#cta", { opacity: 0, y: 20, scale: 0.84 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(2)" }, "kv+=1.05")
+          .add(function () {
+            /* Continuous Lively Idle Motion */
+            gsap.fromTo("#cta .gl", { left: "-60%" }, { left: "140%", duration: 0.9, ease: "power2.inOut", repeat: -1, repeatDelay: 2 });
+            gsap.to("#cta", { scale: 1.035, duration: 1.4, yoyo: true, repeat: -1, ease: "sine.inOut" });
+            gsap.to("#kpack", { y: -8, rotation: 5.5, duration: 2.8, yoyo: true, repeat: -1, ease: "sine.inOut" });
+            gsap.to("#kpack-moida", { y: -6, rotation: -12.5, duration: 3.3, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 0.5 });
+            gsap.to("#khoney", { y: -5, rotation: 9.5, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 0.9 });
+            gsap.to("#kpack-halo", { scale: 1.08, opacity: 0.78, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut" });
+            kvSteamTw = gsap.fromTo("#kv-steam path", { opacity: 0, y: 18 }, {
+              keyframes: { opacity: [0, 0.58, 0], y: [18, -14, -48] },
+              duration: 2.1, ease: "none", stagger: { each: 0.6, repeat: -1 }
+            });
+            raysTw = gsap.to("#poster-rays", { rotation: 360, duration: 60, ease: "none", repeat: -1 });
+          }, "kv+=1.35");
+      }
+
+      function puff() {
+        if (puffed) return;
+        puffed = true;
+        clearTimeout(autoTimer);
+        $("#hit").style.display = "none";
+        gsap.killTweensOf("#ring, #hand");
+        gsap.to("#prompt, #hand, #ring", {
+          opacity: 0,
+          scale: 0.85,
+          duration: 0.2,
+          onComplete: function () { gsap.set("#prompt, #hand, #ring", { visibility: "hidden" }); }
+        });
+        try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
+        tl.play("puff");
+      }
+
+      $("#hit").addEventListener("click", function (e) { e.stopPropagation(); puff(); });
+      $("#cta").addEventListener("click", function (e) { e.stopPropagation(); exitAd(); });
+      $("#kpack").addEventListener("click", function (e) { e.stopPropagation(); exitAd(); });
+
+      var imgs = [].slice.call(document.images), loaded = 0;
+      function start() {
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+          container.style.visibility = "visible";
+          build();
+        });
+      }
+      function onImg() { if (++loaded === imgs.length) start(); }
+      imgs.forEach(function (im) {
+        if (im.complete) loaded++;
+        else { im.addEventListener("load", onImg); im.addEventListener("error", onImg); }
+      });
+      if (loaded === imgs.length) start();
+    })();
+  </script>
+</body>
+</html>
