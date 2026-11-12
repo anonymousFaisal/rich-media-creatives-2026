@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17382d" />
+    <title>Otobi | Reimagine Your Space</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/otobi/12-11-26/1/styles.css" />
+    <style>
+      .otobi-logo {
+        width: 100px;
+      }
+      @media (max-width: 768px) {
+        .otobi-logo {
+          width: 80px;
+        }
+      }
+      .room-size-row { display: grid; grid-template-columns: 1fr auto 1fr 92px; gap: 8px; align-items: center; }
+      .room-size-row input { width: 100%; min-width: 0; border: 1px solid #e0e5df; background: #fff; padding: 11px 10px; color: #47554c; font-size: 10px; outline: none; border-radius: 0; }
+      .room-size-row input:focus { border-color: #a58a5d; }
+      .room-size-x { font-size: 11px; color: #77837b; font-weight: 600; }
+      .products-used { margin-top: 22px; }
+      .products-used-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 10px; }
+      .product-card { background: #fff; border: 1px solid #e0e5df; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+      .product-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; }
+      .product-card strong { font-size: 10px; line-height: 1.3; color: #47554c; font-weight: 600; }
+      .product-card small { font-size: 10px; color: #a58a5d; font-weight: 700; }
+      .product-card .product-why { color: #5f6b63; font-weight: 400; line-height: 1.35; }
+      .plan-notes { margin-top: 16px; font-size: 12px; line-height: 1.5; color: #47554c; }
+      .plan-notes p { margin: 0 0 8px; }
+      .notice-overlay { z-index: 60; }
+      .notice-overlay.show .notice-card { animation: noticeIn .22s ease-out; }
+      .notice-icon { width: 52px; height: 52px; margin: 0 auto 6px; border: 1px solid #d9dfd6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold); font-family: "Playfair Display", serif; font-size: 24px; }
+      .notice-card p { font-size: 12px; color: #5f6b63; margin: 0 0 22px; }
+      .notice-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .notice-actions .button { min-width: 140px; }
+      .notice-card { max-height: calc(100dvh - 40px); overflow-y: auto; }
+      @media (max-width: 520px) {
+        input, select, textarea, .room-size-row input { font-size: 16px !important; }
+        .notice-card { padding: 30px 22px; }
+        .notice-card h2 { font-size: 24px; }
+        .notice-actions { flex-direction: column; }
+        .notice-actions .button { width: 100%; min-width: 0; min-height: 46px; }
+        .products-used-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .product-card strong, .product-card small { font-size: 11px; }
+        .plan-notes { font-size: 13px; }
+      }
+      @media (max-width: 400px) {
+        .field-grid { grid-template-columns: 1fr !important; }
+      }
+      @media (max-width: 360px) {
+        .room-size-row { grid-template-columns: 1fr auto 1fr; }
+        .room-size-row select { grid-column: 1 / -1; }
+      }
+      @keyframes noticeIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+      .selected-file.room-warning {
+        color: #8a2b2b;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="creative-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Otobi home">
+          <img src="/otobi/12-11-26/1/otobi_logo.png" alt="Otobi logo" class="otobi-logo" />
+        </a>
+        <span class="topbar-note">ROOM MAKEOVER STUDIO</span>
+        <span class="topbar-mark">DESIGN YOUR SPACE</span>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span> YOUR SPACE, REIMAGINED
+          </div>
+          <h1>See your room<br /><em>in a new light.</em></h1>
+          <p>
+            Capture your space. Add Otobi inspiration. Let AI imagine the room
+            you'll love coming home to.
+          </p>
+          <div class="hero-points">
+            <span><i>✓</i> Your room, kept recognizable</span>
+            <span><i>✓</i> Inspired by Otobi furniture</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img
+            src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
+            alt="Beautiful modern living room"
+          />
+          <div class="hero-image-label">
+            <span class="live-dot"></span> IMAGINE THE POSSIBILITIES
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" id="studio">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">THE OTObI MAKEOVER STUDIO</div>
+            <h2>Let's transform your space.</h2>
+          </div>
+          <div class="step-indicator">
+            <b>01</b><span>CAPTURE</span><i></i><b>02</b><span>DESIGN</span
+            ><i></i><b>03</b><span>REIMAGINE</span>
+          </div>
+        </div>
+
+        <div class="work-grid">
+          <section class="panel capture-panel">
+            <div class="panel-title">
+              <div class="number">01</div>
+              <div>
+                <h3>Capture your room</h3>
+                <p>Take a photo or upload an existing image.</p>
+              </div>
+            </div>
+            <div
+              class="camera-stage"
+              id="cameraStage"
+              role="button"
+              tabindex="0"
+              aria-label="Open camera"
+            >
+              <div class="viewfinder" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <img id="roomPreview" alt="Your room preview" />
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                <div class="camera-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" width="42" height="42">
+                    <rect
+                      x="6"
+                      y="12"
+                      width="36"
+                      height="26"
+                      rx="3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <circle
+                      cx="24"
+                      cy="25"
+                      r="7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M18 12l2.2-3h7.6L30 12"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                  </svg>
+                </div>
+                <strong>Frame the whole room</strong>
+                <span
+                  >Open the camera or upload a photo. The original shape stays
+                  unchanged.</span
+                >
+              </div>
+            </div>
+            <canvas id="captureCanvas" hidden></canvas>
+            <div class="capture-actions">
+              <button
+                class="button button-dark"
+                id="startCameraBtn"
+                type="button"
+              >
+                Open camera
+              </button>
+              <label class="upload-link" for="roomUpload">Upload photo</label>
+            </div>
+            <input
+              id="roomUpload"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+            />
+            <div class="capture-meta">
+              <p class="small-hint">
+                Stand back so the walls and floor stay in frame. Close-ups and
+                photos that are not a room will be rejected.
+              </p>
+              <div class="selected-file" id="roomFileName">
+                No room photo selected
+              </div>
+            </div>
+          </section>
+
+          <section class="panel design-panel">
+            <div class="panel-title">
+              <div class="number">02</div>
+              <div>
+                <h3>Customize your room</h3>
+                <p>Choose the design direction for your makeover.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span>ROOM TYPE</span>
+                <select id="roomType">
+                  <option>Living room</option>
+                  <option>Bedroom</option>
+                  <option>Office</option>
+                  <option>Dining room</option>
+                  <option>Study room</option>
+                  <option>Guest room</option>
+                  <option>Other room</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>INTERIOR STYLE</span>
+                <select id="style">
+                  <option>Modern minimalist</option>
+                  <option>Contemporary luxury</option>
+                  <option>Scandinavian</option>
+                  <option>Classic elegant</option>
+                  <option>Warm contemporary</option>
+                  <option>Space-saving modern</option>
+                </select>
+              </label>
+              <div class="field full">
+                <span>ROOM SIZE <small>OPTIONAL</small></span>
+                <div class="room-size-row">
+                  <input id="roomWidth" type="number" min="1" step="0.1" inputmode="decimal" placeholder="Width" aria-label="Room width" />
+                  <b class="room-size-x">&times;</b>
+                  <input id="roomLength" type="number" min="1" step="0.1" inputmode="decimal" placeholder="Length" aria-label="Room length" />
+                  <select id="roomUnit" aria-label="Room size unit">
+                    <option value="ft">feet</option>
+                    <option value="m">meters</option>
+                  </select>
+                </div>
+              </div>
+              <label class="field full">
+                <span>COLOR & MATERIAL MOOD <small>OPTIONAL</small></span>
+                <select id="colorMood">
+                  <option value="" selected>Auto (match the room and Otobi products)</option>
+                  <option>Natural wood and beige</option>
+                  <option>Walnut wood and cream</option>
+                  <option>White and soft grey</option>
+                  <option>Warm oak and earthy tones</option>
+                  <option>Black, walnut and neutral tones</option>
+                  <option>Follow the Otobi reference</option>
+                </select>
+              </label>
+              <label class="field full">
+                <span>ANY SPECIAL REQUIREMENTS? <small>OPTIONAL</small></span>
+                <textarea
+                  id="requirements"
+                  rows="2"
+                  maxlength="300"
+                  placeholder="e.g. Keep the center open, add a compact work desk..."
+                ></textarea>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <div class="generate-wrap">
+          <div class="generate-copy">
+            <span class="sparkle">✳</span>
+            <div>
+              <strong>Your new space is one step away.</strong
+              ><small
+                >AI will redesign your captured room using official Otobi
+                product photos.</small
+              >
+            </div>
+          </div>
+          <button
+            class="button button-generate"
+            id="generateBtn"
+            type="button"
+            disabled
+          >
+            Reimagine my room <span>→</span>
+          </button>
+        </div>
+
+        <section class="result-section" id="resultSection" hidden>
+          <div class="result-heading">
+            <div>
+              <div class="eyebrow">YOUR AI-GENERATED SPACE</div>
+              <h2>A fresh perspective.</h2>
+              <p>
+                Your original room, reimagined with official Otobi product
+                photos.
+              </p>
+            </div>
+            <button
+              class="button button-outline"
+              id="tryAgainBtn"
+              type="button"
+            >
+              Try another style ↗
+            </button>
+          </div>
+          <div class="result-frame">
+            <div class="result-image-wrap">
+              <img id="resultImage" alt="AI redesigned room" />
+              <div class="result-badge">✳ REIMAGINED WITH OTOBI</div>
+            </div>
+            <div class="result-actions">
+              <div>
+                <strong>Love your new space?</strong
+                ><small
+                  >Explore furniture inspiration and bring your vision to
+                  life.</small
+                >
+              </div>
+              <a
+                class="button button-dark"
+                id="otobiCta"
+                href="https://www.otobi.com/"
+                target="_blank"
+                rel="noopener"
+                >Explore Otobi <span>↗</span></a
+              >
+            </div>
+          </div>
+          <div class="products-used" id="productsUsed" hidden>
+            <div class="eyebrow">OTOBI PRODUCTS USED</div>
+            <div class="products-used-grid" id="productsUsedGrid"></div>
+          </div>
+          <div class="plan-notes" id="planNotes" hidden></div>
+          <p class="disclaimer">
+            AI-generated design visualization based on official Otobi product
+            photographs. Scale and placement may vary from the physical
+            products.
+          </p>
+        </section>
+      </section>
+
+      <footer>
+        <a class="brand footer-brand" href="#">
+          <img src="/otobi/12-11-26/1/otobi_logo.png" alt="Otobi logo" class="otobi-logo" /> </a
+        ><span>MAKE ROOM FOR BETTER LIVING.</span>
+      </footer>
+    </main>
+
+    <div
+      class="loading-overlay notice-overlay"
+      id="noticeOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="noticeTitle"
+      aria-hidden="true"
+    >
+      <div class="loading-card notice-card">
+        <div class="notice-icon" aria-hidden="true">!</div>
+        <div class="eyebrow">ROOM CHECK</div>
+        <h2 id="noticeTitle">We need another photo.</h2>
+        <p id="noticeMessage"></p>
+        <div class="notice-actions">
+          <button class="button button-generate" id="noticeRetakeBtn" type="button">Upload another photo</button>
+          <button class="button button-outline" id="noticeCloseBtn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="loading-overlay"
+      id="loadingOverlay"
+      aria-live="polite"
+      aria-hidden="true"
+    >
+      <div class="loading-card">
+        <div class="loader-orbit"><span></span><i></i></div>
+        <div class="eyebrow">A LITTLE DESIGN MAGIC</div>
+        <h2>Reimagining your room.</h2>
+        <p>
+          Our AI is arranging your space and taking inspiration from official
+          Otobi product photos.
+        </p>
+        <div class="loading-progress"><span></span></div>
+        <small
+          >This may take a little while. Please keep this window open.</small
+        >
+      </div>
+    </div>
+
+    <div class="camera-fullscreen" id="cameraFullscreen" hidden>
+      <video id="camera" autoplay playsinline muted></video>
+      <div class="camera-topbar">
+        <div class="camera-live-label show" id="cameraLiveLabel">
+          <span></span> Live
+        </div>
+        <button class="camera-close" id="closeCameraBtn" type="button">
+          Close
+        </button>
+      </div>
+      <div class="camera-fullscreen-bar">
+        <div class="shutter-wrap">
+          <button
+            class="shutter"
+            id="captureBtn"
+            type="button"
+            disabled
+            aria-label="Capture photo"
+          >
+            <span></span>
+          </button>
+          <small>Capture photo</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/otobi/12-11-26/1/product-catalog.js"></script>
+    <script src="/otobi/12-11-26/1/app.js"></script>
+  </body>
+</html>
