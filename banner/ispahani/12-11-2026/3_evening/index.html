@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Ispahani Mirzapore - Evening (300x250)</title>
+    <script>
+      var clickTag = "https://www.ispahanifoods.com/";
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      a.click-wrap {
+        display: block;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        text-decoration: none;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #f8bf05;
+      }
+
+      .asset {
+        position: absolute;
+        display: block;
+        visibility: hidden;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      #bg,
+      .hand-layer {
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+      }
+
+      .hand-layer {
+        filter: drop-shadow(-2px 6px 5px rgba(90, 48, 0, 0.36));
+      }
+
+      #bg {
+        z-index: 1;
+      }
+
+      #hand-1 {
+        z-index: 2;
+      }
+
+      #hand-2 {
+        z-index: 3;
+      }
+
+      #hand-3 {
+        z-index: 4;
+      }
+
+      #copy {
+        top: 57px;
+        left: 115px;
+        width: 175px;
+        height: 69.5px;
+        z-index: 5;
+        transform-origin: right center;
+      }
+
+      #common-kv {
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="click-wrap" href="javascript:void(window.open(clickTag))">
+      <!-- # BANNER SIZE: 300x250 -->
+      <div id="banner">
+        <img src="BG.png" id="bg" class="asset" alt="Evening Yellow Background" />
+        <img src="First-hand.png" id="hand-1" class="asset hand-layer" alt="First Hand" />
+        <img src="Second-hand.png" id="hand-2" class="asset hand-layer" alt="Second Hand" />
+        <img src="Third-hand.png" id="hand-3" class="asset hand-layer" alt="Third Hand" />
+        <img src="Third-copy.png" id="copy" class="asset" alt="Evening Headline" />
+        <img src="common_kv.png" id="common-kv" class="asset" alt="Ispahani Mirzapore KV" />
+      </div>
+    </a>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        gsap.set(".asset", { visibility: "visible" });
+
+        const tl = gsap.timeline({ repeat: -1 });
+
+        // Warm radial bloom from the toast center
+        tl.fromTo(
+          "#bg",
+          {
+            clipPath: "circle(0% at 40% 65%)",
+            opacity: 1,
+          },
+          {
+            clipPath: "circle(125% at 40% 65%)",
+            duration: 0.75,
+            ease: "power3.out",
+          }
+        )
+          // Hand 1 slides in from top-left
+          .fromTo(
+            "#hand-1",
+            { x: -110, y: -18, rotation: -4, opacity: 0 },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
+            "-=0.35"
+          )
+          // Hand 2 slides in from right
+          .fromTo(
+            "#hand-2",
+            { x: 120, y: 16, rotation: 4, opacity: 0 },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
+            "-=0.5"
+          )
+          // Hand 3 slides up from bottom
+          .fromTo(
+            "#hand-3",
+            { x: 14, y: 100, rotation: 3, opacity: 0 },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
+            "-=0.5"
+          )
+          // Toast clink settle
+          .to(
+            ".hand-layer",
+            {
+              duration: 0.22,
+              scale: 1.02,
+              yoyo: true,
+              repeat: 1,
+              ease: "sine.inOut",
+            },
+            "-=0.1"
+          )
+          // Headline reveal via vertical unfold + subtle scale
+          .fromTo(
+            "#copy",
+            {
+              clipPath: "inset(0% 0% 100% 0%)",
+              scale: 1.06,
+              opacity: 1,
+            },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              scale: 1,
+              duration: 0.75,
+              ease: "expo.out",
+            },
+            "-=0.3"
+          )
+          // Hold on Evening scene
+          .to({}, { duration: 2.2 })
+          // Vertical split-curtain reveal for Common KV
+          .fromTo(
+            "#common-kv",
+            {
+              clipPath: "inset(50% 0% 50% 0%)",
+              scale: 1.06,
+              opacity: 1,
+            },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              scale: 1,
+              duration: 0.85,
+              ease: "expo.inOut",
+            }
+          )
+          // Hide scene layers underneath while Common KV covers canvas
+          .set(["#bg", "#hand-1", "#hand-2", "#hand-3", "#copy"], { opacity: 0 })
+          // Hold on Common KV
+          .to({}, { duration: 2.4 })
+          // Reverse split-curtain close to brand yellow for seamless loop
+          .to("#common-kv", {
+            clipPath: "inset(50% 0% 50% 0%)",
+            scale: 1.03,
+            duration: 0.65,
+            ease: "expo.inOut",
+          });
+      });
+    </script>
+  </body>
+</html>

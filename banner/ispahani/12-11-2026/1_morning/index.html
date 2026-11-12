@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Ispahani Mirzapore - Morning (300x250)</title>
+    <script>
+      var clickTag = "https://www.ispahanifoods.com/";
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      a.click-wrap {
+        display: block;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        text-decoration: none;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #f8bf05;
+      }
+
+      .asset {
+        position: absolute;
+        display: block;
+        visibility: hidden;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      #bg {
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        z-index: 1;
+      }
+
+      #copy {
+        top: 31.5px;
+        left: 69.5px;
+        width: 215px;
+        height: 46px;
+        z-index: 2;
+      }
+
+      #product-wrap {
+        top: 175px;
+        left: 193px;
+        width: 104px;
+        height: 71.52px;
+        z-index: 3;
+        transform-origin: center bottom;
+      }
+
+      #product {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      #product-sheen-mask {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        -webkit-mask-image: url("data:image/png;base64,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");
+        mask-image: url("data:image/png;base64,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");
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+      }
+
+      #product-sheen {
+        position: absolute;
+        top: -20%;
+        left: 0;
+        width: 55%;
+        height: 140%;
+        background: linear-gradient(
+          105deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.15) 30%,
+          rgba(255, 255, 255, 0.78) 50%,
+          rgba(255, 255, 255, 0.15) 70%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        will-change: transform;
+      }
+
+      #product-shadow {
+        top: 237px;
+        left: 192px;
+        width: 106px;
+        height: 12px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(28, 12, 0, 0.58) 0%,
+          rgba(28, 12, 0, 0.26) 45%,
+          rgba(28, 12, 0, 0) 75%
+        );
+        filter: blur(3px);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      #common-kv {
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="click-wrap" href="javascript:void(window.open(clickTag))">
+      <!-- # BANNER SIZE: 300x250 -->
+      <div id="banner">
+        <img src="A.png" id="bg" class="asset" alt="Morning Family Scene" />
+        <img src="Copy-1.png" id="copy" class="asset" alt="Morning Headline" />
+        <div id="product-shadow" class="asset" aria-hidden="true"></div>
+        <div id="product-wrap" class="asset">
+          <img src="product.png" id="product" alt="Ispahani Mirzapore Tea" />
+          <div id="product-sheen-mask" aria-hidden="true">
+            <div id="product-sheen"></div>
+          </div>
+        </div>
+        <img src="common_kv.png" id="common-kv" class="asset" alt="Ispahani Mirzapore KV" />
+      </div>
+    </a>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        gsap.set(".asset", { visibility: "visible" });
+
+        const tl = gsap.timeline({ repeat: -1 });
+
+        // Morning sunlight curtain sweep from left window
+        tl.fromTo(
+          "#bg",
+          {
+            clipPath: "inset(0% 100% 0% 0%)",
+            scale: 1.07,
+            opacity: 1,
+          },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            scale: 1,
+            duration: 1.0,
+            ease: "expo.out",
+          }
+        )
+          // Headline editorial mask wipe
+          .fromTo(
+            "#copy",
+            {
+              clipPath: "inset(0% 100% 0% 0%)",
+              x: -10,
+              opacity: 1,
+            },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              x: 0,
+              duration: 0.75,
+              ease: "power3.out",
+            },
+            "-=0.45"
+          )
+          // Product 3D-perspective pop onto the breakfast table
+          .fromTo(
+            "#product-wrap",
+            {
+              transformPerspective: 600,
+              rotationX: 24,
+              y: 18,
+              scale: 0.84,
+              opacity: 0,
+            },
+            {
+              rotationX: 0,
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.8,
+              ease: "back.out(1.6)",
+            },
+            "-=0.45"
+          )
+          // Contact shadow settles beneath product
+          .fromTo(
+            "#product-shadow",
+            {
+              scale: 0.65,
+              opacity: 0,
+            },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.7,
+              ease: "power2.out",
+            },
+            "<+0.15"
+          )
+          // Glossy left-to-right sheen masked to exact product silhouette during reveal
+          .fromTo(
+            "#product-sheen",
+            { xPercent: -140, skewX: -18 },
+            { xPercent: 260, skewX: -18, duration: 0.9, ease: "power2.inOut" },
+            "<+0.1"
+          )
+          // Subtle living float while holding on Morning scene
+          .to("#product-wrap", {
+            y: -2.5,
+            duration: 1.1,
+            yoyo: true,
+            repeat: 1,
+            ease: "sine.inOut",
+          })
+          .to(
+            "#product-shadow",
+            {
+              scale: 0.94,
+              opacity: 0.75,
+              duration: 1.1,
+              yoyo: true,
+              repeat: 1,
+              ease: "sine.inOut",
+            },
+            "<"
+          )
+          // Dynamic diagonal golden sweep reveal for Common KV
+          .fromTo(
+            "#common-kv",
+            {
+              clipPath: "polygon(120% 0%, 120% 0%, 100% 100%, 100% 100%)",
+              scale: 1.06,
+              opacity: 1,
+            },
+            {
+              clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, -20% 100%)",
+              scale: 1,
+              duration: 0.85,
+              ease: "expo.inOut",
+            }
+          )
+          // Hide scene layers underneath while Common KV covers canvas
+          .set(["#bg", "#copy", "#product-wrap", "#product-shadow"], { opacity: 0 })
+          // Hold on Common KV
+          .to({}, { duration: 2.4 })
+          // Clean curtain wipe out to brand yellow for seamless loop
+          .to("#common-kv", {
+            clipPath: "polygon(0% 0%, 0% 0%, -20% 100%, -20% 100%)",
+            scale: 1.03,
+            duration: 0.65,
+            ease: "expo.inOut",
+          });
+      });
+    </script>
+  </body>
+</html>
