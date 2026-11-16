@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Ispahani Mirzapore - Weather (300x250)</title>
+    <script>
+      var clickTag = "https://www.ispahanifoods.com/";
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f5f7;
+        font-family: 'Hind Siliguri', Arial, sans-serif;
+        color: #222222;
+        /* Canvas sits in default top-left position, NOT centered */
+      }
+
+      a.click-wrap {
+        display: block;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        text-decoration: none;
+        color: inherit;
+        outline: none;
+        cursor: pointer;
+      }
+
+      #banner {
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        background-color: #000000;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* Subtle perimeter border standard */
+      #banner:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      /* --- Persistent Brand Logo: Top-Left (Always visible) --- */
+      #ispahani-logo {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 70px;
+        height: auto;
+        z-index: 45;
+        pointer-events: none;
+        filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.9))
+          drop-shadow(0 0 1px #ffffff)
+          drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
+      }
+
+      #ispahani-logo img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* --- Mirzapur Brand Badge: Bottom-Right (Appears in Final KVs) --- */
+      #mirzapur-wrap {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: 65px;
+        height: 65px;
+        z-index: 45;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.45));
+        opacity: 0;
+      }
+
+      #mirzapur-badge {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        overflow: hidden;
+      }
+
+      #mirzapur-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        filter: contrast(1.08) saturate(1.08);
+      }
+
+      #mirzapur-shine {
+        position: absolute;
+        top: -20px;
+        bottom: -20px;
+        left: -80px;
+        width: 32px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.85) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: skewX(-20deg);
+        pointer-events: none;
+      }
+
+      /* --- Asset & Scene Standards --- */
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        visibility: hidden;
+      }
+
+      .layer {
+        position: absolute;
+        inset: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+      }
+
+      .layer img.bg {
+        position: absolute;
+        inset: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        display: block;
+        object-fit: cover;
+      }
+
+      .prob img.bg,
+      .fin img.bg {
+        will-change: transform;
+      }
+
+      /* Atmosphere — Hot */
+      .sunglow {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        right: -120px;
+        top: -140px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 244, 200, 0.95) 0%,
+          rgba(255, 190, 90, 0.45) 32%,
+          rgba(255, 140, 40, 0) 68%
+        );
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+
+      .rays {
+        position: absolute;
+        width: 520px;
+        height: 520px;
+        right: -260px;
+        top: -260px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+          from 0deg,
+          rgba(255, 226, 150, 0.22) 0deg 5deg,
+          rgba(255, 226, 150, 0) 5deg 17deg
+        );
+        -webkit-mask: radial-gradient(circle, #000 8%, transparent 62%);
+        mask: radial-gradient(circle, #000 8%, transparent 62%);
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+
+      .warm {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          200deg,
+          rgba(255, 150, 50, 0.28),
+          rgba(255, 90, 20, 0.08) 60%,
+          rgba(255, 120, 30, 0.18)
+        );
+        mix-blend-mode: overlay;
+        pointer-events: none;
+      }
+
+      /* Atmosphere — Cold */
+      .cool {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(200, 220, 240, 0.22),
+          rgba(160, 190, 220, 0.12)
+        );
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+
+      .fog {
+        position: absolute;
+        left: -150px;
+        width: 600px;
+        border-radius: 50%;
+        filter: blur(10px);
+        pointer-events: none;
+      }
+
+      .fog1 {
+        top: 120px;
+        height: 150px;
+        background: radial-gradient(
+            ellipse at 30% 50%,
+            rgba(255, 255, 255, 0.55),
+            rgba(255, 255, 255, 0) 60%
+          ),
+          radial-gradient(
+            ellipse at 75% 40%,
+            rgba(255, 255, 255, 0.45),
+            rgba(255, 255, 255, 0) 55%
+          );
+      }
+
+      .fog2 {
+        top: -20px;
+        height: 140px;
+        background: radial-gradient(
+          ellipse at 60% 50%,
+          rgba(255, 255, 255, 0.45),
+          rgba(255, 255, 255, 0) 60%
+        );
+      }
+
+      /* Winter mouth breath fog puffs */
+      .puff {
+        position: absolute;
+        width: 22px;
+        height: 16px;
+        margin: -8px 0 0 -11px;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 255, 255, 0) 70%
+        );
+        filter: blur(1.5px);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      /* Transitions */
+      .fin {
+        clip-path: circle(0px at 0 0);
+      }
+
+      .ring {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        box-sizing: border-box;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .seed {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        margin: -8px 0 0 -8px;
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Micro-Details (Product Sparkles) */
+      .spark {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        margin: -7px 0 0 -7px;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 22;
+      }
+
+      /* Typography & Copy Elements */
+      .copyA {
+        position: absolute;
+        display: block;
+        opacity: 0;
+        z-index: 20;
+      }
+
+      .copyB {
+        position: absolute;
+        z-index: 25;
+      }
+
+      .copyB .ln {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .copyB .ln img {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        display: block;
+      }
+
+      .dark-copy {
+        filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.85))
+          drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+      }
+
+      /* Weather Chip */
+      .chip {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        height: 26px;
+        padding: 0 10px 0 6px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 15px;
+        line-height: 1;
+        overflow: hidden;
+        opacity: 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        z-index: 30;
+      }
+
+      .chip .bgA,
+      .chip .bgB {
+        position: absolute;
+        inset: 0;
+        border-radius: 13px;
+      }
+
+      .chip .bgB {
+        opacity: 0;
+      }
+
+      .chip svg,
+      .chip span {
+        position: relative;
+        z-index: 2;
+      }
+
+      .chip .deg {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.2px;
+      }
+
+      .chip .unit {
+        font-size: 11px;
+        font-weight: 500;
+        opacity: 0.9;
+        margin-left: -3px;
+        align-self: flex-start;
+        margin-top: 6px;
+      }
+
+      /* QA / Preview Controls Bar */
+      #qa-controls {
+        width: 300px; /* # BANNER SIZE */
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .ctrl-bar {
+        display: flex;
+        gap: 6px;
+      }
+
+      .ctrl-bar button {
+        flex: 1;
+        font: 600 12px 'Hind Siliguri', system-ui, sans-serif;
+        border: 1px solid #d0d4dc;
+        background: #ffffff;
+        color: #333333;
+        padding: 6px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .ctrl-bar button:hover {
+        background: #f0f2f5;
+        border-color: #b0b8c4;
+      }
+
+      .ctrl-bar button.active {
+        background: #1d7a34;
+        color: #ffffff;
+        border-color: #1d7a34;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <a
+      href="javascript:void(window.open(clickTag))"
+      class="click-wrap"
+      target="_blank"
+    >
+      <div id="banner">
+        <!-- Ispahani Brand Logo (Always visible in top-left) -->
+        <div id="ispahani-logo">
+          <img src="./ispahani_logo.png" alt="Ispahani" />
+        </div>
+
+        <!-- Mirzapur Brand Badge (Appears in final KVs at bottom-right) -->
+        <div id="mirzapur-wrap">
+          <div id="mirzapur-badge">
+            <img src="./mirzapur_logo.png" id="mirzapur-img" alt="Mirzapore Tea" />
+            <div id="mirzapur-shine"></div>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- QA / Preview Controls (Positioned cleanly below the 300x250 banner canvas) -->
+    <div id="qa-controls">
+      <div class="ctrl-bar">
+        <button id="bCurrent" class="active">🌐 Current</button>
+        <button id="bHot">☀ Hot · 36°C</button>
+        <button id="bCold">❄ Cold · 12°C</button>
+      </div>
+    </div>
+
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      /* =====================================================================
+         TIMELINE CHOREOGRAPHY SPEC
+         ===================================================================== */
+      const T = {
+        CHIP: 0.35,
+        COUNT: 0.55,
+        COPY_A: 1.15,
+        SEED: 3.35,
+        COPY_A_OUT: 3.55,
+        IRIS: 3.67,
+        IRIS_DUR: 1.25,
+        RETINT: 4.30,
+        DETAIL: 4.50,
+        COPY_B: 4.85,
+        SHINE: 6.20,
+        PULSE: 6.90,
+        END: 8.50
+      };
+
+      const HOT_THRESHOLD = 25; // °C: >= 25 is hot, < 25 is cold
+
+      /* Flat Root Assets Standard (Zero heavy base64 strings) */
+      const ASSETS = {
+        hot: "./hot.png",
+        hotFinal: "./hot_final.png",
+        cold: "./cold.png",
+        coldFinal: "./cold_final.png",
+        copy1: "./Copy-1.png",
+        copy2: "./Copy-2.png",
+        copy3: "./Copy-3.png",
+        copy4: "./Copy-4.png",
+        ispahaniLogo: "./ispahani_logo.png",
+        mirzapurLogo: "./mirzapur_logo.png"
+      };
+
+      /* Configuration Matrix for Weather Conditions */
+      const CFG = {
+        hot: {
+          problem: ASSETS.hot,
+          final: ASSETS.hotFinal,
+          temp: 36,
+          tempFrom: 29,
+          copyA: { src: ASSETS.copy1, x: 146, y: 48, w: 146, dark: false },
+          copyB: { src: ASSETS.copy2, x: 156, y: 44, w: 136, ratio: 110 / 232, split: 56 / 110, dark: false },
+          cup: { x: 84, y: 76 },
+          irisR: 280,
+          probOrigin: "40% 30%",
+          finOrigin: "30% 35%",
+          ring: "#d9f6ff",
+          ringGlow: "rgba(150, 230, 255, 0.9)",
+          seed: "radial-gradient(circle, #ffffff 0%, #bdf0ff 45%, rgba(120, 220, 255, 0) 72%)",
+          chipA: "linear-gradient(135deg, rgba(255, 138, 43, 0.92), rgba(255, 92, 40, 0.92))",
+          chipB: "linear-gradient(135deg, rgba(26, 160, 170, 0.9), rgba(40, 120, 200, 0.9))",
+          icon: "sun",
+          atmos: "heat",
+          sparks: [
+            { x: 206, y: 154 },
+            { x: 234, y: 165 },
+            { x: 218, y: 178 }
+          ]
+        },
+        cold: {
+          problem: ASSETS.cold,
+          final: ASSETS.coldFinal,
+          temp: 12,
+          tempFrom: 19,
+          copyA: { src: ASSETS.copy3, x: 154, y: 112, w: 140, dark: true },
+          copyB: { src: ASSETS.copy4, x: 140, y: 44, w: 152, ratio: 144 / 353, split: 70 / 144, dark: true },
+          cup: { x: 86, y: 124 },
+          irisR: 300,
+          probOrigin: "35% 30%",
+          finOrigin: "30% 50%",
+          ring: "#ffd38a",
+          ringGlow: "rgba(255, 170, 60, 0.9)",
+          seed: "radial-gradient(circle, #ffffff 0%, #ffcf7a 45%, rgba(255, 160, 40, 0) 72%)",
+          chipA: "linear-gradient(135deg, rgba(70, 130, 200, 0.9), rgba(40, 80, 160, 0.9))",
+          chipB: "linear-gradient(135deg, rgba(230, 140, 40, 0.92), rgba(200, 80, 30, 0.92))",
+          icon: "snow",
+          atmos: "fog",
+          mouth: { x: 108, y: 64 },   // Exact mouth position in cold.png
+          sparks: [
+            { x: 204, y: 174 },
+            { x: 232, y: 186 }
+          ]
+        }
+      };
+
+      const ICONS = {
+        sun: `<svg width="18" height="18" viewBox="0 0 512 512">
+          <g class="rays-i" fill="#fff6c8">
+            <path d="M252,18 260,18 268,24 300,93 299,96 271,90 241,90 212,96 244,24 252,19Z" />
+            <path d="M93,84 102,84 174,111 148,129 124,154 111,174 84,102 86,89 93,85Z" />
+            <path d="M410,84 423,86 428,93 428,102 401,174 388,154 364,129 338,112 410,85Z" />
+            <path d="M93,212 96,213 90,241 90,271 96,300 24,268 18,260 18,252 24,244 93,213Z" />
+            <path d="M416,212 488,244 494,252 494,260 488,268 416,300 422,271 422,241 416,213Z" />
+            <path d="M111,338 124,358 148,383 174,400 102,428 89,426 84,419 84,410 111,339Z" />
+            <path d="M400,338 428,410 426,423 419,428 410,428 338,401 364,383 383,364 400,339Z" />
+            <path d="M212,416 241,422 271,422 300,416 268,488 260,494 252,494 244,488 212,417Z" />
+          </g>
+          <circle class="core-i" cx="256" cy="256" r="138" fill="#fff6c8" />
+        </svg>`,
+        snow: `<svg width="18" height="18" viewBox="0 0 512 512">
+          <path class="core-i" d="M252,0 267,3 274,14 274,73 323,37 339,39 347,50 346,63 339,71 274,119 274,223 364,170 372,87 376,78 385,72 396,72 402,75 409,86 403,146 453,116 464,115 475,122 478,128 478,138 474,146 423,178 474,198 481,204 484,211 483,222 477,230 471,233 460,233 382,201 292,255 292,257 382,311 460,279 476,281 484,292 484,302 481,308 474,314 423,335 472,364 478,373 478,384 471,394 456,397 403,366 409,426 402,437 396,440 385,440 376,434 372,425 364,342 274,289 274,393 339,441 346,449 347,462 339,473 323,475 274,439 274,498 271,505 263,511 249,511 239,502 238,439 188,475 177,475 171,472 164,459 167,447 174,440 238,393 238,289 148,342 140,422 138,431 132,438 125,441 114,440 106,434 103,428 108,366 59,396 48,397 41,394 36,389 33,379 37,367 89,334 36,313 28,302 29,289 36,281 51,279 130,311 220,257 220,255 130,201 51,233 36,231 28,220 30,205 38,198 89,178 37,145 33,134 36,123 45,116 56,115 108,146 103,85 108,76 115,72 130,73 139,84 148,170 238,223 238,119 174,72 167,65 164,53 171,40 177,37 188,37 238,73 238,13 245,3 252,1Z" fill="#eaf6ff" />
+        </svg>`
+      };
+
+      const banner = document.getElementById("banner");
+      let current = null;
+
+      function build(mode, temp) {
+        const c = Object.assign({}, CFG[mode]);
+        if (temp != null) {
+          c.temp = Math.round(temp);
+          c.tempFrom = c.temp + (mode === "hot" ? -7 : 7);
+        }
+
+        const s = document.createElement("div");
+        s.className = "scene";
+        const cB = c.copyB;
+        const hB = cB.w * cB.ratio;
+        const sp = hB * cB.split;
+
+        s.innerHTML = `
+          <div class="layer prob"><img class="bg" src="${c.problem}" alt="Problem Context" /></div>
+          <div class="layer atm">
+            ${c.atmos === "heat"
+              ? `<div class="warm"></div><div class="rays"></div><div class="sunglow"></div>`
+              : `<div class="cool"></div><div class="fog fog2"></div><div class="fog fog1"></div>
+                 <div class="puff p1" style="left:${c.mouth.x}px;top:${c.mouth.y}px"></div>
+                 <div class="puff p2" style="left:${c.mouth.x}px;top:${c.mouth.y}px"></div>`}
+          </div>
+          <div class="layer fin"><img class="bg" src="${c.final}" alt="Solution KV" /></div>
+          <div class="ring r1"></div><div class="ring r2"></div>
+          <div class="seed" style="left:${c.cup.x}px;top:${c.cup.y}px;background:${c.seed}"></div>
+          ${c.sparks ? c.sparks.map((p) => `<svg class="spark" style="left:${p.x}px;top:${p.y}px" viewBox="-7 -7 14 14"><path d="M0-7 1.5-1.5 7 0 1.5 1.5 0 7-1.5 1.5-7 0-1.5-1.5Z" fill="#ffffff" filter="drop-shadow(0 0 3px rgba(255,255,255,0.9))"/></svg>`).join("") : ""}
+          <img class="copyA ${c.copyA.dark ? "dark-copy" : ""}" src="${c.copyA.src}" style="left:${c.copyA.x}px;top:${c.copyA.y}px;width:${c.copyA.w}px" alt="Headline Part 1" />
+          <div class="copyB ${cB.dark ? "dark-copy" : ""}" style="left:${cB.x}px;top:${cB.y}px;width:${cB.w}px;height:${hB}px">
+            <div class="ln l1" style="top:0;height:${sp}px"><img src="${cB.src}" style="top:0;clip-path:inset(0 0 ${hB - sp}px 0)" alt="Headline Part 2 Line 1" /></div>
+            <div class="ln l2" style="top:${sp}px;height:${hB - sp}px"><img src="${cB.src}" style="top:${-sp}px;clip-path:inset(${sp}px 0 0 0)" alt="Headline Part 2 Line 2" /></div>
+          </div>
+          <div class="chip">
+            <div class="bgA" style="background:${c.chipA}"></div>
+            <div class="bgB" style="background:${c.chipB}"></div>
+            ${ICONS[c.icon]}
+            <span class="deg">${c.tempFrom}°</span>
+            <span class="unit">C</span>
+          </div>`;
+
+        // Prepend scene inside #banner, leaving brand logos intact
+        banner.insertBefore(s, banner.firstChild);
+
+        const q = (x) => s.querySelector(x);
+        const qa = (x) => s.querySelectorAll(x);
+        const renders = [];
+        const tl = gsap.timeline({ paused: true });
+        const { x: cx, y: cy } = c.cup;
+
+        /* ---------- Initial States (FOUC Prevention) ---------- */
+        gsap.set(s, { visibility: "visible" });
+        gsap.set(q(".prob"), { opacity: 0 });
+        gsap.set(q(".prob img"), { scale: 1.14, transformOrigin: c.probOrigin });
+        gsap.set(q(".fin"), { clipPath: `circle(0px at ${cx}px ${cy}px)` });
+        gsap.set(q(".fin img"), { scale: 1.18, transformOrigin: c.finOrigin });
+        gsap.set(qa(".ring"), { left: cx, top: cy, xPercent: -50, yPercent: -50, width: 0, height: 0, opacity: 0 });
+        gsap.set(q(".r1"), { border: `2.5px solid ${c.ring}`, boxShadow: `0 0 14px ${c.ringGlow}, inset 0 0 10px ${c.ringGlow}` });
+        gsap.set(q(".r2"), { border: `1.5px solid ${c.ring}` });
+        gsap.set(q(".seed"), { scale: 0, opacity: 0 });
+        gsap.set(q(".copyA"), {
+          clipPath: "inset(0% 100% 0% 0%)",
+          x: -8,
+          opacity: 1,
+          filter: (c.copyA.dark ? "drop-shadow(0 0 5px rgba(255,255,255,0.85)) " : "") + "blur(6px)"
+        });
+        gsap.set(q(".copyB .l1 img"), { y: sp * 1.05 });
+        gsap.set(q(".copyB .l2 img"), { y: (hB - sp) * 1.05 });
+        gsap.set(q(".chip"), { x: 24, opacity: 0 });
+        gsap.set(q(".core-i"), { scale: 0, transformOrigin: "50% 50%" });
+        if (c.icon === "sun") gsap.set(qa(".rays-i path"), { opacity: 0 });
+
+        // Logo initial states: Ispahani persistent top-left, Mirzapur reveals in final KV
+        gsap.set("#ispahani-logo", { opacity: 1, scale: 1 });
+        gsap.set("#mirzapur-wrap", { scale: 0.5, opacity: 0, transformOrigin: "100% 100%" });
+        gsap.set("#mirzapur-shine", { x: -80 });
+
+        /* ---------- Beat 1: Intro ---------- */
+        tl.addLabel("intro", 0)
+          .to(q(".prob"), { opacity: 1, duration: 0.5, ease: "power1.out" }, 0)
+          .to(q(".prob img"), { scale: 1.04, duration: 2.6, ease: "power2.out" }, 0)
+          .to(q(".prob img"), { scale: 1.06, duration: T.IRIS - 2.6, ease: "sine.inOut" }, 2.6);
+
+        /* ---------- Beat 2: Atmosphere ---------- */
+        if (c.atmos === "heat") {
+          gsap.set(q(".sunglow"), { opacity: 0, scale: 0.6 });
+          gsap.set(q(".rays"), { opacity: 0 });
+          gsap.set(q(".warm"), { opacity: 0 });
+          tl.to(q(".sunglow"), { opacity: 0.75, scale: 1, duration: 1.2, ease: "power2.out" }, 0.1)
+            .to(q(".sunglow"), { opacity: 1, scale: 1.08, duration: 1.2, ease: "sine.inOut", repeat: 3, yoyo: true }, 1.3)
+            .to(q(".warm"), { opacity: 1, duration: 1.4, ease: "power1.out" }, 0.2)
+            .to(q(".rays"), { opacity: 1, duration: 1.2, ease: "power1.out" }, 0.3)
+            .fromTo(q(".rays"), { rotation: 0 }, { rotation: 40, duration: T.IRIS + 1, ease: "none" }, 0);
+        } else {
+          gsap.set(q(".cool"), { opacity: 0 });
+          gsap.set(q(".fog1"), { x: -40, opacity: 0 });
+          gsap.set(q(".fog2"), { x: 40, opacity: 0 });
+          tl.to(q(".cool"), { opacity: 1, duration: 1.2, ease: "power1.out" }, 0)
+            .to(q(".fog1"), { opacity: 1, duration: 1.4, ease: "power1.out" }, 0.1)
+            .to(q(".fog2"), { opacity: 1, duration: 1.4, ease: "power1.out" }, 0.3)
+            .to(q(".fog1"), { x: 30, duration: T.IRIS + 1, ease: "none" }, 0)
+            .to(q(".fog2"), { x: -30, duration: T.IRIS + 1, ease: "none" }, 0);
+
+          // Correct winter mouth fog puffs placed right at the lips (108, 64)
+          const puff1 = q(".puff.p1");
+          const puff2 = q(".puff.p2");
+          if (puff1 && puff2) {
+            tl.fromTo(
+              puff1,
+              { scale: 0.25, x: 0, y: 0, opacity: 0 },
+              { scale: 1.6, x: 18, y: -10, opacity: 0.85, duration: 1.3, ease: "power1.out" },
+              0.8
+            ).to(puff1, { opacity: 0, duration: 0.8, ease: "power1.in" }, 1.3);
+
+            tl.fromTo(
+              puff2,
+              { scale: 0.25, x: 0, y: 0, opacity: 0 },
+              { scale: 1.9, x: 24, y: -14, opacity: 0.9, duration: 1.4, ease: "power1.out" },
+              2.0
+            ).to(puff2, { opacity: 0, duration: 0.9, ease: "power1.in" }, 2.5);
+          }
+        }
+
+        /* ---------- Beat 3: Weather Chip & Temp Counter ---------- */
+        const deg = q(".deg");
+        const counter = { v: c.tempFrom };
+        const renderDeg = () => {
+          deg.textContent = Math.round(counter.v) + "°";
+        };
+        renders.push(renderDeg);
+
+        tl.addLabel("chip", T.CHIP)
+          .to(q(".chip"), { x: 0, opacity: 1, duration: 0.6, ease: "back.out(1.6)" }, T.CHIP)
+          .to(q(".core-i"), { scale: 1, duration: 0.45, ease: "back.out(3)" }, T.CHIP + 0.15);
+
+        if (c.icon === "sun") {
+          tl.to(qa(".rays-i path"), { opacity: 1, duration: 0.25, stagger: 0.03, ease: "power1.out" }, T.CHIP + 0.3)
+            .fromTo(q(".rays-i"), { rotation: -45, svgOrigin: "256 256" }, { rotation: 90, svgOrigin: "256 256", duration: T.END - T.CHIP, ease: "power1.out" }, T.CHIP + 0.3);
+        } else {
+          tl.fromTo(q(".core-i"), { rotation: -120, svgOrigin: "256 256" }, { rotation: 60, svgOrigin: "256 256", duration: T.END - T.CHIP, ease: "power2.out" }, T.CHIP + 0.15);
+        }
+
+        tl.addLabel("count", T.COUNT)
+          .to(counter, { v: c.temp, duration: 1.3, ease: "power2.out", onUpdate: renderDeg }, T.COUNT);
+
+        /* ---------- Beat 4: Copy A (Problem Line) ---------- */
+        tl.addLabel("copyA", T.COPY_A)
+          .to(q(".copyA"), { clipPath: "inset(0% 0% 0% 0%)", x: 0, duration: 0.8, ease: "power3.out" }, T.COPY_A)
+          .to(q(".copyA"), { filter: (c.copyA.dark ? "drop-shadow(0 0 5px rgba(255,255,255,0.85)) " : "") + "blur(0px)", duration: 0.6, ease: "power2.out" }, T.COPY_A)
+          .to(q(".copyA"), { y: -3, duration: 1.6, ease: "sine.inOut" }, T.COPY_A + 0.8)
+          .addLabel("copyAOut", T.COPY_A_OUT)
+          .to(q(".copyA"), { clipPath: "inset(0% 0% 0% 100%)", x: 6, duration: 0.35, ease: "power2.in" }, T.COPY_A_OUT);
+
+        /* ---------- Beat 5: Seed → Iris Match Cut Reveal ---------- */
+        const R = c.irisR;
+        tl.addLabel("seed", T.SEED)
+          .to(q(".seed"), { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(3)" }, T.SEED)
+          .to(q(".seed"), { scale: 0.6, duration: 0.12, ease: "power2.in" }, T.COPY_A_OUT)
+          .addLabel("iris", T.IRIS)
+          .to(q(".seed"), { scale: 2.4, opacity: 0, duration: 0.45, ease: "power2.out" }, T.IRIS)
+          .to(q(".fin"), { clipPath: `circle(${R}px at ${cx}px ${cy}px)`, duration: T.IRIS_DUR, ease: "power3.out" }, T.IRIS)
+          .to(q(".r1"), { width: R * 2, height: R * 2, duration: T.IRIS_DUR, ease: "power3.out" }, T.IRIS)
+          .to(q(".r1"), { keyframes: [{ opacity: 1, duration: 0.08 }, { opacity: 1, duration: 0.3 }, { opacity: 0, duration: 0.5, ease: "power1.in" }] }, T.IRIS)
+          .to(q(".r2"), { width: R * 1.7, height: R * 1.7, duration: T.IRIS_DUR, ease: "power3.out" }, T.IRIS + 0.08)
+          .to(q(".r2"), { keyframes: [{ opacity: 0.6, duration: 0.1 }, { opacity: 0, duration: 0.6, ease: "power1.in" }] }, T.IRIS + 0.08)
+          .to(q(".prob img"), { scale: "+=0.06", filter: "blur(3px)", duration: 0.9, ease: "power2.in" }, T.IRIS)
+          .to(q(".fin img"), { scale: 1, duration: 1.8, ease: "power3.out" }, T.IRIS);
+
+        /* Final KV Idle Camera Float */
+        tl.to(q(".fin img"), { scale: 1.035, y: -2, duration: 3.5, ease: "sine.inOut", repeat: -1, yoyo: true }, T.IRIS + 1.8);
+
+        /* ---------- Beat 6: Chip Retint (Mood Shift) ---------- */
+        tl.addLabel("retint", T.RETINT)
+          .to(q(".chip .bgB"), { opacity: 1, duration: 0.7, ease: "power1.inOut" }, T.RETINT);
+
+        /* ---------- Beat 7: Micro-Details (Product Sparkles) with Infinite Idle ---------- */
+        tl.addLabel("detail", T.DETAIL);
+        const sparks = qa(".spark");
+        if (sparks.length > 0) {
+          sparks.forEach((p, i) => {
+            tl.fromTo(
+              p,
+              { scale: 0, opacity: 0, rotation: -30 },
+              {
+                keyframes: [
+                  { scale: 1, opacity: 1, rotation: 15, duration: 0.35, ease: "sine.out" },
+                  { scale: 0, opacity: 0, rotation: 45, duration: 0.45, ease: "sine.in" }
+                ],
+                repeat: -1,
+                repeatDelay: 0.6
+              },
+              T.DETAIL + i * 0.38
+            );
+          });
+        }
+
+        /* ---------- Beat 8: Copy B (Two-Line Masked Rise) ---------- */
+        tl.addLabel("copyB", T.COPY_B)
+          .to(qa(".copyB .ln img"), { y: 0, duration: 0.9, ease: "power4.out", stagger: 0.14 }, T.COPY_B);
+
+        /* ---------- Beat 9: Mirzapur Brand Badge Reveal & Sheen ---------- */
+        tl.addLabel("mirzapur", T.COPY_B)
+          .to("#mirzapur-wrap", { scale: 1, opacity: 1, duration: 0.65, ease: "back.out(2)" }, T.COPY_B)
+          .addLabel("shine", T.SHINE)
+          .fromTo("#mirzapur-shine", { x: -80 }, { x: 180, duration: 0.75, ease: "power2.inOut" }, T.SHINE)
+          .to("#mirzapur-wrap", { scale: 1.07, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 1 }, T.PULSE)
+          .to("#mirzapur-wrap", { scale: 1.035, duration: 1.8, ease: "sine.inOut", repeat: -1, yoyo: true }, T.END);
+
+        /* Weather chip ongoing ambient rotation */
+        if (c.icon === "sun") {
+          tl.to(q(".rays-i"), { rotation: "+=360", svgOrigin: "256 256", duration: 16, ease: "none", repeat: -1 }, T.END);
+        } else {
+          tl.to(q(".core-i"), { rotation: "+=40", svgOrigin: "256 256", duration: 3.0, ease: "sine.inOut", repeat: -1, yoyo: true }, T.END);
+        }
+
+        return { tl, scene: s, renders };
+      }
+
+      function play(mode, temp, at) {
+        if (current) {
+          current.tl.kill();
+          current.scene.remove();
+        }
+        current = build(mode, temp);
+        document.getElementById("bHot").classList.toggle("active", mode === "hot");
+        document.getElementById("bCold").classList.toggle("active", mode === "cold");
+        if (at != null) {
+          current.tl.pause();
+          current.tl.seek(at);
+          current.renders.forEach((f) => f());
+        } else {
+          current.tl.play(0);
+        }
+        return current.tl;
+      }
+
+      /* =====================================================================
+         LIVE WEATHER ENGINE (ipify → geojs → OpenWeatherMap)
+         ===================================================================== */
+      var OWM_KEY = "6b0391d1e442d832e0bc27a14782bb2c";
+
+      function getJSON(url) {
+        return fetch(url).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        });
+      }
+
+      function q(param) {
+        var m = location.search.match(new RegExp("[?&]" + param + "=([^&]*)"));
+        return m ? decodeURIComponent(m[1]) : "";
+      }
+
+      function macro(val) {
+        if (!val || /^(%%|\$\{)/.test(val)) return "";
+        return val;
+      }
+
+      var CITIES = {
+        dhaka: ["Dhaka", "ঢাকা", 23.8103, 90.4125],
+        chittagong: ["Chittagong", "চট্টগ্রাম", 22.3569, 91.7832],
+        sylhet: ["Sylhet", "সিলেট", 24.8949, 91.8687],
+        rajshahi: ["Rajshahi", "রাজশাহী", 24.3745, 88.6042],
+        khulna: ["Khulna", "খুলনা", 22.8456, 89.5403],
+        barisal: ["Barisal", "বরিশাল", 22.7010, 90.3535],
+        rangpur: ["Rangpur", "রংপুর", 25.7439, 89.2752],
+        mymensingh: ["Mymensingh", "ময়মনসিংহ", 24.7471, 90.4203],
+        comilla: ["Cumilla", "কুমিল্লা", 23.4682, 91.1788]
+      };
+
+      function cityKey(name) {
+        if (!name) return "";
+        var n = name.toLowerCase().trim();
+        for (var k in CITIES) {
+          if (k === n || CITIES[k][0].toLowerCase() === n || CITIES[k][1] === n) return k;
+        }
+        return "";
+      }
+
+      function owmKind(id) {
+        if (!id) return "clear";
+        if (id >= 200 && id < 600) return "rain";
+        if (id >= 600 && id < 700) return "snow";
+        if (id >= 700 && id < 800) return "fog";
+        if (id === 800) return "clear";
+        return "clouds";
+      }
+
+      // ---------- live feed (client APIs): ipify → geojs → OpenWeatherMap ----------
+      function fetchUserIP() {
+        return getJSON("https://api.ipify.org?format=json")
+          .then(function (d) {
+            return d.ip;
+          })
+          .catch(function (e) {
+            console.error("Error fetching IP:", e);
+            return null;
+          });
+      }
+
+      function fetchLocationFromIP(ip) {
+        // with no IP, geojs looks up the caller itself
+        return getJSON(
+          "https://get.geojs.io/v1/ip/geo" + (ip ? "/" + ip : "") + ".json"
+        );
+      }
+
+      function fetchWeather(lat, lon) {
+        return getJSON(
+          "https://api.openweathermap.org/data/2.5/weather?lat=" +
+            lat +
+            "&lon=" +
+            lon +
+            "&appid=" +
+            OWM_KEY +
+            "&units=metric"
+        ).catch(function (e) {
+          console.warn("OWM error, falling back to open-meteo:", e);
+          return getJSON(
+            "https://api.open-meteo.com/v1/forecast?latitude=" +
+              lat +
+              "&longitude=" +
+              lon +
+              "&current=temperature_2m,apparent_temperature,weather_code"
+          ).then(function (om) {
+            return {
+              main: {
+                temp: om.current.temperature_2m,
+                feels_like: om.current.apparent_temperature
+              },
+              weather: [{ id: 800, icon: "01d" }],
+              name: ""
+            };
+          });
+        });
+      }
+
+      // ---------- data: macros/params → live feed → evergreen ----------
+      function load() {
+        var d = {
+          city: cityKey(macro(q("city"))),
+          temp: macro(q("temp")),
+          feels: macro(q("feels")),
+          code: macro(q("code")),
+          lat: +macro(q("lat")) || 0,
+          lon: +macro(q("lon")) || 0
+        };
+        if (d.city && !d.lat) {
+          d.lat = CITIES[d.city][2];
+          d.lon = CITIES[d.city][3];
+        }
+        if (d.temp !== "") return Promise.resolve(d); // preview / ad-server macros win
+        var geo = null;
+        var where = d.lat
+          ? Promise.resolve()
+          : fetchUserIP()
+              .then(fetchLocationFromIP)
+              .then(function (g) {
+                geo = g;
+                d.lat = +g.latitude;
+                d.lon = +g.longitude;
+                d.tz = g.timezone || "";
+                d.country = g.country_code || "";
+              });
+        return where
+          .then(function () {
+            return fetchWeather(d.lat, d.lon);
+          })
+          .then(function (w) {
+            if (!w || !w.main) throw new Error("no weather");
+            d.temp = w.main.temp;
+            d.feels = w.main.feels_like;
+            d.kind = owmKind(w.weather && w.weather[0] && w.weather[0].id);
+            d.night = !!(
+              w.weather &&
+              w.weather[0] &&
+              /n$/.test(w.weather[0].icon || "")
+            );
+            d.hasNight = !!(w.weather && w.weather[0] && w.weather[0].icon);
+            // Bengali name when we know the city; otherwise the name OpenWeatherMap gives, as is
+            d.city = d.city || cityKey(w.name) || cityKey(geo && geo.city); // known city → Bengali name
+            d.rawName = w.name || (geo && geo.city) || "";
+            return d;
+          });
+      }
+
+      /* Public API Interface for Dynamic Weather Engine */
+      window.WeatherAd = {
+        play(d = {}) {
+          const mode = d.mode || ((d.tempC ?? 30) >= HOT_THRESHOLD ? "hot" : "cold");
+          return play(mode, d.tempC);
+        },
+        replay() {
+          if (current) {
+            current.tl.play(0);
+          }
+        },
+        load: load
+      };
+
+      function setActiveButton(id) {
+        ["bCurrent", "bHot", "bCold"].forEach((btnId) => {
+          const el = document.getElementById(btnId);
+          if (el) el.classList.toggle("active", btnId === id);
+        });
+      }
+
+      let cachedLive = null;
+      function runLiveFeed() {
+        setActiveButton("bCurrent");
+        if (cachedLive) {
+          applyLiveData(cachedLive);
+          return;
+        }
+        document.getElementById("bCurrent").textContent = "🌐 Loading...";
+        load()
+          .then(function (d) {
+            cachedLive = d;
+            applyLiveData(d);
+          })
+          .catch(function (err) {
+            console.warn("Live weather error, using default Dhaka:", err);
+            applyLiveData({ temp: 29, rawName: "Dhaka" });
+          });
+      }
+
+      function applyLiveData(d) {
+        const temp = d.temp !== "" && d.temp != null ? parseFloat(d.temp) : 29;
+        const mode = temp >= HOT_THRESHOLD ? "hot" : "cold";
+        const cityName = d.city && CITIES[d.city] ? CITIES[d.city][0] : (d.rawName || "Local");
+        document.getElementById("bCurrent").textContent = `🌐 Current: ${cityName} (${Math.round(temp)}°C)`;
+        setActiveButton("bCurrent");
+        play(mode, temp);
+      }
+
+      // Three Buttons Event Listeners
+      document.getElementById("bCurrent").addEventListener("click", (e) => {
+        e.preventDefault();
+        runLiveFeed();
+      });
+
+      document.getElementById("bHot").addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveButton("bHot");
+        play("hot", 36);
+      });
+
+      document.getElementById("bCold").addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveButton("bCold");
+        play("cold", 12);
+      });
+
+      // Initialization: Check URL parameters or start live feed automatically
+      const m = location.search.match(/(hot|cold)(?:=([\d.]+))?/);
+      const urlTemp = q("temp");
+
+      if (urlTemp !== "") {
+        const tVal = parseFloat(urlTemp);
+        const tMode = tVal >= HOT_THRESHOLD ? "hot" : "cold";
+        setActiveButton(tMode === "hot" ? "bHot" : "bCold");
+        play(tMode, tVal);
+      } else if (m) {
+        const startMode = m[1];
+        setActiveButton(startMode === "hot" ? "bHot" : "bCold");
+        play(startMode, null, m[2] ? parseFloat(m[2]) : null);
+      } else {
+        runLiveFeed();
+      }
+    </script>
+  </body>
+</html>
