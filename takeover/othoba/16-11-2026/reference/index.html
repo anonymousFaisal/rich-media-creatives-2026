@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Othoba Anniversary – Gift Burst Glass-Break Takeover (mock v4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #f3f4f6;
+    font-family: "Poppins", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+  /* ---------- PLACEHOLDER PUBLISHER PAGE (real site sits here in production) ---------- */
+  #page { position: fixed; inset: 0; background: #f3f4f6; overflow: hidden; }
+  #page header { height: 64px; background: #1f2937; display: flex; align-items: center; justify-content: space-between; padding: 0 4vw; }
+  #page .logo { color: #fff; font-weight: 800; letter-spacing: 1px; }
+  #page .tag { color: #9ca3af; font-size: 12px; }
+  #page nav { display: flex; gap: 10px; padding: 12px 4vw; background: #fff; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
+  #page nav span { width: 70px; height: 12px; border-radius: 6px; background: #d1d5db; }
+  #page-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 20px 4vw; }
+  .art { background: #fff; border-radius: 8px; padding: 12px; }
+  .art .ph { height: 140px; border-radius: 6px; background: linear-gradient(135deg,#d1d5db,#e5e7eb); margin-bottom: 10px; }
+  .art .ln { height: 10px; border-radius: 5px; background: #e5e7eb; margin: 7px 0; }
+  .art .ln.s { width: 60%; }
+
+  /* ---------- TAKEOVER ---------- */
+  #takeover { position: fixed; inset: 0; overflow: hidden; }
+  #shake { position: absolute; inset: 0; }
+  #scrim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(10,4,18,.45), rgba(6,2,12,.72)); opacity: 0; z-index: 5; }
+
+  /* FINAL KV — sits behind the glass the whole time, visible only through the hole */
+  #ad-layer { position: absolute; inset: 0; z-index: 10; overflow: hidden; clip-path: path('M 0 0 Z'); -webkit-clip-path: path('M 0 0 Z'); }
+  #kv { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+  #kv .bg { position: absolute; inset: -6%;
+    background:
+      radial-gradient(55% 45% at 50% 52%, rgba(255,170,70,.35) 0%, rgba(255,120,60,0) 70%),
+      radial-gradient(35% 35% at 12% 18%, rgba(255,70,120,.35), transparent 70%),
+      radial-gradient(40% 40% at 88% 85%, rgba(140,70,255,.35), transparent 70%),
+      linear-gradient(165deg, #1b0628 0%, #3d0c4a 50%, #5c1240 100%); }
+  #kv .spark { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,215,120,.9), rgba(255,215,120,0) 70%); }
+  #kv .inner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(78vw, 120vmin); text-align: center; color: #fff; }
+  #kv .logo { display: inline-block; border: 1.5px dashed rgba(255,255,255,.6); border-radius: 99px; padding: .35em 1.2em; font-size: clamp(10px, 1.5vmin, 14px); letter-spacing: 2px; }
+  #kv .eyebrow { margin-top: 2.2vmin; font-size: clamp(12px, 2.2vmin, 22px); letter-spacing: .5em; color: #f6c453; font-weight: 600; }
+  #kv h1 { font-size: clamp(30px, 8.5vmin, 96px); font-weight: 800; line-height: 1; letter-spacing: .02em;
+    background: linear-gradient(180deg, #fff 30%, #ffd98a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,.35)); }
+  #kv .sub { margin-top: 1.2vmin; font-size: clamp(11px, 1.9vmin, 18px); opacity: .8; }
+  #kv .tiles { display: flex; justify-content: center; gap: 1.6vmin; margin: 3.2vmin auto; }
+  #kv .tile { width: clamp(70px, 14vmin, 150px); aspect-ratio: 4/5; border-radius: 1.4vmin; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; font-size: clamp(9px, 1.3vmin, 12px); letter-spacing: 1px; color: rgba(255,255,255,.55); }
+  #kv .cta { display: inline-block; pointer-events: auto; cursor: pointer; text-decoration: none; background: linear-gradient(180deg,#ffd76a,#f0a422); color: #2a0d00;
+    font-weight: 800; letter-spacing: 1.5px; font-size: clamp(13px, 2.2vmin, 20px); padding: .85em 2.4em; border-radius: 99px; box-shadow: 0 10px 30px rgba(240,164,34,.35); }
+  #kv .label { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); font-size: 10px; letter-spacing: 3px; color: rgba(255,255,255,.3); white-space: nowrap; }
+  @media (orientation: portrait) {
+    #kv .inner { width: 66vw; }
+    #kv .tiles { flex-wrap: wrap; width: 62vw; }
+    #kv .tile { width: 28vw; }
+  }
+
+  /* objects sink here after the break: clipped to the hole so they go UNDER the broken edge */
+  #sink { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
+
+  .glass-shard { position: absolute; pointer-events: none; overflow: hidden; backface-visibility: hidden; }
+  .glass-shard .sheen { position: absolute; inset: 0; opacity: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.32) 0%, rgba(230,240,255,.06) 55%, rgba(255,255,255,.2) 100%); }
+  .glass-shard.frosted-shard { opacity: 0; overflow: visible; }
+  .shard-facet { position: absolute; inset: 0; }
+  .shard-facet.facet-left { background: linear-gradient(135deg, rgba(255,255,255,.30) 0%, rgba(235,235,255,.09) 60%, rgba(255,255,255,.18) 100%); }
+  .shard-facet.facet-right { background: linear-gradient(225deg, rgba(220,220,255,.16) 0%, rgba(170,170,220,.05) 50%, rgba(240,240,255,.12) 100%); }
+  #shards { position: absolute; inset: 0; z-index: 20; pointer-events: none; transform-style: preserve-3d; perspective: 1200px; }
+  #cracks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 25; pointer-events: none; }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+
+  /* contact shadow on the glass */
+  #gshadow { position: absolute; left: 50%; top: 50%; z-index: 28; width: calc(var(--B) * .95); height: calc(var(--B) * .2);
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.8), rgba(0,0,0,.4) 50%, transparent 100%); opacity: 0; }
+
+  /* warm light behind the open box */
+  #glow { position: absolute; left: 50%; top: 50%; z-index: 33; width: calc(var(--B) * 2.6); height: calc(var(--B) * 2.6); border-radius: 50%; opacity: 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,238,195,.85), rgba(255,195,95,.32) 45%, rgba(255,160,60,0) 100%); mix-blend-mode: screen; }
+  #beam { position: absolute; left: 50%; top: 50%; z-index: 34; width: calc(var(--B) * 1.1); height: calc(var(--B) * 1.5); transform-origin: 50% 100%; opacity: 0; pointer-events: none;
+    background: radial-gradient(60% 100% at 50% 100%, rgba(255,236,180,.85) 0%, rgba(255,200,110,.35) 40%, rgba(255,190,90,0) 75%); mix-blend-mode: screen; }
+
+  /* GIFT = 4 flat layers (swap each for a PNG): back → inside → front → lid */
+  #gift { position: absolute; left: 50%; top: 50%; z-index: 36; width: var(--B); height: var(--B); opacity: 0; will-change: transform; }
+  #gift .layer { position: absolute; inset: 0; }
+  #gift svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+  /* inside asset is masked to the box mouth (everything above the front rim) so the front wall hides its lower part */
+  #box-inside { clip-path: polygon(14% 40%, 65% 46%, 86% 34.5%, 86% -300%, 14% -300%); -webkit-clip-path: polygon(14% 40%, 65% 46%, 86% 34.5%, 86% -300%, 14% -300%); }
+  #box-inside .rise { position: absolute; inset: 0; will-change: transform; }
+  #lid { transform-origin: 50.5% 34%; will-change: transform; }
+
+  /* thrown-out items (each one a flat asset; 2D motion only) */
+  .item { position: absolute; left: 50%; top: 50%; z-index: 40; opacity: 0; will-change: transform, opacity; }
+  .item.back { z-index: 35; }
+  .item svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .item.coupon { width: calc(var(--cw) * .9); height: calc(var(--cw) * .5); filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
+  .item.coin { width: calc(var(--cw) * .36); height: calc(var(--cw) * .36); filter: drop-shadow(0 5px 6px rgba(0,0,0,.3)); }
+  .item.prod { width: var(--cw); height: calc(var(--cw) * 1.28); border-radius: calc(var(--cw) * .09); overflow: hidden; background: #fff; color: #222; text-align: center;
+    display: flex; flex-direction: column; align-items: center; border-bottom: calc(var(--cw) * .035) solid #c9ccd3;
+    box-shadow: 0 calc(var(--cw) * .12) calc(var(--cw) * .22) rgba(0,0,0,.4); }
+  .item.prod .img { width: 100%; height: 62%; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: calc(var(--cw) * .075); letter-spacing: 1px;
+    background: repeating-linear-gradient(45deg,#eef0f3 0 8px,#e3e6ea 8px 16px); }
+  .item.prod .nm { margin-top: 6%; font-size: calc(var(--cw) * .085); color: #555; }
+  .item.prod .pr { font-size: calc(var(--cw) * .13); font-weight: 800; color: #d8203c; }
+  .item.prod .stk { position: absolute; top: 5%; left: 5%; background: #d8203c; color: #fff; font-size: calc(var(--cw) * .08); font-weight: 800; padding: 2% 6%; border-radius: 99px; z-index: 1; }
+
+  .shock { position: absolute; left: 50%; top: 50%; border-radius: 50%; z-index: 26; opacity: 0; border: 1.5px solid rgba(255,255,255,.7); }
+  #flash { position: absolute; inset: 0; background: #fff6e6; opacity: 0; z-index: 50; pointer-events: none; }
+  #close { position: absolute; top: 14px; right: 14px; z-index: 60; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(0,0,0,.55); color: #fff; font-size: 16px; }
+  #replay { position: fixed; left: 14px; bottom: 14px; z-index: 100; border: 0; border-radius: 99px; padding: 8px 16px; cursor: pointer;
+    background: rgba(17,24,39,.85); color: #fff; font: 600 12px "Poppins", sans-serif; letter-spacing: 1px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+  <div id="page">
+    <header><div class="logo">NEWS PORTAL</div><div class="tag">publisher page · placeholder</div></header>
+    <nav><span></span><span></span><span></span><span></span><span></span><span></span></nav>
+    <main id="page-grid"></main>
+  </div>
+
+  <div id="takeover">
+    <div id="shake">
+      <div id="scrim"></div>
+
+      <div id="ad-layer">
+        <div id="kv">
+          <div class="bg"></div>
+          <div class="inner">
+            <div class="logo">[ OTHOBA LOGO ]</div>
+            <div class="eyebrow">ANNIVERSARY</div>
+            <h1>MEGA SALE</h1>
+            <div class="sub">Placeholder line · Up to 70% off · Free delivery</div>
+            <div class="tiles"><div class="tile">OFFER</div><div class="tile">PRODUCT</div><div class="tile">PRODUCT</div><div class="tile">OFFER</div></div>
+            <a class="cta" id="cta" href="#">SHOP NOW &rarr;</a>
+          </div>
+          <div class="label">FINAL KV PLACEHOLDER</div>
+        </div>
+      </div>
+
+      <div id="sink"></div>
+      <div id="shards"></div>
+      <svg id="cracks" xmlns="http://www.w3.org/2000/svg">
+        <g id="bevel-facets"></g><g id="shadow-cracks"></g><g id="crazing-shadows"></g>
+        <g id="refraction-cracks"></g><g id="crazing-cores"></g><g id="core-cracks"></g>
+      </svg>
+      <div id="gshadow"></div>
+      <canvas id="fx"></canvas>
+
+      <div id="glow"></div>
+      <div id="beam"></div>
+      <div id="gift">
+        <!-- ASSET 1: box_back.png — interior of the open box -->
+        <div class="layer" id="box-back"><svg viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="inGlow" cx="55%" cy="55%" r="65%"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".45" stop-color="#e0623a"/><stop offset="1" stop-color="#6a0a1c"/></radialGradient>
+            <linearGradient id="inWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a0b20"/><stop offset="1" stop-color="#d9583a"/></linearGradient>
+          </defs>
+          <polygon points="30,80 130,92 170,70 72,60" fill="url(#inGlow)"/>
+          <polygon points="72,60 170,70 168,84 74,76" fill="url(#inWall)" opacity=".9"/>
+          <polygon points="30,80 72,60 74,76 34,94" fill="#5e0718" opacity=".85"/>
+        </svg></div>
+
+        <!-- ASSET 2: box_inside.png — tickets + vouchers that stay inside (one asset) -->
+        <div class="layer" id="box-inside"><div class="rise"><svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#ffd98f"/></linearGradient>
+            <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1468"/><stop offset="1" stop-color="#1b0628"/></linearGradient>
+            <linearGradient id="envG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffbf4a"/><stop offset="1" stop-color="#e86c10"/></linearGradient>
+          </defs>
+          <g transform="rotate(-13 70 50)">
+            <rect x="55" y="-2" width="34" height="104" rx="3" fill="#c98a3a"/><rect x="52" y="-5" width="34" height="104" rx="3" fill="url(#paper)" stroke="#e2ac45" stroke-width="1.5"/>
+            <text x="69" y="22" text-anchor="middle" font-size="6.5" font-weight="700" fill="#a2401a" font-family="Poppins,Arial">COUPON</text>
+            <text x="69" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#a2401a" font-family="Poppins,Arial">৳500</text>
+          </g>
+          <g transform="rotate(12 130 50)">
+            <rect x="115" y="1" width="34" height="102" rx="3" fill="#c98a3a"/><rect x="112" y="-2" width="34" height="102" rx="3" fill="url(#paper)" stroke="#e2ac45" stroke-width="1.5"/>
+            <text x="129" y="22" text-anchor="middle" font-size="7" font-weight="800" fill="#a2401a" font-family="Poppins,Arial">FREE</text>
+            <text x="129" y="32" text-anchor="middle" font-size="5.5" font-weight="800" fill="#a2401a" font-family="Poppins,Arial">DELIVERY</text>
+          </g>
+          <rect x="86" y="-14" width="38" height="112" rx="3" fill="#120318"/><rect x="82" y="-18" width="38" height="112" rx="3" fill="url(#plum)" stroke="#f6c453" stroke-width="1.5"/>
+          <text x="101" y="0" text-anchor="middle" font-size="6" font-weight="600" fill="#f6c453" font-family="Poppins,Arial">UP TO</text>
+          <text x="101" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#ffd98a" font-family="Poppins,Arial">70%</text>
+          <text x="101" y="28" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="Poppins,Arial">OFF</text>
+          <g transform="rotate(-10 72 76)"><rect x="50" y="60" width="46" height="34" rx="3" fill="url(#envG)"/><path d="M50,62 L73,80 L96,62 Z" fill="#ffd27a" opacity=".9"/><circle cx="73" cy="80" r="5.5" fill="#f6c453" stroke="#a8700f"/></g>
+          <g transform="rotate(11 128 80)"><rect x="104" y="64" width="46" height="34" rx="3" fill="url(#envG)"/><path d="M104,66 L127,84 L150,66 Z" fill="#ffd27a" opacity=".9"/><circle cx="127" cy="84" r="5.5" fill="#f6c453" stroke="#a8700f"/></g>
+        </svg></div></div>
+
+        <!-- ASSET 3: box_front.png — front + side walls with ribbon -->
+        <div class="layer" id="box-front"><svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="frontG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f03a4f"/><stop offset="1" stop-color="#b81530"/></linearGradient>
+            <linearGradient id="sideG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8142d"/><stop offset="1" stop-color="#6e0a1c"/></linearGradient>
+            <linearGradient id="rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98a1c"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#d99a22"/></linearGradient>
+            <linearGradient id="ribS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8700f"/><stop offset="1" stop-color="#e0a21c"/></linearGradient>
+          </defs>
+          <polygon points="130,92 170,70 165,160 128,188" fill="url(#sideG)"/>
+          <polygon points="30,80 130,92 128,188 36,175" fill="url(#frontG)"/>
+          <polygon points="74,85.3 86,86.7 87.5,182.3 76.5,180.7" fill="url(#rib)"/>
+          <polygon points="146.8,82.8 153.2,79.2 149.5,171.8 143.5,176.2" fill="url(#ribS)"/>
+          <polyline points="30,80 130,92 170,70" fill="none" stroke="#ff8a8a" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="36,175 128,188 165,160 165,163 128,191 36,178" fill="#4d0612" opacity=".6"/>
+        </svg></div>
+
+        <!-- ASSET 4: lid.png — drawn angled; sits on the rim when closed -->
+        <div class="layer" id="lid"><svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="lidTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a6f"/><stop offset="1" stop-color="#e02c42"/></linearGradient>
+            <linearGradient id="lidF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8203c"/><stop offset="1" stop-color="#a8142d"/></linearGradient>
+            <linearGradient id="bowG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#f2b631"/><stop offset="1" stop-color="#b47a10"/></linearGradient>
+          </defs>
+          <polygon points="132,74 176,50 176,70 132,96" fill="#7a0b20"/>
+          <polygon points="26,62 132,74 132,96 26,84" fill="url(#lidF)"/>
+          <polygon points="26,62 132,74 176,50 70,40" fill="url(#lidTop)"/>
+          <polygon points="72,65.7 84,67 84,89 72,87.6" fill="url(#rib)"/>
+          <polygon points="150.5,64.2 157.5,60.4 157.5,80.4 150.5,84.2" fill="#c98a1c"/>
+          <polygon points="72,65.7 84,67 128,43.8 116,42.6" fill="url(#rib)"/>
+          <polygon points="47,51 154,63 160,59.6 53,47.7" fill="url(#rib)"/>
+          <path d="M100,56 C82,30 58,34 66,50 C70,58 88,58 100,56 Z" fill="url(#bowG)" stroke="#a8700f" stroke-width="1"/>
+          <path d="M100,56 C114,28 142,30 136,48 C132,58 114,58 100,56 Z" fill="url(#bowG)" stroke="#a8700f" stroke-width="1"/>
+          <path d="M96,57 C90,66 84,74 80,80 L88,78 L92,84 C96,74 99,66 101,58 Z" fill="#d99a22"/>
+          <path d="M104,57 C112,64 120,70 126,74 L118,76 L118,82 C112,74 106,66 101,58 Z" fill="#c98a1c"/>
+          <ellipse cx="100" cy="56" rx="8" ry="6" fill="url(#bowG)" stroke="#a8700f" stroke-width="1"/>
+          <polyline points="26,62 132,74 176,50" fill="none" stroke="#ff9a9a" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg></div>
+      </div>
+
+      <div class="shock" id="shock1"></div><div class="shock" id="shock2"></div>
+      <div id="flash"></div>
+    </div>
+    <button id="close" aria-label="Close">&#10005;</button>
+  </div>
+  <button id="replay">&#8635; REPLAY</button>
+
+<script>
+/* =====================================================================================
+   MOTION SPEC v4 — Othoba "Gift Burst → Glass Break → Final KV" full-screen takeover
+   2D layered assets only (no 3D transforms on the gift or items): the depth comes from the artwork.
+   Gift = box_back · box_inside (masked to the mouth) · box_front · lid.  B = gift canvas = clamp(150, .36*vmin, 300).
+   One master timeline (tl). Offsets are px from viewport centre.
+
+   beat      start  dur          ease                              key values
+   -------------------------------------------------------------------------------------------------------
+   scrim     0.00   0.60         power2.out                        page dims (radial vignette)
+   fall      0.25   0.85         depth-gravity (scale)             gift falls from near the camera: scale 3→1 via z(t)=z0+(1−z0)t², scale=1/z
+                                 power1.in (y) / power2.out (rot)  y from above the top edge → 0, 2D tilt −10°→0; shadow sharpens (scale 1.8→1, 0→.7)
+   land      1.10   0.10 / 0.10  power1.out / power1.in            bounce from restitution .15 (scale ≈1.02), 3px shake, soft dust ring,
+                                                                   hairline cracks under the box (.3 power3.out)
+   tremble   1.62   0.30         sine.inOut                        gift rot ±1.2° (decaying), lid lifts 3% B, light leaks
+   open      1.95   0.70         power3.out                        lid pops off → floats up-right (x +.55B, y −.55B, rot 22°, scale .96); glow + beam bloom
+   inside    1.98   0.75         back.out(1.3)                     inside asset (tickets + vouchers) rises .4B inside the mouth mask
+   burst     2.02   1.00         x expo.out; y rise power2.out →   15 items (2 products, 6 coupons, 7 coins), stagger .025: leave the mouth small and spinning
+                    (stagger .025) settle power2.inOut              (2D rot ±90°) → scattered pose (scale .7–1.1, scaleX .65–1 for foreshortening, tilt)
+   hold      ≈3.4 → 5.20         sine.inOut                        frozen composition; 5px float + 4° drift; lid floats 3% B
+   crack     5.20   0.12 / ~0.4  power2.in / power3.out            gift sinks 2px (weight), crack web rips out from under the box, crazing + rim daggers,
+                                                                   3px shake, items jolt 4px
+   break     5.65   0.14 + ~1.0  power2.out → power2.in            glass collapses (shards fling then tumble, ordered by distance ≤ .18s); flash .3→0; 5px shake
+   sink      5.68   0.90         power1.in (gravity)               gift + lid + every item shrink and drop behind the broken rim toward (0, .2vh):
+                                 stagger .012 by item              pos ×.3, scale ×.28, small 2D rot drift; opacity →0 over the last .45s
+   kv        5.65   2.00         power2.out                        final KV settles scale 1.08→1
+   end ≈ 7.65s
+   ===================================================================================== */
+
+const CONFIG = { seed: 20261, clickUrl: 'https://othoba.com/' };
+const T = {
+  SCRIM: 0, FALL_START: 0.25, FALL_DUR: 0.85,
+  TREMBLE: 1.62, OPEN: 1.95, INSIDE: 1.98, BURST: 2.02, BURST_STAGGER: 0.025, BURST_FLIGHT: 1.0,
+  CRACK: 5.2, BREAK: 5.65, SINK: 0.9, KV_SETTLE: 2.0
+};
+T.LAND = T.FALL_START + T.FALL_DUR;
+const S0 = 3.0, RESTITUTION = 0.15;
+
+/* ---------- placeholder page + KV sparkles ---------- */
+(function () {
+  let h = ''; for (let i = 0; i < 12; i++) h += '<div class="art"><div class="ph"></div><div class="ln"></div><div class="ln"></div><div class="ln s"></div></div>';
+  document.getElementById('page-grid').innerHTML = h;
+  const bg = document.querySelector('#kv .bg');
+  for (let i = 0; i < 26; i++) { const d = document.createElement('div'); d.className = 'spark'; const s = 4 + (i * 37 % 18);
+    d.style.cssText = `width:${s}px;height:${s}px;left:${i * 53 % 100}%;top:${i * 29 % 100}%;opacity:${.3 + (i % 5) * .12}`; bg.appendChild(d); }
+})();
+
+/* ---------- geometry utils (crack engine ported from the glass reference) ---------- */
+const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
+function createPRNG(seed) { let s = seed | 0; return function () { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function jagged(p1, p2, depth, rough, prng) {
+  if (depth <= 0) return [p1, p2];
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy); if (len < 12) return [p1, p2];
+  const disp = (prng() - .5) * len * rough, mid = [(p1[0] + p2[0]) / 2 - dy / len * disp, (p1[1] + p2[1]) / 2 + dx / len * disp];
+  return jagged(p1, mid, depth - 1, rough * .72, prng).slice(0, -1).concat(jagged(mid, p2, depth - 1, rough * .72, prng));
+}
+function clipPoly(poly, x0, y0, x1, y1) {
+  function edge(pts, inside, inter) { const out = []; if (!pts.length) return out; let prev = pts[pts.length - 1], pin = inside(prev);
+    for (const cur of pts) { const cin = inside(cur); if (cin) { if (!pin) out.push(inter(prev, cur)); out.push(cur); } else if (pin) out.push(inter(prev, cur)); prev = cur; pin = cin; } return out; }
+  let p = poly;
+  p = edge(p, q => q[0] >= x0, (a, b) => [x0, a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0])]);
+  p = edge(p, q => q[0] <= x1, (a, b) => [x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0])]);
+  p = edge(p, q => q[1] >= y0, (a, b) => [a[0] + (b[0] - a[0]) * (y0 - a[1]) / (b[1] - a[1]), y0]);
+  p = edge(p, q => q[1] <= y1, (a, b) => [a[0] + (b[0] - a[0]) * (y1 - a[1]) / (b[1] - a[1]), y1]);
+  return p;
+}
+function areaCentroid(pts) { const n = pts.length; if (n < 3) return { area: 0, cx: 0, cy: 0 }; let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, f = pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]; a += f; cx += (pts[i][0] + pts[j][0]) * f; cy += (pts[i][1] + pts[j][1]) * f; }
+  a /= 2; if (Math.abs(a) < 1e-4) return { area: 0, cx: pts[0][0], cy: pts[0][1] }; return { area: Math.abs(a), cx: cx / (6 * a), cy: cy / (6 * a) }; }
+const pathD = pts => 'M ' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L ');
+const plen = pts => { let l = 0; for (let k = 1; k < pts.length; k++) l += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return l; };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function mkPath(parent, d, attrs) { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none');
+  for (const k in attrs) p.setAttribute(k, attrs[k]); parent.appendChild(p); return p; }
+const setAttrs = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
+
+/* ---------- particles: soft dust, specks, glass splinters, glints ---------- */
+class FX {
+  constructor(c) { this.c = c; this.ctx = c.getContext('2d'); this.p = []; this.on = false; this.resize(); }
+  resize() { this.dpr = Math.min(window.devicePixelRatio || 1, 2); this.w = innerWidth; this.h = innerHeight;
+    this.c.width = this.w * this.dpr; this.c.height = this.h * this.dpr; this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
+  clear() { this.p.length = 0; this.ctx.clearRect(0, 0, this.w, this.h); }
+  add(o) { this.p.push(Object.assign({ rot: Math.random() * 6.28, vrot: 0, drag: 0, grow: 0, gravity: 0, alpha: 1, decay: 1 }, o));
+    if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.loop); } }
+  splinters(x, y, n, speed) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = (Math.random() * .85 + .15) * speed, gl = Math.random() < .3;
+    this.add({ type: gl ? 'glint' : 'splinter', x: x + Math.random() * 16 - 8, y: y + Math.random() * 16 - 8, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80,
+      size: gl ? Math.random() * 5 + 3 : Math.random() * 4 + 2, gravity: 780, alpha: Math.random() * .5 + .5, decay: Math.random() * .7 + .6, vrot: (Math.random() - .5) * 12 }); } }
+  dustRing(x, y, r, n, speed) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .3, k = .6 + Math.random() * .6;
+    this.add({ type: 'puff', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .32, vx: Math.cos(a) * speed * k, vy: Math.sin(a) * speed * .32 * k - 6,
+      size: 14 + Math.random() * 14, grow: 26 + Math.random() * 22, drag: 2.6, gravity: -10, alpha: .32 + Math.random() * .18, decay: .3 + Math.random() * .15 }); } }
+  specks(x, y, r, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = 80 + Math.random() * 200;
+    this.add({ type: 'dot', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * .32, vx: Math.cos(a) * s, vy: -140 - Math.random() * 180, gravity: 900,
+      size: .8 + Math.random() * 1.6, alpha: .85, decay: .9 + Math.random() * .5 }); } }
+  motes(x, y, n) { for (let i = 0; i < n; i++) { // warm light motes drifting up out of the box
+    this.add({ type: 'mote', x: x + (Math.random() - .5) * 60, y, vx: (Math.random() - .5) * 40, vy: -40 - Math.random() * 70, drag: .4, gravity: -6,
+      size: 1 + Math.random() * 2.2, alpha: .9, decay: .28 + Math.random() * .2 }); } }
+  loop = (time) => {
+    const dt = Math.min((time - this.last) / 1000, .05); this.last = time; const c = this.ctx; c.clearRect(0, 0, this.w, this.h);
+    for (let i = this.p.length - 1; i >= 0; i--) { const p = this.p[i];
+      const d = Math.max(0, 1 - p.drag * dt); p.vx *= d; p.vy *= d; p.vy += p.gravity * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.rot += p.vrot * dt; p.size += p.grow * dt; p.alpha -= p.decay * dt;
+      if (p.alpha <= 0 || p.y > this.h + 60) { this.p.splice(i, 1); continue; }
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = p.alpha;
+      if (p.type === 'puff') { const g = c.createRadialGradient(0, 0, 0, 0, 0, p.size); g.addColorStop(0, 'rgba(215,205,195,.5)'); g.addColorStop(1, 'rgba(215,205,195,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, p.size, 0, 6.283); c.fill(); }
+      else if (p.type === 'glint') { c.fillStyle = 'rgba(255,225,160,.3)'; c.beginPath(); c.arc(0, 0, p.size * 1.6, 0, 6.283); c.fill();
+        const s = p.size; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, -s); c.quadraticCurveTo(0, 0, s, 0); c.quadraticCurveTo(0, 0, 0, s);
+        c.quadraticCurveTo(0, 0, -s, 0); c.quadraticCurveTo(0, 0, 0, -s); c.fill(); }
+      else if (p.type === 'dot') { c.fillStyle = '#e9e1d4'; c.beginPath(); c.arc(0, 0, p.size, 0, 6.283); c.fill(); }
+      else if (p.type === 'mote') { c.fillStyle = 'rgba(255,225,150,.9)'; c.beginPath(); c.arc(0, 0, p.size, 0, 6.283); c.fill(); }
+      else { const s = p.size; c.fillStyle = 'rgba(240,246,255,.85)'; c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = .7; c.beginPath();
+        c.moveTo(-s, -s * .6); c.lineTo(s * 1.1, -s * .2); c.lineTo(s * .4, s * .85); c.lineTo(-s * .85, s * .4); c.closePath(); c.fill(); c.stroke(); }
+      c.restore(); }
+    if (this.p.length) requestAnimationFrame(this.loop); else { this.on = false; c.clearRect(0, 0, this.w, this.h); }
+  };
+}
+
+/* ---------- DOM ---------- */
+const $ = s => document.querySelector(s);
+const el = { root: document.documentElement, shake: $('#shake'), scrim: $('#scrim'), ad: $('#ad-layer'), kv: $('#kv'), sink: $('#sink'), shards: $('#shards'),
+  svg: $('#cracks'), gshadow: $('#gshadow'), gift: $('#gift'), lid: $('#lid'), rise: $('#box-inside .rise'), beam: $('#beam'), glow: $('#glow'), items: [],
+  flash: $('#flash'), shocks: [$('#shock1'), $('#shock2')] };
+const fx = new FX($('#fx'));
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let G = null, tl = null;
+
+/* ---------- thrown-out item assets (placeholder SVGs, drawn with depth) ---------- */
+const ITEM_HTML = {
+  coupon: `<svg viewBox="0 0 120 66"><defs><linearGradient id="cpn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9ea"/><stop offset="1" stop-color="#ffd98f"/></linearGradient></defs>
+    <path transform="translate(0,5)" fill="#c98a3a" d="M6,0 H114 a6,6 0 0 1 6,6 V22 a10,10 0 0 0 0,20 V54 a6,6 0 0 1 -6,6 H6 a6,6 0 0 1 -6,-6 V42 a10,10 0 0 0 0,-20 V6 a6,6 0 0 1 6,-6 Z"/>
+    <path fill="url(#cpn)" d="M6,0 H114 a6,6 0 0 1 6,6 V22 a10,10 0 0 0 0,20 V54 a6,6 0 0 1 -6,6 H6 a6,6 0 0 1 -6,-6 V42 a10,10 0 0 0 0,-20 V6 a6,6 0 0 1 6,-6 Z"/>
+    <rect x="18" y="12" width="84" height="36" rx="3" fill="none" stroke="#a2401a" stroke-opacity=".45" stroke-dasharray="4 3"/>
+    <text x="60" y="36" text-anchor="middle" font-size="15" font-weight="800" fill="#a2401a" font-family="Poppins,Arial" letter-spacing="1">COUPON</text></svg>`,
+  coin: `<svg viewBox="0 0 60 60"><defs><radialGradient id="cn" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff6c4"/><stop offset=".4" stop-color="#ffd34d"/><stop offset=".8" stop-color="#e0a21c"/><stop offset="1" stop-color="#b47a10"/></radialGradient></defs>
+    <ellipse cx="30" cy="35" rx="28" ry="23" fill="#8f5c0c"/><rect x="2" y="30" width="56" height="5" fill="#8f5c0c"/>
+    <ellipse cx="30" cy="30" rx="28" ry="23" fill="url(#cn)"/><ellipse cx="30" cy="30" rx="21" ry="17" fill="none" stroke="#b47a10" stroke-width="2" opacity=".7"/>
+    <text x="30" y="37" text-anchor="middle" font-size="20" font-weight="800" fill="#8a5a06" font-family="Poppins,Arial">৳</text></svg>`,
+  prod: '<div class="stk">-40%</div><div class="img">PRODUCT IMG</div><div class="nm">Product name</div><div class="pr">৳ X,XXX</div>'
+};
+function buildItems() {
+  el.items.forEach(e => e.remove());
+  el.items = G.pose.map(p => { const d = document.createElement('div'); d.className = 'item ' + p.type + (p.back ? ' back' : ''); d.innerHTML = ITEM_HTML[p.type]; el.shake.appendChild(d); return d; });
+}
+
+/* ---------- crack mesh ---------- */
+function buildMesh() {
+  const vw = G.vw, vh = G.vh, prng = G.prng, S = 16, R = 5, cx = G.cx, cy = G.cy, portrait = vh > vw;
+  const rx = portrait ? vw * .44 : vw * .445, ry = portrait ? vh * .455 : vh * .45; G.rx = rx; G.ry = ry;
+  G.breachR = a => (rx * ry) / Math.sqrt((ry * Math.cos(a)) ** 2 + (rx * Math.sin(a)) ** 2);
+  const maxReach = Math.hypot(vw, vh) * 1.35, weights = []; let sumW = 0;
+  for (let i = 0; i < S; i++) { const w = i % 3 === 0 ? .35 + prng() * .25 : .75 + prng() * .55; weights.push(w); sumW += w; }
+  const angles = []; let ca = prng() * Math.PI * 2; for (let i = 0; i < S; i++) { angles.push(ca); ca += weights[i] / sumW * Math.PI * 2; }
+  const teeth = [.84, 1.08, .88, 1.14, .82, 1.06, .90, 1.12], nodes = [];
+  for (let j = 0; j <= R; j++) { nodes[j] = [];
+    for (let i = 0; i < S; i++) { if (j === 0) { nodes[0].push([cx, cy]); continue; }
+      const bR = G.breachR(angles[i]), base = j === 1 ? bR * .2 : j === 2 ? bR * .44 : j === 3 ? bR * .7 : j === 4 ? bR * teeth[i % 8] : maxReach;
+      const r = base * (1 + (prng() - .5) * .16), na = angles[i] + (prng() - .5) * .08; nodes[j].push([cx + Math.cos(na) * r, cy + Math.sin(na) * r]); } }
+  const edgeMap = new Map(), key = (j1, i1, j2, i2) => { const a = j1 + '_' + i1, b = j2 + '_' + i2; return a < b ? a + '|' + b : b + '|' + a; };
+  function dirEdge(jA, iA, jB, iB) {
+    const k = key(jA, iA, jB, iB);
+    if (!edgeMap.has(k)) { let s, e, sJ, sI; if (jA < jB || (jA === jB && iA <= iB)) { s = nodes[jA][iA]; e = nodes[jB][iB]; sJ = jA; sI = iA; } else { s = nodes[jB][iB]; e = nodes[jA][iA]; sJ = jB; sI = iB; }
+      edgeMap.set(k, { pts: jagged(s, e, 2, Math.min(jA, jB) === 0 ? .15 : .24, prng), j1: sJ, i1: sI, p1: s, p2: e, dist: Math.hypot((s[0] + e[0]) / 2 - cx, (s[1] + e[1]) / 2 - cy),
+        isRadial: jA !== jB, isInner: Math.max(jA, jB) <= 2, adj: [], state: -1 }); }
+    const en = edgeMap.get(k); return (en.j1 === jA && en.i1 === iA) ? en.pts : [...en.pts].reverse();
+  }
+  G.cells = [];
+  for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) {
+    const n = (i + 1) % S; let poly, keys;
+    if (j === 0) { const e1 = dirEdge(0, i, 1, i), e2 = dirEdge(1, i, 1, n), e3 = dirEdge(1, n, 0, n);
+      poly = [...e1.slice(0, -1), ...e2.slice(0, -1), ...e3.slice(0, -1)]; keys = [key(0, i, 1, i), key(1, i, 1, n), key(0, n, 1, n)]; }
+    else { const e1 = dirEdge(j, i, j + 1, i), e2 = dirEdge(j + 1, i, j + 1, n), e3 = dirEdge(j + 1, n, j, n), e4 = dirEdge(j, n, j, i);
+      poly = [...e1.slice(0, -1), ...e2.slice(0, -1), ...e3.slice(0, -1), ...e4.slice(0, -1)]; keys = [key(j, i, j + 1, i), key(j + 1, i, j + 1, n), key(j, n, j + 1, n), key(j, i, j, n)]; }
+    const cl = clipPoly(poly, 0, 0, vw, vh); if (cl.length < 3) continue; const ac = areaCentroid(cl); if (ac.area <= 20) continue;
+    const cell = { ring: j, points: cl, area: ac.area, cx: ac.cx, cy: ac.cy, distToC: Math.hypot(ac.cx - cx, ac.cy - cy), isHole: j < 4, fallAt: null, isFallen: false };
+    G.cells.push(cell); keys.forEach(k => { const e = edgeMap.get(k); if (e && !e.adj.includes(cell)) e.adj.push(cell); });
+  }
+  G.edges = [...edgeMap.values()].sort((a, b) => a.dist - b.dist);
+  G.spurs = [];
+  G.edges.forEach(e => { if (!e.isInner && prng() < .42) { const m = e.pts[Math.floor(e.pts.length / 2)], L = 16 + prng() * 26;
+    const sa = Math.atan2(e.p2[1] - e.p1[1], e.p2[0] - e.p1[0]) + (prng() < .5 ? 1 : -1) * (.6 + prng() * .4);
+    G.spurs.push({ pts: jagged(m, [m[0] + Math.cos(sa) * L, m[1] + Math.sin(sa) * L], 1, .25, prng), dist: Math.hypot(m[0] - cx, m[1] - cy), edge: e }); } });
+  G.crazing = [];
+  G.cells.filter(c => !c.isHole).forEach(c => { const p = c.points; if (p.length < 3) return;
+    for (let v = 0; v < (c.area > 24000 ? 3 : 2); v++) {
+      const i1 = Math.floor(prng() * p.length), i2 = (i1 + 1 + Math.floor(prng() * (p.length - 2))) % p.length, t1 = .2 + prng() * .6, t2 = .2 + prng() * .6, n1 = (i1 + 1) % p.length, n2 = (i2 + 1) % p.length;
+      const a = [p[i1][0] * (1 - t1) + p[n1][0] * t1, p[i1][1] * (1 - t1) + p[n1][1] * t1], b = [p[i2][0] * (1 - t2) + p[n2][0] * t2, p[i2][1] * (1 - t2) + p[n2][1] * t2];
+      G.crazing.push({ pts: jagged(a, b, 2, .28, prng), dist: Math.hypot(a[0] - cx, a[1] - cy), ring: c.ring }); } });
+  G.frosted = [];
+  [1, 4, 7, 10, 13, 15].forEach(s => {
+    const ns = (s + 1) % S, pS = nodes[4][s], pE = nodes[4][ns], base = dirEdge(4, s, 4, ns), mx = (pS[0] + pE[0]) / 2, my = (pS[1] + pE[1]) / 2;
+    const L = (.13 + prng() * .08) * G.vmin, da = Math.atan2(cy - my, cx - mx) + (prng() - .5) * .22, tip = [mx + Math.cos(da) * L, my + Math.sin(da) * L];
+    const s1 = jagged(pS, tip, 2, .2, prng), s2 = jagged(tip, pE, 2, .2, prng), spine = jagged([mx, my], tip, 1, .14, prng);
+    const mi = Math.floor(base.length / 2), bl = base.slice(0, mi + 1), br = base.slice(mi);
+    const f1 = clipPoly([...s1.slice(0, -1), ...[...spine].reverse().slice(0, -1), ...[...bl].reverse().slice(0, -1)], 0, 0, vw, vh);
+    const f2 = clipPoly([...spine.slice(0, -1), ...s2.slice(0, -1), ...[...br].reverse().slice(0, -1)], 0, 0, vw, vh);
+    const dg = clipPoly([...s1.slice(0, -1), ...s2.slice(0, -1), ...[...base].reverse().slice(0, -1)], 0, 0, vw, vh); if (dg.length < 3) return;
+    const ac = areaCentroid(dg), off = p => { const dx = cx - p[0], dy = cy - p[1], d = Math.hypot(dx, dy) || 1; return [dx / d * 1.8, Math.max(3.2, 5 + dy / d * 1.2)]; };
+    const b1 = s1.map(p => { const o = off(p); return [p[0] + o[0], p[1] + o[1]]; }), b2 = s2.map(p => { const o = off(p); return [p[0] + o[0], p[1] + o[1]]; });
+    const v1 = jagged([(pS[0] * 2 + mx) / 3, (pS[1] * 2 + my) / 3], [tip[0] * .75 + pS[0] * .25, tip[1] * .75 + pS[1] * .25], 1, .18, prng);
+    const v2 = jagged([(pE[0] * 2 + mx) / 3, (pE[1] * 2 + my) / 3], [tip[0] * .7 + pE[0] * .3, tip[1] * .7 + pE[1] * .3], 1, .18, prng);
+    G.frosted.push({ points: dg, facet1: f1.length >= 3 ? f1 : dg, facet2: f2.length >= 3 ? f2 : dg, side1: s1, side2: s2, spine, ribbons: [[...s1, ...[...b1].reverse()], [...s2, ...[...b2].reverse()]],
+      veins: [v1, v2], dist: Math.hypot(ac.cx - cx, ac.cy - cy), cx: ac.cx, cy: ac.cy, paths: [], bevel: [] });
+  });
+  // the final hole outline (used to clip the sinking objects so they go under the broken rim)
+  let d = ''; G.cells.forEach(c => { if (c.isHole) d += pathD(c.points) + ' Z '; }); G.holePath = `path('${d}')`;
+}
+
+function renderSVG() {
+  el.svg.setAttribute('viewBox', `0 0 ${G.vw} ${G.vh}`);
+  const g = id => { const n = document.getElementById(id); n.innerHTML = ''; return n; };
+  const shadowG = g('shadow-cracks'), crzS = g('crazing-shadows'), refr = g('refraction-cracks'), crzC = g('crazing-cores'), core = g('core-cracks'), bevel = g('bevel-facets');
+  G.edges.forEach(e => { const d = pathD(e.pts), L = plen(e.pts);
+    e.orig = { shadow: { stroke: '#050810', 'stroke-width': '1.3', 'stroke-opacity': '.45', transform: 'translate(1,1)' },
+      refr: { stroke: 'rgba(255,255,255,.22)', 'stroke-width': '1.3', transform: 'translate(0,0)' },
+      core: { stroke: '#ffffff', 'stroke-width': e.isInner ? '1.15' : '.9', 'stroke-opacity': '.95' } };
+    const dash = { 'stroke-dasharray': L, 'stroke-dashoffset': -L, 'stroke-linecap': 'round' };
+    e.shadowPath = mkPath(shadowG, d, Object.assign({}, e.orig.shadow, dash)); e.refrPath = mkPath(refr, d, Object.assign({}, e.orig.refr, dash)); e.corePath = mkPath(core, d, Object.assign({}, e.orig.core, dash)); });
+  G.crazing.forEach(z => { const d = pathD(z.pts), L = plen(z.pts);
+    z.s = mkPath(crzS, d, { transform: 'translate(.9,.9)', stroke: '#060910', 'stroke-width': '1.1', 'stroke-opacity': '.5', 'stroke-dasharray': L, 'stroke-dashoffset': -L });
+    z.c = mkPath(crzC, d, { stroke: '#fff', 'stroke-width': z.ring === 3 ? '1' : '.8', 'stroke-opacity': '.92', 'stroke-linecap': 'round', 'stroke-dasharray': L, 'stroke-dashoffset': -L }); });
+  G.spurs.forEach(s => { const d = pathD(s.pts), L = plen(s.pts);
+    s.s = mkPath(shadowG, d, { transform: 'translate(.8,.8)', stroke: '#050810', 'stroke-width': '.9', 'stroke-opacity': '.35', 'stroke-dasharray': L, 'stroke-dashoffset': -L });
+    s.c = mkPath(core, d, { stroke: '#fff', 'stroke-width': '.75', 'stroke-opacity': '.88', 'stroke-linecap': 'round', 'stroke-dasharray': L, 'stroke-dashoffset': -L }); });
+  G.frosted.forEach(f => {
+    f.ribbons.forEach((rb, i) => { const d = pathD(rb) + ' Z';
+      f.bevel.push(mkPath(bevel, d, { fill: i ? 'rgba(5,10,16,.5)' : 'rgba(10,16,24,.65)', opacity: 0 }));
+      f.bevel.push(mkPath(bevel, d, { fill: i ? 'rgba(230,235,255,.16)' : 'rgba(245,245,255,.28)', stroke: 'rgba(255,255,255,.55)', 'stroke-width': '.8', opacity: 0 })); });
+    [f.side1, f.side2, f.spine, ...f.veins].forEach((seg, i) => { const L = plen(seg);
+      f.paths.push(mkPath(i < 3 ? core : crzC, pathD(seg), { stroke: '#fff', 'stroke-width': i < 2 ? '1.25' : (i === 2 ? '.85' : '.75'), 'stroke-opacity': i < 3 ? '.95' : '.8',
+        'stroke-linecap': 'round', 'stroke-dasharray': L, 'stroke-dashoffset': -L })); }); });
+}
+
+function renderShards() {
+  el.shards.innerHTML = '';
+  const bbox = pts => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; pts.forEach(p => { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); }); return [a, b, c, d]; };
+  const local = (pts, x, y) => pts.map(p => `${(p[0] - x).toFixed(1)}px ${(p[1] - y).toFixed(1)}px`).join(', ');
+  G.cells.filter(c => c.isHole).forEach(c => {
+    let [x0, y0, x1, y1] = bbox(c.points); x0 = Math.floor(x0); y0 = Math.floor(y0);
+    const d = document.createElement('div'); d.className = 'glass-shard';
+    Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(Math.ceil(x1) - x0, 1) + 'px', height: Math.max(Math.ceil(y1) - y0, 1) + 'px', transformOrigin: `${(c.cx - x0).toFixed(1)}px ${(c.cy - y0).toFixed(1)}px` });
+    d.style.clipPath = d.style.webkitClipPath = `polygon(${local(c.points, x0, y0)})`;
+    const sh = document.createElement('div'); sh.className = 'sheen'; d.appendChild(sh); el.shards.appendChild(d); c.dom = d; c.sheen = sh; });
+  G.frosted.forEach(f => {
+    let [x0, y0, x1, y1] = bbox(f.points); x0 = Math.floor(x0 - 4); y0 = Math.floor(y0 - 4); x1 = Math.ceil(x1 + 4); y1 = Math.ceil(y1 + 14);
+    const d = document.createElement('div'); d.className = 'glass-shard frosted-shard';
+    Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', transformOrigin: `${(f.cx - x0).toFixed(1)}px ${(f.cy - y0).toFixed(1)}px` });
+    [['facet-left', f.facet1], ['facet-right', f.facet2]].forEach(([cls, pts]) => { const fe = document.createElement('div'); fe.className = 'shard-facet ' + cls;
+      fe.style.clipPath = fe.style.webkitClipPath = `polygon(${local(pts, x0, y0)})`; d.appendChild(fe); });
+    el.shards.appendChild(d); f.dom = d; });
+}
+
+/* Driven by timeline time (seek-safe): hole mask, crack-edge states, and moving objects under the glass after the break */
+function render() {
+  if (!G || !tl) return;
+  const t = tl.time();
+  const sunk = t >= T.BREAK;
+  if (sunk !== G.sunk) { G.sunk = sunk; [el.glow, el.beam, ...el.items, el.gift].forEach(e => (sunk ? el.sink : el.shake).appendChild(e)); }
+  let count = 0; G.cells.forEach(c => { c.isFallen = c.fallAt !== null && t >= c.fallAt; if (c.isFallen) count++; });
+  if (count === G.lastCount) return; G.lastCount = count;
+  let d = ''; G.cells.forEach(c => { if (c.isFallen) d += pathD(c.points) + ' Z '; });
+  const clip = d ? `path('${d}')` : "path('M 0 0 Z')"; el.ad.style.clipPath = el.ad.style.webkitClipPath = clip;
+  G.edges.forEach(e => {
+    const tot = e.adj.length, f = e.adj.filter(c => c.isFallen).length, state = (tot && f === tot) ? 2 : (f > 0 ? 1 : 0);
+    if (state === e.state) return; e.state = state;
+    const show = state !== 2; [e.corePath, e.refrPath, e.shadowPath].forEach(p => p.style.display = show ? '' : 'none');
+    if (state === 1) { // broken rim edge: thick glass edge with depth
+      setAttrs(e.refrPath, { stroke: 'rgba(235,240,255,.55)', 'stroke-width': '1.1', transform: 'translate(0,2.5)' });
+      setAttrs(e.shadowPath, { stroke: 'rgba(10,6,16,.85)', 'stroke-width': '3.6', 'stroke-opacity': '.85', transform: 'translate(0,4.5)' });
+      setAttrs(e.corePath, { 'stroke-width': '1.2', 'stroke-opacity': '.98' });
+    } else if (state === 0) { setAttrs(e.refrPath, e.orig.refr); setAttrs(e.shadowPath, e.orig.shadow); setAttrs(e.corePath, e.orig.core); }
+  });
+  G.spurs.forEach(s => { const gone = s.edge.state === 2; s.c.style.display = s.s.style.display = gone ? 'none' : ''; });
+}
+
+/* ---------- layout ---------- */
+function layout() {
+  const { vw, vh, vmin } = G, portrait = vh > vw;
+  G.B = clamp(150, vmin * .36, 300); G.cw = clamp(92, vmin * .155, 160);
+  el.root.style.setProperty('--B', G.B + 'px'); el.root.style.setProperty('--cw', G.cw + 'px'); el.root.style.setProperty('--ch', G.cw * 1.25 + 'px');
+  G.mouthY = -.13 * G.B;
+  G.lidOpen = portrait ? { x: .4 * G.B, y: -.55 * G.B, r: 22 } : { x: .55 * G.B, y: -.55 * G.B, r: 22 };
+  const RX = G.rx * .82, RY = G.ry * .82;
+  // scattered pose per thrown item: [type, fx, fy, scale, rotation, scaleX (foreshortening), behind-the-box]
+  // fx/fy are fractions of the inner breach, so nothing gets cut by the rim when everything sinks
+  const poses = portrait ? [
+    ['prod', -.55, .52, .82, -7, 1], ['prod', .55, .56, .82, 6, 1],
+    ['coupon', -.55, -.46, .8, -22, .8], ['coupon', -.22, -.8, .7, 14, .7], ['coupon', .62, -.8, .75, 20, .85],
+    ['coupon', -.74, .06, .72, 28, .7], ['coupon', .76, .02, .8, -16, .8], ['coupon', .02, .84, .78, 10, .9],
+    ['coin', -.32, -.3, .95, 0, .8, 1], ['coin', .7, -.4, .8, 20, .65], ['coin', -.76, .36, .85, -15, .75], ['coin', .32, .32, 1.05, 10, .9],
+    ['coin', -.12, .66, .8, -25, .7], ['coin', .46, .74, .7, 30, .8], ['coin', -.5, -.68, .7, 15, .65]
+  ] : [
+    ['prod', -.58, .12, 1.0, -7, 1], ['prod', .58, .16, 1.0, 6, 1],
+    ['coupon', -.36, -.6, .9, -22, .85], ['coupon', .8, -.44, .78, 18, .75], ['coupon', -.76, -.24, .82, 28, .75],
+    ['coupon', .84, .02, .9, -16, .85], ['coupon', -.3, .64, .85, 12, .9], ['coupon', .36, .66, .72, -24, .75],
+    ['coin', -.2, -.42, 1.0, 0, .8, 1], ['coin', .34, -.3, .85, 20, .7, 1], ['coin', -.48, .44, .9, -15, .75], ['coin', .54, .46, 1.1, 10, .9],
+    ['coin', -.12, -.84, .72, -25, .7], ['coin', -.84, .2, .75, 30, .8], ['coin', .86, .32, .8, 15, .65]
+  ];
+  G.pose = poses.map(([type, fx, fy, s, rot, sx, back]) => ({ type, x: fx * RX, y: fy * RY, s, rot, sx, back: !!back }));
+  G.vp = { x: 0, y: vh * .2 }; // vanishing point everything sinks toward
+}
+
+/* ---------- master timeline ---------- */
+function buildTimeline() {
+  const { vw, vh, vmin, B, cx, cy, prng } = G;
+  const centred = [el.gshadow, el.glow, el.gift, el.beam, ...el.items, ...el.shocks];
+  gsap.set([el.shake, el.scrim, el.kv, el.flash, el.ad, el.sink, el.lid, el.rise, ...centred], { clearProps: 'transform,opacity,visibility' });
+  el.sink.style.clipPath = el.sink.style.webkitClipPath = G.holePath;
+  gsap.set(centred, { xPercent: -50, yPercent: -50 });
+  gsap.set(el.shocks, { width: vmin * .4, height: vmin * .4, scale: .1, opacity: 0 });
+  gsap.set(el.gift, { x: 0, y: -(vh / 2 + B * S0 * .6), scale: S0, rotation: -10, autoAlpha: 0 });
+  gsap.set(el.lid, { x: 0, y: 0, rotation: 0, scale: 1 });
+  gsap.set(el.rise, { y: .4 * B });
+  gsap.set(el.gshadow, { x: B * .15, y: B * .42, scale: 1.8, autoAlpha: 0 });
+  gsap.set(el.beam, { y: G.mouthY - B * .75, scaleY: 0, scaleX: .6, autoAlpha: 0 });
+  gsap.set(el.glow, { y: G.mouthY - B * .1, scale: .4, autoAlpha: 0 });
+  el.items.forEach(c => gsap.set(c, { x: 0, y: G.mouthY, scale: .15, rotation: (prng() - .5) * 180, autoAlpha: 0 }));
+  gsap.set(el.kv, { scale: 1.08 });
+
+  const t = gsap.timeline({ paused: true, onUpdate: render });
+  const shake = (at, mag, dur) => { if (reduced) return; const n = 6; for (let i = 0; i < n; i++) { const f = (n - i) / n;
+    t.to(el.shake, { x: (prng() - .5) * 2 * mag * f, y: (prng() - .5) * 2 * mag * f, duration: dur / n, ease: 'sine.inOut' }, at + i * dur / n); }
+    t.to(el.shake, { x: 0, y: 0, duration: .06, ease: 'sine.out' }, at + dur); };
+  const shock = (i, at, s, dur) => t.fromTo(el.shocks[i], { scale: .1, opacity: .6 }, { scale: s, opacity: 0, duration: dur, ease: 'power2.out', immediateRender: false }, at);
+  const draw = (paths, at, dur, ease) => t.to(paths, { strokeDashoffset: 0, duration: dur, ease }, at);
+  const call = (fn, at) => t.call(() => { if (!reduced) fn(); }, null, at);
+  const baseY = cy + B * .42;
+
+  /* scrim */
+  t.addLabel('scrim', T.SCRIM).to(el.scrim, { opacity: 1, duration: .6, ease: 'power2.out' }, 'scrim');
+
+  /* fall: depth gravity z(t)=z0+(1-z0)t², scale=1/z — 2D only */
+  const z0 = 1 / S0, fallScale = p => (1 / (z0 + (1 - z0) * p * p) - S0) / (1 - S0);
+  t.addLabel('fall', T.FALL_START)
+   .set(el.gift, { autoAlpha: 1 }, 'fall')
+   .to(el.gift, { scale: 1, duration: T.FALL_DUR, ease: fallScale }, 'fall')
+   .to(el.gift, { y: 0, duration: T.FALL_DUR, ease: 'power1.in' }, 'fall')
+   .to(el.gift, { rotation: 0, duration: T.FALL_DUR, ease: 'power2.out' }, 'fall')
+   .to(el.gshadow, { x: 0, scale: 1, autoAlpha: .7, duration: T.FALL_DUR, ease: 'power1.in' }, 'fall');
+
+  /* land */
+  const L = T.LAND, g = 2 * (1 - z0) / T.FALL_DUR ** 2, v = RESTITUTION * 2 * (1 - z0) / T.FALL_DUR, dz = v * v / (2 * g), tUp = v / g;
+  t.addLabel('land', L)
+   .to(el.gift, { scale: 1 / (1 - dz), duration: tUp, ease: 'power1.out' }, L)
+   .to(el.gift, { scale: 1, duration: tUp, ease: 'power1.in' }, L + tUp)
+   .to(el.gshadow, { scale: 1.05, autoAlpha: .6, duration: tUp, ease: 'power1.out', yoyo: true, repeat: 1 }, L);
+  shake(L, 3, .22); shock(0, L, 1.3, .5);
+  call(() => { fx.dustRing(cx, baseY, B * .45, 16, 200); fx.specks(cx, baseY, B * .4, 14); }, L);
+  const under = G.edges.filter(e => e.isRadial && e.dist <= vmin * .3), drawn = new Set(under);
+  under.forEach(e => draw([e.corePath, e.shadowPath, e.refrPath], L + e.dist / (vmin * .3) * .14 + prng() * .03, .3, 'power3.out'));
+
+  /* tremble */
+  t.addLabel('tremble', T.TREMBLE);
+  [1.2, -1.1, .8, -.5, 0].forEach((r, i) => t.to(el.gift, { rotation: r, duration: .06, ease: 'sine.inOut' }, T.TREMBLE + i * .06));
+  t.to(el.lid, { y: -B * .03, duration: .15, ease: 'sine.inOut', yoyo: true, repeat: 1 }, T.TREMBLE)
+   .to(el.beam, { autoAlpha: .35, scaleY: .08, scaleX: .9, duration: .3, ease: 'sine.inOut' }, T.TREMBLE);
+
+  /* open: lid pops off and floats; light blooms */
+  const lo = G.lidOpen;
+  t.addLabel('open', T.OPEN)
+   .to(el.lid, { x: lo.x, y: lo.y, rotation: lo.r, scale: .96, duration: .7, ease: 'power3.out' }, T.OPEN)
+   .to(el.lid, { y: lo.y - .03 * B, rotation: lo.r + 2, duration: T.CRACK - T.OPEN - .7, ease: 'sine.inOut' }, T.OPEN + .7)
+   .to(el.beam, { autoAlpha: 1, scaleY: 1, scaleX: 1, duration: .7, ease: 'power3.out' }, T.OPEN)
+   .to(el.glow, { autoAlpha: 1, scale: 1, duration: .7, ease: 'power3.out' }, T.OPEN)
+   .to(el.beam, { scaleY: 1.06, duration: T.CRACK - T.OPEN - .7, ease: 'sine.inOut' }, T.OPEN + .7);
+  call(() => fx.motes(cx, cy + G.mouthY, 22), T.OPEN + .1);
+
+  /* inside: tickets + vouchers rise and stay in the box (masked to the mouth) */
+  t.addLabel('inside', T.INSIDE)
+   .to(el.rise, { y: 0, duration: .75, ease: 'back.out(1.3)' }, T.INSIDE)
+   .to(el.rise, { y: -.015 * B, duration: T.CRACK - T.INSIDE - .75, ease: 'sine.inOut' }, T.INSIDE + .75);
+
+  /* burst: thrown items hang in a scattered pose (2D only) */
+  t.addLabel('burst', T.BURST);
+  el.items.forEach((c, i) => {
+    const t0 = T.BURST + i * T.BURST_STAGGER, p = G.pose[i], F = T.BURST_FLIGHT;
+    const rise = Math.min(p.y, G.mouthY - B * .45), tr = F * .3;
+    t.to(c, { autoAlpha: 1, duration: .1, ease: 'none' }, t0)
+     .to(c, { x: p.x, duration: F, ease: 'expo.out' }, t0)
+     .to(c, { y: rise, duration: tr, ease: 'power2.out' }, t0)
+     .to(c, { y: p.y, duration: F - tr, ease: 'power2.inOut' }, t0 + tr)
+     .to(c, { scaleX: p.s * p.sx, scaleY: p.s, rotation: p.rot, duration: F, ease: 'expo.out' }, t0)
+     .to(c, { y: p.y - 5, rotation: p.rot + (i % 2 ? -4 : 4), duration: T.CRACK - (t0 + F), ease: 'sine.inOut' }, t0 + F);
+  });
+
+  /* crack: the glass gives way under the box */
+  const C = T.CRACK;
+  t.addLabel('crack', C)
+   .to(el.gift, { y: 2, duration: .12, ease: 'power2.in' }, C)
+   .to(el.items, { y: '+=4', duration: .1, ease: 'power2.out' }, C + .1)
+   .to(el.gshadow, { scale: .96, duration: .12, ease: 'power2.in' }, C);
+  shake(C + .1, 3, .2); shock(1, C + .1, 2.4, .5);
+  call(() => fx.splinters(cx, cy + B * .3, 10, 220), C + .1);
+  G.edges.filter(e => !drawn.has(e)).forEach(e => draw([e.corePath, e.shadowPath, e.refrPath], C + .1 + e.dist / vmin * .18 + prng() * .03, .22, 'power3.out'));
+  G.spurs.forEach(s => draw([s.c, s.s], C + .1 + s.dist / vmin * .2 + prng() * .03, .22, 'power3.out'));
+  G.crazing.forEach(z => draw([z.c, z.s], C + .12 + z.dist / vmin * .22 + prng() * .04, .26, 'power3.out'));
+  G.frosted.forEach(f => { const at = C + .12 + f.dist / vmin * .2 + prng() * .03;
+    draw(f.paths, at, .26, 'power3.out'); t.to(f.bevel, { opacity: 1, duration: .24, ease: 'power2.out' }, at + .03).to(f.dom, { opacity: 1, duration: .26, ease: 'power2.out' }, at + .04); });
+
+  /* break: glass collapses */
+  const BR = T.BREAK;
+  const fall = (c, at) => {
+    c.fallAt = at; const dx = c.cx - cx, dy = c.cy - cy, dist = Math.hypot(dx, dy) || 1, dX = dx / dist, dY = dy / dist;
+    const pow = Math.max(.45, 1.3 - dist / (vmin * .7)), bx = dX * (55 + prng() * 95) * pow, by = (dY * 40 - 22) * pow, bz = (120 + prng() * 160) * pow, fd = .85 + prng() * .4;
+    t.set(c.sheen, { opacity: 1 }, at)
+     .to(c.dom, { x: bx, y: by, z: bz, rotationZ: (prng() - .5) * 45, rotationX: (prng() - .5) * 55, rotationY: (prng() - .5) * 55, duration: .14, ease: 'power2.out' }, at)
+     .to(c.dom, { y: vh + 220, x: bx * 1.85 + (prng() - .5) * 35, z: -40 + (prng() - .5) * 60, rotationZ: (prng() - .5) * 380, rotationX: (prng() - .5) * 440,
+       rotationY: (prng() - .5) * 440, scale: .9, opacity: .85, duration: fd, ease: 'power2.in' }, at + .14);
+  };
+  G.cells.filter(c => c.isHole).forEach(c => { const df = Math.min(c.distToC / G.breachR(Math.atan2(c.cy - cy, c.cx - cx)), 1); fall(c, BR + Math.max(0, df * .18 + (prng() - .5) * .03)); });
+  t.addLabel('break', BR)
+   .fromTo(el.flash, { opacity: .3 }, { opacity: 0, duration: .18, ease: 'power2.out', immediateRender: false }, BR)
+   .to(el.gshadow, { autoAlpha: 0, duration: .1, ease: 'power1.out' }, BR)
+   .to(el.kv, { scale: 1, duration: T.KV_SETTLE, ease: 'power2.out' }, BR);
+  shake(BR, 5, .26);
+  call(() => fx.splinters(cx, cy, 34, 560), BR);
+  G.frosted.forEach(f => t.to(f.dom, { rotationZ: (prng() - .5) * 1.2, duration: .2, ease: 'sine.inOut', yoyo: true, repeat: 1 }, BR + .5));
+
+  /* sink: everything shrinks and drops behind the broken rim (2D only) */
+  const SK = BR + .03, vp = G.vp, k = .3, ks = .28;
+  t.addLabel('sink', SK)
+   .to(el.gift, { x: vp.x * (1 - k), y: 2 * k + vp.y * (1 - k), scale: ks, rotation: 8, duration: T.SINK, ease: 'power1.in' }, SK)
+   .to(el.gift, { autoAlpha: 0, duration: .45, ease: 'power1.in' }, SK + T.SINK - .45)
+   .to(el.beam, { autoAlpha: 0, scaleY: .3, duration: .35, ease: 'power2.in' }, SK)
+   .to(el.glow, { autoAlpha: 0, scale: .5, duration: .4, ease: 'power2.in' }, SK);
+  el.items.forEach((c, i) => { const p = G.pose[i], at = SK + .012 * i, d = T.SINK + .1 * prng();
+    t.to(c, { x: p.x * k + vp.x * (1 - k), y: (p.y - 1) * k + vp.y * (1 - k), scaleX: p.s * p.sx * ks, scaleY: p.s * ks, rotation: p.rot + (i % 2 ? 25 : -25),
+      duration: d, ease: 'power1.in' }, at)
+     .to(c, { autoAlpha: 0, duration: .45, ease: 'power1.in' }, at + d - .45); });
+  t.set({}, {}, BR + T.KV_SETTLE); // timeline ends when the KV has settled
+  return t;
+}
+
+function build(endState) {
+  if (tl) tl.kill(); gsap.killTweensOf(el.shake); fx.resize(); fx.clear();
+  G = { vw: innerWidth, vh: innerHeight, vmin: Math.min(innerWidth, innerHeight), prng: createPRNG(CONFIG.seed), lastCount: -1, sunk: null };
+  G.cx = G.vw / 2; G.cy = G.vh / 2;
+  buildMesh(); layout(); buildItems(); renderSVG(); renderShards();
+  tl = buildTimeline();
+  if (endState) { tl.progress(1); render(); } else { render(); tl.play(0); }
+}
+
+/* ---------- events ---------- */
+document.getElementById('replay').addEventListener('click', () => { document.getElementById('takeover').style.display = ''; build(false); });
+document.getElementById('close').addEventListener('click', () => { if (tl) tl.pause(); document.getElementById('takeover').style.display = 'none'; });
+document.getElementById('cta').addEventListener('click', e => { e.preventDefault(); window.open(typeof window.clickTag !== 'undefined' ? window.clickTag : CONFIG.clickUrl, '_blank', 'noopener'); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => build(tl && tl.progress() === 1), 150); });
+document.addEventListener('visibilitychange', () => document.hidden ? gsap.globalTimeline.pause() : gsap.globalTimeline.resume());
+window.addEventListener('DOMContentLoaded', () => build(false));
+</script>
+</body>
+</html>
