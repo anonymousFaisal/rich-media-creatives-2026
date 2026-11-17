@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bata B First — Floating 250x450 Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&family=Montserrat:ital,wght@0,500;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#D5163E; --navy:#1E2A5E; --sky:#5FA8E6; --sun:#F6C744; --cream:#F3EEE4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#e9e9ee;font-family:'Montserrat',sans-serif;overflow:hidden}
+  #wrap{position:absolute;left:50%;top:50%;width:250px;height:450px;transform-origin:50% 50%}
+  #stage{position:relative;width:250px;height:450px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+
+  /* ---------- colour blocks ---------- */
+  .blk{position:absolute;overflow:hidden}
+  #b1{left:0;top:0;width:125px;height:225px;background:var(--sky)}
+  #b2{left:125px;top:0;width:125px;height:300px;background:var(--sun)}
+  #b3{left:0;top:225px;width:125px;height:225px;background:var(--red)}
+  #b4{left:125px;top:300px;width:125px;height:150px;background:var(--navy)}
+
+  /* blue: headline echo */
+  #pre{position:absolute;left:10px;top:16px;font-family:'Hind Siliguri';font-weight:700;font-size:13px;color:#fff;line-height:1}
+  #pre b{font-family:'Montserrat';font-style:italic;font-weight:900;color:var(--red);background:#fff;padding:1px 5px 2px;border-radius:3px;margin-right:3px;font-size:11px}
+  .echo{position:absolute;left:9px;font-family:'Hind Siliguri';font-weight:700;font-size:25px;line-height:1;color:#fff;white-space:nowrap}
+  #e1{top:38px}#e2{top:64px}#e3{top:90px}
+
+  /* yellow: big drifting type, top-view shoe, vertical label */
+  #bigType{position:absolute;left:14px;top:0;writing-mode:vertical-rl;font-family:'Montserrat';font-weight:900;font-size:100px;line-height:.9;color:#E9B42C;letter-spacing:-2px;white-space:nowrap}
+  #topShoe{position:absolute;left:38px;top:12px;width:40px;height:98px;transform-origin:50% 50%}
+  #label{position:absolute;left:104px;top:108px;writing-mode:vertical-rl;color:#fff;line-height:1;white-space:nowrap}
+  #label .l1{display:block;font-weight:900;font-size:11px;letter-spacing:.5px}
+  #label .l2{display:block;font-weight:500;font-size:9px;letter-spacing:1px}
+  .mask{display:inline-block;overflow:hidden}
+
+  /* red: stripes + mary jane */
+  .stripe{position:absolute;width:150px;height:11px;background:rgba(255,255,255,.14);transform:rotate(-38deg);left:-45px}
+  #s1{top:30px}#s2{top:50px}#s3{top:70px}
+  #mj{position:absolute;left:10px;top:150px;width:102px}
+
+  /* navy: feature */
+  #feat{position:absolute;left:12px;bottom:12px;color:#fff}
+  #shield{width:20px;height:23px;display:block;margin-bottom:5px}
+  #feat .f1{font-weight:900;font-size:12px;line-height:1.02;letter-spacing:.2px}
+  #feat .f2{font-weight:500;font-size:7px;letter-spacing:.6px;margin-top:3px;opacity:.85}
+
+  /* hero */
+  #hero{position:absolute;left:22px;top:178px;width:206px;height:103px;transform-origin:50% 50%;z-index:5;
+        filter:drop-shadow(0 8px 7px rgba(0,0,0,.28)) blur(0px)}
+  #heroIn{width:100%;height:100%;transform-origin:50% 100%}
+  #heroIn svg{width:100%;height:100%;display:block}
+
+  /* end card */
+  #end{position:absolute;inset:0;background:#fff;z-index:4;clip-path:inset(0 100% 0 0)}
+  #endC{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;pointer-events:none}
+  #logo{font-family:'Montserrat';font-style:italic;font-weight:900;font-size:56px;color:var(--red);letter-spacing:-1.5px;line-height:1}
+  #logoTag{font-size:6px;letter-spacing:1px;color:#999;margin-top:2px}
+  #tag{display:flex;gap:6px;margin-top:8px}
+  #tag span{font-family:'Hind Siliguri';font-weight:700;font-size:25px;color:var(--navy);line-height:1.1;display:inline-block}
+  #bfirst{margin-top:6px;font-style:italic;font-weight:900;font-size:15px;color:var(--red)}
+  #offer{display:flex;align-items:center;gap:6px;margin-top:22px}
+  #pct{background:var(--red);color:#fff;border-radius:8px;padding:6px 8px;text-align:center;font-family:'Hind Siliguri';font-weight:700;line-height:1}
+  #pct .p1{font-size:22px}#pct .p2{font-size:8.5px;margin-top:2px}
+  #bk{border:1.5px solid #E2136E;color:#E2136E;border-radius:16px;padding:4px 10px;font-family:'Hind Siliguri';font-weight:700;font-size:12px}
+  #url{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-weight:800;font-size:9px;color:var(--navy);letter-spacing:.5px}
+
+  #close{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 12px/18px Montserrat;text-align:center;z-index:20;cursor:pointer}
+  #replay{position:fixed;right:16px;bottom:16px;padding:8px 14px;border:0;border-radius:20px;background:#1E2A5E;color:#fff;font:700 12px Montserrat;cursor:pointer;z-index:99}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+  <!-- BLUE -->
+  <div class="blk" id="b1">
+    <div id="pre"><b>Bata</b>পায়ে</div>
+    <div class="echo" id="e1">স্কুল শুরু</div>
+    <div class="echo" id="e2">স্কুল শুরু</div>
+    <div class="echo" id="e3">স্কুল শুরু</div>
+  </div>
+
+  <!-- YELLOW -->
+  <div class="blk" id="b2">
+    <div id="bigType">B FIRST B FIRST</div>
+    <!-- PLACEHOLDER: top-view product shot -->
+    <svg id="topShoe" viewBox="0 0 120 300">
+      <path d="M60 8 Q104 10 108 84 Q112 165 97 232 Q86 292 60 294 Q34 292 23 232 Q8 165 12 84 Q16 10 60 8Z" fill="#F3EEE4"/>
+      <path d="M60 16 Q98 18 100 86 Q103 162 90 228 Q81 282 60 284 Q39 282 30 228 Q17 162 20 86 Q22 18 60 16Z" fill="#fff"/>
+      <path d="M60 16 Q98 18 100 70 L20 70 Q22 18 60 16Z" fill="#f2f2f6"/>
+      <rect x="22" y="104" width="76" height="22" rx="7" fill="#e6e7ee" stroke="#c9cad6" stroke-width="2"/>
+      <rect x="22" y="140" width="76" height="22" rx="7" fill="#e6e7ee" stroke="#c9cad6" stroke-width="2"/>
+      <ellipse cx="60" cy="232" rx="25" ry="38" fill="#d9dde7"/>
+      <path d="M44 268 Q60 286 76 268" stroke="#D5163E" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div id="label">
+      <span class="mask"><span class="l1">B FIRST</span></span>
+      <span class="mask"><span class="l2">WHITE VELCRO</span></span>
+    </div>
+  </div>
+
+  <!-- RED -->
+  <div class="blk" id="b3">
+    <div class="stripe" id="s1"></div><div class="stripe" id="s2"></div><div class="stripe" id="s3"></div>
+    <!-- PLACEHOLDER: girls' Mary Jane product shot -->
+    <svg id="mj" viewBox="0 0 300 140">
+      <path d="M8 112 L292 112 Q298 128 282 132 L22 132 Q6 130 8 112Z" fill="#2a2a2a"/>
+      <path d="M12 113 Q8 66 40 62 L88 66 Q120 88 172 86 Q232 84 272 98 Q294 106 291 113Z" fill="#111"/>
+      <path d="M44 64 Q100 56 162 80 Q112 92 70 84Z" fill="#3a3a3a"/>
+      <path d="M118 70 Q132 86 146 98" stroke="#111" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <circle cx="146" cy="98" r="6" fill="#c9c9cf"/>
+      <ellipse cx="225" cy="96" rx="34" ry="6" fill="#fff" opacity=".18"/>
+      <ellipse cx="60" cy="82" rx="14" ry="4" fill="#fff" opacity=".12"/>
+    </svg>
+  </div>
+
+  <!-- NAVY -->
+  <div class="blk" id="b4">
+    <div id="feat">
+      <svg id="shield" viewBox="0 0 40 46"><path d="M20 2 L37 8 V22 Q37 36 20 44 Q3 36 3 22 V8Z" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 23 L18 29 L29 16" fill="none" stroke="#F6C744" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="mask"><div class="f1">DUAL<br>PROTECTION</div></div>
+      <div class="mask"><div class="f2">ANTI-BAC TECHNOLOGY</div></div>
+    </div>
+  </div>
+
+  <!-- END CARD wipe -->
+  <div id="end"></div>
+
+  <!-- HERO (PLACEHOLDER: hero product cut-out) -->
+  <div id="hero"><div id="heroIn">
+    <svg viewBox="0 0 400 200">
+      <path d="M20 148 Q16 176 40 182 L360 182 Q394 180 394 156 L390 140 L22 140Z" fill="#F3EEE4" stroke="#ddd5c6" stroke-width="2"/>
+      <g stroke="#d6cdbd" stroke-width="3">
+        <line x1="50" y1="160" x2="50" y2="180"/><line x1="90" y1="160" x2="90" y2="180"/><line x1="130" y1="160" x2="130" y2="180"/>
+        <line x1="170" y1="160" x2="170" y2="180"/><line x1="210" y1="160" x2="210" y2="180"/><line x1="250" y1="160" x2="250" y2="180"/>
+        <line x1="290" y1="160" x2="290" y2="180"/><line x1="330" y1="160" x2="330" y2="180"/>
+      </g>
+      <path d="M30 145 L32 80 Q34 54 62 49 L96 47 Q112 70 142 72 L232 76 Q302 82 346 110 Q386 125 389 145Z" fill="#fff" stroke="#dcdce4" stroke-width="2"/>
+      <path d="M298 94 Q362 108 388 142 L296 142Z" fill="#f1f2f6"/>
+      <path d="M62 49 Q80 40 96 47 Q86 58 70 58Z" fill="#cfd3dd"/>
+      <path d="M30 62 Q22 92 31 124 L45 121 Q38 92 45 63Z" fill="#D5163E"/>
+      <g transform="rotate(-22 170 108)"><rect x="150" y="70" width="30" height="80" rx="8" fill="#e6e7ee" stroke="#c6c8d4" stroke-width="2"/></g>
+      <g transform="rotate(-22 218 112)"><rect x="198" y="76" width="30" height="78" rx="8" fill="#e6e7ee" stroke="#c6c8d4" stroke-width="2"/></g>
+      <line x1="24" y1="140" x2="390" y2="140" stroke="#D5163E" stroke-width="4"/>
+    </svg>
+  </div></div>
+
+  <!-- END CARD content -->
+  <div id="endC">
+    <div id="logo">Bata</div><div id="logoTag">LOGO PLACEHOLDER</div>
+    <div id="tag"><span>পায়ে</span><span>স্কুল</span><span>শুরু</span></div>
+    <div id="bfirst">B First</div>
+    <div id="offer">
+      <div id="pct"><div class="p1">১০%</div><div class="p2">ইনস্ট্যান্ট ক্যাশব্যাক</div></div>
+      <div id="bk">বিকাশ</div>
+    </div>
+    <div id="url">batabd.com</div>
+  </div>
+
+  <div id="close" title="Close (placeholder)">×</div>
+</div></div>
+<button id="replay">↻ Replay</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* =====================================================================
+   MOTION SPEC — Bata B First "পায়ে স্কুল শুরু" FLOATING 250x450
+   Structure adapted from Sound Kids reel: colour-block grid, hero shoe
+   anchored centre, one element added per beat, hold + drift, whip exit
+   into white end card.
+   ---------------------------------------------------------------------
+   beat      start  dur    ease                 key values
+   blocks    0.00   0.55   power3.out           4 blocks slide in from own outer edge, stagger 0.07
+   heroDrop  0.35   0.36   power2.in (gravity)  hero y -270→0, rot -6→18
+   heroSquash0.71   0.07   power1.out           inner scaleY .9 / scaleX 1.06 (origin bottom)
+   heroSettle0.78   0.55   elastic.out(1,.45)   inner back to 1/1
+   echo      1.05   0.55   power3.out           "Bata পায়ে" + 3x "স্কুল শুরু" x -40→0, op →1/.55/.25, stagger .09
+   maryJane  1.25   0.65   back.out(1.3)        x -130→0, rot -14→0
+   bigType   1.70   4.60   none (conveyor)      op 0→1 (0.5s) ; y 20→-130 linear drift
+   topShoe   1.95   0.60   back.out(1.4)        y -120→0, rot -95→-72
+   label     2.25   0.50   power3.out           masked lines yPercent 105→0, stagger .1
+   feature   2.55   0.45   back.out(2)/power3   shield scale 0→1, text masked rise
+   heroPush  1.40   4.60   power1.inOut         hero scale 1→1.05, rot 18→15.5 (slow push-in hold)
+   smallOut  5.35   0.45   power2.in            maryJane x→-140, topShoe y→-130
+   antic     6.00   0.25   power2.out           hero x -12, rot 21 (wind-up)
+   whip      6.25   0.40   power3.in            hero x +340, rot 9, scaleX 1.18, blur 0→8px
+   wipe      6.25   0.55   power3.inOut         white panel clip inset(0 100% 0 0)→inset(0 0 0 0)
+   endLogo   6.70   0.60   back.out(1.6)        logo scale .6→1, op 0→1
+   endTag    6.95   0.45   power3.out           words y 30→0, stagger .1
+   endOffer  7.40   0.50   back.out(1.8)        badge scale 0→1, bKash x 30→0
+   hold      →10.0          end card hold
+   ===================================================================== */
+const T = { blocks:0, heroDrop:0.35, echo:1.05, mj:1.25, bigType:1.7, top:1.95, label:2.25, feat:2.55,
+            smallOut:5.35, antic:6.0, whip:6.25, endLogo:6.7, endTag:6.95, endOffer:7.4, total:10.0 };
+
+const tl = gsap.timeline({ defaults:{ overwrite:false } });
+
+function build(){
+  // ---- initial hidden states (frame 0) ----
+  gsap.set(['#pre','.echo'], { x:-40, opacity:0 });
+  gsap.set('#mj', { x:-130, rotation:-14 });
+  gsap.set('#bigType', { opacity:0, y:20 });
+  gsap.set('#topShoe', { y:-120, rotation:-95 });
+  gsap.set('#label .l1, #label .l2, #feat .f1, #feat .f2', { yPercent:105 });
+  gsap.set('#shield', { scale:0, transformOrigin:'50% 50%' });
+  gsap.set('#hero', { y:-270, rotation:-6, x:0, scale:1, scaleX:1,
+                      filter:'drop-shadow(0px 8px 7px rgba(0,0,0,0.28)) blur(0px)' });
+  gsap.set('#heroIn', { scaleX:1, scaleY:1 });
+  gsap.set('#end', { clipPath:'inset(0% 100% 0% 0%)' });
+  gsap.set('#logo,#logoTag', { opacity:0, scale:.6 });
+  gsap.set('#tag span', { y:30, opacity:0 });
+  gsap.set('#bfirst', { y:20, opacity:0 });
+  gsap.set('#pct', { scale:0 });
+  gsap.set('#bk', { x:30, opacity:0 });
+  gsap.set('#url', { opacity:0 });
+
+  // ---- blocks ----
+  tl.addLabel('blocks', T.blocks)
+    .from('#b1', { xPercent:-100, duration:.55, ease:'power3.out' }, 'blocks')
+    .from('#b2', { yPercent:-100, duration:.55, ease:'power3.out' }, 'blocks+=0.07')
+    .from('#b3', { yPercent: 100, duration:.55, ease:'power3.out' }, 'blocks+=0.14')
+    .from('#b4', { xPercent: 100, duration:.55, ease:'power3.out' }, 'blocks+=0.21');
+
+  // ---- hero drop: gravity, squash, settle ----
+  tl.addLabel('heroDrop', T.heroDrop)
+    .to('#hero', { y:0, rotation:18, duration:.36, ease:'power2.in' }, 'heroDrop')
+    .to('#heroIn', { scaleY:.9, scaleX:1.06, duration:.07, ease:'power1.out' }, 'heroDrop+=0.36')
+    .to('#heroIn', { scaleY:1, scaleX:1, duration:.55, ease:'elastic.out(1,0.45)' }, 'heroDrop+=0.43')
+    // slow push-in during the build + hold
+    .to('#hero', { scale:1.05, rotation:15.5, duration:4.6, ease:'power1.inOut' }, 1.4);
+
+  // ---- echo headline ----
+  tl.addLabel('echo', T.echo)
+    .to('#pre', { x:0, opacity:1, duration:.55, ease:'power3.out' }, 'echo')
+    .to('#e1',  { x:0, opacity:1,   duration:.55, ease:'power3.out' }, 'echo+=0.09')
+    .to('#e2',  { x:0, opacity:.55, duration:.55, ease:'power3.out' }, 'echo+=0.18')
+    .to('#e3',  { x:0, opacity:.25, duration:.55, ease:'power3.out' }, 'echo+=0.27');
+
+  // ---- second product (red block) ----
+  tl.addLabel('maryJane', T.mj)
+    .to('#mj', { x:0, rotation:0, duration:.65, ease:'back.out(1.3)' }, 'maryJane');
+
+  // ---- big type conveyor ----
+  tl.addLabel('bigType', T.bigType)
+    .to('#bigType', { opacity:1, duration:.5, ease:'power1.out' }, 'bigType')
+    .to('#bigType', { y:-130, duration:4.6, ease:'none' }, 'bigType');
+
+  // ---- top-view product ----
+  tl.addLabel('topShoe', T.top)
+    .to('#topShoe', { y:0, rotation:-72, duration:.6, ease:'back.out(1.4)' }, 'topShoe');
+
+  // ---- vertical label ----
+  tl.addLabel('label', T.label)
+    .to('#label .l1', { yPercent:0, duration:.5, ease:'power3.out' }, 'label')
+    .to('#label .l2', { yPercent:0, duration:.5, ease:'power3.out' }, 'label+=0.1');
+
+  // ---- feature (navy) ----
+  tl.addLabel('feature', T.feat)
+    .to('#shield', { scale:1, duration:.45, ease:'back.out(2)' }, 'feature')
+    .to('#feat .f1', { yPercent:0, duration:.45, ease:'power3.out' }, 'feature+=0.1')
+    .to('#feat .f2', { yPercent:0, duration:.45, ease:'power3.out' }, 'feature+=0.2');
+
+  // ---- small products leave ----
+  tl.addLabel('smallOut', T.smallOut)
+    .to('#mj', { x:-140, rotation:-8, duration:.45, ease:'power2.in' }, 'smallOut')
+    .to('#topShoe', { y:-130, duration:.45, ease:'power2.in' }, 'smallOut+=0.08');
+
+  // ---- anticipation + whip exit ----
+  tl.addLabel('antic', T.antic)
+    .to('#hero', { x:-12, rotation:21, duration:.25, ease:'power2.out' }, 'antic')
+    .addLabel('whip', T.whip)
+    .to('#hero', { x:340, rotation:9, scaleX:1.18, duration:.4, ease:'power3.in',
+                   filter:'drop-shadow(0px 8px 7px rgba(0,0,0,0.28)) blur(8px)' }, 'whip')
+    .to('#end', { clipPath:'inset(0% 0% 0% 0%)', duration:.55, ease:'power3.inOut' }, 'whip');
+
+  // ---- end card ----
+  tl.addLabel('endLogo', T.endLogo)
+    .to('#logo,#logoTag', { opacity:1, scale:1, duration:.6, ease:'back.out(1.6)' }, 'endLogo')
+    .addLabel('endTag', T.endTag)
+    .to('#tag span', { y:0, opacity:1, duration:.45, ease:'power3.out', stagger:.1 }, 'endTag')
+    .to('#bfirst', { y:0, opacity:1, duration:.45, ease:'power3.out' }, 'endTag+=0.25')
+    .addLabel('endOffer', T.endOffer)
+    .to('#pct', { scale:1, duration:.5, ease:'back.out(1.8)' }, 'endOffer')
+    .to('#bk', { x:0, opacity:1, duration:.45, ease:'power3.out' }, 'endOffer+=0.12')
+    .to('#url', { opacity:1, duration:.4, ease:'power1.out' }, 'endOffer+=0.25')
+    .to({}, { duration: T.total - (T.endOffer + 0.65) });
+}
+build();
+
+// fit stage to viewport
+function fit(){
+  const s = Math.min((innerWidth-40)/250, (innerHeight-40)/450, 1);
+  document.getElementById('wrap').style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+document.getElementById('close').onclick = () => { tl.pause(); document.getElementById('wrap').style.display='none'; };
+document.getElementById('replay').onclick = () => { document.getElementById('wrap').style.display=''; tl.restart(); };
+</script>
+</body>
+</html>
