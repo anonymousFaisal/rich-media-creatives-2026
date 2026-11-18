@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- # BANNER SIZE: 300x250 -->
+<meta name="ad.size" content="width=300,height=250">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="MD. Nahid Hasan">
+<title>Bata – Shoot for School! · 300x250</title>
+<script type="text/javascript">
+  /* Advertiser destination URL - Overridden dynamically by Ad Server */
+  var clickTag = "https://www.batabd.com/";
+</script>
+<style>
+/* =========================================================
+   Bata – Shoot for School! · 300×250 Banner
+   Format: Single-File HTML5 (Display / GDN / DSP Compliant)
+   Controls: Angry Birds Slingshot (Pull Back to Shoot)
+   ========================================================= */
+@font-face {
+  font-family: "Anton";
+  src: url("anton.woff2") format("woff2");
+  font-display: block;
+}
+
+:root {
+  --red: #f80000;
+  --gold: #ffd23f;
+  --navy: #0f2c55;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  background: #ffffff;
+}
+
+body {
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  overflow: hidden;
+  font-family: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+}
+
+/* ---------- Banner Shell ---------- */
+#ad {
+  position: relative;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  overflow: hidden;
+  background: #2f6fc0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#ad::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  z-index: 99;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  touch-action: none;
+  cursor: grab;
+}
+
+#ad.dragging #stage {
+  cursor: grabbing;
+}
+
+#ad.state-final #stage {
+  cursor: pointer;
+  touch-action: auto;
+}
+
+/* ---------- Game Scene (Photo Plates) ---------- */
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  background: linear-gradient(#2e6fd0, #8fc0ee 60%, #3b6fae 61%);
+  transform: scale(1.06);
+  transform-origin: 40% 60%;
+  transition: transform 1.4s var(--ease);
+}
+
+.s-ui .scene {
+  transform: scale(1);
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  object-fit: cover;
+}
+
+.plate-release {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.released .plate-release {
+  opacity: 1;
+  transition: opacity 0.08s linear;
+}
+
+.released .plate-hold {
+  transition: none;
+}
+
+.s-hop .scene {
+  animation: hop 0.45s ease-out;
+}
+
+@keyframes hop {
+  30% { transform: translateY(-2px); }
+  100% { transform: none; }
+}
+
+#game {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  z-index: 5;
+  transition: opacity 0.3s;
+}
+
+.s-kv #game {
+  opacity: 0;
+}
+
+/* ---------- Game UI Badges & Titles ---------- */
+.tag {
+  position: absolute;
+  z-index: 20;
+  left: 8px;
+  top: 8px;
+  padding: 4px 7px 4px 6px;
+  background: var(--red);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transform: translateX(-80px);
+  transition: transform 0.5s var(--ease);
+}
+
+.title {
+  position: absolute;
+  z-index: 20;
+  left: 100px;
+  top: 9px;
+  color: #ffffff;
+  line-height: 0.92;
+  text-shadow: 0 2px 0 rgba(10, 30, 70, 0.4), 0 4px 12px rgba(10, 30, 70, 0.35);
+  opacity: 0;
+  transform: translateY(8px) skewX(-8deg);
+}
+
+.title span {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+}
+
+.title b {
+  display: block;
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: 0.4px;
+}
+
+.title b::first-letter {
+  color: var(--gold);
+}
+
+.s-ui .tag {
+  transform: none;
+}
+
+.s-ui .title {
+  animation: titleIn 0.55s var(--spring) 0.15s forwards;
+}
+
+@keyframes titleIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) skewX(-8deg);
+  }
+}
+
+.dragging .title {
+  opacity: 0 !important;
+  transition: opacity 0.2s;
+}
+
+.s-shot .title {
+  opacity: 0;
+  transition: opacity 0.25s;
+  animation: none;
+}
+
+.hint {
+  position: absolute;
+  z-index: 21;
+  right: 8px;
+  bottom: 9px;
+  max-width: 210px;
+  padding: 4px 9px 3px;
+  border-radius: 4px;
+  text-align: right;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  line-height: 1.25;
+  color: #ffffff;
+  background: rgba(15, 44, 85, 0.88);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.hint.show {
+  opacity: 1;
+  transform: none;
+}
+
+.hint em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+/* ---------- Slingshot Interactive Hand Prompt (Angry Birds Style) ---------- */
+.finger {
+  position: absolute;
+  inset: 0;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.finger.show {
+  opacity: 1;
+}
+
+.finger .trail {
+  position: absolute;
+  inset: 0;
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+  overflow: visible;
+}
+
+.finger .trail path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.finger.show .trail path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: trailDraw 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes trailDraw {
+  0%, 15% {
+    stroke-dashoffset: 60;
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  65%, 80% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  92%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.finger .hand-wrap {
+  position: absolute;
+  left: 60px;
+  top: 50px;
+  width: 32px;
+  height: 32px;
+  transform-origin: 16px 8px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+}
+
+.finger.show .hand-wrap {
+  animation: slingshotPrompt 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.finger .hand-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes slingshotPrompt {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  14% {
+    transform: translate(0, 0) scale(0.92);
+    opacity: 1;
+  }
+  24% {
+    transform: translate(0, 0) scale(0.86);
+    opacity: 1;
+  }
+  65% {
+    transform: translate(-34px, 46px) scale(0.86);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(-34px, 46px) scale(1.06);
+    opacity: 1;
+  }
+  90%, 100% {
+    transform: translate(-34px, 46px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Scoreboard */
+.scoreboard {
+  position: absolute;
+  z-index: 30;
+  left: 84px;
+  top: 12px;
+  width: 122px;
+  pointer-events: none;
+  transform: translateY(-80px) rotate(-4deg);
+  opacity: 0;
+}
+
+.sb-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1b1f29, #0b0d12);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--red), 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(255, 40, 40, 0.25);
+}
+
+.sb-inner b {
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  color: #ff2d2d;
+  text-shadow: 0 0 6px rgba(255, 40, 40, 0.9), 0 0 14px rgba(255, 40, 40, 0.6);
+}
+
+.sb-inner span {
+  font-size: 18px;
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+.s-score .scoreboard {
+  animation: sbIn 0.6s var(--spring) forwards;
+}
+
+.s-score .sb-inner b {
+  animation: blink 0.18s steps(2) 0.55s 4;
+}
+
+@keyframes sbIn {
+  to {
+    transform: translateY(0) rotate(-4deg);
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  50% { opacity: 0.25; }
+}
+
+.s-wave .scoreboard {
+  opacity: 0;
+  transform: translateY(-14px) rotate(-4deg) scale(0.9);
+  transition: all 0.3s ease;
+  animation: none;
+}
+
+.s-shake #stage {
+  animation: shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate(-1px, 1px); }
+  20%, 80% { transform: translate(2px, -1px); }
+  30%, 50%, 70% { transform: translate(-3px, 1px) rotate(-0.4deg); }
+  40%, 60% { transform: translate(3px, -1px) rotate(0.4deg); }
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  background: radial-gradient(circle at 237px 86px, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 52%);
+  opacity: 0;
+}
+
+.s-score .flash {
+  animation: flash 0.45s ease-out;
+}
+
+@keyframes flash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Blue-and-white Transformation Wave */
+.wave {
+  position: absolute;
+  z-index: 26;
+  top: -40px;
+  bottom: -40px;
+  left: -260px;
+  width: 240px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0,
+    rgba(255, 255, 255, 0.95) 18%,
+    rgba(255, 255, 255, 0.95) 30%,
+    #2f74d8 31%,
+    #2f74d8 52%,
+    #ffffff 53%,
+    #ffffff 60%,
+    #164b9e 61%,
+    #164b9e 74%,
+    rgba(255, 255, 255, 0.7) 75%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+}
+
+.s-wave .wave {
+  animation: wave 0.95s cubic-bezier(0.55, 0.05, 0.35, 1) forwards;
+}
+
+@keyframes wave {
+  0% { opacity: 1; transform: translateX(0) skewX(-18deg); }
+  100% { opacity: 1; transform: translateX(860px) skewX(-18deg); }
+}
+
+/* ---------- Final: KV (Supplied Key Visual) ---------- */
+.kv {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.08);
+  transform-origin: 35% 45%;
+}
+
+.kv-img {
+  width: 300px; /* # BANNER SIZE */
+  height: 250px; /* # BANNER SIZE */
+}
+
+.s-kv .kv {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 1.3s var(--ease);
+}
+
+.state-final .kv {
+  pointer-events: auto;
+}
+
+/* Shoe highlights precisely aligned over the KV */
+.hl {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hl img {
+  width: 100%;
+  height: 100%;
+}
+
+.h-black { left: 0.64px; top: 75.11px; width: 89.02px; height: 88.37px; z-index: 3; }
+.h-white { left: 72.33px; top: 45.79px; width: 59.27px; height: 98.86px; z-index: 1; }
+.h-mj { left: 133.52px; top: 79.39px; width: 61.41px; height: 79.39px; z-index: 2; }
+
+.hl .sheen {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.65) 48%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 120% 0;
+}
+
+.h-black .sheen { -webkit-mask-image: url("shoe-black.png"); mask-image: url("shoe-black.png"); }
+.h-white .sheen { -webkit-mask-image: url("shoe-white.png"); mask-image: url("shoe-white.png"); }
+.h-mj .sheen { -webkit-mask-image: url("shoe-mj.png"); mask-image: url("shoe-mj.png"); }
+
+/* Sequential autoplay loop when no interaction happens */
+.state-final .h-black {
+  animation: shoePopLoop 4.2s ease-in-out 0s infinite;
+}
+.state-final .h-white {
+  animation: shoePopLoop 4.2s ease-in-out 1.1s infinite;
+}
+.state-final .h-mj {
+  animation: shoePopLoop 4.2s ease-in-out 2.2s infinite;
+}
+
+.state-final .h-black .sheen {
+  animation: sheenLoop 4.2s ease-in-out 0.1s infinite;
+}
+.state-final .h-white .sheen {
+  animation: sheenLoop 4.2s ease-in-out 1.2s infinite;
+}
+.state-final .h-mj .sheen {
+  animation: sheenLoop 4.2s ease-in-out 2.3s infinite;
+}
+
+@keyframes shoePopLoop {
+  0%, 20%, 100% {
+    transform: none;
+    filter: none;
+  }
+  10% {
+    transform: translateY(-4px) scale(1.08);
+    filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.95)) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.3));
+  }
+}
+
+@keyframes sheenLoop {
+  0%, 22%, 100% {
+    background-position: 120% 0;
+  }
+  11% {
+    background-position: -30% 0;
+  }
+}
+
+/* Hover overrides autoplay and highlights the hovered shoe immediately */
+@media (hover: hover) {
+  .state-final:has(.hl:hover) .hl {
+    animation-play-state: paused;
+  }
+  .state-final:has(.hl:hover) .hl .sheen {
+    animation-play-state: paused;
+  }
+  .state-final .hl:hover {
+    transform: translateY(-4px) scale(1.08) !important;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)) !important;
+    animation: none !important;
+  }
+  .state-final .hl:hover .sheen {
+    animation: sheenHover 0.9s ease-in-out infinite alternate !important;
+  }
+}
+
+@keyframes sheenHover {
+  from { background-position: 110% 0; }
+  to { background-position: -20% 0; }
+}
+
+.s-kv .tag,
+.s-kv .title,
+.s-kv .hint {
+  opacity: 0 !important;
+  transition: opacity 0.3s;
+}
+
+/* ---------- Loader ---------- */
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: var(--red);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 0.45s ease, visibility 0.45s;
+}
+
+.ld-ball {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: url("ball.png") center/cover;
+  animation: ldBounce 0.6s cubic-bezier(0.5, 0, 0.5, 1) infinite alternate;
+}
+
+@keyframes ldBounce {
+  from { transform: translateY(-10px) rotate(0deg); }
+  to { transform: translateY(6px) rotate(180deg); }
+}
+
+.ld-bar {
+  width: 90px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.ld-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ffffff;
+  transition: width 0.2s;
+}
+
+#ad:not(.is-loading) .loader {
+  opacity: 0;
+  visibility: hidden;
+}
+</style>
+</head>
+<body>
+<!-- # BANNER SIZE: 300x250 -->
+<div id="ad" class="is-loading" aria-label="Bata School Shoes – Shoot for School mini-game">
+  <div id="stage">
+
+    <!-- ===== GAME SCENE: photographic plates ===== -->
+    <div id="scene" class="scene">
+      <img id="plateHold" class="plate plate-hold" src="plate-hold.jpg" alt="Schoolboy in Bata school shoes ready to shoot">
+      <img id="plateRelease" class="plate plate-release" src="plate-release.jpg" alt="">
+    </div>
+
+    <!-- Canvas: Ball, Glowing aura, Slingshot bands, Dotted arc, Rim & Net -->
+    <canvas id="game" width="300" height="250" aria-label="Pull back and release to shoot"></canvas>
+
+    <!-- ===== FINAL: supplied KV ===== -->
+    <div id="kv" class="kv">
+      <img id="kvImg" class="kv-img" src="kv-final.jpg" alt="Bata school shoes – FULL দমে SCHOOL জমে">
+      <div id="hlBlack" class="hl h-black"><img src="shoe-black.png" alt=""><i class="sheen"></i></div>
+      <div id="hlWhite" class="hl h-white"><img src="shoe-white.png" alt=""><i class="sheen"></i></div>
+      <div id="hlMj" class="hl h-mj"><img src="shoe-mj.png" alt=""><i class="sheen"></i></div>
+    </div>
+
+    <!-- ===== GAME UI ===== -->
+    <div id="brandTag" class="tag"><img src="logo-bata.png" alt="Bata" width="46" height="12.5"></div>
+    <div id="title" class="title"><span>READY TO</span><b>SHOOT?</b></div>
+    <div id="hint" class="hint" role="status" aria-live="polite"></div>
+
+    <!-- ===== SLINGSHOT HAND PROMPT ===== -->
+    <div id="finger" class="finger" aria-hidden="true">
+      <svg class="trail" viewBox="0 0 300 250">
+        <path d="M 72 60 L 38 106" />
+      </svg>
+      <div class="hand-wrap">
+        <svg viewBox="0 0 64 64">
+          <path fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" d="M48.294,26.119c-3.184-0.565-3.855,2.001-3.855,2.001s0.126-3.404-3.276-4.154c-2.987-0.659-3.98,2.318-3.98,2.318 s0.205-3.681-3.206-3.861c-3.131-0.165-3.501,2.845-3.501,2.845c-0.066-0.481-1.906-16.398-1.995-16.999 c-0.242-1.62-1.767-2.334-2.716-2.349c-1.225-0.019-2.573,1.235-2.554,2.616c0.004,0.339-0.039,20.824-0.057,29.256 C22.123,35.478,20.121,32.04,17,31c-3-1-5,1-5,1c6,11,9.017,21.024,18,25l-0.13-0.368c0.089,0.059,0.17,0.12,0.261,0.178 l17.704-3.404c0,0,1.626-3.228,2.482-7.616c0.871-4.467,1.087-9.023,1.036-11.186C51.273,31.264,50.976,26.595,48.294,26.119z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ===== SCORE & FX ===== -->
+    <div id="scoreboard" class="scoreboard" aria-live="assertive"><div class="sb-inner"><b>3</b><span>POINTS!</span></div></div>
+    <div id="flash" class="flash" aria-hidden="true"></div>
+    <div id="wave" class="wave" aria-hidden="true"></div>
+
+    <!-- ===== LOADER ===== -->
+    <div id="loader" class="loader" aria-label="Loading">
+      <img src="logo-bata.png" alt="Bata" width="74" height="20">
+      <div class="ld-ball"></div>
+      <div class="ld-bar"><i></i></div>
+    </div>
+  </div>
+</div>
+<noscript><a href="https://www.batabd.com/" target="_blank"><img src="backup.jpg" width="300" height="250" alt="Bata School Shoes – FULL দমে SCHOOL জমে"></a></noscript>
+
+<!-- ================= Banner Logic ================= -->
+<script>
+(function () {
+  "use strict";
+
+  /* ================= CONFIG ================= */
+  var CONFIG = {
+    landingUrl: "https://www.batabd.com/",
+    debug: /[?&]debug=1/.test(location.search),
+    autoAimAfterMisses: 3,
+    idleHintMs: 3200,
+    autoplayAfterMs: 10000, // Autoplay shot after 10 sec in the first phase
+    tracking: { impression: [], viewable: [], click: [], interaction: [], score: [], complete: [] }
+  };
+
+  /* ================= WORLD CONSTANTS (300x250) ================= */
+  var W = 300, H = 250, G = 1150;
+  var RIM = { cx: 236.7, cy: 80.3, rx: 14.2 };
+  var BOARD = { x: 253.4, top: 32.4, bot: 100 };
+  var HAND = { x: 72.3, y: 60.0, r: 13.5 };
+  var R_FAR = 8.4;
+  var NET = { x: 220.63, y: 74.88, w: 32, h: 33.5, split: 11.4 };
+  var K_LAUNCH = 5.2, MAX_DRAG = 120, MIN_DRAG = 14;
+  var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ================= DOM ELEMENTS ================= */
+  var ad = document.getElementById("ad");
+  var stage = document.getElementById("stage");
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var hintEl = document.getElementById("hint");
+  var fingerEl = document.getElementById("finger");
+
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  var imgBall = new Image(); imgBall.src = "ball.png";
+  var imgNet = new Image(); imgNet.src = "hoop-front.png";
+
+  /* ================= MATH HELPERS ================= */
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function add(c) { ad.classList.add(c); }
+  function rem(c) { ad.classList.remove(c); }
+  var timers = [];
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function log() { if (CONFIG.debug && window.console) console.log.apply(console, ["[Bata]"].concat([].slice.call(arguments))); }
+  function radiusAt(x) { return lerp(HAND.r, R_FAR, clamp((x - HAND.x) / (RIM.cx - HAND.x), 0, 1)); }
+  function floorAt(x) { return lerp(236, 207, clamp((x - 60) / 190, 0, 1)); }
+
+  /* ================= STATE ================= */
+  var S;
+  function resetState() {
+    S = {
+      phase: "loading",
+      t: 0,
+      phaseT: 0,
+      ball: { x: HAND.x, y: HAND.y, vx: 0, vy: 0, a: 0, spin: 0, alpha: 0, r: HAND.r, bounces: 0, fade: false },
+      drag: null,
+      misses: 0,
+      shots: 0,
+      flight: null,
+      scored: false,
+      particles: [],
+      ring: null,
+      net: { s: 0, vs: 0, k: 0, vk: 0 },
+      lastInput: 0,
+      interacted: false
+    };
+  }
+
+  /* ================= TRACKING & EXIT ================= */
+  var fired = {};
+  function pixel(u) {
+    var i = new Image(1, 1);
+    i.src = u.replace(/\[cb\]|%%CACHEBUSTER%%/g, Date.now() + "" + (Math.random() * 1e6 | 0));
+  }
+  function track(type, label, once) {
+    if (once && fired[type]) return;
+    fired[type] = true;
+    (CONFIG.tracking[type] || []).forEach(pixel);
+    if (window.dataLayer && dataLayer.push) dataLayer.push({ event: "bata_shoot_" + type, label: label || "" });
+    if (window.Enabler && Enabler.counter && type !== "impression") Enabler.counter("Shoot_" + type + (label ? "_" + label : ""));
+    log(type, label || "");
+  }
+  function viewability() {
+    if (!("IntersectionObserver" in window)) return;
+    var tm = null, io = new IntersectionObserver(function (en) {
+      if (en[0].intersectionRatio >= 0.5) {
+        if (!tm) tm = setTimeout(function () { track("viewable", "", true); io.disconnect(); }, 1000);
+      } else if (tm) {
+        clearTimeout(tm);
+        tm = null;
+      }
+    }, { threshold: [0, 0.5, 1] });
+    io.observe(ad);
+  }
+  function getClickTag() {
+    var m = location.search.match(/[?&]clicktag=([^&]+)/i);
+    if (m) return decodeURIComponent(m[1]);
+    return (typeof window.clickTag === "string" && window.clickTag) || CONFIG.landingUrl;
+  }
+  function exit(label) {
+    track("click", label);
+    var url = getClickTag();
+    if (window.Enabler && Enabler.exit) { Enabler.exit("Shoot_" + label, url); return; }
+    window.open(url, "_blank");
+  }
+
+  /* ================= DRAWING: GLOWING BALL PROMPT ================= */
+  function drawBallGlow() {
+    // Only show idle glow before user starts dragging
+    if (S.phase !== "aim" || S.ball.alpha > 0 || S.drag) return;
+    var pulse = Math.sin(S.t * 4.8) * 0.5 + 0.5;
+    var hx = HAND.x, hy = HAND.y;
+
+    ctx.save();
+
+    // 1. Warm radiant aura
+    var auraR = 24 + pulse * 14;
+    var aura = ctx.createRadialGradient(hx, hy, 4, hx, hy, auraR);
+    aura.addColorStop(0, "rgba(255, 218, 64, " + (0.75 + pulse * 0.25) + ")");
+    aura.addColorStop(0.45, "rgba(255, 110, 16, " + (0.38 + pulse * 0.2) + ")");
+    aura.addColorStop(1, "rgba(255, 70, 0, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(hx, hy, auraR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Expanding ripple wave
+    var rippleT = (S.t % 1.5) / 1.5;
+    var rippleR = HAND.r + rippleT * 26;
+    var rippleAlpha = (1 - rippleT) * 0.75;
+    ctx.strokeStyle = "rgba(255, 210, 63, " + rippleAlpha + ")";
+    ctx.lineWidth = 2.2 * (1 - rippleT * 0.5);
+    ctx.beginPath();
+    ctx.arc(hx, hy, rippleR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 3. Rotating dashed energy ring around the ball
+    ctx.strokeStyle = "rgba(255, 255, 255, " + (0.65 + pulse * 0.3) + ")";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 4]);
+    ctx.lineDashOffset = -S.t * 26;
+    ctx.beginPath();
+    ctx.arc(hx, hy, HAND.r + 3.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 4. Subtle center core highlight
+    var core = ctx.createRadialGradient(hx - 3, hy - 3, 1, hx, hy, HAND.r);
+    core.addColorStop(0, "rgba(255, 255, 255, " + (0.45 + pulse * 0.25) + ")");
+    core.addColorStop(0.6, "rgba(255, 190, 40, " + (0.2 + pulse * 0.15) + ")");
+    core.addColorStop(1, "rgba(255, 140, 0, 0)");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(hx, hy, HAND.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ================= DRAWING: ANGRY BIRDS SLINGSHOT GUIDE ================= */
+  function drawSlingshot() {
+    var d = S.drag;
+    if (!d || d.len < MIN_DRAG) return;
+
+    // Inverted launch velocity: pulling back (down-left) produces forward velocity (up-right)
+    var vx = -d.dx * K_LAUNCH;
+    var vy = -d.dy * K_LAUNCH;
+
+    ctx.save();
+
+    // Dotted forward trajectory guide projecting from the ball in hands
+    if (vx > 0 && vy < 0) {
+      var x = HAND.x, y = HAND.y, apex = false;
+      for (var t = 0.03; t < 1.6; t += 0.03) {
+        var px = x + vx * t;
+        var py = y + vy * t + 0.5 * G * t * t;
+        if (vy + G * t > 0) apex = true;
+        if ((apex && py > RIM.cy + 14) || px > W + 8 || px < -8 || py > H) break;
+        var r = lerp(2.6, 1.4, Math.min(1, t / 0.8));
+        ctx.fillStyle = "rgba(0, 25, 70, 0.4)";
+        ctx.beginPath(); ctx.arc(px + 0.6, py + 0.8, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, " + (0.95 - t * 0.25) + ")";
+        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Touch anchor guide line showing pull direction
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(d.sx, d.sy);
+    ctx.lineTo(d.sx + d.dx, d.sy + d.dy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffd23f";
+    ctx.beginPath();
+    ctx.arc(d.sx + d.dx, d.sy + d.dy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ================= DRAWING: BALL & NET ================= */
+  function drawBall(b) {
+    if (b.alpha <= 0) return;
+    var fy = floorAt(b.x), h = clamp((fy - b.y) / 160, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = b.alpha * (0.32 - h * 0.22);
+    ctx.fillStyle = "#06152e";
+    ctx.beginPath();
+    ctx.ellipse(b.x + h * 5, fy, b.r * (1 - h * 0.4), 2.6 * (1 - h * 0.4), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = b.alpha;
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.a);
+    if (imgBall.complete && imgBall.naturalWidth) {
+      ctx.drawImage(imgBall, -b.r, -b.r, b.r * 2, b.r * 2);
+    } else {
+      ctx.fillStyle = "#e0661f";
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawNetFront() {
+    if (!imgNet.complete || !imgNet.naturalWidth) return;
+    var iw = imgNet.naturalWidth, ih = imgNet.naturalHeight;
+    var sy = NET.split / NET.h * ih, n = S.net;
+    // Rim front band (static)
+    ctx.drawImage(imgNet, 0, 0, iw, sy, NET.x, NET.y, NET.w, NET.split);
+    // Net mesh (spring stretch + sway)
+    ctx.save();
+    ctx.translate(NET.x + NET.w / 2, NET.y + NET.split);
+    ctx.transform(1, 0, n.k * 0.35, 1, 0, 0);
+    ctx.scale(1 - n.s * 0.12, 1 + n.s);
+    ctx.drawImage(imgNet, 0, sy, iw, ih - sy, -NET.w / 2, 0, NET.w, NET.h - NET.split);
+    ctx.restore();
+  }
+
+  function drawFx(dt) {
+    var P = S.particles;
+    for (var i = P.length - 1; i >= 0; i--) {
+      var p = P[i];
+      p.life -= dt;
+      if (p.life <= 0) { P.splice(i, 1); continue; }
+      p.vy += 520 * dt;
+      p.vx *= 0.985;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.r += p.vr * dt;
+      ctx.save();
+      ctx.globalAlpha = clamp(p.life / 0.4, 0, 1);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    if (S.ring) {
+      S.ring.t += dt;
+      var k = S.ring.t / 0.5;
+      if (k >= 1) {
+        S.ring = null;
+      } else {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, " + (1 - k) + ")";
+        ctx.lineWidth = 3 * (1 - k);
+        ctx.beginPath();
+        ctx.ellipse(RIM.cx, RIM.cy + 3, 15 + k * 44, 4 + k * 20, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function burst() {
+    S.ring = { t: 0 };
+    if (RM) return;
+    var cols = ["#ffffff", "#2f74d8", "#f80000", "#ffd23f", "#ffffff"];
+    for (var i = 0; i < 46; i++) {
+      var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      var s = 140 + Math.random() * 230;
+      S.particles.push({
+        x: RIM.cx + (Math.random() - 0.5) * 20,
+        y: RIM.cy + 6,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        r: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 18,
+        s: 3 + Math.random() * 3.5,
+        c: cols[i % cols.length],
+        life: 0.9 + Math.random() * 0.6
+      });
+    }
+  }
+
+  /* ================= PHYSICS ENGINE (240 Hz Deterministic) ================= */
+  function collidePoint(px, py, pr, e) {
+    var b = S.ball, dx = b.x - px, dy = b.y - py, d = Math.hypot(dx, dy), min = b.r + pr;
+    if (d >= min || d === 0) return 0;
+    var nx = dx / d, ny = dy / d;
+    b.x = px + nx * min;
+    b.y = py + ny * min;
+    var vn = b.vx * nx + b.vy * ny;
+    if (vn < 0) {
+      b.vx -= (1 + e) * vn * nx;
+      b.vy -= (1 + e) * vn * ny;
+      b.vx *= 0.92;
+      b.vy *= 0.92;
+      b.spin += (b.vx * ny - b.vy * nx) / b.r * 0.3;
+      return -vn;
+    }
+    return 0;
+  }
+
+  function step(h) {
+    var b = S.ball, py = b.y, F = S.flight;
+    b.vy += G * h;
+    b.x += b.vx * h;
+    b.y += b.vy * h;
+    b.a += b.spin * h;
+    b.r = radiusAt(b.x);
+
+    // Dynamic aim assist near the rim
+    if (!S.scored && b.vy > 0 && b.y > RIM.cy - 40 && b.y < RIM.cy) {
+      var off = RIM.cx - b.x;
+      var strong = S.misses >= CONFIG.autoAimAfterMisses;
+      var range = strong ? 26 : 16;
+      if (Math.abs(off) < range) b.vx += off * (strong ? 46 : 22) * h;
+    }
+
+    var hit = collidePoint(RIM.cx - RIM.rx, RIM.cy, 1.8, 0.5) || collidePoint(RIM.cx + RIM.rx, RIM.cy, 1.8, 0.5);
+    if (hit > 60) {
+      if (F) F.rim = true;
+      S.net.vk += (Math.random() - 0.5) * 8;
+    }
+
+    if (b.x + b.r > BOARD.x && b.x < BOARD.x + 6 && b.y > BOARD.top && b.y < BOARD.bot && b.vx > 0) {
+      b.x = BOARD.x - b.r;
+      b.vx = -b.vx * 0.5;
+      b.vy *= 0.9;
+      b.spin *= -0.5;
+      if (F) F.board = true;
+    }
+    collidePoint(BOARD.x + 2, BOARD.top, 2.5, 0.45);
+
+    // Basket scoring detection
+    if (!S.scored && py < RIM.cy && b.y >= RIM.cy && b.vy > 0 && b.x > RIM.cx - RIM.rx + 1.5 && b.x < RIM.cx + RIM.rx - 1.5) {
+      onScore();
+    }
+
+    if (S.scored && b.y > RIM.cy - 3 && b.y < RIM.cy + 26) {
+      b.vx = lerp(b.vx, (RIM.cx - b.x) * 6, 0.08);
+      b.vy *= 0.985;
+    }
+
+    if (F) {
+      F.apexY = Math.min(F.apexY, b.y);
+      F.maxX = Math.max(F.maxX, b.x);
+    }
+
+    var fy = floorAt(b.x) - b.r * 0.55;
+    if (b.y > fy) {
+      b.y = fy;
+      if (b.vy > 0) {
+        if (b.vy < 95) b.vy = 0;
+        else { b.vy = -b.vy * 0.58; b.bounces++; }
+        b.vx *= 0.86;
+      }
+      if (b.vy === 0) b.vx -= Math.sign(b.vx) * Math.min(Math.abs(b.vx), 170 * h);
+      b.spin = b.vx / b.r;
+    }
+  }
+
+  var acc = 0;
+  function physics(dt) {
+    acc += dt;
+    while (acc >= 1 / 240) {
+      step(1 / 240);
+      acc -= 1 / 240;
+    }
+  }
+
+  function updateNet(dt) {
+    var n = S.net;
+    n.vs += (-170 * n.s - 7 * n.vs) * dt;
+    n.s += n.vs * dt;
+    n.vk += (-150 * n.k - 6 * n.vk) * dt;
+    n.k += n.vk * dt;
+    var b = S.ball;
+    if (S.scored && b.y > RIM.cy && b.y < RIM.cy + 24 && b.alpha > 0) {
+      n.s = Math.max(n.s, (b.y - RIM.cy) / 24 * 0.28);
+      n.k += (b.x - RIM.cx) * 0.002;
+    }
+  }
+
+  /* ================= GAME FLOW ================= */
+  function setPhase(p) { S.phase = p; S.phaseT = 0; log("phase", p); }
+  function shotVelocity(dx, dy) { return { vx: dx * K_LAUNCH, vy: dy * K_LAUNCH }; }
+  function idealVelocity() {
+    var dx = RIM.cx - HAND.x, dy = (RIM.cy - 1) - HAND.y, T = 0.3 + dx / 700;
+    return { vx: dx / T, vy: (dy - 0.5 * G * T * T) / T };
+  }
+
+  function startIntro() {
+    setPhase("intro");
+    add("s-ui");
+    later(RM ? 0 : 700, function () {
+      enterAim();
+      hint("PULL BACK &amp; <em>RELEASE TO SHOOT</em>", 3800);
+    });
+  }
+
+  function enterAim() {
+    setPhase("aim");
+    S.lastInput = S.t;
+    showFinger(true);
+  }
+
+  function showFinger(on) {
+    fingerEl.classList.toggle("show", !!on);
+  }
+
+  var hintTimer = null;
+  function hint(html, ms) {
+    clearTimeout(hintTimer);
+    hintEl.innerHTML = html;
+    hintEl.classList.add("show");
+    hintTimer = setTimeout(function () { hintEl.classList.remove("show"); }, ms || 3200);
+  }
+
+  function launch(dx, dy) {
+    var v = shotVelocity(dx, dy), b = S.ball;
+    if (S.misses >= CONFIG.autoAimAfterMisses && v.vy < -120 && v.vx > 0) {
+      var iv = idealVelocity();
+      v.vx = lerp(v.vx, iv.vx, 0.72);
+      v.vy = lerp(v.vy, iv.vy, 0.72);
+    }
+    add("released");
+    if (!RM) {
+      add("s-hop");
+      later(460, function () { rem("s-hop"); });
+    }
+    b.x = HAND.x; b.y = HAND.y; b.r = HAND.r;
+    b.vx = v.vx; b.vy = v.vy;
+    b.alpha = 1; b.a = 0; b.spin = -6; b.bounces = 0; b.fade = false;
+    S.flight = { t: 0, apexY: b.y, maxX: b.x, rim: false, board: false };
+    S.shots++;
+    setPhase("flight");
+    add("s-shot");
+    hintEl.classList.remove("show");
+    showFinger(false);
+    track("shot", "attempt" + S.shots);
+  }
+
+  function onMiss() {
+    var F = S.flight, why;
+    if (F.apexY > RIM.cy + 2) why = "low";
+    else if (F.board || F.maxX > BOARD.x + 8) why = "long";
+    else if (F.maxX < RIM.cx - RIM.rx - 3) why = "short";
+    else why = "rim";
+    S.misses++;
+    track("miss", why + "_" + S.misses);
+
+    var msg = {
+      low: "PULL <em>FURTHER BACK</em> &amp; AIM HIGHER",
+      short: "MORE <em>POWER</em> – PULL BACK FURTHER",
+      long: "TOO STRONG – <em>EASE OFF</em> A LITTLE",
+      rim: "SO CLOSE! <em>ONE MORE TRY</em>"
+    }[why];
+    if (S.misses === CONFIG.autoAimAfterMisses) {
+      msg = "BONUS: <em>AIM ASSIST ON!</em> PULL &amp; SHOOT";
+    }
+    hint(msg, 3400);
+    setPhase("respawn");
+  }
+
+  function onScore() {
+    S.scored = true;
+    setPhase("score");
+    S.ball.vx *= 0.3;
+    S.net.vs += 4.2;
+    S.net.vk += (Math.random() - 0.5) * 3;
+    burst();
+    add("s-score");
+    if (!RM) {
+      add("s-shake");
+      later(420, function () { rem("s-shake"); });
+    }
+    showFinger(false);
+    hintEl.classList.remove("show");
+    track("score", "shots_" + S.shots, true);
+
+    later(900, function () { S.ball.fade = true; S.ball.vx = 150; });
+    later(1000, function () { add("s-wave"); });
+    later(1250, function () { add("s-kv"); setPhase("reveal"); });
+    later(1900, function () {
+      add("state-final");
+      setPhase("final");
+      track("complete", "", true);
+    });
+  }
+
+  /* ================= MAIN ANIMATION LOOP ================= */
+  var last = 0;
+  function frame(now) {
+    var dt = Math.min(0.033, (now - (last || now)) / 1000);
+    last = now;
+    S.t += dt;
+    S.phaseT += dt;
+    var b = S.ball;
+
+    switch (S.phase) {
+      case "aim":
+        if (!S.drag && S.t - S.lastInput > CONFIG.idleHintMs / 1000 && !fingerEl.classList.contains("show")) {
+          showFinger(true);
+        }
+        if (CONFIG.autoplayAfterMs && !S.interacted && S.t - S.lastInput > CONFIG.autoplayAfterMs / 1000) {
+          S.interacted = true;
+          var iv = idealVelocity();
+          launch(iv.vx / K_LAUNCH, iv.vy / K_LAUNCH);
+        }
+        break;
+      case "flight":
+        physics(dt);
+        S.flight.t += dt;
+        if (S.phase === "flight" && (S.flight.t > 3 || b.x < -30 || b.x > W + 30 || b.y > H + 30 || b.bounces >= 2 || (b.vy === 0 && Math.abs(b.vx) < 25 && S.flight.t > 0.4))) {
+          onMiss();
+        }
+        break;
+      case "respawn":
+        physics(dt);
+        b.alpha = Math.max(0, 1 - S.phaseT / 0.3);
+        if (S.phaseT > 0.32) {
+          b.alpha = 0;
+          rem("released");
+          rem("s-shot");
+          setPhase("ready");
+        }
+        break;
+      case "ready":
+        if (S.phaseT > 0.25) enterAim();
+        break;
+      case "score":
+      case "reveal":
+      case "final":
+        physics(dt);
+        if (b.fade) b.alpha = Math.max(0, b.alpha - dt * 3);
+        break;
+    }
+
+    updateNet(dt);
+    ctx.clearRect(0, 0, W, H);
+
+    if (S.phase === "aim") {
+      drawBallGlow();
+      drawSlingshot();
+    }
+    drawBall(b);
+    drawNetFront();
+    drawFx(dt);
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= INPUT HANDLING (POINTER EVENTS) ================= */
+  function pt(e) {
+    var r = stage.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * W / r.width,
+      y: (e.clientY - r.top) * H / r.height
+    };
+  }
+
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button") || S.phase !== "aim") return;
+    e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+    var p = pt(e);
+    S.drag = { sx: p.x, sy: p.y, dx: 0, dy: 0, len: 0, id: e.pointerId };
+    S.lastInput = S.t;
+    showFinger(false);
+    hintEl.classList.remove("show");
+    add("dragging");
+    if (!S.interacted) {
+      S.interacted = true;
+      track("interaction", e.pointerType || "pointer", true);
+    }
+  });
+
+  stage.addEventListener("pointermove", function (e) {
+    var d = S.drag;
+    if (!d || e.pointerId !== d.id) return;
+    e.preventDefault();
+    var p = pt(e), dx = p.x - d.sx, dy = p.y - d.sy, len = Math.hypot(dx, dy);
+    if (len > MAX_DRAG) {
+      dx *= MAX_DRAG / len;
+      dy *= MAX_DRAG / len;
+      len = MAX_DRAG;
+    }
+    d.dx = dx;
+    d.dy = dy;
+    d.len = len;
+    S.lastInput = S.t;
+  });
+
+  function release(e) {
+    var d = S.drag;
+    if (!d || (e && e.pointerId !== d.id)) return;
+    rem("dragging");
+    S.drag = null;
+
+    if (d.len < MIN_DRAG) {
+      hint("PULL BACK &amp; <em>RELEASE TO SHOOT</em>", 2500);
+      return;
+    }
+
+    // Angry Birds check: must pull backward (dx < 0, dy > 0) to launch forward (vx > 0, vy < 0)
+    var vx = -d.dx * K_LAUNCH;
+    var vy = -d.dy * K_LAUNCH;
+    if (vx <= 20 || vy >= -20) {
+      hint("PULL <em>BACKWARDS</em> TO SHOOT FORWARD!", 2800);
+      return;
+    }
+
+    // Launch with inverted vector
+    launch(-d.dx, -d.dy);
+  }
+
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", function () {
+    if (S.drag) {
+      S.drag = null;
+      rem("dragging");
+    }
+  });
+  stage.addEventListener("touchmove", function (e) {
+    if (S.phase !== "final") e.preventDefault();
+  }, { passive: false });
+
+  /* ================= CLICKS / EXITS ================= */
+  stage.addEventListener("click", function (e) {
+    if (S.phase !== "final") return;
+    exit(e.target.closest(".hl") ? "Shoe" : "KV");
+  });
+
+  /* ================= QA / DEV HELPERS ================= */
+  function endFrame() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    resetState();
+    S.phase = "final";
+    S.scored = true;
+    ["s-ui", "s-kv", "state-final"].forEach(add);
+  }
+
+  /* ================= PRELOADER & BOOT ================= */
+  function preload(done) {
+    var imgs = [].slice.call(ad.querySelectorAll("img")).concat([imgBall, imgNet]);
+    var n = imgs.length, k = 0, bar = ad.querySelector(".ld-bar i");
+    function tick() {
+      k++;
+      if (bar) bar.style.width = Math.round(k / n * 100) + "%";
+      if (k === n) done();
+    }
+    imgs.forEach(function (img) {
+      if (img.complete && img.src) {
+        tick();
+      } else {
+        img.addEventListener("load", tick, { once: true });
+        img.addEventListener("error", tick, { once: true });
+      }
+    });
+  }
+
+  window.BataShoot = {
+    config: CONFIG,
+    endFrame: endFrame,
+    track: track,
+    state: function () { return S; }
+  };
+
+  var started = false;
+  function boot() {
+    if (started) return;
+    started = true;
+    resetState();
+    track("impression", "", true);
+    viewability();
+    var t0 = Date.now();
+    var fonts = document.fonts && document.fonts.load ? document.fonts.load('20px "Anton"') : Promise.resolve();
+    preload(function () {
+      Promise.race([fonts, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () {
+        setTimeout(function () {
+          rem("is-loading");
+          if (/[?&]endframe=1/.test(location.search)) {
+            endFrame();
+          } else {
+            startIntro();
+          }
+          requestAnimationFrame(frame);
+        }, Math.max(0, 500 - (Date.now() - t0)));
+      });
+    });
+  }
+
+  if (window.Enabler) {
+    if (Enabler.isInitialized()) boot();
+    else Enabler.addEventListener(studio.events.StudioEvent.INIT, boot);
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
