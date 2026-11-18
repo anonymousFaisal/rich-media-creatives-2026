@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="ad.size" content="width=250,height=450">
+  <meta name="author" content="Bata Creative Studio">
+  <title>Bata B First — FULL দমে SCHOOL জমে</title>
+
+  <!-- Google Fonts: Montserrat & Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+
+  <!-- GSAP Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script type="text/javascript">
+    var clickTag = "https://www.batabd.com/";
+  </script>
+
+  <style>
+    /* ===================================================================
+       # BANNER SIZE: 278x478 canvas holding 250x450 card + 14px shadow buffer
+       =================================================================== */
+    :root {
+      --bata-red: #D5163E;
+      --navy: #101C38;
+      --court-blue: #145591;
+      --yellow: #F7C434;
+      --cyan: #00B4D8;
+      --orange: #FF6B35;
+      --white: #FFFFFF;
+      --black: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 278px;   /* # BANNER SIZE */
+      height: 478px;  /* # BANNER SIZE */
+      overflow: hidden;
+      background: transparent !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* -------------------------------------------------------------
+       Floating Card Wrapper (Zero FOUC & Anti-Clipping Elevation)
+       ------------------------------------------------------------- */
+    #bannerWrapper {
+      position: relative;
+      width: 250px;   /* # BANNER SIZE */
+      height: 450px;  /* # BANNER SIZE */
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px -4px rgba(0, 0, 0, 0.38), 0 4px 14px -2px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: var(--navy);
+      visibility: hidden; /* Revealed by GSAP */
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #stage {
+      position: relative;
+      width: 250px;
+      height: 450px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* -------------------------------------------------------------
+       PHASE 1: 4-Quadrant Color Grid with Morphing Backgrounds
+       ------------------------------------------------------------- */
+    .blk {
+      position: absolute;
+      overflow: hidden;
+    }
+
+    /* Block 1: Top-Left (Sunlit Basketball Court - The Continuous Element) */
+    #b1 {
+      left: 0;
+      top: 0;
+      width: 125px;
+      height: 225px;
+      background: var(--court-blue);
+      z-index: 1;
+    }
+    #b1CourtImg {
+      position: absolute;
+      left: -90px;
+      top: -30px;
+      width: 280px;
+      height: 280px;
+      object-fit: cover;
+      transform-origin: 50% 50%;
+      filter: saturate(1.15) brightness(1.02);
+    }
+    #b1Overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 28, 56, 0.3) 0%, transparent 60%);
+    }
+
+    /* Block 2: Top-Right (Color Flow: Yellow -> Cyan -> Orange) */
+    #b2 {
+      left: 125px;
+      top: 0;
+      width: 125px;
+      height: 300px;
+      background: var(--yellow);
+      z-index: 1;
+    }
+    #bigMarquee {
+      position: absolute;
+      left: 14px;
+      top: -10px;
+      writing-mode: vertical-rl;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 84px;
+      line-height: 0.9;
+      color: rgba(0, 0, 0, 0.12);
+      letter-spacing: -2px;
+      white-space: nowrap;
+    }
+
+    /* Block 3: Bottom-Left (Color Flow: Red -> Deep Navy -> Red) */
+    #b3 {
+      left: 0;
+      top: 225px;
+      width: 125px;
+      height: 225px;
+      background: var(--bata-red);
+      z-index: 1;
+    }
+    .red-stripe {
+      position: absolute;
+      width: 170px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      transform: rotate(-38deg);
+      left: -40px;
+    }
+    #rs1 { top: 35px; }
+    #rs2 { top: 62px; }
+    #rs3 { top: 89px; }
+
+    /* Block 4: Bottom-Right (Deep Navy) */
+    #b4 {
+      left: 125px;
+      top: 300px;
+      width: 125px;
+      height: 150px;
+      background: var(--navy);
+      z-index: 1;
+    }
+
+    /* -------------------------------------------------------------
+       Typography: Dynamic Animated Echo Headline (Top-Left)
+       ------------------------------------------------------------- */
+    #echoWrap {
+      position: absolute;
+      left: 10px;
+      top: 22px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #preHeadline {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+    #preHeadline .bata-tag {
+      font-family: 'Montserrat', sans-serif;
+      font-style: italic;
+      font-weight: 900;
+      color: var(--bata-red);
+      background: #FFFFFF;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: -0.3px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    }
+    .echo-line {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-weight: 700;
+      font-size: 25px;
+      line-height: 1.08;
+      color: #FFFFFF;
+      white-space: nowrap;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transform-origin: 0% 50%;
+    }
+    #ec1 { opacity: 1; }
+    #ec2 { opacity: 0.55; }
+    #ec3 { opacity: 0.25; }
+
+    /* -------------------------------------------------------------
+       Typography: FULL দমে SCHOOL জমে (Bottom-Left Red Block)
+       ------------------------------------------------------------- */
+    #taglineWrap {
+      position: absolute;
+      left: 10px;
+      top: 242px;
+      width: 105px;
+      z-index: 8;
+      pointer-events: none;
+    }
+    #taglineImg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35));
+    }
+
+    /* -------------------------------------------------------------
+       PHASE 1: Flowy Shoe Switcher Stage (Center)
+       ------------------------------------------------------------- */
+    #switcherStage {
+      position: absolute;
+      left: 20px;
+      top: 140px;
+      width: 210px;
+      height: 180px;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #switcherShadow {
+      position: absolute;
+      left: 25px;
+      bottom: 6px;
+      width: 160px;
+      height: 22px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 70%);
+      opacity: 0;
+    }
+
+    /* Shoe 1: White Sneaker (Hero Drop) */
+    #swWhite {
+      position: absolute;
+      width: 102px;
+      height: 168px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.42));
+      transform-origin: 50% 100%;
+    }
+
+    /* Shoe 2: Boys' Black Dress Shoe (Slide in from Right) */
+    #swBlack {
+      position: absolute;
+      width: 145px;
+      height: 145px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+      transform-origin: 50% 50%;
+    }
+
+    /* Shoe 3: Girls' Mary Jane Shoe (Slide in from Right) */
+    #swMJ {
+      position: absolute;
+      width: 110px;
+      height: 142px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.4));
+      transform-origin: 50% 50%;
+    }
+
+    /* Phase 1 Badges */
+    #p1StampWrap {
+      position: absolute;
+      left: 8px;
+      top: 155px;
+      width: 66px;
+      height: 66px;
+      z-index: 14;
+      pointer-events: none;
+      transform-origin: 50% 50%;
+    }
+    #p1StampImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    #p1ShieldWrap {
+      position: absolute;
+      left: 142px;
+      bottom: 22px;
+      width: 78px;
+      height: 66px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #p1ShieldImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,0.3));
+    }
+
+    /* -------------------------------------------------------------
+       PHASE 2 & 3: HORIZONTAL SPLIT OFFICIAL KEY VISUAL
+       Top 275px: Sunlit Basketball Court (Continuous Expansion of #b1)
+       Bottom 175px: Solid Bata Red Brand Section
+       ------------------------------------------------------------- */
+    #sunFlare {
+      position: absolute;
+      left: -40px;
+      top: -40px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(247, 196, 52, 0.55) 35%, transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      mix-blend-mode: screen;
+      z-index: 5;
+    }
+
+    /* Bata Logo Absolute On Top (Morning Sky) */
+    #topBataLogo {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 78px;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #topBataLogo img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Trio Shoe Staging (Full 250px Width - Grounded on Court Floor!) */
+    #kvTrioStage {
+      position: absolute;
+      left: 0;
+      top: 86px;
+      width: 250px;
+      height: 175px;
+      z-index: 22;
+      pointer-events: none;
+    }
+    #kvTrioShadow {
+      position: absolute;
+      left: 10px;
+      bottom: 2px;
+      width: 230px;
+      height: 24px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 74%);
+      transform-origin: 50% 50%;
+    }
+
+    /* Center Forefront: White Velcro Sneaker (Hero Resting on Court Pavement) */
+    #kvShoeWhite {
+      position: absolute;
+      left: 76px;
+      top: 2px;
+      width: 98px;
+      height: 162px;
+      object-fit: contain;
+      z-index: 4;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.48));
+      transform-origin: 50% 80%;
+    }
+
+    /* Left: Boys' Black Dress Shoe resting on court floor */
+    #kvShoeBlack {
+      position: absolute;
+      left: 10px;
+      top: 64px;
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+      z-index: 2;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+      transform-origin: 50% 80%;
+    }
+
+    /* Right: Girls' Mary Jane Shoe resting on court floor */
+    #kvShoeMJ {
+      position: absolute;
+      left: 152px;
+      top: 56px;
+      width: 86px;
+      height: 110px;
+      object-fit: contain;
+      z-index: 3;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.4));
+      transform-origin: 50% 80%;
+    }
+
+    /* -------------------------------------------------------------
+       Bottom Section: Solid Bata Red Brand Block (180px Height)
+       ------------------------------------------------------------- */
+    #bottomRedSection {
+      position: absolute;
+      left: 0;
+      top: 270px;
+      width: 250px;
+      height: 180px;
+      background: var(--bata-red);
+      z-index: 25;
+      clip-path: polygon(0 8%, 100% 0%, 100% 100%, 0% 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 10px 12px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3);
+    }
+    #bottomBfirstWrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    #bottomBfirstLogo {
+      width: 68px;
+      height: auto;
+      display: block;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    }
+
+    /* Middle Row: Tagline Flanked by Trust Badges (Guard Logos in Red Area) */
+    #bottomBodyLockup {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin: 2px 0;
+    }
+    .red-badge-wrap {
+      width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #redShieldImg {
+      width: 44px;
+      height: auto;
+      display: block;
+      filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+    }
+    #redStampImg {
+      width: 42px;
+      height: auto;
+      display: block;
+      transform: rotate(-6deg);
+      filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+    }
+
+    /* Center Tagline: Pure White Stacked Typography */
+    #bottomTaglineWrap {
+      display: flex;
+      justify-content: center;
+      flex-grow: 1;
+    }
+    #bottomTaglineImg {
+      width: 86px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+      transform-origin: 50% 50%;
+    }
+
+    /* CTA Button: High-End White Pill with Bata Red Text */
+    #bottomAction {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+    #kvCtaBtn {
+      position: relative;
+      height: 28px;
+      padding: 0 20px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--bata-red);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #kvCtaBtn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    #kvCtaShine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(213, 22, 62, 0.25) 50%, transparent 100%);
+      transform: skewX(-25deg);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Floating Card Container -->
+  <div id="bannerWrapper">
+    <div id="stage">
+
+      <!-- ==================== PHASE 1: COLOR BLOCKS & FLOWY BACKGROUNDS ==================== -->
+      <!-- B1: Basketball Court (The Continuous Canvas Element) -->
+      <div class="blk" id="b1">
+        <img src="./court-bg.png" id="b1CourtImg" alt="School Court">
+        <div id="b1Overlay"></div>
+        <div id="sunFlare"></div>
+      </div>
+
+      <!-- B2: Color Flow Block (Top-Right) -->
+      <div class="blk" id="b2">
+        <div id="bigMarquee">B FIRST • FULL দমে • B FIRST</div>
+      </div>
+
+      <!-- B3: Color Flow Block (Bottom-Left) -->
+      <div class="blk" id="b3">
+        <div class="red-stripe" id="rs1"></div>
+        <div class="red-stripe" id="rs2"></div>
+        <div class="red-stripe" id="rs3"></div>
+      </div>
+
+      <!-- B4: Navy Blue (Bottom-Right) -->
+      <div class="blk" id="b4"></div>
+
+      <!-- Dynamic Animated Echo Headline (Top-Left) -->
+      <div id="echoWrap">
+        <div id="preHeadline"><span class="bata-tag">Bata</span> পায়ে</div>
+        <div class="echo-line" id="ec1">স্কুল শুরু</div>
+        <div class="echo-line" id="ec2">স্কুল শুরু</div>
+        <div class="echo-line" id="ec3">স্কুল শুরু</div>
+      </div>
+
+      <!-- White Tagline (Bottom-Left) -->
+      <div id="taglineWrap">
+        <img src="./tagline-white.png" id="taglineImg" alt="FULL দমে SCHOOL জমে">
+      </div>
+
+      <!-- ==================== PHASE 1: FLOWY SHOE SWITCHER ==================== -->
+      <div id="switcherStage">
+        <div id="switcherShadow"></div>
+        <!-- 1. Hero White Sneaker -->
+        <img src="./shoe-white.png" id="swWhite" alt="White Sneaker">
+        <!-- 2. Boys' Black Dress Shoe -->
+        <img src="./shoe-black.png" id="swBlack" alt="Black Dress Shoe">
+        <!-- 3. Girls' Mary Jane Shoe -->
+        <img src="./shoe-mj.png" id="swMJ" alt="Girls Mary Jane">
+      </div>
+
+      <!-- Phase 1 Badges -->
+      <div id="p1StampWrap">
+        <img src="./school-proof-badge.png" id="p1StampImg" alt="School Proof Badge">
+      </div>
+      <div id="p1ShieldWrap">
+        <img src="./dual-protection.png" id="p1ShieldImg" alt="Dual Protection Shield">
+      </div>
+
+      <!-- ==================== PHASE 2 & 3: HORIZONTAL KEY VISUAL ELEMENTS ==================== -->
+      <!-- Bata Logo Absolute On Top (Morning Sky) -->
+      <div id="topBataLogo">
+        <img src="./bata-logo.png" alt="Bata">
+      </div>
+
+      <!-- Wide Trio Staged Across Court Floor (Grounded on Pavement!) -->
+      <div id="kvTrioStage">
+        <div id="kvTrioShadow"></div>
+        <img src="./shoe-black.png" id="kvShoeBlack" alt="Boys School Shoe">
+        <img src="./shoe-mj.png" id="kvShoeMJ" alt="Girls Mary Jane">
+        <img src="./shoe-white.png" id="kvShoeWhite" alt="Hero Sneaker">
+      </div>
+
+      <!-- Bottom Solid Bata Red Brand Block (180px Height) -->
+      <div id="bottomRedSection">
+        <div id="bottomBfirstWrap">
+          <img src="./bfirst-logo.png" id="bottomBfirstLogo" alt="B First Since 1894">
+        </div>
+
+        <!-- Middle Row: Hero Tagline Flanked by Both Guard Badges -->
+        <div id="bottomBodyLockup">
+          <div class="red-badge-wrap" id="redShieldWrap">
+            <img src="./dual-protection.png" id="redShieldImg" alt="Dual Protection Shield">
+          </div>
+
+          <div id="bottomTaglineWrap">
+            <img src="./tagline-white.png" id="bottomTaglineImg" alt="FULL দমে SCHOOL জমে">
+          </div>
+
+          <div class="red-badge-wrap" id="redStampWrap">
+            <img src="./school-proof-badge.png" id="redStampImg" alt="School Proof Badge">
+          </div>
+        </div>
+
+        <div id="bottomAction">
+          <div id="kvCtaBtn">
+            <span>SHOP NOW</span>
+            <span>➔</span>
+            <div id="kvCtaShine"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MOTION ENGINE (GSAP) ==================== -->
+  <script>
+    /* ===================================================================
+       BATA "FULL দমে SCHOOL জমে" — FULL 9.5s MASTER ANIMATION
+       
+       Choreography:
+       Phase 1 [0.0s - 5.4s]: The Flowy Editorial Switcher (Unrushed)
+         - [0.0s - 0.8s] 4-Quadrant blocks snap in.
+         - [0.8s - 2.2s] Shoe 1: Hero White Sneaker drops with gravity squash & bounce.
+                         Echo headline waves "স্কুল শুরু" ripple continuously.
+         - [2.2s - 3.8s] Shoe 2: White slides left, Black Shoe slides in!
+                         Background colors MORPH: b2 -> Electric Cyan (#00B4D8),
+                         b3 -> Deep Navy (#162A45). Echo lines pulse with the shift.
+         - [3.8s - 5.4s] Shoe 3: Black slides left, Mary Jane slides in!
+                         Background colors MORPH: b2 -> Energetic Orange (#FF6B35),
+                         b3 -> Bata Red (#D5163E).
+                         School-Proof stamp & Dual Protection shield slam down.
+       
+       Phase 2 [5.4s - 6.4s]: The Seamless Court Expansion Transition
+         - The top-left court block (#b1) physically EXPANDS to fill full 250px width x 275px!
+         - Blocks b2, b3, b4 slide out.
+         - The sun flare sweeps across the sky.
+         - Bottom Red Section slides up smoothly from below.
+       
+       Phase 3 [6.4s - 10.0s]: Horizontal Key Visual Climax & Idle Breathing
+         - Wide trio shoes assemble on the blue court pavement with zero congestion!
+         - Both badges lock into place on the pavement.
+         - Black Bata logo + White B-First 1894 mark + bold black tagline reveal.
+         - Premium centered "SHOP NOW ➔" button shimmers.
+         - Continuous living idle animations:
+           • Hero sneaker gentle floating breathing (yoyo).
+           • Flanking shoes subtle breathing sync.
+           • Ground shadow breathing.
+           • Headline gentle rhythmic pulse.
+           • CTA metallic sheen loop every 2.5s.
+       =================================================================== */
+
+    const masterTl = gsap.timeline({ defaults: { overwrite: false } });
+
+    function initAnimation() {
+      // 1. Reveal banner wrapper now that GSAP has booted
+      gsap.set("#bannerWrapper", { visibility: "visible" });
+
+      // 2. Initial States (Phase 1 Blocks)
+      gsap.set("#b1", { width: 125, height: 225, xPercent: -100 });
+      gsap.set("#b1CourtImg", { left: -90, top: -30, width: 280, height: 280, scale: 1.25 });
+      gsap.set("#b2", { x: 0, yPercent: -100, backgroundColor: "#F7C434", opacity: 1 });
+      gsap.set("#b3", { y: 0, yPercent: 100, backgroundColor: "#D5163E", opacity: 1 });
+      gsap.set("#b4", { x: 0, xPercent: 100, opacity: 1 });
+
+      gsap.set(["#preHeadline", "#ec1", "#ec2", "#ec3"], { x: -35, opacity: 0 });
+      gsap.set("#taglineWrap", { scale: 0.7, opacity: 0, y: 30 });
+      gsap.set("#bigMarquee", { opacity: 0, y: 10 });
+
+      // Phase 1 Shoes
+      gsap.set("#swWhite", { y: -380, rotation: -6, opacity: 1, scale: 1 });
+      gsap.set("#swBlack", { x: 260, rotation: 14, opacity: 0 });
+      gsap.set("#swMJ", { x: 260, rotation: -12, opacity: 0 });
+      gsap.set("#switcherShadow", { scaleX: 0.3, scaleY: 0.3, opacity: 0 });
+
+      // Phase 1 Badges
+      gsap.set("#p1StampWrap", { scale: 2.4, rotation: -30, opacity: 0 });
+      gsap.set("#p1ShieldWrap", { scale: 0, opacity: 0, transformOrigin: "50% 50%" });
+
+      // Phase 2 & 3 Key Visual Elements (Hidden until transition)
+      gsap.set("#sunFlare", { opacity: 0, scale: 0.6 });
+      gsap.set("#topBataLogo", { y: -20, opacity: 0 });
+      gsap.set("#bottomRedSection", { y: 185 });
+      gsap.set(["#kvShoeWhite", "#kvShoeBlack", "#kvShoeMJ"], { y: 35, opacity: 0 });
+      gsap.set("#kvTrioShadow", { opacity: 0, scaleX: 0.4 });
+      gsap.set(["#redShieldImg", "#redStampImg"], { scale: 0, opacity: 0 });
+      gsap.set("#bottomBfirstLogo", { y: -10, opacity: 0 });
+      gsap.set("#bottomTaglineImg", { scale: 0.8, opacity: 0 });
+      gsap.set("#kvCtaBtn", { scale: 0.85, opacity: 0 });
+
+      // ==================== PHASE 1: COLOR BLOCKS [0.0s - 0.8s] ====================
+      masterTl.addLabel("blocks", 0)
+        .to("#b1", { xPercent: 0, duration: 0.6, ease: "power3.out" }, "blocks")
+        .to("#b2", { yPercent: 0, duration: 0.6, ease: "power3.out" }, "blocks+=0.06")
+        .to("#b3", { yPercent: 0, duration: 0.6, ease: "power3.out" }, "blocks+=0.12")
+        .to("#b4", { xPercent: 0, duration: 0.6, ease: "power3.out" }, "blocks+=0.18")
+        .to("#b1CourtImg", { scale: 1.0, duration: 4.5, ease: "power1.out" }, "blocks");
+
+      // Echo Headline & Tagline Stagger Entrance
+      masterTl.addLabel("typography", 0.45)
+        .to("#preHeadline", { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, "typography")
+        .to("#ec1", { x: 0, opacity: 1,    duration: 0.45, ease: "back.out(1.8)" }, "typography+=0.06")
+        .to("#ec2", { x: 0, opacity: 0.55, duration: 0.45, ease: "back.out(1.6)" }, "typography+=0.14")
+        .to("#ec3", { x: 0, opacity: 0.25, duration: 0.45, ease: "back.out(1.4)" }, "typography+=0.22")
+        .to("#taglineWrap", { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: "elastic.out(1.1, 0.5)" }, "typography+=0.2")
+        .to("#bigMarquee", { opacity: 0.85, duration: 0.4, ease: "power1.out" }, "typography+=0.2")
+        .to("#bigMarquee", { y: -160, duration: 5.5, ease: "none" }, "typography+=0.2");
+
+      // ----------------------------------------------------
+      // SHOE 1: WHITE SNEAKER DROPS [0.8s - 2.2s]
+      // ----------------------------------------------------
+      masterTl.addLabel("shoe1", 0.8)
+        .to("#swWhite", { y: 0, rotation: 6, duration: 0.48, ease: "power2.in" }, "shoe1")
+        .to("#switcherShadow", { opacity: 0.7, scaleX: 1, scaleY: 1, duration: 0.48, ease: "power2.in" }, "shoe1")
+        .to("#swWhite", { scaleY: 0.86, scaleX: 1.10, duration: 0.09, ease: "power1.out" }, "shoe1+=0.48")
+        .to("#swWhite", { scaleY: 1, scaleX: 1, duration: 0.65, ease: "elastic.out(1.15, 0.45)" }, "shoe1+=0.57")
+        // Landing Shockwave Kinetic Ripple through "স্কুল শুরু"
+        .to("#ec1", { scale: 1.07, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" }, "shoe1+=0.48")
+        .to("#ec2", { x: 5, opacity: 0.78, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, "shoe1+=0.54")
+        .to("#ec3", { x: 9, opacity: 0.50, duration: 0.26, yoyo: true, repeat: 1, ease: "power2.out" }, "shoe1+=0.60")
+        // Living Ambient Wave during Shoe 1 hold
+        .to("#ec2", { x: 3, opacity: 0.68, duration: 0.45, yoyo: true, repeat: 1, ease: "sine.inOut" }, "shoe1+=1.0")
+        .to("#ec3", { x: 6, opacity: 0.42, duration: 0.45, yoyo: true, repeat: 1, ease: "sine.inOut" }, "shoe1+=1.1");
+
+      // ----------------------------------------------------
+      // SLIDE SWITCH 1: WHITE OUT -> BLACK IN + BG COLOR MORPH [2.2s - 3.8s]
+      // ----------------------------------------------------
+      masterTl.addLabel("switch1", 2.2)
+        // White slides out
+        .to("#swWhite", { x: -260, rotation: -16, opacity: 0, duration: 0.55, ease: "power2.in" }, "switch1")
+        // Black slides in
+        .to("#swBlack", { x: 0, rotation: 0, opacity: 1, duration: 0.65, ease: "back.out(1.25)" }, "switch1+=0.1")
+        // Flowy Background Color Shift: Yellow -> Cyan, Red -> Deep Navy
+        .to("#b2", { backgroundColor: "#00B4D8", duration: 0.75, ease: "power2.inOut" }, "switch1")
+        .to("#b3", { backgroundColor: "#162A45", duration: 0.75, ease: "power2.inOut" }, "switch1")
+        // Echo Text Kinetic Ripple on Switch
+        .to("#ec1", { x: 4, scale: 1.05, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, "switch1+=0.15")
+        .to("#ec2", { opacity: 0.85, x: 7, duration: 0.26, yoyo: true, repeat: 1, ease: "power2.out" }, "switch1+=0.22")
+        .to("#ec3", { opacity: 0.60, x: 11, duration: 0.30, yoyo: true, repeat: 1, ease: "power2.out" }, "switch1+=0.28")
+        // Ambient Wave during Shoe 2 hold
+        .to("#ec2", { x: 3, opacity: 0.65, duration: 0.45, yoyo: true, repeat: 1, ease: "sine.inOut" }, "switch1+=0.85")
+        .to("#ec3", { x: 6, opacity: 0.40, duration: 0.45, yoyo: true, repeat: 1, ease: "sine.inOut" }, "switch1+=0.95");
+
+      // ----------------------------------------------------
+      // SLIDE SWITCH 2: BLACK OUT -> MARY JANE IN + BG COLOR MORPH [3.8s - 5.4s]
+      // ----------------------------------------------------
+      masterTl.addLabel("switch2", 3.8)
+        // Black slides out
+        .to("#swBlack", { x: -260, rotation: -12, opacity: 0, duration: 0.55, ease: "power2.in" }, "switch2")
+        // Mary Jane slides in
+        .to("#swMJ", { x: 0, rotation: 0, opacity: 1, duration: 0.65, ease: "back.out(1.25)" }, "switch2+=0.1")
+        // Flowy Background Color Shift: Cyan -> Orange, Navy -> Bata Red
+        .to("#b2", { backgroundColor: "#FF6B35", duration: 0.75, ease: "power2.inOut" }, "switch2")
+        .to("#b3", { backgroundColor: "#D5163E", duration: 0.75, ease: "power2.inOut" }, "switch2")
+        // Badges slam down with impact
+        .to("#p1StampWrap", { scale: 1, rotation: -7, opacity: 1, duration: 0.42, ease: "back.out(3.0)" }, "switch2+=0.2")
+        .to("#stage", { y: 2, duration: 0.04, yoyo: true, repeat: 3, ease: "power1.inOut" }, "switch2+=0.55")
+        .to("#p1ShieldWrap", { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" }, "switch2+=0.25")
+        // Echo Text Kinetic Impact Ripple
+        .to("#ec1", { scale: 1.06, y: -2, duration: 0.20, yoyo: true, repeat: 1, ease: "power2.out" }, "switch2+=0.22")
+        .to("#ec2", { opacity: 0.85, x: 6, y: -1, duration: 0.24, yoyo: true, repeat: 1, ease: "power2.out" }, "switch2+=0.28")
+        .to("#ec3", { opacity: 0.55, x: 10, duration: 0.28, yoyo: true, repeat: 1, ease: "power2.out" }, "switch2+=0.34");
+
+      // ==================== PHASE 2: SEAMLESS COURT EXPANSION TRANSITION [5.4s - 6.4s] ====================
+      masterTl.addLabel("expand", 5.4)
+        // Elevate Top-Left Court (#b1) to zIndex 10 so it expands cleanly OVER other blocks with zero gaps!
+        .set("#b1", { zIndex: 10 }, "expand")
+        // The Top-Left Court (#b1) physically EXPANDS to fill full width 250px x height 295px (extending under slanted red top for 100% gapless split)
+        .to("#b1", { width: 250, height: 295, duration: 0.85, ease: "power2.inOut" }, "expand")
+        // Camera glides down to open up sky & ground court floor naturally (top: -100px)
+        .to("#b1CourtImg", { left: -125, top: -100, width: 500, height: 500, duration: 0.85, ease: "power2.inOut" }, "expand")
+        .to("#b1Overlay", { opacity: 0.15, duration: 0.6 }, "expand")
+        // Echo typography rises and dissolves gracefully into expanding sky
+        .to("#echoWrap", { opacity: 0, y: -24, duration: 0.45, ease: "power2.in" }, "expand")
+        .to("#taglineWrap", { opacity: 0, duration: 0.35 }, "expand")
+        .to(["#swMJ", "#p1StampWrap", "#p1ShieldWrap", "#switcherShadow"], { opacity: 0, duration: 0.3 }, "expand")
+        // Other background blocks fade under the expanding court
+        .to("#b2", { opacity: 0, duration: 0.5 }, "expand+=0.2")
+        .to("#b4", { opacity: 0, duration: 0.5 }, "expand+=0.2")
+        .to("#b3", { opacity: 0, duration: 0.5 }, "expand+=0.2")
+        // Sun Flare sweeps across morning sky
+        .to("#sunFlare", { opacity: 0.95, scale: 1.3, duration: 0.45, ease: "power2.out" }, "expand+=0.15")
+        .to("#sunFlare", { opacity: 0, scale: 1.6, duration: 0.6, ease: "power2.in" }, "expand+=0.60")
+        // Bottom Red Section slides up smoothly from below (zIndex 25)
+        .to("#bottomRedSection", { y: 0, duration: 0.8, ease: "power2.out" }, "expand+=0.05");
+
+      // ==================== PHASE 3: HORIZONTAL KEY VISUAL LOCKUP [6.2s - 10.0s] ====================
+      masterTl.addLabel("kvLockup", 6.2)
+        // Bata Logo Absolute On Top (Sky)
+        .to("#topBataLogo", { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, "kvLockup+=0.1")
+        // Trio Shoes Glide onto Court Floor Pavement
+        .to("#kvTrioShadow", { opacity: 0.75, scaleX: 1, duration: 0.6, ease: "power2.out" }, "kvLockup")
+        .to("#kvShoeWhite", { y: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)" }, "kvLockup+=0.05")
+        .to("#kvShoeBlack", { y: 0, opacity: 1, duration: 0.65, ease: "back.out(1.3)" }, "kvLockup+=0.15")
+        .to("#kvShoeMJ", { y: 0, opacity: 1, duration: 0.65, ease: "back.out(1.3)" }, "kvLockup+=0.20")
+        // Red Section Content Reveals (White B-First, Flanked Badges, White Tagline, White Button)
+        .to("#bottomBfirstLogo", { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, "kvLockup+=0.25")
+        .to("#bottomTaglineImg", { scale: 1, opacity: 1, duration: 0.55, ease: "elastic.out(1.1, 0.45)" }, "kvLockup+=0.35")
+        .to("#redShieldImg", { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2.0)" }, "kvLockup+=0.35")
+        .to("#redStampImg", { scale: 1, opacity: 1, rotation: -6, duration: 0.45, ease: "back.out(2.2)" }, "kvLockup+=0.40")
+        .to("#kvCtaBtn", { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.5)" }, "kvLockup+=0.45")
+        // Button Shimmer
+        .to("#kvCtaShine", { left: "120%", duration: 0.75, ease: "power2.inOut" }, "kvLockup+=0.7");
+
+      // ==================== LIVING IDLE ANIMATIONS [7.2s - 10.0s+] ====================
+      // 1. Hero Sneaker Subtle Breathing / Contact
+      gsap.to("#kvShoeWhite", {
+        y: -4,
+        rotation: 0.8,
+        duration: 1.8,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 6.8
+      });
+      // 2. Flanking Shoes Subtle Synchronized Breathing
+      gsap.to(["#kvShoeBlack", "#kvShoeMJ"], {
+        y: -2,
+        duration: 1.8,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 6.9
+      });
+      // 3. Ground Shadow Breathing with the Shoes
+      gsap.to("#kvTrioShadow", {
+        scaleX: 0.96,
+        opacity: 0.65,
+        duration: 1.8,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 6.8
+      });
+      // 4. White Headline Subtle Rhythmic Pulse
+      gsap.to("#bottomTaglineImg", {
+        scale: 1.025,
+        duration: 1.6,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 7.0
+      });
+      // 5. Guard Badges Gentle Micro-Breathing in Red Area
+      gsap.to("#redShieldImg", {
+        scale: 1.06,
+        duration: 2.0,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 7.2
+      });
+      gsap.to("#redStampImg", {
+        rotation: -2,
+        scale: 1.06,
+        duration: 2.2,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+        delay: 7.3
+      });
+
+      // Keep timeline alive until full 10.0s
+      masterTl.to({}, { duration: 10.0 - 7.0 });
+    }
+
+    // Initialize on window load (supports ?t=X for instant timeline frame capture)
+    window.addEventListener("DOMContentLoaded", () => {
+      initAnimation();
+      const urlParams = new URLSearchParams(window.location.search);
+      const seekTime = urlParams.get('t');
+      if (seekTime !== null) {
+        masterTl.seek(parseFloat(seekTime));
+        masterTl.pause();
+      }
+    });
+
+    // ClickTag exit navigation
+    document.getElementById("bannerWrapper").addEventListener("click", function() {
+      window.open(window.clickTag || "https://www.batabd.com/", "_blank");
+    });
+
+    // Periodic CTA shimmer loop every 2.6s
+    setInterval(function() {
+      if (masterTl.progress() > 0.75) {
+        gsap.fromTo("#kvCtaShine", { left: "-100%" }, { left: "120%", duration: 0.7, ease: "power2.inOut" });
+      }
+    }, 2600);
+  </script>
+</body>
+</html>
