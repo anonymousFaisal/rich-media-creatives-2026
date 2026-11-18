@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bata — The Unexpected Kick · Takeover mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ================= MOCK PUBLISHER PAGE (not part of the ad) ================= */
+
+/* ================= MOCK PUBLISHER PAGE (not part of the ad) ================= */
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:Georgia,'Times New Roman',serif;background:#f4f2ee;color:#222}
+.pub-top{background:#111;color:#fff;font:12px/1 Inter,sans-serif;padding:8px 20px;display:flex;justify-content:space-between}
+.pub-mast{background:#fff;text-align:center;padding:18px 10px 10px;border-bottom:3px double #222}
+.pub-mast h1{margin:0;font-size:clamp(28px,5vw,52px);letter-spacing:.02em}
+.pub-mast p{margin:6px 0 0;font:12px Inter,sans-serif;color:#777}
+.pub-nav{background:#fff;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:10px;font:600 13px Inter,sans-serif;border-bottom:1px solid #ddd}
+.pub-tick{background:#8b0000;color:#fff;font:600 13px Inter,sans-serif;padding:8px 20px}
+.pub-wrap{max-width:1180px;margin:0 auto;padding:22px 20px;display:grid;grid-template-columns:2fr 1fr;gap:26px}
+.pub-lead .img,.pub-card .img{background:linear-gradient(135deg,#c9c3b8,#9d968a);border-radius:4px}
+.pub-lead .img{aspect-ratio:16/9}
+.pub-lead h2{font-size:clamp(22px,3vw,34px);margin:14px 0 8px}
+.pub-lead p,.pub-card p{line-height:1.6;color:#444}
+.pub-side .pub-card{display:grid;grid-template-columns:96px 1fr;gap:10px;margin-bottom:16px;border-bottom:1px solid #ddd;padding-bottom:14px}
+.pub-side .img{height:70px}
+.pub-side h3{font-size:15px;margin:0}
+.pub-grid{max-width:1180px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.pub-grid .img{aspect-ratio:4/3}
+.pub-grid h3{font-size:17px;margin:10px 0 6px}
+@media (max-width:760px){.pub-wrap{grid-template-columns:1fr}}
+
+
+/* ================= TAKEOVER ================= */
+#bt-takeover{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;pointer-events:none;overflow:hidden;font-family:Inter,system-ui,sans-serif;background:transparent}
+#bt-scene{position:absolute;inset:0}
+.bt-abs{position:absolute;left:0;top:0;will-change:transform}
+.bt-fig img,.bt-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.bt-sh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.32),rgba(0,0,0,0))}
+.bt-dot{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(255,250,240,.9),rgba(214,204,188,.6) 55%,rgba(214,204,188,0) 72%)}
+.bt-ring{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.85)}
+.bt-shine{position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 58%);background-size:260% 100%;background-position:160% 0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+#bt-logo{background:#fff;border:2px dashed #E2231A;color:#E2231A;font-weight:800;letter-spacing:.08em;padding:.45em 1.1em;border-radius:8px;font-size:var(--lf);text-align:center;line-height:1.1;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap}
+#bt-logo small{display:block;font-size:.55em;font-weight:600;color:#999;letter-spacing:.04em}
+#bt-kicker{background:#FFD400;color:#111;font-family:Anton,Impact,sans-serif;font-size:var(--kf);letter-spacing:.02em;padding:.25em .6em .2em;border:3px solid #111;border-radius:6px;box-shadow:4px 4px 0 #111;white-space:nowrap}
+.rb{position:relative;overflow:hidden;padding:.08em .38em .02em;font-family:Anton,Impact,sans-serif;font-size:var(--hf);line-height:1.08;letter-spacing:.015em;color:#fff;white-space:nowrap}
+.rb .bg{position:absolute;inset:0;background:#E2231A}
+.rb.dark .bg{background:#111}
+.rb span{position:relative;display:inline-block}
+.rb.bt-abs{position:absolute}
+.bt-sub{background:#fff;color:#111;font-weight:600;font-size:var(--sf);padding:.45em 1em;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap}
+.bt-cta{display:inline-flex;align-items:center;gap:.5em;background:#FFD400;color:#111;font-weight:800;font-size:var(--cf);letter-spacing:.04em;padding:.85em 1.5em;border-radius:99px;border:3px solid #111;box-shadow:0 6px 18px rgba(0,0,0,.25);text-decoration:none;pointer-events:auto;cursor:pointer;min-height:48px;white-space:nowrap}
+#bt-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(17,17,17,.82);color:#fff;font-size:24px;line-height:40px;cursor:pointer;pointer-events:auto;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#bt-adlabel{position:absolute;top:24px;right:60px;font:600 10px Inter,sans-serif;color:#fff;background:rgba(17,17,17,.6);padding:3px 6px;border-radius:3px;z-index:50;letter-spacing:.06em}
+/* ================= PREVIEW CONTROLS (mock only) ================= */
+#pv{position:fixed;left:10px;top:10px;z-index:2147483600;display:flex;gap:6px;align-items:center;background:rgba(20,20,20,.86);color:#fff;padding:6px 8px;border-radius:10px;font:600 12px Inter,sans-serif}
+#pv button{background:#E2231A;color:#fff;border:0;border-radius:6px;padding:6px 9px;font:inherit;cursor:pointer}
+#pv input{width:120px}
+#pv .t{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<!-- ============ MOCK PUBLISHER PAGE ============ -->
+<div class="pub-top"><span>Tuesday, 17 November 2026</span><span>Dhaka · 24°C</span></div>
+<header class="pub-mast"><h1>The Daily Placeholder</h1><p>Independent news · Mock publisher page for ad preview</p></header>
+<nav class="pub-nav"><span>Home</span><span>National</span><span>Politics</span><span>Business</span><span>Sports</span><span>Education</span><span>Entertainment</span><span>Opinion</span></nav>
+<div class="pub-tick">LATEST: City schools reopen next month as new academic year begins nationwide</div>
+<main class="pub-wrap">
+  <article class="pub-lead"><div class="img"></div>
+    <h2>New academic year: schools prepare classrooms, uniforms and timetables</h2>
+    <p>Schools across the country are finalising timetables ahead of the new term. Teachers say enrolment is up compared with last year, and parents are busy shopping for books, bags and uniforms in the weeks before classes begin.</p>
+    <p>Education officials expect the first week to focus on orientation for new students. Local markets report busy evenings as families prepare for the return to school.</p>
+  </article>
+  <aside class="pub-side">
+    <div class="pub-card"><div class="img"></div><div><h3>Inter-school football tournament announced for January</h3></div></div>
+    <div class="pub-card"><div class="img"></div><div><h3>Traffic plan for school hours to be revised</h3></div></div>
+    <div class="pub-card"><div class="img"></div><div><h3>Five tips to get children ready for the new term</h3></div></div>
+    <div class="pub-card"><div class="img"></div><div><h3>Weather: mild winter mornings expected this week</h3></div></div>
+  </aside>
+</main>
+<section class="pub-grid">
+  <div class="pub-card"><div class="img"></div><h3>Markets steady as winter season begins</h3><p>Traders report stable prices across major bazaars this week.</p></div>
+  <div class="pub-card"><div class="img"></div><h3>Cricket: squad named for upcoming series</h3><p>Selectors kept faith with most of the previous lineup.</p></div>
+  <div class="pub-card"><div class="img"></div><h3>New library opens in old town</h3><p>The community library will offer free reading hours for students.</p></div>
+  <div class="pub-card"><div class="img"></div><h3>Tech: budget phones get faster</h3><p>Mid-range devices continue to close the gap with flagships.</p></div>
+  <div class="pub-card"><div class="img"></div><h3>Opinion: the value of play in learning</h3><p>Children learn teamwork and resilience on the playground.</p></div>
+  <div class="pub-card"><div class="img"></div><h3>Health: winter care for little ones</h3><p>Doctors share simple advice for the cooler months.</p></div>
+</section>
+
+
+<!-- ============ TAKEOVER ============ -->
+<div id="bt-takeover" aria-label="Advertisement">
+  <div id="bt-scene"></div>
+  <span id="bt-adlabel">AD</span>
+  <button id="bt-close" aria-label="Close advertisement">×</button>
+</div>
+<!-- ============ PREVIEW CONTROLS (mock only) ============ -->
+<div id="pv"><button id="pv-replay">↻ Replay</button><input id="pv-scrub" type="range" min="0" max="9" step="0.01" value="0"><span class="t" id="pv-t">0.0s</span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* =====================================================================
+   MOTION SPEC — Bata "The Unexpected Kick" · transparent full-viewport takeover
+   Cut-frame story. Every character image is a STATIC cutout: the story is told by
+   pose-image cuts (80 ms dissolve) and by moving whole images. No body-part animation.
+   ---------------------------------------------------------------------
+   label        start  dur    ease              notes
+   ballIn       0.00   1.60   physics           bounces in from the RIGHT, 38% H up, g=3.4·H/s², restitution .5; x quad-decel keeping
+                                                 15% speed → still rolling when the passer meets it; spin = distance / radius
+   passer       0.40   1.20   power2.out        passer runs in from the right onto the ball
+   pass         1.70   cut    —                 passer-pass, first-time; ONE friction roll (power1.out) left: passes the hero's foot
+                                                 at 2.80 still moving, carries on under him, rests ~1 kid-width behind (the miss)
+   heroIn       0.80   1.70   power2.out        child-01 from the left, arrives 2.50 straight into the wind-up
+   groupsIn     0.50 / 0.70  2.00 power3.out    group-left from left, group-right (2) from right, scale .82, further back
+   kickPrepare  2.50   cut    —                 child-01-kick-prepare (side-on, leg back) as the ball approaches — 0.30 hold
+   kick         2.80   cut    —                 child-01-kick (leg swung through, leaning back) — ball under the foot
+   shoeOff      2.92   cut    —                 child-01-shoe-off (sock foot)
+   shoePop      2.92   0.34   power2.out        shoe-flight.png flicks up 78% kidH, forward 26% kidW, ×1.6, −32°→−12° (gravity hang)
+   shoeRush     3.26   0.80   perspective       straight at camera, p=1−(1−t)^1.25, s(p)=s0/(1−p(1−s0/s1)), u=p·s/s1, s1=1.12,
+                                                 −12°→−4°; speed trail = 2 ghost copies lagging .05/.10 (opacity .28/.14)
+   reactions    3.20   cut    —                 group-left-laughing · 3.35 group-right-surprised · 3.45 passer-reaction
+   chase        3.50   cut    —                 child-01-chasing-shoe; slides toward camera 1.80 power2.inOut, ends cropped bottom-left
+   impact       4.06   0.28   keyframes         hard stop; soft shake (10px); ring .45 + 8 dust puffs .55 power2.out
+   settle       4.16   0.60   back.out(1.8)     cut-dissolve (.15) to bata-school-shoe.png, scale 1.12→1, −4°→0
+   kicker       4.20   0.45   back.out(2)       "OOPS!" sticker · out 5.50 (.35 power2.in)
+   groupsOut    4.90   0.70   power2.in         groups + passer slide 6% W outward + fade
+   kv           5.60                             logo .6 back.out(1.7) · line1 5.85 wipe from left · line2 6.15 wipe from right
+                                                 (bg .5 power3.out, text .55 power3.out) · sub 6.60 · CTA 6.95 back.out(1.7)
+   shine        7.90   0.90   power2.inOut      light sweep across the hero shoe (masked to the shoe)
+   ctaPulse     8.40   0.50   sine.inOut        one pulse
+   hold         8.90 → ∞                         persistent takeover end frame; CTA + close live
+   ===================================================================== */
+
+/* ---------------- CONFIG ---------------- */
+const CONFIG = {
+  ctaUrl: 'https://www.example.com/bata-school-shoes',
+  copy: { kicker:'OOPS! THE SHOE GOT HERE FIRST.', line1:'BACK TO SCHOOL,', line2:'READY FOR EVERY ADVENTURE!', sub:'Discover Bata School Shoes.', cta:'EXPLORE COLLECTION' },
+  /* Real file paths go here (null = generated placeholder).
+     All frames of one character/group MUST share the same canvas size and ground line. */
+  assets: {
+    'football':null,
+    'child-01-running':null,        // side-on, running right
+    'child-01-kick-prepare':null,   // side-on, kicking leg pulled back
+    'child-01-kick':null,           // side-on, leg swung through, body leaning back
+    'child-01-shoe-off':null,       // same as kick, sock foot — shoe has left
+    'child-01-chasing-shoe':null,   // one shoe missing, running/reaching after it
+    'group-left-running':null,      // 2 kids, running right
+    'group-left-laughing':null,     // same 2 kids, one arm around the other, laughing
+    'passer-running':null,          // side-on, running LEFT (ball is a separate layer, ahead of his feet)
+    'passer-pass':null,             // side-on, passing leg swung across
+    'passer-reaction':null,         // laughing, hands on knees
+    'group-right-running':null,     // 2 kids, running left
+    'group-right-surprised':null,   // same 2 kids: surprised / hands on head
+    'shoe-flight':null,             // the shoe at one fixed angle, toe toward camera
+    'bata-school-shoe':null,        // hero product shot
+    'bata-logo':null
+  }
+};
+const T = { ballIn:1.60, pasIn:.40, pasRun:1.20, pass:1.70, toKick:1.10,
+  inHero:.80, heroRun:1.70, inLeft:.50, inRight:.70, slide:2.0,
+  prepare:2.50, kick:2.80, off:2.92, reactL:3.20, reactR:3.35, reactP:3.45, chase:3.50, chaseDur:1.80,
+  pop:.34, rushDur:.80, impact:4.06, settle:4.16, kicker:4.20, groupsOut:4.90, kickerOut:5.50, kv:5.60, shine:7.90 };
+
+const D2R = Math.PI/180, f1 = n => (+n).toFixed(1);
+const P = (o,a,l) => [o[0]+l*Math.sin(a*D2R), o[1]+l*Math.cos(a*D2R)];
+const add = (a,b,k=1) => [a[0]+b[0]*k, a[1]+b[1]*k];
+const OL = '#1b1b1b', NAVY='#22305a', NAVYD='#172142', SHIRT='#f7f7f2';
+const uri = (svg,w,h) => 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w*2}" height="${h*2}">${svg}</svg>`);
+
+function shoeSide(o={}){
+  const sw=o.sw||1, id=o.id||'s';
+  let s=`<defs><linearGradient id="${id}L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55555a"/><stop offset=".42" stop-color="#1e1e22"/><stop offset="1" stop-color="#0b0b0d"/></linearGradient></defs>
+  <path d="M16 84 Q12 106 32 108 L262 108 Q294 106 293 88 L290 82 Z" fill="#2b2622" stroke="#0e0e0e" stroke-width="${2*sw}"/>
+  <path d="M28 98 L282 96" stroke="#74695f" stroke-width="${2.2*sw}" stroke-dasharray="${7*sw} ${5*sw}" fill="none"/>
+  <path d="M20 86 L20 40 Q22 20 44 22 Q72 32 100 26 Q120 22 134 40 L170 50 Q232 56 270 70 Q294 79 291 88 Z" fill="url(#${id}L)" stroke="#0a0a0a" stroke-width="${2.6*sw}" stroke-linejoin="round"/>
+  <path d="M30 30 Q64 42 102 28 Q86 14 60 15 Q38 16 30 30Z" fill="#060606"/>
+  <path d="M38 29 Q64 37 94 29" stroke="#6a6a6a" stroke-width="${2*sw}" fill="none"/>
+  <path d="M104 30 Q122 46 176 54" stroke="#000" stroke-opacity=".55" stroke-width="${2*sw}" fill="none"/>
+  <path d="M198 57 Q218 70 215 87" stroke="#000" stroke-opacity=".6" stroke-width="${2.4*sw}" fill="none"/>
+  <rect x="17" y="36" width="13" height="44" rx="5" fill="#E2231A" stroke="#0a0a0a" stroke-width="${1.6*sw}"/>
+  <path d="M206 63 Q248 66 280 80" stroke="#fff" stroke-opacity=".34" stroke-width="${6*sw}" stroke-linecap="round" fill="none"/>
+  <path d="M46 46 Q48 66 42 80" stroke="#fff" stroke-opacity=".14" stroke-width="${5*sw}" stroke-linecap="round" fill="none"/>`;
+  [[118,36],[134,42],[150,47],[166,51]].forEach(e=>s+=`<circle cx="${e[0]}" cy="${e[1]}" r="${3.2*Math.min(sw,1.6)}" fill="#cfcfcf"/>`);
+  s+=`<path d="M116 41 L138 37 M132 47 L154 42 M148 52 L169 47" stroke="#f2f2f2" stroke-width="${3.2*sw}" stroke-linecap="round"/>`;
+  if(o.lace) s+=`<path d="M168 50 Q194 80 182 106 Q176 122 196 134" stroke="#f3f3f3" stroke-width="${3.4*sw}" fill="none" stroke-linecap="round"/>
+    <path d="M162 50 Q150 82 138 102" stroke="#f3f3f3" stroke-width="${3.4*sw}" fill="none" stroke-linecap="round"/>
+    <circle cx="196" cy="134" r="${2.8*sw}" fill="#333"/><circle cx="138" cy="102" r="${2.8*sw}" fill="#333"/>`;
+  if(o.tied) s+=`<path d="M166 49 Q150 30 140 40 Q146 52 166 49 M166 49 Q186 30 196 40 Q188 54 166 49" fill="none" stroke="#f3f3f3" stroke-width="${3.2*sw}" stroke-linejoin="round"/>
+    <path d="M166 50 Q160 64 154 70 M166 50 Q174 64 180 70" stroke="#f3f3f3" stroke-width="${3*sw}" stroke-linecap="round" fill="none"/>`;
+  return s;
+}
+const blurF = (id,sx,sy) => `<defs><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${sx} ${sy}"/></filter></defs>`;
+function shoe34(o={}){ // 3/4 view: side art foreshortened + visible opening/lining
+  return `<g transform="translate(36 20) matrix(0.66 0.2 -0.2 0.86 22 0)">${shoeSide({id:o.id||'t',lace:o.lace})}
+    <ellipse cx="66" cy="25" rx="42" ry="14" fill="#060606"/><ellipse cx="66" cy="27" rx="32" ry="9" fill="#4a4643"/>
+    <ellipse cx="250" cy="96" rx="44" ry="12" fill="#2b2622" opacity=".9"/></g>`;
+}
+function shoeFront(){
+  return `<defs><radialGradient id="fL" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#5a5a60"/><stop offset=".5" stop-color="#202024"/><stop offset="1" stop-color="#0a0a0c"/></radialGradient></defs>
+  <path d="M28 132 Q100 172 172 132 L170 120 Q100 152 30 120 Z" fill="#2b2622" stroke="#0e0e0e" stroke-width="2.5"/>
+  <path d="M38 138 Q100 164 162 138" stroke="#74695f" stroke-width="2.2" stroke-dasharray="7 5" fill="none"/>
+  <rect x="90" y="16" width="20" height="18" rx="5" fill="#E2231A" stroke="#0a0a0a" stroke-width="2"/>
+  <path d="M32 126 Q16 70 58 44 Q100 22 142 44 Q184 70 168 126 Q100 150 32 126Z" fill="url(#fL)" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="40" rx="36" ry="13" fill="#060606"/><ellipse cx="100" cy="42" rx="27" ry="8" fill="#4a4643"/>
+  <path d="M74 52 Q100 46 126 52 L122 92 Q100 98 78 92Z" fill="#26262a" stroke="#0a0a0a" stroke-width="2"/>
+  <path d="M80 60 L120 66 M80 70 L120 64 M80 74 L120 80 M80 84 L120 78" stroke="#f2f2f2" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M86 86 Q66 112 60 140" stroke="#f3f3f3" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <path d="M114 86 Q140 108 134 146" stroke="#f3f3f3" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <circle cx="60" cy="140" r="3" fill="#333"/><circle cx="134" cy="146" r="3" fill="#333"/>
+  <ellipse cx="100" cy="112" rx="46" ry="16" fill="#fff" opacity=".14"/>
+  <ellipse cx="76" cy="104" rx="14" ry="6" fill="#fff" opacity=".28" transform="rotate(-20 76 104)"/>`;
+}
+function pent(cx,cy,r,rot){let s='';for(let i=0;i<5;i++){const a=(rot+i*72)*D2R;s+=(i?' ':'')+f1(cx+r*Math.cos(a))+','+f1(cy+r*Math.sin(a));}return s;}
+function ballPattern(){
+  let s=`<defs><clipPath id="bc"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="#f8f8f6"/><g clip-path="url(#bc)" fill="#151515">`;
+  s+=`<polygon points="${pent(50,50,14,-90)}"/>`;
+  for(let k=0;k<5;k++){const a=-90+36+72*k; s+=`<polygon points="${pent(50+43*Math.cos(a*D2R),50+43*Math.sin(a*D2R),14,a+180)}"/>`;}
+  s+=`</g><g stroke="#2a2a2a" stroke-width="1.8" clip-path="url(#bc)">`;
+  for(let i=0;i<5;i++){const a=(-90+i*72)*D2R; s+=`<line x1="${f1(50+14*Math.cos(a))}" y1="${f1(50+14*Math.sin(a))}" x2="${f1(50+31*Math.cos(a))}" y2="${f1(50+31*Math.sin(a))}"/>`;}
+  return s+`</g>`;
+}
+const ballShade = `<defs><radialGradient id="g" cx="36%" cy="30%" r="74%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#g)"/><circle cx="50" cy="50" r="47" fill="none" stroke="#151515" stroke-width="2"/>`;
+
+/* ---- children: pose generator (placeholder for photographic cutouts) ---- */
+const CH = {
+  child01:{skin:'#a8714a',skinD:'#8a5a39',hair:'spiky',tie:'#c8102e',legs:'trousers',lace:true},
+  child02:{skin:'#c08a62',skinD:'#a1704c',hair:'pony',tie:'bow',legs:'skirt'},
+  child03:{skin:'#8f5f3d',skinD:'#744c30',hair:'curly',tie:'#1d3a8a',legs:'trousers',glasses:true,bag:true}
+};
+function stroke(pts,w,c,ol=true){
+  const d='M'+pts.map(p=>f1(p[0])+' '+f1(p[1])).join(' L');
+  return (ol?`<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+
+         `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function face(f){
+  const dk='#1a1a1a', m='#5b1f17';
+  const nose=`<path d="M23 1 Q28 6 22 8" fill="none" stroke="#4a2c1c" stroke-width="2" stroke-linecap="round"/>`;
+  const br=(a,b)=>`<path d="${a}" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="${b}" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const wideEyes=(py)=>`<circle cx="8" cy="-3" r="5.4" fill="#fff" stroke="${dk}" stroke-width="1.8"/><circle cx="20" cy="-3" r="5.4" fill="#fff" stroke="${dk}" stroke-width="1.8"/><circle cx="9" cy="${py}" r="2.5" fill="${dk}"/><circle cx="21" cy="${py}" r="2.5" fill="${dk}"/>`;
+  switch(f){
+    case 'smile': return nose+`<ellipse cx="8" cy="-2" rx="2.6" ry="3.6" fill="${dk}"/><ellipse cx="20" cy="-2" rx="2.6" ry="3.6" fill="${dk}"/>`+br('M4 -10 L11 -10','M17 -10 L23 -9')+`<path d="M8 12 Q15 18 21 11" stroke="${m}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    case 'focus': return nose+`<ellipse cx="8" cy="-1" rx="2.4" ry="3" fill="${dk}"/><ellipse cx="20" cy="-1" rx="2.4" ry="3" fill="${dk}"/>`+br('M3 -11 L12 -6','M16 -6 L25 -11')+`<path d="M9 13 Q15 11 21 13" stroke="${m}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+    case 'oops': return nose+wideEyes(-3)+br('M3 -13 Q8 -17 12 -13','M16 -13 Q20 -17 25 -13')+`<ellipse cx="14" cy="13" rx="4" ry="5" fill="${m}" stroke="${dk}" stroke-width="1.6"/><path d="M-4 -22 Q0 -15 -4 -12 Q-8 -15 -4 -22Z" fill="#8fd0ff" stroke="${dk}" stroke-width="1.2"/>`;
+    case 'oopsUp': return nose+wideEyes(-5.6)+br('M3 -14 Q8 -18 12 -14','M16 -14 Q20 -18 25 -14')+`<ellipse cx="14" cy="13" rx="3.4" ry="4.4" fill="${m}" stroke="${dk}" stroke-width="1.6"/><path d="M-4 -22 Q0 -15 -4 -12 Q-8 -15 -4 -22Z" fill="#8fd0ff" stroke="${dk}" stroke-width="1.2"/>`;
+    case 'surprised': return nose+wideEyes(-3)+br('M2 -15 Q8 -20 13 -15','M15 -15 Q20 -20 26 -15')+`<ellipse cx="14" cy="14" rx="5.5" ry="7.5" fill="${m}" stroke="${dk}" stroke-width="1.8"/>`;
+    case 'laugh': return nose+`<path d="M4 -2 Q8 -7 12 -2 M16 -2 Q20 -7 24 -2" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`+br('M4 -12 Q8 -14 12 -12','M16 -12 Q20 -14 24 -12')+
+      `<path d="M5 8 Q14 27 24 8Z" fill="${m}" stroke="${dk}" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 9.6 L22 9.6" stroke="#fff" stroke-width="3"/><ellipse cx="14" cy="17.5" rx="5" ry="3" fill="#e0707a"/>
+       <circle cx="1" cy="7" r="4" fill="#ff6b6b" opacity=".35"/><circle cx="26" cy="6" r="3.4" fill="#ff6b6b" opacity=".35"/>`;
+  }
+  return '';
+}
+function hair(kind){
+  if(kind==='spiky') return `<path d="M-20 -17 L-17 -34 L-9 -24 L-3 -37 L4 -26 L13 -35 L15 -24 L24 -25 L19 -14Z" fill="#161210" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-26 6 Q-30 -24 -2 -28 Q24 -30 28 -8 Q17 -15 6 -13 Q-4 -11 -10 -3 Q-16 5 -26 6Z" fill="#161210" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(kind==='pony') return `<path d="M-27 12 Q-32 -26 -2 -28 Q24 -29 28 -6 Q15 -18 1 -15 Q-12 -12 -15 0 Q-18 10 -27 12Z" fill="#2a1912" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-24 -14 L-34 -22 L-33 -7Z M-24 -14 L-14 -23 L-16 -7Z" fill="#E2231A" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="-24" cy="-14" r="3" fill="#a5150f"/>`;
+  if(kind==='curly'){ const c=[[-20,-15],[-11,-23],[1,-27],[12,-24],[20,-19],[-25,-3],[-18,-6]];
+    return c.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${OL}" stroke="${OL}" stroke-width="5"/>`).join('')+c.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#21140d"/>`).join(''); }
+  return '';
+}
+function kidSVG(c,ps){
+  const hip=[110,170], L=ps.L, up=[Math.sin(L*D2R),-Math.cos(L*D2R)], pr=[Math.cos(L*D2R),Math.sin(L*D2R)];
+  const sh=add(hip,up,70), neck=add(hip,up,80), ha=L+(ps.ht||0), hup=[Math.sin(ha*D2R),-Math.cos(ha*D2R)], hc=add(neck,hup,24);
+  let shoeInfo=null;
+  const leg=(lg,back)=>{
+    const k=P(hip,lg.t,55), a=P(k,lg.s,55); let s='';
+    if(c.legs==='skirt'){ s+=stroke([hip,k,a],14,back?c.skinD:c.skin); s+=stroke([add(k,[a[0]-k[0],a[1]-k[1]],.3),a],15,back?'#dedcd5':'#fbfbf8'); }
+    else s+=stroke([hip,k,a],22,back?NAVYD:NAVY);
+    const rot=-lg.s+(lg.f||0);
+    if(lg.off){
+      s+=`<g transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(rot)})"><path d="M-8 -6 L-8 8 Q-8 12 -2 12 L34 12 Q41 12 38 4 Q34 -1 22 -3 L6 -6Z" fill="#f2f2ee" stroke="${OL}" stroke-width="2.5"/></g>`;
+      const r=rot*D2R, dx=85*.14, dy=40*.14; shoeInfo={x:a[0]+dx*Math.cos(r)-dy*Math.sin(r), y:a[1]+dx*Math.sin(r)+dy*Math.cos(r), rot};
+    } else s+=`<g transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(rot)}) scale(.14) translate(-65 -30)">${shoeSide({sw:3.6,lace:!back&&c.lace,id:back?'qb':'qf'})}</g>`;
+    return s;
+  };
+  const arm=(am,back)=>{
+    const e=P(sh,am.u,36), w=P(e,am.l,34), sl=add(sh,[e[0]-sh[0],e[1]-sh[1]],.62);
+    return stroke([sh,e,w],13,back?c.skinD:c.skin)+stroke([sh,sl],21,back?'#e3e3dc':SHIRT)+`<circle cx="${f1(w[0])}" cy="${f1(w[1])}" r="7.5" fill="${back?c.skinD:c.skin}" stroke="${OL}" stroke-width="2.5"/>`;
+  };
+  let s='';
+  if(c.bag){ const b=add(add(hip,up,44),pr,-25); s+=`<g transform="translate(${f1(b[0])} ${f1(b[1])}) rotate(${f1(L)})"><rect x="-14" y="-25" width="28" height="50" rx="9" fill="#2f6fd6" stroke="${OL}" stroke-width="2.5"/><rect x="-10" y="4" width="20" height="14" rx="4" fill="#2559b0" stroke="${OL}" stroke-width="2"/></g>`; }
+  s+=arm(ps.arms[0],true);
+  s+=leg(ps.legs[0],true);
+  if(c.legs==='skirt') s+=leg(ps.legs[1],false);
+  s+=stroke([add(sh,up,-4),add(neck,up,6)],13,c.skin);
+  s+=stroke([add(hip,up,6),add(sh,up,-2)],42,SHIRT);
+  if(c.legs==='skirt'){
+    const wl=add(add(hip,up,12),pr,-21), wr=add(add(hip,up,12),pr,21), hr=add(add(hip,up,-30),pr,33), hl=add(add(hip,up,-30),pr,-31), hm=add(add(hip,up,-34),pr,1);
+    s+=`<path d="M${f1(wl[0])} ${f1(wl[1])} L${f1(wr[0])} ${f1(wr[1])} L${f1(hr[0])} ${f1(hr[1])} Q${f1(hm[0])} ${f1(hm[1])} ${f1(hl[0])} ${f1(hl[1])}Z" fill="${NAVY}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    [-.5,0,.5].forEach(k=>{const a=add(add(hip,up,10),pr,21*k), b=add(add(hip,up,-30),pr,32*k); s+=`<path d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" stroke="#121a35" stroke-width="2"/>`;});
+  } else {
+    const pc=add(hip,up,3); s+=`<circle cx="${f1(pc[0])}" cy="${f1(pc[1])}" r="15" fill="${NAVY}" stroke="${OL}" stroke-width="2.5"/>`;
+    s+=leg(ps.legs[1],false);
+  }
+  if(c.bag) s+=stroke([add(sh,pr,-6),add(add(hip,up,24),pr,-12)],5,'#2559b0',false);
+  const tt=add(add(sh,up,2),pr,9);
+  if(c.tie==='bow') s+=`<g transform="translate(${f1(tt[0])} ${f1(tt[1])}) rotate(${f1(L)})"><path d="M0 0 L-9 -6 L-9 6Z M0 0 L9 -6 L9 6Z" fill="#c8102e" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><circle r="2.6" fill="#9e0c24"/></g>`;
+  else s+=stroke([tt,add(tt,up,-30)],6,c.tie)+`<circle cx="${f1(tt[0])}" cy="${f1(tt[1])}" r="4.5" fill="${c.tie}" stroke="${OL}" stroke-width="1.8"/>`;
+  s+=arm(ps.arms[1],false);
+  s+=`<g transform="translate(${f1(hc[0])} ${f1(hc[1])}) rotate(${f1(ha*.6)})">
+      ${c.hair==='pony'?`<ellipse cx="-31" cy="0" rx="11" ry="20" transform="rotate(25 -31 0)" fill="#2a1912" stroke="${OL}" stroke-width="2.5"/>`:''}
+      <circle r="26" fill="${c.skin}" stroke="${OL}" stroke-width="2.8"/>
+      <circle cx="-11" cy="3" r="6.5" fill="${c.skin}" stroke="${OL}" stroke-width="2.4"/>
+      ${hair(c.hair)}${face(ps.face)}
+      ${c.glasses?`<circle cx="8" cy="-2" r="7.6" fill="#fff" fill-opacity=".22" stroke="#202020" stroke-width="2.4"/><circle cx="21" cy="-2" r="7.6" fill="#fff" fill-opacity=".22" stroke="#202020" stroke-width="2.4"/><path d="M0.5 -3 L-10 -1" stroke="#202020" stroke-width="2.2"/>`:''}
+    </g>`;
+  return {svg:s, shoe:shoeInfo};
+}
+
+
+/* hero kid: side-on frames, body angle changes frame to frame */
+const HERO = {
+  'child-01-running':      {L:14, legs:[{t:-35,s:-95},{t:50,s:-10}], arms:[{u:45,l:120},{u:-50,l:-5}]},
+  'child-01-kick-prepare': {L:2,  legs:[{t:-4,s:2},{t:-32,s:-115,f:20}], arms:[{u:55,l:100},{u:-55,l:-20}]},
+  'child-01-kick':         {L:-12,legs:[{t:-8,s:0},{t:72,s:58,f:55}], arms:[{u:-70,l:-40},{u:70,l:95}]},
+  'child-01-shoe-off':     {L:-18,legs:[{t:-8,s:2},{t:88,s:78,f:40,off:true}], arms:[{u:-115,l:-140},{u:115,l:150}]},
+  'child-01-chasing-shoe': {L:10, ht:-15, legs:[{t:-30,s:-80},{t:40,s:-5,off:true}], arms:[{u:60,l:120},{u:150,l:165}]}
+};
+/* passer: side-on, drawn facing right then mirrored to face LEFT */
+const PASSER = {
+  'passer-running':  {L:14, legs:[{t:-35,s:-95},{t:50,s:-10}], arms:[{u:45,l:120},{u:-50,l:-5}]},
+  'passer-pass':     {L:-6, legs:[{t:-4,s:2},{t:38,s:28,f:30}], arms:[{u:-45,l:-20},{u:45,l:75}]},
+  'passer-reaction': {L:34, legs:[{t:-14,s:-4},{t:12,s:4}], arms:[{u:22,l:12},{u:34,l:22}]}
+};
+let SHOE_START = {x:200, y:190};   // set from the shoe-off frame: where the shoe leaves the foot (canvas units 260×300)
+
+/* ---- side-view poses used for running frames and the groups ---- */
+const SIDE = {
+  run1:{L:14, legs:[{t:-35,s:-95},{t:50,s:-10}], arms:[{u:45,l:120},{u:-50,l:-5}]},
+  run2:{L:10, legs:[{t:-30,s:-85},{t:42,s:0}], arms:[{u:40,l:110},{u:-40,l:0}]},
+  run3:{L:12, legs:[{t:45,s:-5},{t:-30,s:-90}], arms:[{u:-45,l:0},{u:45,l:115}]},
+  hugLaugh:{L:12, legs:[{t:-10,s:-6},{t:12,s:6}], arms:[{u:22,l:100},{u:95,l:85}]},
+  bentLaugh:{L:24, legs:[{t:-12,s:-6},{t:14,s:6}], arms:[{u:-20,l:60},{u:25,l:95}]},
+  handsHead:{L:-8, legs:[{t:-12,s:-8},{t:14,s:10}], arms:[{u:-150,l:100},{u:150,l:-100}]},
+  handsMouth:{L:-10, legs:[{t:-12,s:-8},{t:14,s:10}], arms:[{u:25,l:168},{u:28,l:172}]},
+  pointing:{L:-4, legs:[{t:-14,s:-8},{t:16,s:8}], arms:[{u:150,l:-100},{u:82,l:84}]}
+};
+function group(members,W,mirror){
+  let s=members.map(m=>`<g transform="translate(${m.dx} ${m.dy||0})">${kidSVG(CH[m.id],SIDE[m.pose]).svg}</g>`).join('');
+  return mirror?`<g transform="translate(${W} 0) scale(-1 1)">${s}</g>`:s;
+}
+const SIL = { hero:'#3b4350', left:'#5a536b', right:'#4a5e55', passer:'#6a5a48' };
+function silhouette(inner,W,H,color,label){
+  const lw=label.length*6.1+16;
+  return uri(`<defs><filter id="sil"><feFlood flood-color="${color}"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>
+    <g filter="url(#sil)">${inner}</g>
+    <rect x="${W/2-lw/2}" y="2" width="${lw}" height="17" rx="8.5" fill="#fff" fill-opacity=".92" stroke="#c9c9c9"/>
+    <text x="${W/2}" y="14.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="10.5" fill="#333">${label}</text>`,W,H);
+}
+
+/* ---- asset table ---- */
+const ASSET = {};
+(function genAssets(){
+  for(const k in HERO){ const r=kidSVG(CH.child01,HERO[k]); if(r.shoe) SHOE_START=r.shoe; ASSET[k]=silhouette(r.svg,260,300,SIL.hero,k+'.png'); }
+  ASSET['group-left-running']   = silhouette(group([{id:'child03',pose:'run3',dx:100},{id:'child02',pose:'run2',dx:0}],360),360,300,SIL.left,'group-left-running.png');
+  ASSET['group-left-laughing']  = silhouette(group([{id:'child03',pose:'bentLaugh',dx:100},{id:'child02',pose:'hugLaugh',dx:0}],360),360,300,SIL.left,'group-left-laughing.png');
+  ASSET['group-right-running']  = silhouette(group([{id:'child02',pose:'run2',dx:100},{id:'child03',pose:'run3',dx:0}],360,true),360,300,SIL.right,'group-right-running.png');
+  ASSET['group-right-surprised']= silhouette(group([{id:'child02',pose:'handsMouth',dx:100},{id:'child03',pose:'handsHead',dx:0}],360,true),360,300,SIL.right,'group-right-surprised.png');
+  for(const k in PASSER) ASSET[k]=silhouette(`<g transform="translate(260 0) scale(-1 1)">${kidSVG(CH.child03,PASSER[k]).svg}</g>`,260,300,SIL.passer,k+'.png');
+  ASSET['shoe-flight'] = uri(shoe34({lace:true}),300,160);
+  ASSET['bata-school-shoe'] = uri(`<defs><filter id="sd" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs><ellipse cx="156" cy="124" rx="128" ry="8" fill="#000" opacity=".28" filter="url(#sd)"/>`+shoeSide({tied:true,id:'h'}),300,140);
+  ASSET['football'] = uri(ballPattern(),100,100);
+  ASSET['football-shade'] = uri(ballShade,100,100);
+  for(const k in CONFIG.assets) if(CONFIG.assets[k]) ASSET[k]=CONFIG.assets[k];
+})();
+
+/* =================== LAYOUT (responsive) =================== */
+function layout(){
+  const W=innerWidth, H=innerHeight, M=W/H<0.85;
+  const kidH = M ? Math.min(H*.27, W*.58) : Math.min(H*.42, 420), kidW=kidH*260/300;
+  const G = H*(M?.91:.94), r=kidH*.085;
+  const ballX = W*(M?.62:.47);
+  const heroLeft = ballX - kidW*(110/260) - kidW*.30, heroG = G;   // child-01 side-on, ball just in front of the kicking foot
+  const gH = kidH*(M?.66:.82), gG = G - H*(M?.07:.06);
+  const fw = M ? W*.86 : Math.min(W*.4, H*1.05, 600), sh=fw*140/300;
+  const heroX=W*.5, heroY=H*(M?.43:.45);
+  const gap=H*(M?.045:.05);
+  return { W,H,M,kidH,kidW,G,r,heroLeft,heroG,ballX,gH,gG,fw,sh,heroX,heroY,
+    kScale:M?1.2:1.32, kCx:W*(M?.2:.17), kTop:H*(M?.79:.5),
+    left:{w:gH*360/300, cx:W*(M?.13:.2)}, right:{w:gH*360/300, cx:W*(M?.95:.87)},
+    pas:{h:kidH*.92, w:kidH*.92*260/300, cx:W*(M?.8:.7), g:G-H*.02},
+    logoTop:H*(M?.06:.05), l1Y:heroY-sh/2-gap, l2Y:heroY+sh/2+gap, subY:heroY+sh/2+gap+H*(M?.06:.075), ctaY:heroY+sh/2+gap+H*(M?.13:.16),
+    hf: M? Math.min(W*.075,34) : Math.min(W*.034, H*.058, 50) };
+}
+
+/* =================== BUILD =================== */
+const TO=document.getElementById('bt-takeover'), scene=document.getElementById('bt-scene');
+let tl=null, L=null, Z=1;
+const el=(tag,cls,parent,css)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(css) Object.assign(e.style,css); (parent||scene).appendChild(e); return e;};
+const px=n=>n+'px';
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+
+/* a figure = one container + one <img> per frame, all on the same canvas */
+function makeFig(frames,w,h,left,ground,z,shW=.62){
+  const k=el('div','bt-fig bt-abs',scene,{width:px(w),height:px(h),left:px(left),top:px(ground-h),zIndex:z});
+  el('div','bt-sh',k,{width:px(w*shW),height:px(w*.1),left:px(w*(1-shW)/2),top:px(h-w*.065)});
+  const imgs={}; frames.forEach(f=>{const i=el('img','',k); i.src=ASSET[f]; i.alt=''; i.draggable=false; imgs[f]=i;});
+  const list=Object.values(imgs); gsap.set(list,{autoAlpha:0}); gsap.set(imgs[frames[0]],{autoAlpha:1});
+  gsap.set(k,{transformOrigin:'50% 100%'});
+  return {el:k,imgs,list,w,h,left};
+}
+/* frame cut: new frame dissolves in on top in 80 ms, the old one is removed underneath */
+function cut(fig,name,t,d=.08){
+  tl.set(fig.imgs[name],{zIndex:++Z},t);
+  tl.to(fig.imgs[name],{autoAlpha:1,duration:d,ease:'none'},t);
+  tl.set(fig.list.filter(i=>i!==fig.imgs[name]),{autoAlpha:0},t+d);
+}
+function flight(o,lag=0){
+  const fr=[], n=Math.round(o.dur*60), k=o.s0/o.s1;
+  for(let i=1;i<=n;i++){ const q=Math.max(0,i/n-lag), p=o.pe?o.pe(q):q, s=o.s0/(1-p*(1-k)), u=p*s/o.s1;
+    fr.push({x:o.x0+(o.x1-o.x0)*u, y:o.y0+(o.y1-o.y0)*u-o.arc*Math.sin(Math.PI*p), scale:s, rotation:o.r0+(o.r1-o.r0)*p, duration:o.dur/n, ease:'none'}); }
+  return fr;
+}
+
+function build(){
+  if(tl) tl.kill(); gsap.killTweensOf(scene);
+  scene.innerHTML=''; gsap.set(scene,{clearProps:'all'}); Z=1;
+  L=layout(); const C=CONFIG.copy;
+  TO.style.setProperty('--hf',px(L.hf)); TO.style.setProperty('--sf',px(Math.max(14,L.hf*.42)));
+  TO.style.setProperty('--cf',px(Math.max(13,L.hf*.36))); TO.style.setProperty('--kf',px(Math.max(16,L.hf*.6))); TO.style.setProperty('--lf',px(L.M?15:18));
+
+  /* ---------- elements (back → front) ---------- */
+  const gl=makeFig(['group-left-running','group-left-laughing'],L.left.w,L.gH,L.left.cx-L.left.w/2,L.gG,10,.8);
+  const gr=makeFig(['group-right-running','group-right-surprised'],L.right.w,L.gH,L.right.cx-L.right.w/2,L.gG,10,.85);
+  const pas=makeFig(['passer-running','passer-pass','passer-reaction'],L.pas.w,L.pas.h,L.pas.cx-L.pas.w/2,L.pas.g,12);
+  const hero=makeFig(['child-01-running','child-01-kick-prepare','child-01-kick','child-01-shoe-off','child-01-chasing-shoe'],L.kidW,L.kidH,L.heroLeft,L.heroG,13);
+  const bsh=el('div','bt-sh bt-abs',scene,{width:px(L.r*2.6),height:px(L.r*.55),zIndex:14});
+  const ball=el('div','bt-abs',scene,{width:px(L.r*2),height:px(L.r*2),zIndex:15});
+  const bspin=el('div','',ball,{position:'absolute',inset:0}); el('img','bt-fill',bspin).src=ASSET['football'];
+  if(!CONFIG.assets['football']) el('img','bt-fill',ball).src=ASSET['football-shade'];
+
+  const mkShoe=(op)=>{const d=el('div','bt-abs',scene,{width:px(L.fw),height:px(L.fw*.6),zIndex:30}); const i=el('img','bt-fill',d); i.src=ASSET['shoe-flight']; i.style.opacity=op; return d;};
+  const ghosts=[mkShoe(.14),mkShoe(.28)], fly=mkShoe(1);
+  const heroShoe=el('div','bt-abs',scene,{width:px(L.fw),height:px(L.sh),zIndex:31});
+  el('img','bt-fill',heroShoe).src=ASSET['bata-school-shoe'];
+  const shine=el('div','bt-shine',heroShoe); const mask=`url("${ASSET['bata-school-shoe']}")`; shine.style.webkitMaskImage=mask; shine.style.maskImage=mask;
+  const puff=el('div','bt-abs',scene,{width:'0',height:'0',left:px(L.heroX),top:px(L.heroY),zIndex:32});
+  const ring=el('div','bt-ring',puff,{width:px(L.fw*.5),height:px(L.fw*.5),left:px(-L.fw*.25),top:px(-L.fw*.25)});
+  const dots=[]; for(let i=0;i<8;i++){const d=L.fw*(.08+.04*(i%3)); dots.push(el('div','bt-dot',puff,{width:px(d),height:px(d),left:px(-d/2),top:px(-d/2)}));}
+
+  const kicker=el('div','bt-abs',scene,{zIndex:34,left:px(L.heroX+L.fw*(L.M?.1:.26)),top:px(L.heroY-L.sh*(L.M?.62:.56))}); kicker.id='bt-kicker'; kicker.textContent=C.kicker;
+  const logo=el('div','bt-abs',scene,{zIndex:33,left:px(L.heroX),top:px(L.logoTop)}); logo.id='bt-logo';
+  if(CONFIG.assets['bata-logo']){ logo.innerHTML=`<img src="${CONFIG.assets['bata-logo']}" alt="Bata" style="height:${L.M?34:46}px;display:block">`; Object.assign(logo.style,{background:'none',border:'0',boxShadow:'none',padding:'0'}); }
+  else logo.innerHTML='BATA LOGO<small>placeholder</small>';
+  const l1=el('div','rb bt-abs',scene,{zIndex:33,left:px(L.heroX),top:px(L.l1Y)}); l1.innerHTML=`<i class="bg"></i><span>${C.line1}</span>`;
+  const l2=el('div','rb dark bt-abs',scene,{zIndex:33,left:px(L.heroX),top:px(L.l2Y)}); l2.innerHTML=`<i class="bg"></i><span>${C.line2}</span>`;
+  const sub=el('div','bt-sub bt-abs',scene,{zIndex:33,left:px(L.heroX),top:px(L.subY)}); sub.textContent=C.sub;
+  const cta=el('a','bt-cta bt-abs',scene,{zIndex:33,left:px(L.heroX),top:px(L.ctaY)}); cta.href=CONFIG.ctaUrl; cta.target='_blank'; cta.rel='noopener'; cta.innerHTML=`${C.cta} <b>→</b>`;
+  { const maxW=L.W*.92, w=Math.max(l1.offsetWidth,l2.offsetWidth); if(w>maxW) TO.style.setProperty('--hf',px(L.hf*maxW/w)); }   // fit headline
+
+  /* ---------- initial states (everything appearing later is hidden at frame 0) ---------- */
+  gsap.set([fly,...ghosts,heroShoe,ball,kicker,l1,l2,sub,cta],{xPercent:-50,yPercent:-50}); gsap.set(logo,{xPercent:-50});
+  gsap.set([fly,...ghosts,heroShoe,kicker,logo,sub,cta,ring,...dots],{autoAlpha:0});
+  gsap.set(l1.querySelector('.bg'),{scaleX:0,transformOrigin:'0% 50%'}); gsap.set(l2.querySelector('.bg'),{scaleX:0,transformOrigin:'100% 50%'});
+  gsap.set([l1,l2].map(x=>x.querySelector('span')),{yPercent:115});
+  gsap.set(hero.el,{x:-(L.heroLeft+L.kidW+30)}); gsap.set(gl.el,{x:-(gl.left+gl.w+30)}); gsap.set(gr.el,{x:L.W-gr.left+30}); gsap.set(pas.el,{x:L.W-pas.left+30});
+
+  tl=gsap.timeline({paused:true,onUpdate:syncScrub});
+
+  /* ---------- 01 · ball bounces in from the right (physics, 60fps samples) ---------- */
+  const restY=L.G-L.r, X1=L.ballX, pasX0=L.W-pas.left+30;
+  const XP=L.pas.cx-L.pas.w*.55-L.r;                     // where the passer meets the ball (just ahead of his front foot)
+  const bx0=L.W+L.r*2.2, g=L.H*3.4, e=.5; let h=L.H*.38, v=L.H*.1; const S=[], dt=1/480;
+  for(let i=0,t=0; t<=T.ballIn+1e-6; i++, t=i*dt){ if(i%8===0) S.push({t,h}); v-=g*dt; h+=v*dt; if(h<=0){ h=0; v=Math.abs(v)>L.H*.12?-v*e:0; } }
+  const bxIn=t=>{const q=Math.min(1,t/T.ballIn); return bx0+(XP-bx0)*(1-(1-q)*(1-q)*.85);};   // keeps ~15% of its speed → still rolling when he arrives
+  gsap.set(ball,{x:bxIn(0),y:restY-S[0].h}); gsap.set(bspin,{rotation:0}); gsap.set(bsh,{x:bxIn(0)-L.r*1.3,y:L.G-L.r*.3,scale:.3,opacity:.15});
+  tl.addLabel('ballIn',0);
+  tl.to(ball,{keyframes:S.slice(1).map(p=>({x:bxIn(p.t),y:restY-p.h,duration:1/60,ease:'none'}))},0);
+  tl.to(bspin,{keyframes:S.slice(1).map(p=>({rotation:(bxIn(p.t)-bx0)/L.r/D2R,duration:1/60,ease:'none'}))},0);
+  tl.to(bsh,{keyframes:S.slice(1).map(p=>{const k=1-Math.min(p.h/(L.H*.4),.75); return {x:bxIn(p.t)-L.r*1.3,scale:k,opacity:.9*k,duration:1/60,ease:'none'};})},0);
+
+  /* ---------- passer runs onto it and passes first-time ---------- */
+  tl.addLabel('passer',T.pasIn);
+  tl.to(pas.el,{x:0,duration:T.pasRun,ease:'power2.out'},T.pasIn);
+  tl.addLabel('pass',T.pass); cut(pas,'passer-pass',T.pass);
+  /* one continuous friction roll: passes the hero's foot at T.kick still moving, carries on under him and rolls to rest behind */
+  const xEnd=Math.max(L.r*2, X1-L.kidW*1.05), D=xEnd-bxIn(T.ballIn), f=(X1-bxIn(T.ballIn))/D, q=1-Math.sqrt(1-f), Tr=T.toKick/q;
+  tl.to(ball,{x:xEnd,duration:Tr,ease:'power1.out'},T.pass);
+  tl.to(bspin,{rotation:'+='+(D/L.r/D2R),duration:Tr,ease:'power1.out'},T.pass);
+  tl.to(bsh,{x:xEnd-L.r*1.3,duration:Tr,ease:'power1.out'},T.pass);
+
+  /* ---------- children run in; hero arrives already winding up ---------- */
+  tl.addLabel('slideIn',T.inLeft);
+  tl.to(hero.el,{x:0,duration:T.heroRun,ease:'power2.out'},T.inHero);
+  tl.to(gl.el,{x:0,duration:T.slide,ease:'power3.out'},T.inLeft);
+  tl.to(gr.el,{x:0,duration:T.slide,ease:'power3.out'},T.inRight);
+
+  /* ---------- 03 · the kick — frame cuts ---------- */
+  tl.addLabel('kickPrepare',T.prepare); cut(hero,'child-01-kick-prepare',T.prepare);
+  tl.addLabel('kick',T.kick);           cut(hero,'child-01-kick',T.kick);
+  tl.addLabel('shoeOff',T.off);         cut(hero,'child-01-shoe-off',T.off);
+  /* the miss: the ball is already rolling through — it simply keeps going under his foot (see the pass roll above) */
+
+  /* ---------- 05 · the shoe flies straight at the screen ---------- */
+  const ksx=L.kidW/260, ksy=L.kidH/300;
+  const fx0=L.heroLeft+SHOE_START.x*ksx, fy0=L.heroG-L.kidH+SHOE_START.y*ksy, s0=(42*ksx)/(L.fw*.66);
+  /* beat 1 · POP: shoe flicks up off the foot and decelerates into a brief hang (gravity) */
+  const A={x:fx0+L.kidW*.26, y:fy0-L.kidH*.78, s:s0*1.6, r:-12};   // apex: clear of the kid's body
+  [fly,...ghosts].forEach(f=>tl.set(f,{x:fx0,y:fy0,scale:s0,rotation:-32},T.off));
+  tl.set(fly,{autoAlpha:1},T.off);
+  tl.to(fly,{x:A.x,duration:T.pop,ease:'power1.out'},T.off);
+  tl.to(fly,{y:A.y,duration:T.pop,ease:'power2.out'},T.off);                    // rising against gravity
+  tl.to(fly,{scale:A.s,rotation:A.r,duration:T.pop,ease:'power2.out'},T.off);
+  /* beat 2 · RUSH: straight line at the camera, true perspective (size ∝ 1/depth, depth closes at constant speed) */
+  const R={x0:A.x,y0:A.y,x1:L.heroX,y1:L.heroY,s0:A.s,s1:1.12,arc:0,r0:A.r,r1:-4,dur:T.rushDur, pe:q=>1-Math.pow(1-q,1.25)};   // slight front-load so the rush starts moving immediately
+  const tR=T.off+T.pop;
+  ghosts.forEach(gh=>tl.set(gh,{x:A.x,y:A.y,scale:A.s,rotation:A.r},tR));
+  tl.to(fly,{keyframes:flight(R)},tR);
+  ghosts.forEach((gh,i)=>{ const lag=.1-.05*i;
+    tl.to(gh,{keyframes:flight(R,lag)},tR);
+    tl.fromTo(gh,{autoAlpha:0},{autoAlpha:1,duration:.15,ease:'power1.out',immediateRender:false},tR+R.dur*.35);
+    tl.to(gh,{autoAlpha:0,duration:.12,ease:'power1.in'},T.impact-.12); });
+
+  /* ---------- 04 · reactions (group frame cuts) ---------- */
+  tl.addLabel('reactions',T.reactL);
+  cut(gl,'group-left-laughing',T.reactL); cut(gr,'group-right-surprised',T.reactR); cut(pas,'passer-reaction',T.reactP);
+
+  /* main kid: cut to chasing frame, runs past the camera */
+  tl.addLabel('chase',T.chase); cut(hero,'child-01-chasing-shoe',T.chase);
+  tl.to(hero.el,{x:L.kCx-(L.heroLeft+L.kidW/2), y:L.kTop-(L.heroG-L.kidH*L.kScale), scale:L.kScale, duration:T.chaseDur, ease:'power2.inOut'},T.chase+.05);
+
+  /* ---------- impact ---------- */
+  tl.addLabel('impact',T.impact);
+  tl.to(scene,{keyframes:{x:[0,-10,8,-5,3,-1,0],y:[0,5,-4,2,-1,0,0],easeEach:'none'},duration:.28},T.impact);
+  tl.fromTo(ring,{autoAlpha:.8,scale:.35},{autoAlpha:0,scale:1.5,duration:.45,ease:'power2.out',immediateRender:false},T.impact);
+  dots.forEach((d,i)=>{const a=(i/dots.length)*Math.PI*2+.4, R=L.fw*(.34+.1*(i%2));
+    tl.fromTo(d,{autoAlpha:.85,x:0,y:0,scale:.4},{autoAlpha:0,x:Math.cos(a)*R,y:Math.sin(a)*R*.65,scale:1.4,duration:.55,ease:'power2.out',immediateRender:false},T.impact+.01);});
+
+  /* ---------- 06 · settle into hero product ---------- */
+  tl.addLabel('settle',T.settle);
+  tl.fromTo(heroShoe,{autoAlpha:0,x:L.heroX,y:L.heroY,scale:1.12,rotation:-4},{autoAlpha:1,duration:.15,ease:'none',immediateRender:false},T.settle);
+  tl.to(heroShoe,{scale:1,rotation:0,duration:.6,ease:'back.out(1.8)'},T.settle);
+  tl.to(fly,{scale:1,rotation:0,duration:.6,ease:'back.out(1.8)'},T.settle);
+  tl.to(fly,{autoAlpha:0,duration:.1,ease:'none'},T.settle+.08);
+  tl.fromTo(kicker,{autoAlpha:0,scale:.4,rotation:-12},{autoAlpha:1,scale:1,rotation:-5,duration:.45,ease:'back.out(2)',immediateRender:false},T.kicker);
+  tl.to(kicker,{autoAlpha:0,scale:.85,duration:.35,ease:'power2.in'},T.kickerOut);
+
+  /* groups exit outward */
+  tl.addLabel('groupsOut',T.groupsOut);
+  tl.to(gl.el,{x:-L.W*.06,autoAlpha:0,duration:.7,ease:'power2.in'},T.groupsOut);
+  tl.to(gr.el,{x:L.W*.06,autoAlpha:0,duration:.7,ease:'power2.in'},T.groupsOut+.06);
+  tl.to(pas.el,{x:L.W*.06,autoAlpha:0,duration:.7,ease:'power2.in'},T.groupsOut+.1);
+
+  /* ---------- KV builds around the shoe ---------- */
+  tl.addLabel('kv',T.kv);
+  tl.fromTo(logo,{autoAlpha:0,y:-14,scale:.8},{autoAlpha:1,y:0,scale:1,duration:.6,ease:'back.out(1.7)',immediateRender:false},T.kv);
+  [[l1,T.kv+.25],[l2,T.kv+.55]].forEach(([n,t])=>{ tl.to(n.querySelector('.bg'),{scaleX:1,duration:.5,ease:'power3.out'},t).to(n.querySelector('span'),{yPercent:0,duration:.55,ease:'power3.out'},t+.16); });
+  tl.fromTo(sub,{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.5,ease:'power2.out',immediateRender:false},T.kv+1.0);
+  tl.fromTo(cta,{autoAlpha:0,scale:.6},{autoAlpha:1,scale:1,duration:.55,ease:'back.out(1.7)',immediateRender:false},T.kv+1.35);
+  tl.to(shine,{backgroundPosition:'-60% 0',duration:.9,ease:'power2.inOut'},T.shine);
+  tl.to(cta,{scale:1.05,duration:.25,ease:'sine.inOut',yoyo:true,repeat:1},T.shine+.5);
+  tl.addLabel('hold',T.shine+1.0);
+
+  document.getElementById('pv-scrub').max=tl.duration().toFixed(2);
+  return tl;
+}
+
+/* =================== CONTROL =================== */
+function syncScrub(){ const s=document.getElementById('pv-scrub'), t=tl.time(); s.value=t; document.getElementById('pv-t').textContent=t.toFixed(1)+'s'; }
+function closeAd(){ tl.pause(); gsap.to(TO,{autoAlpha:0,duration:.4,ease:'power2.out',onComplete:()=>{TO.style.display='none';}}); }
+document.getElementById('bt-close').addEventListener('click',closeAd);
+function preload(){ return Promise.all([...new Set(Object.values(ASSET))].map(src=>{const i=new Image(); i.src=src; return i.decode().catch(()=>{});})); }
+function start(){
+  TO.style.display=''; gsap.set(TO,{autoAlpha:1}); build();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ tl.seek('hold',false); gsap.fromTo(scene,{autoAlpha:0},{autoAlpha:1,duration:.4}); }
+  else tl.play(0);
+}
+document.getElementById('pv-replay').onclick=start;
+document.getElementById('pv-scrub').addEventListener('input',e=>{ TO.style.display=''; gsap.set(TO,{autoAlpha:1}); tl.pause(); tl.seek(+e.target.value,false); syncScrub(); });
+let rz; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(()=>{const t=tl.time(), playing=tl.isActive(); build(); tl.seek(t,false); if(playing) tl.play();},250);});
+preload().then(start);
+</script>
+</body>
+</html>
