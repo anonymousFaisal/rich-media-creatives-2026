@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=1902,height=934" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Bata - Realistic Paper Tear Takeover</title>
+
+    <script type="text/javascript">
+      var clickTag = "https://www.bata.com.bd";
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      .canvas-wrapper {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+        background: transparent !important;
+      }
+
+      .container {
+        width: 100vw;   /* # BANNER SIZE: 100vw */
+        height: 100vh;  /* # BANNER SIZE: 100vh */
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: transparent !important;
+        touch-action: none;
+      }
+
+      /* Base rule: all assets stretch & fill exactly to maintain relative alignment */
+      .layer-full {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        pointer-events: none;
+      }
+
+      /* 1. Revealed Ad & Torn Frame (KV-MAIN.png) */
+      .tear-layer-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: auto;
+        visibility: hidden;
+        clip-path: polygon(0 0, 0 0, 0 0);
+      }
+
+      .ad-click-target {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      /* 2. Pop-Out Divided Elements (Hidden until paper tear completes) */
+      .pop-element-wrapper {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        visibility: hidden;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Kids / Boys Layer */
+      .boys-wrapper {
+        z-index: 10;
+        transform-origin: 26.4% 55.7%;
+        filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.35));
+      }
+
+      /* Copy / Typography Layer (Aligned 1:1 with baked text on KV-MAIN) */
+      .copy-wrapper {
+        z-index: 11;
+        transform-origin: 82% 37.8%;
+      }
+
+      /* Hero Shoe Layer */
+      .shoe-wrapper {
+        z-index: 12;
+        transform-origin: 67% 68.2%;
+        filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.55));
+      }
+
+      /* 3. SVG Peel Flap & Shadow Overlay */
+      .peel-svg-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      /* 4. Interactive Touch Grab Zone (Bottom-Left Corner) */
+      .corner-grab-zone {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 440px;
+        height: 440px;
+        z-index: 30;
+        cursor: grab;
+        touch-action: none;
+        visibility: hidden;
+      }
+
+      .corner-grab-zone:active {
+        cursor: grabbing;
+      }
+
+      /* 5. Interactive Teaser Badge / Guide */
+      .peel-teaser-badge {
+        position: absolute;
+        bottom: 175px;
+        left: 170px;
+        background: #ffffff;
+        color: #E2231A;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 8px 18px;
+        border-radius: 24px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+        z-index: 28;
+        visibility: hidden;
+        opacity: 0;
+        animation: pulseTeaser 1.4s ease-in-out infinite;
+      }
+
+      .peel-teaser-badge span.arrow {
+        color: #E2231A;
+        font-size: 14px;
+      }
+
+      @keyframes pulseTeaser {
+        0%, 100% {
+          transform: scale(1) translateY(0);
+        }
+        50% {
+          transform: scale(1.08) translateY(-3px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas-wrapper">
+      <div class="container" id="adContainer">
+
+        <!-- 1. Revealed Background Torn Frame (KV-MAIN.png) -->
+        <div class="tear-layer-wrap" id="tearLayerWrap">
+          <a href="javascript:void(window.open(clickTag))" target="_blank" rel="noopener noreferrer" class="ad-click-target" id="adClickTarget">
+            <img src="KV-MAIN.png" alt="Bata Background" class="layer-full" id="kvImg" />
+          </a>
+        </div>
+
+        <!-- 2. Divided Elements (Strictly hidden until paper tear completes) -->
+        <!-- Kids / Boys Element -->
+        <div class="pop-element-wrapper boys-wrapper" id="boysWrapper">
+          <a href="javascript:void(window.open(clickTag))" target="_blank" rel="noopener noreferrer" class="ad-click-target">
+            <img src="Boys.png" alt="Bata Kids" class="layer-full" id="boysImg" />
+          </a>
+        </div>
+
+        <!-- Copy / Typography Element -->
+        <div class="pop-element-wrapper copy-wrapper" id="copyWrapper">
+          <a href="javascript:void(window.open(clickTag))" target="_blank" rel="noopener noreferrer" class="ad-click-target">
+            <img src="copy.png" alt="Bata Text" class="layer-full" id="copyImg" />
+          </a>
+        </div>
+
+        <!-- Hero Shoe Element -->
+        <div class="pop-element-wrapper shoe-wrapper" id="shoeWrapper">
+          <a href="javascript:void(window.open(clickTag))" target="_blank" rel="noopener noreferrer" class="ad-click-target">
+            <img src="Shoe.png" alt="Bata Shoe" class="layer-full" id="shoeImg" />
+          </a>
+        </div>
+
+        <!-- 3. Photorealistic 3D Curved SVG Peel Flap & Dynamic Shading -->
+        <svg class="peel-svg-layer" id="peelSvg" viewBox="0 0 1902 934" preserveAspectRatio="none">
+          <defs>
+            <!-- Dual-depth natural paper drop shadow -->
+            <filter id="curlDropShadow" x="-100%" y="-100%" width="300%" height="300%">
+              <feDropShadow dx="-2" dy="5" stdDeviation="6" flood-color="#041024" flood-opacity="0.45" />
+              <feDropShadow dx="-8" dy="18" stdDeviation="22" flood-color="#020914" flood-opacity="0.30" />
+            </filter>
+
+            <!-- Dynamic 3D Curled Cylinder Newsprint Gradient -->
+            <linearGradient id="backsideGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="10%" stop-color="#f8fafc" />
+              <stop offset="26%" stop-color="#edf2f8" />
+              <stop offset="50%" stop-color="#d4e1f0" />
+              <stop offset="72%" stop-color="#b8cbdf" />
+              <stop offset="90%" stop-color="#9eb3cb" />
+              <stop offset="100%" stop-color="#8a9fb7" />
+            </linearGradient>
+
+            <!-- Organic Crease Specular Highlight -->
+            <linearGradient id="foldHighlightGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+              <stop offset="25%" stop-color="rgba(255,255,255,0.6)" />
+              <stop offset="50%" stop-color="rgba(255,255,255,0.95)" />
+              <stop offset="75%" stop-color="rgba(255,255,255,0.6)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+            </linearGradient>
+
+            <!-- Photorealistic Underfold Cast Shadow onto revealed canvas -->
+            <linearGradient id="underfoldShadowGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(2,12,30,0.65)" />
+              <stop offset="30%" stop-color="rgba(2,12,30,0.38)" />
+              <stop offset="65%" stop-color="rgba(2,12,30,0.12)" />
+              <stop offset="100%" stop-color="rgba(2,12,30,0)" />
+            </linearGradient>
+          </defs>
+
+          <!-- Smooth curved shadow cast under the curl onto the ad -->
+          <path id="underfoldShadow" fill="url(#underfoldShadowGrad)" opacity="0.9" />
+          <!-- The 3D Curled Flap with organic curved boundaries -->
+          <path id="curlFlap" fill="url(#backsideGrad)" filter="url(#curlDropShadow)" />
+          <!-- Natural tension-bowed specular crease line along fold -->
+          <path id="foldCreaseLine" stroke="url(#foldHighlightGrad)" stroke-width="3.5" fill="none" stroke-linecap="round" />
+        </svg>
+
+        <!-- 4. Interactive Grab Zone (Bottom-Left Grab Area) -->
+        <div class="corner-grab-zone" id="cornerGrabZone"></div>
+
+        <!-- 5. Teaser Badge & Hint -->
+        <div class="peel-teaser-badge" id="teaserBadge">
+          <span>Peel Here</span>
+          <span class="arrow">&#10148;</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HIGH-PERFORMANCE PHOTOREALISTIC NEWSPAPER TEAR ENGINE - BATA -->
+    <script>
+      (function () {
+        const adContainer = document.getElementById("adContainer");
+        const tearLayerWrap = document.getElementById("tearLayerWrap");
+        const peelSvg = document.getElementById("peelSvg");
+        const curlFlap = document.getElementById("curlFlap");
+        const underfoldShadow = document.getElementById("underfoldShadow");
+        const foldCreaseLine = document.getElementById("foldCreaseLine");
+        const cornerGrabZone = document.getElementById("cornerGrabZone");
+        const teaserBadge = document.getElementById("teaserBadge");
+
+        const backsideGrad = document.getElementById("backsideGrad");
+        const underfoldShadowGrad = document.getElementById("underfoldShadowGrad");
+        const foldHighlightGrad = document.getElementById("foldHighlightGrad");
+
+        const boysWrapper = document.getElementById("boysWrapper");
+        const shoeWrapper = document.getElementById("shoeWrapper");
+        const copyWrapper = document.getElementById("copyWrapper");
+
+        // Canonical 1902 x 934 Coordinates (Bottom corner tilted up)
+        const corner0 = { x: 0, y: 934 };
+        const teaserCorner = { x: 340, y: 640 };
+        const cornerPos = { x: corner0.x, y: corner0.y };
+
+        // Precise boundary polygon mapped from KV-MAIN.png
+        const stripPoly = [
+          { x: 0, y: 629 },
+          { x: 60, y: 618 },
+          { x: 120, y: 593 },
+          { x: 180, y: 558 },
+          { x: 260, y: 491 },
+          { x: 340, y: 471 },
+          { x: 440, y: 475 },
+          { x: 540, y: 478 },
+          { x: 640, y: 442 },
+          { x: 740, y: 373 },
+          { x: 840, y: 325 },
+          { x: 940, y: 330 },
+          { x: 1040, y: 309 },
+          { x: 1140, y: 270 },
+          { x: 1240, y: 210 },
+          { x: 1340, y: 162 },
+          { x: 1440, y: 96 },
+          { x: 1540, y: 32 },
+          { x: 1640, y: 9 },
+          { x: 1740, y: 7 },
+          { x: 1840, y: 0 },
+          { x: 1901, y: 0 },
+          { x: 1901, y: 522 },
+          { x: 1840, y: 540 },
+          { x: 1740, y: 579 },
+          { x: 1640, y: 584 },
+          { x: 1540, y: 581 },
+          { x: 1440, y: 635 },
+          { x: 1340, y: 639 },
+          { x: 1240, y: 682 },
+          { x: 1140, y: 722 },
+          { x: 1040, y: 696 },
+          { x: 940, y: 766 },
+          { x: 840, y: 816 },
+          { x: 740, y: 811 },
+          { x: 640, y: 836 },
+          { x: 540, y: 871 },
+          { x: 440, y: 866 },
+          { x: 340, y: 868 },
+          { x: 260, y: 892 },
+          { x: 180, y: 905 },
+          { x: 120, y: 920 },
+          { x: 60, y: 933 },
+          { x: 0, y: 933 }
+        ];
+
+        let isPeeled = false;
+        let isDragging = false;
+        let autoTimerTimeout = null;
+        let idlePulseTween = null;
+
+        let grabOffsetX = 0;
+        let grabOffsetY = 0;
+        let lastClientX = 0;
+        let lastClientY = 0;
+        let velocityX = 0;
+        let velocityY = 0;
+        let lastTime = 0;
+
+        // Sutherland-Hodgman Polygon Clipper
+        function clipPolygon(poly, M, dir, keepPositive) {
+          const out = [];
+          for (let i = 0; i < poly.length; i++) {
+            const p1 = poly[i];
+            const p2 = poly[(i + 1) % poly.length];
+            const f1 = (p1.x - M.x) * dir.x + (p1.y - M.y) * dir.y;
+            const f2 = (p2.x - M.x) * dir.x + (p2.y - M.y) * dir.y;
+
+            if (keepPositive ? f1 >= 0 : f1 <= 0) out.push(p1);
+            if ((f1 > 0 && f2 < 0) || (f1 < 0 && f2 > 0)) {
+              const t = f1 / (f1 - f2);
+              out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+            }
+          }
+          return out;
+        }
+
+        // Realistic 3D Cylindrical Reflection
+        function reflectPointCurved(p, M, dir, len) {
+          const d = ((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / len;
+          const rollFactor = 1.90 + 0.10 * Math.sin(Math.min(Math.abs(d) / 280, Math.PI / 2));
+          return {
+            x: p.x - rollFactor * d * (dir.x / len),
+            y: p.y - rollFactor * d * (dir.y / len)
+          };
+        }
+
+        // Master Photorealistic Peel Renderer (Renders ONLY the torn newspaper and background)
+        function renderPeel(cx, cy) {
+          const dx = cx - corner0.x;
+          const dy = cy - corner0.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 4) {
+            tearLayerWrap.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+            curlFlap.setAttribute("d", "");
+            underfoldShadow.setAttribute("d", "");
+            foldCreaseLine.setAttribute("d", "");
+            return;
+          }
+
+          const M = { x: (corner0.x + cx) / 2, y: (corner0.y + cy) / 2 };
+          const dir = { x: dx, y: dy };
+          const normX = dir.x / dist;
+          const normY = dir.y / dist;
+
+          // Dynamically orient light & cylinder shading perpendicular to the fold
+          if (backsideGrad) {
+            backsideGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+            backsideGrad.setAttribute("x1", M.x);
+            backsideGrad.setAttribute("y1", M.y);
+            backsideGrad.setAttribute("x2", M.x - normX * Math.min(dist * 0.9, 580));
+            backsideGrad.setAttribute("y2", M.y - normY * Math.min(dist * 0.9, 580));
+          }
+
+          if (underfoldShadowGrad) {
+            underfoldShadowGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+            underfoldShadowGrad.setAttribute("x1", M.x);
+            underfoldShadowGrad.setAttribute("y1", M.y);
+            underfoldShadowGrad.setAttribute("x2", M.x + normX * 48);
+            underfoldShadowGrad.setAttribute("y2", M.y + normY * 48);
+          }
+
+          // Peeled portion of strip (behind fold line M) - reveals KV-MAIN.png
+          const peeledPoly = clipPolygon(stripPoly, M, dir, false);
+
+          if (peeledPoly.length >= 3) {
+            // Reveal KV-MAIN.png precisely inside the torn strip area
+            const polyStr =
+              "polygon(" +
+              peeledPoly
+                .map((p) => `${((p.x / 1902) * 100).toFixed(2)}% ${((p.y / 934) * 100).toFixed(2)}%`)
+                .join(", ") +
+              ")";
+
+            tearLayerWrap.style.clipPath = polyStr;
+
+            // Curled flap showing backside of newspaper with cylindrical roll
+            const flapPoly = peeledPoly.map((p) => reflectPointCurved(p, M, dir, dist));
+
+            // Generate organic smooth curve path for the flap
+            let flapD = `M ${flapPoly[0].x.toFixed(1)} ${flapPoly[0].y.toFixed(1)}`;
+            for (let i = 1; i < flapPoly.length; i++) {
+              const prev = flapPoly[i - 1];
+              const curr = flapPoly[i];
+              const midX = (prev.x + curr.x) / 2;
+              const midY = (prev.y + curr.y) / 2;
+              flapD += ` Q ${prev.x.toFixed(1)} ${prev.y.toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+            }
+            flapD += ` L ${flapPoly[flapPoly.length - 1].x.toFixed(1)} ${flapPoly[flapPoly.length - 1].y.toFixed(1)} Z`;
+            curlFlap.setAttribute("d", flapD);
+
+            // Fold crease line & soft underfold shadow
+            const foldIntersections = [];
+            for (let i = 0; i < peeledPoly.length; i++) {
+              const p = peeledPoly[i];
+              const f = Math.abs((p.x - M.x) * dir.x + (p.y - M.y) * dir.y) / dist;
+              if (f < 2.5) foldIntersections.push(p);
+            }
+
+            if (foldIntersections.length >= 2) {
+              const p1 = foldIntersections[0];
+              const p2 = foldIntersections[foldIntersections.length - 1];
+
+              // Natural paper tension bow curve along the fold line
+              const midX = (p1.x + p2.x) / 2;
+              const midY = (p1.y + p2.y) / 2;
+              const bowAmt = Math.min(dist * 0.028, 15);
+              const ctrlX = midX + normX * bowAmt;
+              const ctrlY = midY + normY * bowAmt;
+
+              // Oriented specular crease line
+              if (foldHighlightGrad) {
+                foldHighlightGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+                foldHighlightGrad.setAttribute("x1", p1.x);
+                foldHighlightGrad.setAttribute("y1", p1.y);
+                foldHighlightGrad.setAttribute("x2", p2.x);
+                foldHighlightGrad.setAttribute("y2", p2.y);
+              }
+
+              foldCreaseLine.setAttribute(
+                "d",
+                `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+              );
+
+              // Smooth curved underfold shadow
+              const sDist = 44;
+              const nx = normX * sDist;
+              const ny = normY * sDist;
+              underfoldShadow.setAttribute(
+                "d",
+                `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} L ${(p2.x + nx).toFixed(1)} ${(p2.y + ny).toFixed(1)} Q ${(ctrlX + nx).toFixed(1)} ${(ctrlY + ny).toFixed(1)} ${(p1.x + nx).toFixed(1)} ${(p1.y + ny).toFixed(1)} Z`
+              );
+            } else {
+              foldCreaseLine.setAttribute("d", "");
+              underfoldShadow.setAttribute("d", "");
+            }
+          } else {
+            tearLayerWrap.style.clipPath = "polygon(0 0, 0 0, 0 0)";
+            curlFlap.setAttribute("d", "");
+            underfoldShadow.setAttribute("d", "");
+            foldCreaseLine.setAttribute("d", "");
+          }
+        }
+
+        // Teaser Corner Soft Idle Pulse
+        function startIdlePulse() {
+          if (idlePulseTween) idlePulseTween.kill();
+          idlePulseTween = gsap.to(cornerPos, {
+            x: 365,
+            y: 615,
+            duration: 1.35,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y)
+          });
+        }
+
+        function stopIdlePulse() {
+          if (idlePulseTween) {
+            idlePulseTween.kill();
+            idlePulseTween = null;
+          }
+        }
+
+        // Complete Peel & Trigger Reveal ONLY AFTER Tear Completes
+        function finishPeel(velocityDuration) {
+          if (isPeeled) return;
+          isPeeled = true;
+
+          stopIdlePulse();
+          cancelTimer();
+
+          if (teaserBadge) gsap.to(teaserBadge, { opacity: 0, scale: 0.5, duration: 0.18 });
+          if (cornerGrabZone) cornerGrabZone.style.display = "none";
+
+          const duration = velocityDuration || 0.38;
+
+          gsap.to(cornerPos, {
+            x: 4600,
+            y: -450,
+            duration: duration,
+            ease: "power2.out",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+            onComplete: () => {
+              tearLayerWrap.style.clipPath = "none";
+              peelSvg.style.display = "none";
+
+              // Immediately trigger the reveal sequence after tear finishes!
+              triggerRevealSequence();
+            }
+          });
+        }
+
+        // Reveal Choreography (AFTER paper tear happens)
+        function triggerRevealSequence() {
+          boysWrapper.style.pointerEvents = "auto";
+          shoeWrapper.style.pointerEvents = "auto";
+          copyWrapper.style.pointerEvents = "auto";
+
+          // 1. Text sits directly on top of baked text (no pop, no duplication)
+          gsap.set(copyWrapper, {
+            visibility: "visible",
+            opacity: 1,
+            scale: 1,
+            x: 0,
+            y: 0
+          });
+
+          // 2. Boys slide in dynamically from the left
+          gsap.set(boysWrapper, { visibility: "visible" });
+          gsap.fromTo(
+            boysWrapper,
+            { x: -320, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.65,
+              ease: "power2.out",
+              onComplete: () => {
+                // Organic breathing float idle animation
+                gsap.to(boysWrapper, {
+                  y: -7,
+                  duration: 2.8,
+                  repeat: -1,
+                  yoyo: true,
+                  ease: "sine.inOut"
+                });
+              }
+            }
+          );
+
+          // 3. Hero Shoe pops out dynamically
+          gsap.set(shoeWrapper, { visibility: "visible" });
+          gsap.fromTo(
+            shoeWrapper,
+            { scale: 0.35, opacity: 0, y: 55, rotation: -14 },
+            {
+              scale: 1,
+              opacity: 1,
+              y: 0,
+              rotation: 0,
+              duration: 0.72,
+              delay: 0.1,
+              ease: "back.out(2.2)",
+              onComplete: () => {
+                // Floating levitation idle animation with subtle rotation tilt for shoe
+                gsap.to(shoeWrapper, {
+                  y: -12,
+                  rotation: 1.8,
+                  duration: 2.2,
+                  repeat: -1,
+                  yoyo: true,
+                  ease: "sine.inOut"
+                });
+              }
+            }
+          );
+
+          // 4. After everything reveals, text gently breathes in place
+          gsap.delayedCall(0.75, () => {
+            gsap.to(copyWrapper, {
+              scale: 1.05,
+              duration: 1.25,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          });
+        }
+
+        // Fast 2.0-Second Auto-Tear Fallback (No long waiting times)
+        function startTimer() {
+          cancelTimer();
+          autoTimerTimeout = setTimeout(() => {
+            finishPeel(0.40);
+          }, 2000);
+        }
+
+        function cancelTimer() {
+          if (autoTimerTimeout) {
+            clearTimeout(autoTimerTimeout);
+            autoTimerTimeout = null;
+          }
+        }
+
+        // Translate Pointer Coordinates to 1902 x 934 Canvas Space
+        function getCanvasPos(e) {
+          const rect = adContainer.getBoundingClientRect();
+          const scaleX = 1902 / rect.width;
+          const scaleY = 934 / rect.height;
+          return {
+            x: (e.clientX - rect.left) * scaleX,
+            y: (e.clientY - rect.top) * scaleY
+          };
+        }
+
+        // Pointer Event Handlers
+        function onPointerStart(e) {
+          if (isPeeled) return;
+          const pos = getCanvasPos(e);
+
+          const dx = pos.x - cornerPos.x;
+          const dy = pos.y - cornerPos.y;
+          const distToCorner = Math.sqrt(dx * dx + dy * dy);
+
+          const isNearCorner = distToCorner < 320;
+          const isBottomLeftZone = pos.x < 480 && pos.y > 520;
+
+          if (!isNearCorner && !isBottomLeftZone) return;
+
+          try {
+            adContainer.setPointerCapture(e.pointerId);
+          } catch (err) {}
+
+          isDragging = true;
+          stopIdlePulse();
+          cancelTimer();
+
+          lastClientX = pos.x;
+          lastClientY = pos.y;
+          lastTime = Date.now();
+
+          grabOffsetX = cornerPos.x - pos.x;
+          grabOffsetY = cornerPos.y - pos.y;
+        }
+
+        function onPointerMove(e) {
+          if (!isDragging || isPeeled) return;
+          const pos = getCanvasPos(e);
+
+          const now = Date.now();
+          const dt = now - lastTime || 16;
+          velocityX = (pos.x - lastClientX) / dt;
+          velocityY = (pos.y - lastClientY) / dt;
+          lastClientX = pos.x;
+          lastClientY = pos.y;
+          lastTime = now;
+
+          const targetX = pos.x + grabOffsetX;
+          const targetY = pos.y + grabOffsetY;
+
+          gsap.to(cornerPos, {
+            x: targetX,
+            y: targetY,
+            duration: 0.08,
+            ease: "power1.out",
+            overwrite: "auto",
+            onUpdate: () => renderPeel(cornerPos.x, cornerPos.y)
+          });
+
+          // If pulled past threshold, complete peel immediately
+          if (targetX > 750) {
+            isDragging = false;
+            finishPeel(0.35);
+          }
+        }
+
+        function onPointerEnd(e) {
+          if (!isDragging || isPeeled) return;
+          isDragging = false;
+          try {
+            adContainer.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+
+          const dx = cornerPos.x - corner0.x;
+          const dy = cornerPos.y - corner0.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          const isFling = velocityX > 0.35 || velocityY < -0.35;
+          const isFar = dist > 400 || cornerPos.x > 420;
+
+          if (isFar || isFling) {
+            finishPeel(0.38);
+          } else {
+            // Smooth snap-back to teaser corner
+            gsap.to(cornerPos, {
+              x: teaserCorner.x,
+              y: teaserCorner.y,
+              duration: 0.35,
+              ease: "back.out(1.4)",
+              onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+              onComplete: () => {
+                startIdlePulse();
+                startTimer();
+              }
+            });
+          }
+        }
+
+        adContainer.addEventListener("pointerdown", onPointerStart);
+        adContainer.addEventListener("pointermove", onPointerMove);
+        adContainer.addEventListener("pointerup", onPointerEnd);
+        adContainer.addEventListener("pointercancel", onPointerEnd);
+
+        // Sequence Controller & Reset
+        function runCreativeSequence() {
+          isPeeled = false;
+          isDragging = false;
+
+          // Reset all GSAP tweens
+          gsap.killTweensOf([
+            tearLayerWrap,
+            teaserBadge,
+            cornerPos,
+            boysWrapper,
+            shoeWrapper,
+            copyWrapper
+          ]);
+          stopIdlePulse();
+          cancelTimer();
+
+          gsap.set(cornerGrabZone, { visibility: "hidden", display: "block" });
+          gsap.set(teaserBadge, { visibility: "hidden", opacity: 0 });
+
+          gsap.set(tearLayerWrap, {
+            visibility: "visible",
+            clipPath: "polygon(0 0, 0 0, 0 0)"
+          });
+          gsap.set(peelSvg, { display: "block" });
+
+          // Elements start completely hidden & zero scale so publisher page is 100% clean
+          gsap.set([boysWrapper, shoeWrapper, copyWrapper], {
+            visibility: "hidden",
+            opacity: 0,
+            scale: 1,
+            y: 0,
+            x: 0,
+            rotation: 0
+          });
+
+          curlFlap.setAttribute("d", "");
+          underfoldShadow.setAttribute("d", "");
+          foldCreaseLine.setAttribute("d", "");
+
+          cornerPos.x = corner0.x;
+          cornerPos.y = corner0.y;
+
+          // Quick smooth teaser reveal over 0.4s
+          gsap.delayedCall(0.06, () => {
+            gsap.to(cornerPos, {
+              x: teaserCorner.x,
+              y: teaserCorner.y,
+              duration: 0.4,
+              ease: "power2.out",
+              onUpdate: () => renderPeel(cornerPos.x, cornerPos.y),
+              onComplete: () => {
+                cornerGrabZone.style.visibility = "visible";
+                gsap.set(teaserBadge, { visibility: "visible" });
+                gsap.to(teaserBadge, { opacity: 1, duration: 0.25 });
+
+                startIdlePulse();
+                startTimer();
+              }
+            });
+          });
+        }
+
+        // Fast launch
+        setTimeout(runCreativeSequence, 50);
+      })();
+    </script>
+  </body>
+</html>
