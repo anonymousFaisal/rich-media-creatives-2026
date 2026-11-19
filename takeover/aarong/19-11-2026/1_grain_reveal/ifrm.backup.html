@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- # BANNER SIZE -->
+<meta name="ad.size" content="width=1280,height=720">
+<meta name="author" content="Creative Studio">
+<title>Aarong Origins · Wind of the Kula · Desktop Takeover</title>
+
+<!-- ClickTag Standard -->
+<script type="text/javascript">
+  var clickTag = "https://www.aarong.com/";
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Libre+Caslon+Text:wght@400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* ---- LOOK (Authentic Aarong Origins Luxury Palette) ---- */
+  :root {
+    --sky-top: #78ade3; --sky-bot: #bcd8ee;
+    --ink: #0f1b2d; --ink-2: #13202f;
+    --cta-bg: #0f1b2d; --cta-ink: #ffffff;
+    --font-bn: 'Hind Siliguri', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; }
+  body { background: #e6e5e1; font-family: var(--font-bn); -webkit-font-smoothing: antialiased; }
+  .ad { position: absolute; inset: 0; overflow: hidden; cursor: pointer; background: linear-gradient(var(--sky-top), var(--sky-bot)); user-select: none; -webkit-user-select: none; opacity: 0; visibility: hidden; }
+  .plate { position: absolute; left: 0; top: 0; width: 100%; background: url(sky.jpg) no-repeat; background-size: cover; will-change: transform; }
+  .plate .sun { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,248,226,.45) 30%, rgba(255,255,255,0) 68%); width: 80vmin; height: 80vmin; right: -16vmin; top: -32vmin; }
+  .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  
+  /* Winnowing Kula Rig (Safely Anchored at Top-Left Viewport, Zero Cut Edges Visible) */
+  .kula-anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .kula {
+    position: absolute;
+    left: -75px;
+    top: -35px;
+    width: 390px;
+    height: 216px;
+    transform-origin: 0% 0%;
+    will-change: transform;
+    filter: drop-shadow(0 8px 18px rgba(15, 25, 45, 0.22));
+  }
+  
+  canvas#cv { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+  /* Product Stage & Silhouette Fill Architecture (from product_outline_fill/v1) */
+  .pk { position: absolute; will-change: transform; }
+  .pk .shadow {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: -6%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20,35,55,.38), rgba(20,35,55,0));
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+
+  /* Multi-Product Trio Arrangement */
+  .pk-flank {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50% 90%;
+    will-change: transform, opacity;
+  }
+  .pk-flank img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px rgba(25, 40, 65, 0.28));
+  }
+  .flank-shadow {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: -4%;
+    height: 10%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20,35,55,.28), rgba(20,35,55,0));
+  }
+
+  /* Hero Center Pack (Kalijira) */
+  .pk-hero-wrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+  }
+  .pk-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 14px rgba(255, 246, 222, 0.85));
+    will-change: opacity;
+  }
+  .pk-fill-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  .pk-final-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    z-index: 4;
+    filter: drop-shadow(0 10px 22px rgba(20, 35, 60, 0.32));
+    will-change: opacity;
+  }
+
+  /* Luxury Glint Sweep */
+  .glint {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: url(kalijira.png) center/100% 100% no-repeat;
+    mask: url(kalijira.png) center/100% 100% no-repeat;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .glint i {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    width: 45%;
+    left: 0;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.62) 50%, rgba(255,255,255,0) 100%);
+    transform: translateX(-120%);
+  }
+
+  /* Official Brand Logo */
+  .logo {
+    position: absolute;
+    z-index: 6;
+    right: calc(var(--s,1)*75px);
+    top: calc(var(--s,1)*28px);
+    pointer-events: none;
+  }
+  .logo img {
+    height: calc(var(--s,1)*48px);
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.6));
+  }
+
+  /* Editorial Bengali Typography */
+  .copy { position: absolute; left: 110px; top: 310px; width: 620px; }
+  .intro-copy {
+    position: absolute;
+    left: 0;
+    top: -40px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    font-size: 32px;
+    letter-spacing: 0.3px;
+    will-change: transform, opacity;
+  }
+  .intro-copy .w { display: inline-block; white-space: pre; }
+  .copy-main { margin-top: 8px; }
+  .copy-title-img {
+    width: 440px;
+    height: auto;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    filter: drop-shadow(0 4px 14px rgba(15, 27, 45, 0.18));
+    will-change: transform, opacity;
+  }
+  .sub { font-weight: 500; color: var(--ink-2); line-height: 1.5; font-size: 21px; margin-top: 10px; visibility: hidden; opacity: 0; will-change: transform, opacity; }
+  .cta-wrap { margin-top: 22px; }
+  .cta {
+    display: inline-block;
+    font-weight: 600;
+    color: var(--cta-ink);
+    background: var(--cta-bg);
+    border-radius: 999px;
+    transform-origin: 50% 50%;
+    font-size: 20px;
+    padding: 12px 32px 12px 28px;
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 4px 16px rgba(15, 27, 45, 0.28);
+    position: relative;
+    overflow: hidden;
+    will-change: transform, opacity;
+  }
+  .cta:hover { transform: scale(1.06); background: #192b42; box-shadow: 0 6px 22px rgba(15, 27, 45, 0.38); }
+  .cta-arrow { display: inline-block; transition: transform 0.25s ease; }
+  .cta:hover .cta-arrow { transform: translateX(5px); }
+</style>
+</head>
+<body>
+<div class="ad" id="ad" aria-label="Aarong Origins Rice Campaign">
+  <div class="plate"><div class="sun"></div></div>
+  
+  <!-- Stage 1: Authentic Winnowing Kula Anchored Directly to Top-Left Viewport (Zero Cuts) -->
+  <div class="kula-anchor" id="kulaAnchor">
+    <img class="kula" id="kula" src="kula.png" alt="Aarong Winnowing">
+  </div>
+  
+  <!-- Canvas for Grain Particle Simulation & Field Reveal -->
+  <canvas id="cv"></canvas>
+  
+  <!-- Stage 2: Product Stage & Key Visual Copy -->
+  <div class="stage" style="width:1280px;height:720px">
+    
+    <!-- Multi-Product Family Container -->
+    <div class="pk" id="pkStage" style="left:550px;top:440px;width:180px;height:252px">
+      <!-- Ground Shadow Beneath Packets -->
+      <div class="shadow" id="pkShadow"></div>
+      
+      <!-- Flanking Left: Chinigura Chal -->
+      <div class="pk-flank pk-flank-left" id="pkLeft">
+        <div class="flank-shadow"></div>
+        <img src="chinigura.png" alt="Aarong Origins Chinigura Rice">
+      </div>
+
+      <!-- Flanking Right: Banglamoti Rice -->
+      <div class="pk-flank pk-flank-right" id="pkRight">
+        <div class="flank-shadow"></div>
+        <img src="banglamoti.png" alt="Aarong Origins Banglamoti Rice">
+      </div>
+
+      <!-- Hero Center: Kalijira Rice Bag (Organic Silhouette Fill) -->
+      <div class="pk-hero-wrap" id="pkHeroWrap">
+        <!-- Layer A: Glowing Blueprint Outline -->
+        <img class="pk-outline" id="pkOutline" src="kalijira_outline.png" alt="Kalijira Outline">
+        <!-- Layer B: Clean Retina Masked Fill Canvas -->
+        <canvas class="pk-fill-canvas" id="pkFillCanvas"></canvas>
+        <!-- Layer C: Razor-Sharp High-Res Native Product Image -->
+        <img class="pk-final-img" id="pkFinalImg" src="kalijira.png" alt="Aarong Origins Kalijira Rice">
+        <!-- Layer D: Luxury Glint Sweep -->
+        <div class="glint" id="pkGlint"><i></i></div>
+      </div>
+    </div>
+
+    <!-- Editorial Bengali Headline & CTA -->
+    <div class="copy" id="copyWrap">
+      <!-- Introductory Poetic Line (First Phase Only) -->
+      <div class="intro-copy" id="introCopy">
+        <span class="w">বাতাসে </span><span class="w">উড়ে </span><span class="w">যায় </span><span class="w">যা </span><span class="w">হালকা...</span>
+      </div>
+      
+      <!-- Authentic Aarong Campaign Title Graphic & CTA -->
+      <div class="copy-main" id="copyMain">
+        <img class="copy-title-img" id="copyTitleImg" src="copy1.png" alt="কৃষকের পরম যত্নে সেরা চালের সমাহার">
+        <div class="sub" id="copySub">আড়ং অরিজিনস সুগন্ধি ও প্রিমিয়াম চাল সম্ভার</div>
+        <div class="cta-wrap">
+          <span class="cta" id="copyCta">এখনই কিনুন <span class="cta-arrow">→</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Brand Logo -->
+  <div class="logo" id="brandLogo"><img src="aarong_logo.png" alt="Aarong Origins"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><path id="pathSrc" d=""/></svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* ==========================================================================
+   MOTION SPEC — Aarong Origins · "কুলোর বাতাস / Wind of the Kula"
+   REAL-LIFE MECHANICS & USER ALIGNED SPEC:
+     1. AUTHENTIC COMPACT KULA: Scaled naturally (400x221.8) and positioned at
+        left: -110px, top: -45px with transform-origin: 0% 0%, guaranteeing
+        zero straight cut edges are ever revealed during movement.
+     2. REALISTIC GRAIN ASSETS & NATURAL GRAIN SCALE: Photorealistic 3D rendered
+        golden paddy (grain_paddy.png) with longitudinal husk ridges, and crystalline
+        polished rice (grain_rice.png) rendered at true grain scale (~8-10px length).
+     3. START SPREAD & WINNOWING: Grains spill naturally across the lip of the Kula
+        with soft curtain physics (w0: 80, kFall: 36).
+     4. MID-FLIGHT TRANSFORMATION: Grains transform from Golden Paddy to polished white rice.
+     5. BACKGROUND STORY REVEAL: Sunlit golden rice field is painted onto the sky.
+     6. CLEAN ORGANIC PRODUCT OUTLINE FILL: Matches product_outline_fill/v1!
+     7. MULTI-PRODUCT FINAL KEY VISUAL: Hero Kalijira pouch flanked by Chinigura and Banglamoti.
+   ========================================================================== */
+const CFG = {
+  "mode": "takeover",
+  "W": 1280,
+  "H": 720,
+  "u": 1,
+  "pan": 560,
+  "fall": "M166,137 C190,200 210,450 240,740",
+  "loop": " C198,900 360,1250 580,1270 C760,1280 960,1220 1040,1020 C1120,850 1140,640 980,530 C850,440 680,510 640,780",
+  "desc": " C628,850 638,930 640,1000",
+  "v0": 120,
+  "g": 2100,
+  "vFall": 960,
+  "vLoop": 900,
+  "vEnd": 760,
+  "blend": 80,
+  "w0": 80,     // NATURAL AIRY WINNOWING SPREAD AT LIP
+  "wF": 160,
+  "wL": 240,
+  "wE": 30,
+  "kFall": 36,   // SOFT NATURAL DRAPE (NOT PINCHED WATER DROP)
+  "kLoop": 22,
+  "kDesc": 60,
+  "noise": 250,
+  "kPile": 60,
+  "lagMax": 2.0,
+  "nGrains": 1800,
+  "grain": 8.5,  // REALISTIC NATURAL GRAIN SIZE (~8-10px ON SCREEN)
+  "nFg": 6,
+  "kula": {"x": -75, "y": -35, "w": 390, "h": 216},
+  "pk": {"x": 550, "y": 440, "w": 180, "h": 252},
+  "kv": {"x": 880, "y": 170, "w": 250, "h": 350},
+  "field": {"x": 160, "y": 320, "w": 1020, "h": 940},
+  "region": {"x": 140, "y": 300, "w": 1050, "h": 980},
+  "res": 1.25,
+  "strokes": [
+    {"from": -0.1, "to": 1.0, "off": 0, "w": 1, "al": 0.24, "delay": 0.12},
+    {"from": 0.04, "to": 0.96, "off": 0.34, "w": 0.65, "al": 0.22, "delay": 0.28},
+    {"from": 0.1, "to": 0.92, "off": -0.6, "w": 0.8, "al": 0.24, "delay": 0.4},
+    {"from": 0.22, "to": 0.86, "off": -0.95, "w": 0.65, "al": 0.22, "delay": 0.52}
+  ],
+  "wBrush": 220,
+  "stampGap": 3,
+  "stampLen": 28
+};
+
+const E=n=>gsap.parseEase(n), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,k)=>a+(b-a)*k, smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+const eCam=E('power2.inOut'), eSine=E('sine.inOut');
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const ad=document.getElementById('ad'),stages=document.querySelectorAll('.stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const kulaEl=document.getElementById('kula'),plateEl=document.querySelector('.plate');
+const pkStage=document.getElementById('pkStage'),pkOutline=document.getElementById('pkOutline');
+const pkFillCanvas=document.getElementById('pkFillCanvas'),pkFillCtx=pkFillCanvas.getContext('2d');
+const pkFinalImg=document.getElementById('pkFinalImg');
+let VIEW={s:1,ox:0,oy:0,w:CFG.W,h:CFG.H,m:1,tx:0,ty:0},DPR=Math.min(2,window.devicePixelRatio||1);
+const U=CFG.u;
+
+/* ---------- Leader Path (Precomputed Lookups O(1)) ---------- */
+const pe=document.getElementById('pathSrc');
+const plen=d=>{pe.setAttribute('d',d);return pe.getTotalLength()};
+const S1=plen(CFG.fall),S2=plen(CFG.fall+CFG.loop),LEN=plen(CFG.fall+CFG.loop+CFG.desc);
+const NS=1400,P=[];
+for(let i=0;i<=NS;i++){
+  const s=i/NS*LEN,a=pe.getPointAtLength(s),b=pe.getPointAtLength(Math.min(LEN,s+1.5));
+  let dx=b.x-a.x,dy=b.y-a.y;const m=Math.hypot(dx,dy)||1;
+  P.push({x:a.x,y:a.y,tx:dx/m,ty:dy/m,nx:-dy/m,ny:dx/m});
+}
+const pt=s=>{
+  const f=clamp(s/LEN,0,1)*NS,i=Math.min(NS-1,f|0),k=f-i,A=P[i],B=P[i+1];
+  return{x:lerp(A.x,B.x,k),y:lerp(A.y,B.y,k),tx:A.tx,ty:A.ty,nx:A.nx,ny:A.ny};
+};
+
+function vAt(s){
+  const vf=x=>Math.min(CFG.vFall,Math.sqrt(CFG.v0*CFG.v0+2*CFG.g*x));
+  if(s<S1-CFG.blend)return vf(s);
+  if(s<S1+CFG.blend)return lerp(vf(S1-CFG.blend),CFG.vLoop,smooth((s-(S1-CFG.blend))/(2*CFG.blend)));
+  if(s<S2)return CFG.vLoop;
+  return lerp(CFG.vLoop,CFG.vEnd,smooth((s-S2)/(LEN-S2)));
+}
+
+const TT=new Float32Array(NS+1);
+for(let i=1;i<=NS;i++){const ds=LEN/NS;TT[i]=TT[i-1]+ds/vAt((i-.5)*ds);}
+const TM=TT[NS];
+
+function sOf(tau){
+  if(tau<=0)return 0;
+  if(tau>=TM)return LEN;
+  let lo=0,hi=NS;
+  while(hi-lo>1){const m=(lo+hi)>>1;TT[m]<tau?lo=m:hi=m;}
+  return(lo+(tau-TT[lo])/(TT[hi]-TT[lo]))*LEN/NS;
+}
+
+const loopness=s=>smooth((s-S1+CFG.blend)/(CFG.blend*2))*(1-smooth((s-S2+CFG.blend*.5)/(CFG.blend*1.5)));
+function wd(s){
+  if(s<S1)return lerp(CFG.w0,CFG.wF,s/S1);
+  if(s<S2)return lerp(CFG.wF,CFG.wL,smooth((s-S1)/((S2-S1)*.3)));
+  return lerp(CFG.wL,CFG.wE,smooth((s-S2)/(LEN-S2)));
+}
+function kAt(s){
+  if(s<S1)return CFG.kFall;
+  if(s<S2)return CFG.kLoop;
+  return CFG.kDesc;
+}
+
+/* ---------- Master Choreography Timeline Clocks ---------- */
+const pourDur = 2.4;
+const T={pour:.4,panS:1.0,panD:1.6};
+T.first=T.pour+TM; T.last=T.first+pourDur;
+T.outline=T.first-1.1; T.kv=T.last+0.35;
+T.line1=T.pour+TT[Math.round(S1/LEN*NS)]+0.6;
+T.line2=T.kv+0.55; T.sub=T.kv+1.0; T.cta=T.kv+1.3; T.glint=T.kv+1.6; T.end=T.kv+3.0;
+
+/* ---------- Kula Rig Motion (Rooted Wrist Tilt & Gentle Breathing) ---------- */
+const camY=t=>CFG.pan*eCam(clamp((t-T.panS)/T.panD,0,1));
+function getKulaMotion(t){
+  const pourProgress = eSine(clamp(t / 0.8, 0, 1));
+  const baseRot = 2.4 * pourProgress;
+  const swayEnv = smooth((t - 0.2) / 0.5) * (1 - smooth((t - 2.8) / 0.6));
+  const breathRot = 0.45 * Math.sin(4.8 * t) * swayEnv;
+  const breathX = 2.0 * Math.sin(4.8 * t) * swayEnv;
+  const breathY = 1.2 * Math.cos(4.8 * 2 * t) * swayEnv;
+  return { sx: breathX, sy: breathY, rot: baseRot + breathRot };
+}
+
+// Physical front rim of the Kula basket where grains cascade from
+const LIP={x:166,y:137};
+
+/* ---------- 1400 Grains with Real Winnowing Wide Curtain Physics ---------- */
+const N=CFG.nGrains,R=rng(29),gauss=()=>{let u=0;for(let i=0;i<4;i++)u+=R();return u/2-1};
+const G={
+  r:new Float32Array(N),o:new Float32Array(N),ta:new Float32Array(N),ph:new Float32Array(N),
+  om:new Float32Array(N),sz:new Float32Array(N),spin:new Float32Array(N),a0:new Float32Array(N),
+  px:new Float32Array(N),py:new Float32Array(N),vx:new Float32Array(N),vy:new Float32Array(N),
+  st:new Uint8Array(N),slot:new Int32Array(N),ang:new Float32Array(N)
+};
+
+for(let i=0;i<N;i++){
+  const u = i / N;
+  G.r[i] = T.pour + Math.pow(u, 1.04) * pourDur + (R() - 0.5) * 0.04;
+  G.o[i] = clamp(gauss() * 1.35, -1.45, 1.45);
+  G.ta[i] = gauss() * 0.75;
+  G.ph[i] = R() * 6.283;
+  G.om[i] = 1.8 + R() * 2.8;
+  G.sz[i] = 0.78 + R() * 0.46;
+  G.spin[i] = (R() - 0.5) * 10;
+  G.a0[i] = R() * 6.283;
+}
+
+// Light Floating Chaff Particles ("বাতাসে উড়ে যায় যা হালকা")
+const nChaff = 70;
+const CHAFF = [...Array(nChaff)].map((_, i) => ({
+  t0: T.pour + (i / nChaff) * pourDur + (R() - 0.5) * 0.08,
+  x0: LIP.x + (R() - 0.5) * 40 * U,
+  y0: LIP.y + (R() - 0.5) * 12 * U,
+  vx: (40 + R() * 55) * U,
+  vy: (75 + R() * 70) * U,
+  sz: 0.5 + R() * 0.35,
+  drift: 12 + R() * 20,
+  spin: (R() - 0.5) * 4,
+  ang: R() * 6.28
+}));
+
+// Pile slots in the packet (world coords), bottom-first
+const PKW={x:CFG.pk.x,y:CFG.pk.y+CFG.pan,w:CFG.pk.w,h:CFG.pk.h};
+const SLOTS=(()=>{
+  const inset=14*U,w=PKW.w-2*inset,h=PKW.h-2*inset-12*U,cols=Math.max(4,Math.round(Math.sqrt(N*w/h))),rows=Math.ceil(N/cols),a=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+    a.push({x:PKW.x+inset+(c+.5+(R()-.5)*.9)*w/cols,y:PKW.y+PKW.h-inset-(r+.5+(R()-.5)*.9)*h/rows,a:R()*6.283});
+  a.sort((p,q)=>q.y-p.y);return a;
+})();
+
+let simT=0,arrivals=0,settled=0;const DT=1/120;
+function resetSim(){
+  if(typeof stopIdleMotion === 'function') stopIdleMotion();
+  simT=0;arrivals=0;settled=0;G.st.fill(0);G.vx.fill(0);G.vy.fill(0);
+  for(let i=0;i<N;i++){
+    const rim = gauss();
+    G.px[i] = LIP.x + rim * 36 * U;
+    G.py[i] = LIP.y + rim * 10 * U;
+    G.ang[i] = G.a0[i];
+  }
+  resetPaint();
+}
+
+function step(t,dt){
+  const km = getKulaMotion(t);
+  for(let i=0;i<N;i++){
+    const st=G.st[i];
+    if(st===0){
+      if(t<G.r[i])continue;
+      G.st[i]=1;
+      const rim = gauss();
+      // Natural fanning emission across the front lip of the Kula:
+      G.px[i] = LIP.x + km.sx + rim * 36 * U;
+      G.py[i] = LIP.y + km.sy + rim * 10 * U + (R() - 0.5) * 5 * U;
+      G.vx[i] = (15 + rim * 36 + (R() - 0.5) * 16) * U;
+      G.vy[i] = (CFG.v0 * 0.52 + R() * 38 + (1 - Math.abs(rim)) * 26) * U;
+    }
+    let px=G.px[i],py=G.py[i],vx=G.vx[i],vy=G.vy[i];
+    if(G.st[i]===1){
+      const tau=t-G.r[i];
+      if(tau>=TM){
+        G.st[i]=2;
+        G.slot[i]=Math.min(SLOTS.length-1,arrivals++);
+      } else {
+        const s=sOf(tau),q=pt(s),lp=loopness(s),w=wd(s)*.5;
+        const roll=lerp(1,Math.cos(G.ph[i]+G.om[i]*tau),lp);
+        const off=G.o[i]*w*roll, along=G.ta[i]*w*.55*lp;
+        const tx=q.x+q.nx*off+q.tx*along, ty=q.y+q.ny*off+q.ty*along;
+        const v=vAt(s),tvx=q.tx*v,tvy=q.ty*v;
+        const k=kAt(s),c=2*Math.sqrt(k)*.82;
+        let ax=k*(tx-px)+c*(tvx-vx), ay=k*(ty-py)+c*(tvy-vy);
+        const A=CFG.noise*(.15+lp)*U;
+        ax+=A*Math.sin(py*.012/U+t*1.9+G.ph[i]);
+        ay+=A*Math.cos(px*.010/U-t*1.6+G.ph[i]*1.3);
+        vx+=ax*dt;vy+=ay*dt;px+=vx*dt;py+=vy*dt;
+      }
+    }
+    if(G.st[i]===2){
+      const sl=SLOTS[G.slot[i]],k=CFG.kPile,c=2*Math.sqrt(k);
+      vx+=(k*(sl.x-px)-c*vx)*dt; vy+=(k*(sl.y-py)-c*vy+CFG.g*.35)*dt; px+=vx*dt;py+=vy*dt;
+      if(py>sl.y){py=sl.y;vy*=-.25}
+      if(Math.abs(sl.x-px)<.4&&Math.abs(sl.y-py)<.4&&Math.abs(vx)+Math.abs(vy)<8){
+        G.st[i]=3;settled++;px=sl.x;py=sl.y;
+      }
+    }
+    G.px[i]=px;G.py[i]=py;G.vx[i]=vx;G.vy[i]=vy;
+    if(G.st[i]!==3)G.ang[i]+=G.spin[i]*dt*(G.st[i]===2?.4:1);
+  }
+}
+
+function advance(t){
+  if(t<simT-1e-6)resetSim();
+  while(simT+DT<=t){
+    step(simT,DT);
+    stepPaint(simT);
+    simT+=DT;
+  }
+}
+
+/* ---------- Paint Brush Reveal (Accumulating Golden Field Mask) ---------- */
+const RG=CFG.region,RES=CFG.res;
+const mask=document.createElement('canvas');mask.width=Math.ceil(RG.w*RES);mask.height=Math.ceil(RG.h*RES);const mctx=mask.getContext('2d');
+const layer=document.createElement('canvas');layer.width=mask.width;layer.height=mask.height;const lctx=layer.getContext('2d');
+const TIP=(()=>{
+  const c=document.createElement('canvas'),W=40,H=220;c.width=W;c.height=H;const x=c.getContext('2d'),r=rng(41);
+  let n=0,n2=0;for(let y=0;y<H;y++){
+    const yy=y/H*2-1;n=n*.55+(r()-.5)*.9;n2=n2*.9+(r()-.5)*.25;
+    const edge=1-smooth((Math.abs(yy)-.62-n2*.6)/.22);const streak=clamp(.42+.58*(.5+n),0,1)*(r()<.05?.15:1);
+    x.fillStyle=`rgba(0,0,0,${(edge*streak).toFixed(3)})`;x.fillRect(0,y,W,1);
+  }
+  x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);return c;
+})();
+
+const STROKES=CFG.strokes.map((sd,j)=>{
+  const r=rng(100+j),sA=S1+sd.from*(S2-S1),sB=S1+sd.to*(S2-S1),pts=[];let n=0;
+  for(let s=sA;s<=sB;s+=CFG.stampGap){
+    n=n*.985+(r()-.5)*.06;const q=pt(s),u=(s-sA)/(sB-sA);
+    const press=smooth(u/.1)*(1-.55*smooth((u-.78)/.22))*(.9+.2*Math.sin(u*9+j));
+    const off=(sd.off+n*.6)*CFG.wBrush;
+    pts.push({s,x:q.x+q.nx*off,y:q.y+q.ny*off,a:Math.atan2(q.ty,q.tx),w:sd.w*CFG.wBrush*press,al:sd.al*(1-.5*smooth((u-.8)/.2))});
+  }
+  return{pts,delay:sd.delay,done:0};
+});
+
+function resetPaint(){mctx.clearRect(0,0,mask.width,mask.height);STROKES.forEach(s=>s.done=0);paintDirty=true;}
+let paintDirty=true;
+function stepPaint(t){
+  for(const st of STROKES){
+    const sb=sOf(t-T.pour-st.delay);
+    while(st.done<st.pts.length&&st.pts[st.done].s<=sb){
+      const p=st.pts[st.done++];
+      mctx.setTransform(RES*Math.cos(p.a),RES*Math.sin(p.a),-RES*Math.sin(p.a),RES*Math.cos(p.a),(p.x-RG.x)*RES,(p.y-RG.y)*RES);
+      mctx.globalAlpha=p.al;
+      mctx.drawImage(TIP,-CFG.stampLen/2,-p.w/2,CFG.stampLen,p.w);
+      paintDirty=true;
+    }
+  }
+}
+
+let FIELD=null;
+function composite(){
+  if(!paintDirty||!FIELD)return;
+  paintDirty=false;const f=CFG.field;
+  lctx.globalCompositeOperation='source-over';lctx.setTransform(1,0,0,1,0,0);lctx.clearRect(0,0,layer.width,layer.height);
+  lctx.drawImage(FIELD,(f.x-RG.x)*RES,(f.y-RG.y)*RES,f.w*RES,f.h*RES);
+  lctx.globalCompositeOperation='destination-in';lctx.drawImage(mask,0,0);lctx.globalCompositeOperation='source-over';
+}
+
+/* ---------- Realistic Grain Sprites (True Grain Scale ~8-10px) ---------- */
+let GS_PADDY = null, GS_PADDY_BLUR = null;
+let GS_RICE = null, GS_RICE_BLUR = null;
+
+function drawGrain(x, y, a, s, stretch, alpha, isRice, isBlur){
+  const img = isRice ? (isBlur ? GS_RICE_BLUR : GS_RICE) : (isBlur ? GS_PADDY_BLUR : GS_PADDY);
+  if(!img) return;
+  const L = (CFG.grain * s) / 96; // 96px visible grain in 110x44 sprite -> exact 8.5px grain scale
+  const ca = Math.cos(a), sa = Math.sin(a), m = VIEW.m;
+  ctx.globalAlpha = alpha;
+  ctx.setTransform(m * ca * L * stretch, m * sa * L * stretch, -m * sa * L, m * ca * L, m * x + VIEW.tx, m * (y - CAM) + VIEW.ty);
+  ctx.drawImage(img, -55, -22, 110, 44);
+}
+
+const FG=[...Array(CFG.nFg)].map(()=>({
+  t0:1.6+R()*2.4,x0:-40*U+R()*CFG.W*.4,y0:R(),vx:U*(170+R()*240),amp:U*(10+R()*20),s:1.8+R()*1.2,a:R()*6.283,spin:(R()-.5)*2
+}));
+
+let KALIJIRA_IMG = null;
+
+/* ---------- Master Render Loop ---------- */
+let CAM=0;
+function render(t){
+  advance(t);CAM=camY(t);
+  const km=getKulaMotion(t);
+  kulaEl.style.transform=`translate(${km.sx}px,${-CAM+km.sy}px) rotate(${km.rot}deg)`;
+  plateEl.style.transform=`translate3d(0,${-CAM*.4*VIEW.s}px,0)`;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+
+  // Painted Background Golden Field Reveal
+  composite();
+  ctx.globalAlpha=1;
+  ctx.setTransform(VIEW.m/RES,0,0,VIEW.m/RES,VIEW.m*RG.x+VIEW.tx,VIEW.m*(RG.y-CAM)+VIEW.ty);
+  ctx.drawImage(layer,0,0);
+
+  // Clean Organic Product Silhouette Fill (product_outline_fill/v1 Standard)
+  const fillProgress = clamp((t - T.first) / (T.last - T.first), 0, 1);
+  const stageW = CFG.pk.w;
+  const stageH = CFG.pk.h;
+  const currentY = stageH * (1 - fillProgress);
+
+  pkFillCtx.clearRect(0, 0, stageW, stageH);
+
+  if(fillProgress > 0 && fillProgress < 1.0 && KALIJIRA_IMG){
+    pkFillCtx.save();
+    // 1. Draw high quality product image
+    pkFillCtx.drawImage(KALIJIRA_IMG, 0, 0, stageW, stageH);
+
+    // 2. destination-in: Retains ONLY the part of KALIJIRA_IMG below currentY within pouch alpha contours
+    pkFillCtx.globalCompositeOperation = 'destination-in';
+    pkFillCtx.beginPath();
+    pkFillCtx.rect(0, currentY, stageW, stageH - currentY + 1);
+    pkFillCtx.fill();
+
+    // 3. source-atop: Smooth white/ivory rice meniscus wave crest strictly inside the pouch silhouette
+    pkFillCtx.globalCompositeOperation = 'source-atop';
+
+    const crestGrad = pkFillCtx.createLinearGradient(0, currentY, 0, currentY + 14);
+    crestGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+    crestGrad.addColorStop(0.35, 'rgba(255, 248, 230, 0.45)');
+    crestGrad.addColorStop(1, 'rgba(255, 248, 230, 0)');
+    pkFillCtx.fillStyle = crestGrad;
+    pkFillCtx.beginPath();
+    pkFillCtx.moveTo(0, currentY);
+    for(let x = 0; x <= stageW; x += 3){
+      const wave = Math.sin(t * 8 + x * 0.22) * 1.5;
+      pkFillCtx.lineTo(x, currentY + wave);
+    }
+    pkFillCtx.lineTo(stageW, currentY + 14);
+    pkFillCtx.lineTo(0, currentY + 14);
+    pkFillCtx.closePath();
+    pkFillCtx.fill();
+
+    pkFillCtx.beginPath();
+    pkFillCtx.moveTo(0, currentY);
+    for(let x = 0; x <= stageW; x += 3){
+      const wave = Math.sin(t * 8 + x * 0.22) * 1.5;
+      pkFillCtx.lineTo(x, currentY + wave);
+    }
+    pkFillCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    pkFillCtx.lineWidth = 1.6;
+    pkFillCtx.stroke();
+
+    pkFillCtx.restore();
+  }
+
+  // Outline dissolves in sync as fill level rises
+  if(t >= T.outline && t <= T.last + 0.3){
+    const outlineAlpha = t < T.first ? smooth((t - T.outline) / 0.8) : Math.max(0, 1 - fillProgress * 1.05);
+    pkOutline.style.opacity = outlineAlpha.toString();
+  } else {
+    pkOutline.style.opacity = '0';
+  }
+
+  // Native high-res product takes over smoothly at 100% completion
+  if(fillProgress >= 0.85){
+    const finalAlpha = fillProgress >= 0.99 ? 1 : smooth((fillProgress - 0.85) / 0.14);
+    pkFinalImg.style.opacity = finalAlpha.toString();
+  } else {
+    pkFinalImg.style.opacity = '0';
+  }
+
+  // Light Floating Chaff Particles in the Wind
+  for(const ch of CHAFF){
+    const dt = t - ch.t0;
+    if(dt < 0 || dt > 2.6) continue;
+    const alpha = smooth(dt / 0.3) * smooth((2.6 - dt) / 0.5) * 0.65;
+    const px = ch.x0 + ch.vx * dt + Math.sin(dt * 3.5 + ch.t0) * ch.drift;
+    const py = ch.y0 + ch.vy * dt;
+    drawGrain(px, py, ch.ang + ch.spin * dt, ch.sz, 1.0, alpha, false, false);
+  }
+
+  // 1400 Realistic Grains with Mid-Flight Transformation (Paddy -> Polished White Rice)
+  const showPile = t < T.kv;
+  const tTrans1 = S1 + (S2 - S1) * 0.25;
+  const tTrans2 = S1 + (S2 - S1) * 0.65;
+
+  for(let i=0;i<N;i++){
+    const st=G.st[i];if(st===0)continue;if(!showPile&&st>=2)continue;
+    const sp=Math.hypot(G.vx[i],G.vy[i]);const stretch=st===3?1:1+Math.min(.55,sp/(1800*U));
+    const a=sp>30*U&&st===1?Math.atan2(G.vy[i],G.vx[i])+Math.sin(G.ang[i])*.5:G.ang[i];
+    
+    // Check path distance for transformation
+    const tau = t - G.r[i];
+    const s = sOf(tau);
+    const riceProgress = smooth((s - tTrans1) / (tTrans2 - tTrans1));
+    const isBlur = stretch > 1.25;
+
+    if(riceProgress <= 0.01){
+      drawGrain(G.px[i], G.py[i], a, G.sz[i], stretch, 1, false, isBlur);
+    } else if(riceProgress >= 0.99){
+      drawGrain(G.px[i], G.py[i], a, G.sz[i], stretch, 1, true, isBlur);
+    } else {
+      drawGrain(G.px[i], G.py[i], a, G.sz[i], stretch, 1 - riceProgress, false, isBlur);
+      drawGrain(G.px[i], G.py[i], a, G.sz[i], stretch, riceProgress, true, isBlur);
+    }
+  }
+
+  // Foreground Depth Grains
+  for(const f of FG){
+    const dt=t-f.t0;if(dt<0||dt>3)continue;
+    drawGrain(f.x0+f.vx*dt,CAM+CFG.H*(.2+.6*f.y0)+Math.sin(dt*1.7)*f.amp,f.a+f.spin*dt,f.s,1.15,.5*smooth(dt/.4)*smooth((3-dt)/.6),false,true);
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ---------- Responsive Layout ---------- */
+function layout(){
+  DPR=Math.min(2,window.devicePixelRatio||1);const r=ad.getBoundingClientRect();
+  if(CFG.mode==='takeover'){
+    const s=Math.min(r.width/CFG.W,r.height/CFG.H);
+    VIEW={s,ox:(r.width-CFG.W*s)/2,oy:(r.height-CFG.H*s)/2,w:r.width,h:r.height};
+  } else {
+    VIEW={s:1,ox:0,oy:0,w:CFG.W,h:CFG.H};
+  }
+  stages.forEach(st=>st.style.transform=`translate(${VIEW.ox}px,${VIEW.oy}px) scale(${VIEW.s})`);
+  const kulaAnchor=document.getElementById('kulaAnchor');
+  if(kulaAnchor)kulaAnchor.style.transform=`scale(${VIEW.s})`;
+  cv.width=Math.round(VIEW.w*DPR);cv.height=Math.round(VIEW.h*DPR);cv.style.width=VIEW.w+'px';cv.style.height=VIEW.h+'px';
+  VIEW.m=VIEW.s*DPR;VIEW.tx=VIEW.ox*DPR;VIEW.ty=VIEW.oy*DPR;
+  plateEl.style.height=(VIEW.h+CFG.pan*.4*VIEW.s+40)+'px';
+  document.documentElement.style.setProperty('--s',VIEW.s);
+
+  // Configure Retina High-DPI for Product Fill Canvas
+  const stageW = CFG.pk.w;
+  const stageH = CFG.pk.h;
+  pkFillCanvas.width = Math.round(stageW * DPR);
+  pkFillCanvas.height = Math.round(stageH * DPR);
+  pkFillCanvas.style.width = stageW + 'px';
+  pkFillCanvas.style.height = stageH + 'px';
+  pkFillCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  pkFillCtx.imageSmoothingEnabled = true;
+  pkFillCtx.imageSmoothingQuality = 'high';
+
+  if(tl)render(tl.time());
+}
+
+/* ---------- Living Idle Animations (Floating & Sheen Loops) ---------- */
+let idleTweens = [];
+function stopIdleMotion(){
+  idleTweens.forEach(tw => { if(tw && tw.kill) tw.kill(); });
+  idleTweens = [];
+}
+function startIdleMotion(){
+  stopIdleMotion();
+  
+  // Center Hero Kalijira Pouch Floating Loop
+  idleTweens.push(
+    gsap.to('#pkHeroWrap', {
+      y: -6,
+      duration: 2.8,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    })
+  );
+
+  // Flank Left (Chinigura) Floating Loop
+  idleTweens.push(
+    gsap.to('#pkLeft', {
+      y: -5,
+      duration: 3.2,
+      delay: 0.35,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    })
+  );
+
+  // Flank Right (Banglamoti) Floating Loop
+  idleTweens.push(
+    gsap.to('#pkRight', {
+      y: -5,
+      duration: 3.0,
+      delay: 0.7,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    })
+  );
+
+  // Contact Ground Shadow Breathing
+  idleTweens.push(
+    gsap.to('#pkShadow', {
+      scaleX: 2.15,
+      opacity: 0.45,
+      duration: 2.8,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    })
+  );
+
+  // Interactive CTA gentle breathing
+  idleTweens.push(
+    gsap.to('#copyCta', {
+      scale: 1.04,
+      duration: 1.8,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    })
+  );
+
+  // Recurring Luxury Gold Glint across Hero Packet every 4.5s
+  let glintTimer = null;
+  function triggerGlint(){
+    gsap.fromTo('.glint i',
+      { xPercent: -120, opacity: 0.85 },
+      { xPercent: 260, opacity: 0.85, duration: 1.15, ease: 'power2.inOut', onComplete: () => {
+        glintTimer = setTimeout(triggerGlint, 3500);
+      }}
+    );
+  }
+  glintTimer = setTimeout(triggerGlint, 2500);
+  idleTweens.push({ kill: () => clearTimeout(glintTimer) });
+}
+
+/* ---------- Master Timeline ---------- */
+let tl;
+function build(){
+  layout();resetSim();
+  const pk=document.querySelector('.pk'),KV=CFG.kv,PK=CFG.pk;
+  const dx=(KV.x+KV.w/2)-(PK.x+PK.w/2),dy=(KV.y+KV.h/2)-(PK.y+PK.h/2),sc=KV.w/PK.w;
+
+  tl=gsap.timeline({paused:true,onUpdate:()=>render(tl.time())});
+  tl.addLabel('pour',T.pour).addLabel('pan',T.panS).addLabel('outline',T.outline).addLabel('fill',T.first).addLabel('kv',T.kv);
+
+  // Seamless Takeover Entrance (Zero FOUC & Buttery Smooth Reveal)
+  tl.set(ad, { autoAlpha: 1 });
+  tl.fromTo('.plate', { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power2.out' }, 0);
+  tl.fromTo('#kulaAnchor', { opacity: 0, x: -35, y: -20 }, { opacity: 1, x: 0, y: 0, duration: 0.85, ease: 'power2.out' }, 0.05);
+  tl.fromTo('.logo', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0.2);
+
+  // Intro Line: Stagger in as grains cascade from Kula ("বাতাসে উড়ে যায় যা হালকা...")
+  const introWords = document.querySelectorAll('#introCopy .w');
+  tl.fromTo(introWords, 
+    { autoAlpha: 0, filter: 'blur(6px)', y: 8 }, 
+    { autoAlpha: 1, filter: 'blur(0px)', y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.09 }, 
+    T.pour + 0.2
+  );
+  // Fades out completely as grains transition and fill the pack outline
+  tl.to('#introCopy', { autoAlpha: 0, y: -14, filter: 'blur(4px)', duration: 0.5, ease: 'power2.in' }, 2.9);
+  tl.set('#introCopy', { display: 'none' }, 3.5);
+
+  // KV: Hero Packet Glides to Right on an Arc
+  tl.to(pk, { x: dx, duration: 1.15, ease: 'power3.inOut' }, T.kv);
+  tl.to(pk, { y: dy, scale: sc, duration: 1.15, ease: 'sine.inOut' }, T.kv);
+  tl.fromTo(pk, { rotation: 0 }, { keyframes: [{ rotation: -3, duration: 0.45, ease: 'sine.out' }, { rotation: 0, duration: 0.8, ease: 'back.out(1.5)' }] }, T.kv);
+
+  // Flanking Pouches Fan Out Behind Hero Pouch with 3D Depth
+  tl.fromTo('.pk-flank-left',
+    { opacity: 0, x: -25, y: 40, scale: 0.68, rotation: -8 },
+    { opacity: 1, x: -94, y: 16, scale: 0.85, rotation: -3.2, duration: 1.1, ease: 'power3.out' },
+    T.kv + 0.15
+  );
+  tl.fromTo('.pk-flank-right',
+    { opacity: 0, x: 25, y: 40, scale: 0.68, rotation: 8 },
+    { opacity: 1, x: 94, y: 16, scale: 0.85, rotation: 3.2, duration: 1.1, ease: 'power3.out' },
+    T.kv + 0.22
+  );
+  // Contact Ground Shadow expands under all 3 packs
+  tl.to('#pkShadow', { scaleX: 2.25, opacity: 0.56, duration: 1.1, ease: 'power2.out' }, T.kv);
+
+  // Campaign Title Graphic ("কৃষকের পরম যত্নে সেরা চালের সমাহার")
+  tl.set('#copyMain', { visibility: 'visible' }, T.kv + 0.25);
+  tl.fromTo('#copyTitleImg',
+    { autoAlpha: 0, y: 30, filter: 'blur(8px)', scale: 0.96 },
+    { autoAlpha: 1, y: 0, filter: 'blur(0px)', scale: 1, duration: 0.9, ease: 'power3.out' },
+    T.kv + 0.35
+  );
+
+  // Subline Fade & Drift
+  tl.set('#copySub', { visibility: 'visible' }, T.kv + 0.55);
+  tl.fromTo('#copySub',
+    { autoAlpha: 0, y: 14 },
+    { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+    T.kv + 0.65
+  );
+
+  // CTA Button Pop with Spring
+  tl.set('#copyCta', { visibility: 'visible' }, T.kv + 0.75);
+  tl.fromTo('#copyCta',
+    { autoAlpha: 0, scale: 0.82, y: 10 },
+    { autoAlpha: 1, scale: 1, y: 0, duration: 0.65, ease: 'back.out(2)' },
+    T.kv + 0.85
+  );
+
+  // Luxury Gold Glint Sweep across Hero Packet
+  tl.fromTo('.glint i', { xPercent: -120 }, { xPercent: 260, duration: 1.1, ease: 'power2.inOut' }, T.kv + 0.9);
+
+  // Transition into Living Idle Animations
+  tl.add(() => {
+    startIdleMotion();
+  }, T.kv + 1.2);
+
+  // Seek support for debugging
+  const urlParams=new URLSearchParams(window.location.search);
+  if(urlParams.has('seek')){
+    const seekTime=parseFloat(urlParams.get('seek'));
+    if(!isNaN(seekTime)){
+      tl.pause();tl.seek(seekTime);render(seekTime);return;
+    }
+  }
+
+  tl.play(0);
+}
+
+/* ---------- User Interactions ---------- */
+ad.addEventListener('click', () => {
+  window.open(clickTag, '_blank');
+});
+
+window.addEventListener('resize', layout);
+
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src;});
+Promise.all([
+  document.fonts.ready,
+  loadImg('field_feathered.png'),
+  loadImg('kula.png'),
+  loadImg('kalijira.png'),
+  loadImg('kalijira_outline.png'),
+  loadImg('chinigura.png'),
+  loadImg('banglamoti.png'),
+  loadImg('aarong_logo.png'),
+  loadImg('copy1.png'),
+  loadImg('grain_paddy.png'),
+  loadImg('grain_paddy_blur.png'),
+  loadImg('grain_rice.png'),
+  loadImg('grain_rice_blur.png')
+]).then(([,field,kulaImg,kalijiraImg,kalijiraOutline,chiniguraImg,banglamotiImg,aarongLogo,copy1Img,paddy,paddyBlur,rice,riceBlur])=>{
+  FIELD=field;
+  KALIJIRA_IMG=kalijiraImg;
+  GS_PADDY = paddy;
+  GS_PADDY_BLUR = paddyBlur;
+  GS_RICE = rice;
+  GS_RICE_BLUR = riceBlur;
+  build();
+});
+</script>
+</body>
+</html>

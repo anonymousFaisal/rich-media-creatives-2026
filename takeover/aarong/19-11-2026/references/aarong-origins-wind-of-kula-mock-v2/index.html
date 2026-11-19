@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aarong Origins · Wind of the Kula · Desktop Takeover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Libre+Caslon+Text:wght@400&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* ---- LOOK (swap these for a new vibe) ---- */
+  :root{
+    --sky-top:#78ade3; --sky-bot:#bcd8ee;
+    --ink:#0f1b2d; --ink-2:#13202f;
+    --cta-bg:#0f1b2d; --cta-ink:#ffffff;
+    --font-bn:'Hind Siliguri',sans-serif; --font-mark:'Libre Caslon Text',serif; --font-mark2:'Fredoka',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#e6e5e1;font-family:var(--font-bn);overflow:hidden;-webkit-font-smoothing:antialiased}
+  .ad{position:absolute;overflow:hidden;cursor:pointer;background:linear-gradient(var(--sky-top),var(--sky-bot));user-select:none;-webkit-user-select:none}
+  .plate{position:absolute;left:0;top:0;width:100%;background:url(img/sky.jpg) no-repeat;background-size:cover;will-change:transform}
+  .plate .sun{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,248,226,.45) 30%,rgba(255,255,255,0) 68%)}
+  .stage{position:absolute;left:0;top:0;transform-origin:0 0}
+  .kula{position:absolute;transform-origin:0 50%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 34%);mask-image:linear-gradient(90deg,transparent 0%,#000 34%)}
+  canvas#cv{position:absolute;left:0;top:0;pointer-events:none}
+  svg.outline{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  .pk{position:absolute;visibility:hidden;will-change:transform}
+  .pk .shadow{position:absolute;left:8%;right:8%;bottom:-5%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,45,70,.35),rgba(30,45,70,0))}
+  .pk img{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(0 8px 12px rgba(40,50,70,.25))}
+  .glint{position:absolute;inset:0;-webkit-mask:url(img/packet.png) center/100% 100% no-repeat;mask:url(img/packet.png) center/100% 100% no-repeat;overflow:hidden}
+  .glint i{position:absolute;top:-10%;bottom:-10%;width:45%;left:0;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);transform:translateX(-120%)}
+  .logo{position:absolute;line-height:1;color:#13161c;z-index:4}
+  .logo .a{font-family:var(--font-mark2);font-weight:700}
+  .logo .o{font-family:var(--font-mark);letter-spacing:-.02em}
+  .copy{position:absolute}
+  .l1{font-weight:500;color:var(--ink-2);line-height:1.45}
+  .l1 .w{display:inline-block;white-space:pre}
+  .l2wrap{overflow:hidden;padding-bottom:.08em}
+  .l2{font-weight:700;color:var(--ink);line-height:1.22;display:inline-block}
+  .sub{font-weight:500;color:var(--ink-2);line-height:1.5}
+  .cta{display:inline-block;font-weight:600;color:var(--cta-ink);background:var(--cta-bg);border-radius:999px;transform-origin:0 50%}
+  .x{position:absolute;border-radius:50%;background:rgba(15,27,45,.55);color:#fff;text-align:center;font-family:Arial,sans-serif;z-index:5}
+  .rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.8);color:var(--ink);text-align:center;font-family:Arial,sans-serif;visibility:hidden;z-index:5}
+  .closed{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:500 14px/1.4 system-ui,sans-serif;color:#555}
+  .bar{position:fixed;z-index:20;display:flex;gap:8px;align-items:center;font:500 12px system-ui,sans-serif;color:#444}
+  .bar button,.bar a{font:600 12px system-ui,sans-serif;background:#fff;border:1px solid #d3d1cc;border-radius:8px;padding:6px 11px;color:#222;text-decoration:none;cursor:pointer}
+  .bar span{opacity:.7}
+
+  .ad{inset:0}
+  .plate{background-position:100% 0%}
+  .plate .sun{width:80vmin;height:80vmin;right:-16vmin;top:-32vmin}
+  .logo{right:calc(var(--s,1)*86px);top:calc(var(--s,1)*30px)}
+  .logo .a{font-size:calc(var(--s,1)*19px)} .logo .o{font-size:calc(var(--s,1)*46px)}
+  .x{right:calc(var(--s,1)*26px);top:calc(var(--s,1)*26px);width:calc(var(--s,1)*36px);height:calc(var(--s,1)*36px);line-height:calc(var(--s,1)*36px);font-size:calc(var(--s,1)*16px)}
+  .rp{right:calc(var(--s,1)*26px);bottom:calc(var(--s,1)*26px);width:calc(var(--s,1)*40px);height:calc(var(--s,1)*40px);line-height:calc(var(--s,1)*40px);font-size:calc(var(--s,1)*20px)}
+  .copy{left:110px;top:360px;width:720px}
+  .l1{font-size:26px} .l2{font-size:72px} .sub{font-size:20px;margin-top:2px}
+  .cta{font-size:20px;padding:11px 26px 10px;margin-top:18px}
+  .bar{left:50%;top:10px;transform:translateX(-50%);background:rgba(255,255,255,.7);padding:6px 8px;border-radius:10px}
+
+</style>
+</head>
+<body>
+<div class="ad" id="ad" aria-label="Aarong Origins Najirshail Rice ad">
+  <div class="plate"><div class="sun"></div></div>
+  <div class="stage" style="width:1280px;height:720px">
+    <img class="kula" id="kula" src="img/kula.png" alt="" style="left:420px;top:-20px;width:440.8px;height:201.4px">
+  </div>
+  <canvas id="cv"></canvas>
+  <div class="stage" style="width:1280px;height:720px">
+    <svg class="outline" width="1280" height="720" viewBox="0 0 1280 720">
+      <rect id="ol" x="550" y="440" width="180" height="245" rx="8" fill="none" stroke="#fffaf0" stroke-width="2.60" style="visibility:hidden"/>
+    </svg>
+    <div class="pk" style="left:546px;top:436px;width:188px;height:253px"><div class="shadow"></div><img src="img/packet.png" alt="Aarong Origins Najirshail Rice"><div class="glint"><i></i></div></div>
+    <div class="copy">
+      <div class="l1"><span class="w">বাতাসে </span><span class="w">উড়ে </span><span class="w">যায় </span><span class="w">যা </span><span class="w">হালকা,</span></div>
+      <div class="l2wrap"><div class="l2">থেকে যায় যা সেরা</div></div>
+      <div class="sub" style="visibility:hidden">বাছাইকৃত সেরা দানার নাজিরশাইল চাল</div>
+      <span class="cta" style="visibility:hidden">এখনই কিনুন →</span>
+    </div>
+  </div>
+  <div class="logo"><div class="a">Aarong</div><div class="o">Origins</div></div>
+  <div class="x" title="Close">✕</div><div class="rp" title="Replay">↺</div>
+</div>
+<div class="closed">Ad closed.</div>
+<div class="bar"><span>Preview · Desktop full takeover</span><button id="replay">↺ Replay</button><a href="floating.html">Floating 250×450 →</a></div>
+<svg width="0" height="0" style="position:absolute"><path id="pathSrc" d=""/></svg>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/DrawSVGPlugin.min.js"></script>
+<script>
+/* ==========================================================================
+   MOTION SPEC — Aarong Origins · "কুলোর বাতাস / Wind of the Kula" (v2)
+   LOOK: Golden Sky. Sky plate #78ADE3→#BCD8EE, sun bloom top-right, parallax 0.4×.
+         Grain gold #FFE6A8→#E2A43C→#93541A. Ink #0F1B2D. Hind Siliguri 500/700.
+         Reveal medium: dry-brush paint stroke (bristle streaks, ragged edges), stays on.
+   PERSONALITY: Premium, natural. Grain motion is simulated (springs + gravity + wind
+         noise), never path-locked; type lands and holds still.
+   EASES BY ROLE: camera power2.inOut · grain: gravity + critically-damped springs
+         (fall stiff, swirl loose with wind turbulence) · arrive expo/power4.out ·
+         KV move power3.inOut (x) + sine.inOut (y) for an arc · CTA back.out(2).
+   SIGNATURE MOVE: the grain swirls as one loose group on the wind and a paintbrush
+         stroke follows it, painting the farmer into the sky; then it pours into the packet.
+   BEATS (s, desktop; floating identical structure):
+     1 pour      0.3–     grains slide off the lip, accelerate down (g), stream lengthens
+     2 pan       0.8–2.4  camera pans down 1 frame-ish (power2.inOut); kula exits top,
+                         sky parallax 0.4×
+     3 swirl ★   ~1.3–    wind catches the group: one loose loop; brush paints behind it
+     4 into pack ~TM+     group falls to centre-bottom; outline draws before first arrival;
+                         grains settle bottom→top, warm pile rises
+     5 reveal    fill+.35 packet reveals bottom→top 0.6 s, outline dissolves
+     6 KV        +0.8     packet glides right on an arc 1.1 s; line 2 mask-up; sub; CTA; glint
+   ========================================================================== */
+const CFG = {"mode": "takeover", "W": 1280, "H": 720, "u": 1, "pan": 560, "fall": "M628,134 C630,320 636,520 640,690", "loop": " C644,820 700,900 800,890 C900,880 930,760 860,700 C790,640 640,690 610,800", "desc": " C585,890 620,960 640,1000", "v0": 60, "g": 1400, "vFall": 650, "vLoop": 430, "vEnd": 480, "blend": 80, "w0": 8, "wF": 34, "wL": 120, "wE": 14, "kFall": 140, "kLoop": 22, "kDesc": 60, "noise": 260, "kPile": 60, "lagMax": 2.2, "nGrains": 1400, "grain": 13, "nFg": 6, "kula": {"x": 420, "y": -20, "s": 0.38}, "pk": {"x": 550, "y": 440, "w": 180, "h": 245}, "kv": {"x": 880, "y": 170, "w": 250, "h": 341}, "farmer": {"x": 440, "y": 590, "w": 560, "h": 917}, "region": {"x": 380, "y": 560, "w": 720, "h": 560}, "res": 1.25, "strokes": [{"from": -0.1, "to": 1.0, "off": 0, "w": 1, "al": 0.22, "delay": 0.12}, {"from": 0.04, "to": 0.96, "off": 0.34, "w": 0.6, "al": 0.2, "delay": 0.3}, {"from": 0.1, "to": 0.92, "off": -0.6, "w": 0.75, "al": 0.22, "delay": 0.42}, {"from": 0.22, "to": 0.86, "off": -0.95, "w": 0.6, "al": 0.2, "delay": 0.55}], "wBrush": 175, "stampGap": 3, "stampLen": 26};
+gsap.registerPlugin(DrawSVGPlugin);
+const E=n=>gsap.parseEase(n), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,k)=>a+(b-a)*k, smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+const eCam=E('power2.inOut'), eSine=E('sine.inOut');
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ad=document.getElementById('ad'),stages=document.querySelectorAll('.stage'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const kulaEl=document.getElementById('kula'),plateEl=document.querySelector('.plate');
+let VIEW={s:1,ox:0,oy:0,w:CFG.W,h:CFG.H,m:1,tx:0,ty:0},DPR=Math.min(2,window.devicePixelRatio||1);
+const U=CFG.u;
+
+/* ---------- leader path (world coords) ---------- */
+const pe=document.getElementById('pathSrc');
+const plen=d=>{pe.setAttribute('d',d);return pe.getTotalLength()};
+const S1=plen(CFG.fall),S2=plen(CFG.fall+CFG.loop),LEN=plen(CFG.fall+CFG.loop+CFG.desc);
+const NS=1400,P=[];
+for(let i=0;i<=NS;i++){const s=i/NS*LEN,a=pe.getPointAtLength(s),b=pe.getPointAtLength(Math.min(LEN,s+1.5));let dx=b.x-a.x,dy=b.y-a.y;const m=Math.hypot(dx,dy)||1;P.push({x:a.x,y:a.y,tx:dx/m,ty:dy/m,nx:-dy/m,ny:dx/m})}
+const pt=s=>{const f=clamp(s/LEN,0,1)*NS,i=Math.min(NS-1,f|0),k=f-i,A=P[i],B=P[i+1];return{x:lerp(A.x,B.x,k),y:lerp(A.y,B.y,k),tx:A.tx,ty:A.ty,nx:A.nx,ny:A.ny}};
+// speed profile along the path: gravity on the fall, wind speed through the loop, gentle drop into the pack
+function vAt(s){const vf=x=>Math.min(CFG.vFall,Math.sqrt(CFG.v0*CFG.v0+2*CFG.g*x));
+  if(s<S1-CFG.blend)return vf(s);
+  if(s<S1+CFG.blend)return lerp(vf(S1-CFG.blend),CFG.vLoop,smooth((s-(S1-CFG.blend))/(2*CFG.blend)));
+  if(s<S2)return CFG.vLoop;return lerp(CFG.vLoop,CFG.vEnd,smooth((s-S2)/(LEN-S2)))}
+const TT=new Float32Array(NS+1);for(let i=1;i<=NS;i++){const ds=LEN/NS;TT[i]=TT[i-1]+ds/vAt((i-.5)*ds)}
+const TM=TT[NS];
+function sOf(tau){if(tau<=0)return 0;if(tau>=TM)return LEN;let lo=0,hi=NS;while(hi-lo>1){const m=(lo+hi)>>1;TT[m]<tau?lo=m:hi=m}return(lo+(tau-TT[lo])/(TT[hi]-TT[lo]))*LEN/NS}
+const loopness=s=>smooth((s-S1+CFG.blend)/(CFG.blend*2))*(1-smooth((s-S2+CFG.blend*.5)/(CFG.blend*1.5)));
+function wd(s){if(s<S1)return lerp(CFG.w0,CFG.wF,s/S1);if(s<S2)return lerp(CFG.wF,CFG.wL,smooth((s-S1)/((S2-S1)*.3)));return lerp(CFG.wL,CFG.wE,smooth((s-S2)/(LEN-S2)))}
+function kAt(s){return lerp(lerp(CFG.kFall,CFG.kLoop,loopness(s)),CFG.kDesc,smooth((s-S2)/(LEN-S2)))}
+
+/* ---------- timing (derived from the physics) ---------- */
+const T={pour:.3,panS:.8,panD:1.6};
+T.first=T.pour+TM; T.last=T.pour+CFG.lagMax+TM;
+T.outline=T.first-1.1; T.reveal=T.last+.35; T.kv=T.reveal+.8; T.line1=T.pour+TT[Math.round(S1/LEN*NS)]+1.0;
+T.line2=T.kv+.55; T.sub=T.kv+1.0; T.cta=T.kv+1.3; T.glint=T.kv+1.6; T.end=T.kv+3.0;
+
+/* ---------- kula + camera ---------- */
+const K=CFG.kula,kh=530*K.s;
+const camY=t=>CFG.pan*eCam(clamp((t-T.panS)/T.panD,0,1));
+const kulaRot=t=>1.6*eSine(clamp(t/1.4,0,1));          // slow pouring tilt
+const LIP={x:K.x+548*K.s,y:K.y+405*K.s};
+
+/* ---------- grains ---------- */
+const N=CFG.nGrains,R=rng(29),gauss=()=>{let u=0;for(let i=0;i<4;i++)u+=R();return u/2-1};
+const G={r:new Float32Array(N),o:new Float32Array(N),ta:new Float32Array(N),ph:new Float32Array(N),om:new Float32Array(N),sz:new Float32Array(N),spin:new Float32Array(N),a0:new Float32Array(N),
+  px:new Float32Array(N),py:new Float32Array(N),vx:new Float32Array(N),vy:new Float32Array(N),st:new Uint8Array(N),slot:new Int32Array(N),ang:new Float32Array(N)};
+for(let i=0;i<N;i++){G.r[i]=T.pour+CFG.lagMax*Math.pow(i/N,1.08)+R()*.02;G.o[i]=clamp(gauss()*1.1,-1.2,1.2);G.ta[i]=gauss();G.ph[i]=R()*6.283;G.om[i]=1.4+R()*2.2;
+  G.sz[i]=.78+R()*.5;G.spin[i]=(R()-.5)*8;G.a0[i]=R()*6.283}
+// pile slots in the packet (world coords), bottom-first
+const PKW={x:CFG.pk.x,y:CFG.pk.y+CFG.pan,w:CFG.pk.w,h:CFG.pk.h};
+const SLOTS=(()=>{const inset=5*U,w=PKW.w-2*inset,h=PKW.h-2*inset-6*U,cols=Math.max(4,Math.round(Math.sqrt(N*w/h))),rows=Math.ceil(N/cols),a=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)a.push({x:PKW.x+inset+(c+.5+(R()-.5)*.9)*w/cols,y:PKW.y+PKW.h-inset-(r+.5+(R()-.5)*.9)*h/rows,a:R()*6.283});
+  a.sort((p,q)=>q.y-p.y);return a})();
+let simT=0,arrivals=0,settled=0;const DT=1/120;
+function resetSim(){simT=0;arrivals=0;settled=0;G.st.fill(0);G.vx.fill(0);G.vy.fill(0);for(let i=0;i<N;i++){G.px[i]=LIP.x+(R()-.5)*6*U;G.py[i]=LIP.y;G.ang[i]=G.a0[i]}resetPaint()}
+function step(t,dt){
+  for(let i=0;i<N;i++){
+    const st=G.st[i];
+    if(st===0){if(t<G.r[i])continue;G.st[i]=1;G.px[i]=LIP.x+(R()-.5)*4*U;G.py[i]=LIP.y+(R()-.5)*2*U;G.vx[i]=(R()-.3)*20*U;G.vy[i]=CFG.v0*.6}
+    let px=G.px[i],py=G.py[i],vx=G.vx[i],vy=G.vy[i];
+    if(G.st[i]===1){
+      const tau=t-G.r[i];
+      if(tau>=TM){G.st[i]=2;G.slot[i]=Math.min(SLOTS.length-1,arrivals++)}
+      else{
+        const s=sOf(tau),q=pt(s),lp=loopness(s),w=wd(s)*.5;
+        const roll=lerp(1,Math.cos(G.ph[i]+G.om[i]*tau),lp);          // grains roll around the ribbon axis in the swirl
+        const off=G.o[i]*w*roll, along=G.ta[i]*w*.55*lp;
+        const tx=q.x+q.nx*off+q.tx*along, ty=q.y+q.ny*off+q.ty*along;
+        const v=vAt(s),tvx=q.tx*v,tvy=q.ty*v;
+        const k=kAt(s),c=2*Math.sqrt(k)*.82;
+        let ax=k*(tx-px)+c*(tvx-vx), ay=k*(ty-py)+c*(tvy-vy);
+        const A=CFG.noise*(.15+lp)*U;                                   // wind turbulence
+        ax+=A*Math.sin(py*.012/U+t*1.9+G.ph[i]); ay+=A*Math.cos(px*.010/U-t*1.6+G.ph[i]*1.3);
+        vx+=ax*dt;vy+=ay*dt;px+=vx*dt;py+=vy*dt;
+      }
+    }
+    if(G.st[i]===2){ // into the packet: fall to its slot, settle
+      const sl=SLOTS[G.slot[i]],k=CFG.kPile,c=2*Math.sqrt(k);
+      vx+=(k*(sl.x-px)-c*vx)*dt; vy+=(k*(sl.y-py)-c*vy+CFG.g*.35)*dt; px+=vx*dt;py+=vy*dt;
+      if(py>sl.y){py=sl.y;vy*=-.25}
+      if(Math.abs(sl.x-px)<.4&&Math.abs(sl.y-py)<.4&&Math.abs(vx)+Math.abs(vy)<8){G.st[i]=3;settled++;px=sl.x;py=sl.y}
+    }
+    G.px[i]=px;G.py[i]=py;G.vx[i]=vx;G.vy[i]=vy;
+    if(G.st[i]!==3)G.ang[i]+=G.spin[i]*dt*(G.st[i]===2?.4:1);
+  }
+}
+function advance(t){if(t<simT-1e-6)resetSim();while(simT+DT<=t){step(simT,DT);stepPaint(simT);simT+=DT}}
+
+/* ---------- paint brush reveal (accumulating mask, stays on) ---------- */
+const RG=CFG.region,RES=CFG.res;
+const mask=document.createElement('canvas');mask.width=Math.ceil(RG.w*RES);mask.height=Math.ceil(RG.h*RES);const mctx=mask.getContext('2d');
+const layer=document.createElement('canvas');layer.width=mask.width;layer.height=mask.height;const lctx=layer.getContext('2d');
+const TIP=(()=>{const c=document.createElement('canvas'),W=40,H=220;c.width=W;c.height=H;const x=c.getContext('2d'),r=rng(41);
+  let n=0,n2=0;for(let y=0;y<H;y++){const yy=y/H*2-1;n=n*.55+(r()-.5)*.9;n2=n2*.9+(r()-.5)*.25;
+    const edge=1-smooth((Math.abs(yy)-.62-n2*.6)/.22);const streak=clamp(.42+.58*(.5+n),0,1)*(r()<.05?.15:1);
+    x.fillStyle=`rgba(0,0,0,${(edge*streak).toFixed(3)})`;x.fillRect(0,y,W,1)}
+  x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.3,'#000');g.addColorStop(.7,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);return c})();
+const STROKES=CFG.strokes.map((sd,j)=>{const r=rng(100+j),sA=S1+sd.from*(S2-S1),sB=S1+sd.to*(S2-S1),pts=[];let n=0;
+  for(let s=sA;s<=sB;s+=CFG.stampGap){n=n*.985+(r()-.5)*.06;const q=pt(s),u=(s-sA)/(sB-sA);
+    const press=smooth(u/.1)*(1-.55*smooth((u-.78)/.22))*(.9+.2*Math.sin(u*9+j));
+    const off=(sd.off+n*.6)*CFG.wBrush;pts.push({s,x:q.x+q.nx*off,y:q.y+q.ny*off,a:Math.atan2(q.ty,q.tx),w:sd.w*CFG.wBrush*press,al:sd.al*(1-.5*smooth((u-.8)/.2))})}
+  return{pts,delay:sd.delay,done:0}});
+function resetPaint(){mctx.clearRect(0,0,mask.width,mask.height);STROKES.forEach(s=>s.done=0);paintDirty=true}
+let paintDirty=true;
+function stepPaint(t){const lead=sOf(t-T.pour);
+  for(const st of STROKES){const sb=sOf(t-T.pour-st.delay);while(st.done<st.pts.length&&st.pts[st.done].s<=sb){const p=st.pts[st.done++];
+      mctx.setTransform(RES*Math.cos(p.a),RES*Math.sin(p.a),-RES*Math.sin(p.a),RES*Math.cos(p.a),(p.x-RG.x)*RES,(p.y-RG.y)*RES);
+      mctx.globalAlpha=p.al;mctx.drawImage(TIP,-CFG.stampLen/2,-p.w/2,CFG.stampLen,p.w);paintDirty=true}}}
+let FARM=null;
+function composite(){if(!paintDirty)return;paintDirty=false;const f=CFG.farmer;
+  lctx.globalCompositeOperation='source-over';lctx.setTransform(1,0,0,1,0,0);lctx.clearRect(0,0,layer.width,layer.height);
+  lctx.drawImage(FARM,(f.x-RG.x)*RES,(f.y-RG.y)*RES,f.w*RES,f.h*RES);
+  lctx.globalCompositeOperation='destination-in';lctx.drawImage(mask,0,0);lctx.globalCompositeOperation='source-over'}
+
+/* ---------- sprites ---------- */
+function grainSprite(blur){const s=document.createElement('canvas'),w=26,h=12,sc=3;s.width=(w+16)*sc;s.height=(h+16)*sc;
+  const c=s.getContext('2d');c.scale(sc,sc);c.translate(8+w/2,8+h/2);if(blur)c.filter='blur(2.4px)';
+  const g=c.createLinearGradient(-w/2,-h/2,w/2,h/2);g.addColorStop(0,'#ffe6a8');g.addColorStop(.45,'#e2a43c');g.addColorStop(1,'#93541a');
+  c.fillStyle=g;c.beginPath();c.moveTo(-w/2,0);c.bezierCurveTo(-w/4,-h/2,w/4,-h/2,w/2,0);c.bezierCurveTo(w/4,h/2,-w/4,h/2,-w/2,0);c.fill();
+  c.strokeStyle='rgba(255,244,210,.85)';c.lineWidth=1.1;c.beginPath();c.moveTo(-w/3.2,-h/5);c.bezierCurveTo(-w/8,-h/2.8,w/6,-h/2.8,w/3,-h/6);c.stroke();
+  return{img:s,w:w+16,h:h+16}}
+const GS=grainSprite(false),GB=grainSprite(true);
+function drawGrain(x,y,a,s,stretch,alpha,spr){spr=spr||GS;const L=CFG.grain*s/26,ca=Math.cos(a),sa=Math.sin(a),m=VIEW.m;ctx.globalAlpha=alpha;
+  ctx.setTransform(m*ca*L*stretch,m*sa*L*stretch,-m*sa*L,m*ca*L,m*x+VIEW.tx,m*(y-CAM)+VIEW.ty);ctx.drawImage(spr.img,-spr.w/2,-spr.h/2,spr.w,spr.h)}
+const FG=[...Array(CFG.nFg)].map(()=>({t0:1.6+R()*2.4,x0:-40*U+R()*CFG.W*.4,y0:R(),vx:U*(170+R()*240),amp:U*(10+R()*20),s:3+R()*2,a:R()*6.283,spin:(R()-.5)*2}));
+
+/* ---------- render ---------- */
+let CAM=0;
+function render(t){
+  advance(t);CAM=camY(t);
+  kulaEl.style.transform=`translate(0px,${-CAM}px) rotate(${kulaRot(t)}deg)`;
+  plateEl.style.transform=`translate3d(0,${-CAM*.4*VIEW.s}px,0)`;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  // painted farmer
+  composite();ctx.globalAlpha=1;ctx.setTransform(VIEW.m/RES,0,0,VIEW.m/RES,VIEW.m*RG.x+VIEW.tx,VIEW.m*(RG.y-CAM)+VIEW.ty);ctx.drawImage(layer,0,0);
+  // warm pile body rising inside the packet
+  const showPile=t<T.reveal+.65;
+  if(showPile&&settled>0){const lv=settled/N,top=PKW.y+PKW.h-(PKW.h-8*U)*lv;
+    ctx.setTransform(VIEW.m,0,0,VIEW.m,VIEW.tx,VIEW.ty-VIEW.m*CAM);ctx.save();ctx.beginPath();ctx.rect(PKW.x+3*U,PKW.y+3*U,PKW.w-6*U,PKW.h-6*U);ctx.clip();
+    const gr=ctx.createLinearGradient(0,top,0,PKW.y+PKW.h);gr.addColorStop(0,'rgba(232,178,86,0)');gr.addColorStop(.1,'rgba(226,164,60,.85)');gr.addColorStop(1,'rgba(170,108,36,.95)');
+    ctx.fillStyle=gr;ctx.fillRect(PKW.x,top,PKW.w,PKW.y+PKW.h-top);ctx.restore()}
+  // grains
+  for(let i=0;i<N;i++){const st=G.st[i];if(st===0)continue;if(!showPile&&st>=2)continue;
+    const sp=Math.hypot(G.vx[i],G.vy[i]);const stretch=st===3?1:1+Math.min(.65,sp/(1600*U));
+    const a=sp>30*U&&st===1?Math.atan2(G.vy[i],G.vx[i])+Math.sin(G.ang[i])*.5:G.ang[i];
+    drawGrain(G.px[i],G.py[i],a,G.sz[i],stretch,1)}
+  // foreground depth grains
+  for(const f of FG){const dt=t-f.t0;if(dt<0||dt>3)continue;drawGrain(f.x0+f.vx*dt,CAM+CFG.H*(.2+.6*f.y0)+Math.sin(dt*1.7)*f.amp,f.a+f.spin*dt,f.s,1.15,.5*smooth(dt/.4)*smooth((3-dt)/.6),GB)}
+  ctx.globalAlpha=1;
+}
+
+/* ---------- layout ---------- */
+function layout(){
+  DPR=Math.min(2,window.devicePixelRatio||1);const r=ad.getBoundingClientRect();
+  if(CFG.mode==='takeover'){const s=Math.min(r.width/CFG.W,r.height/CFG.H);VIEW={s,ox:(r.width-CFG.W*s)/2,oy:(r.height-CFG.H*s)/2,w:r.width,h:r.height}}
+  else VIEW={s:1,ox:0,oy:0,w:CFG.W,h:CFG.H};
+  stages.forEach(st=>st.style.transform=`translate(${VIEW.ox}px,${VIEW.oy}px) scale(${VIEW.s})`);
+  cv.width=Math.round(VIEW.w*DPR);cv.height=Math.round(VIEW.h*DPR);cv.style.width=VIEW.w+'px';cv.style.height=VIEW.h+'px';
+  VIEW.m=VIEW.s*DPR;VIEW.tx=VIEW.ox*DPR;VIEW.ty=VIEW.oy*DPR;
+  plateEl.style.height=(VIEW.h+CFG.pan*.4*VIEW.s+40)+'px';
+  document.documentElement.style.setProperty('--s',VIEW.s);
+  if(tl)render(tl.time());
+}
+
+/* ---------- timeline ---------- */
+let tl;
+function build(){
+  layout();resetSim();
+  const words=[...document.querySelectorAll('.l1 .w')],pk=document.querySelector('.pk'),KV=CFG.kv,PK=CFG.pk;
+  const dx=(KV.x+KV.w/2)-(PK.x+PK.w/2),dy=(KV.y+KV.h/2)-(PK.y+PK.h/2),sc=KV.w/PK.w;
+  tl=gsap.timeline({paused:true,onUpdate:()=>render(tl.time())});
+  tl.addLabel('pour',T.pour).addLabel('pan',T.panS).addLabel('outline',T.outline).addLabel('reveal',T.reveal).addLabel('kv',T.kv);
+  tl.fromTo('.logo',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.9,ease:'expo.out'},.1);
+  tl.fromTo(words,{autoAlpha:0,filter:'blur(6px)'},{autoAlpha:1,filter:'blur(0px)',duration:.45,ease:'power2.out',stagger:.09},T.line1);
+  tl.fromTo('#ol',{drawSVG:'50% 50%',autoAlpha:1},{drawSVG:'0% 100%',duration:1.0,ease:'power2.inOut'},T.outline);
+  tl.set(pk,{visibility:'visible'},T.reveal);
+  tl.fromTo(pk,{clipPath:'inset(100% 0% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.6,ease:'power2.out'},T.reveal);
+  tl.to('#ol',{autoAlpha:0,duration:.4},T.reveal+.15);
+  // KV: packet glides right on an arc
+  tl.to(pk,{x:dx,duration:1.1,ease:'power3.inOut'},T.kv);
+  tl.to(pk,{y:dy,scale:sc,duration:1.1,ease:'sine.inOut'},T.kv);
+  tl.fromTo(pk,{rotation:0},{keyframes:[{rotation:-3,duration:.45,ease:'sine.out'},{rotation:0,duration:.8,ease:'back.out(1.6)'}]},T.kv);
+  tl.fromTo('.l2',{yPercent:110},{yPercent:0,duration:.8,ease:'power4.out'},T.line2);
+  if(document.querySelector('.sub'))tl.fromTo('.sub',{autoAlpha:0,color:'#b9c7d4'},{autoAlpha:1,color:'#13202f',duration:.7,ease:'power2.out'},T.sub);
+  tl.fromTo('.cta',{autoAlpha:0,scale:.8},{autoAlpha:1,scale:1,duration:.55,ease:'back.out(2)'},T.cta);
+  tl.fromTo('.glint i',{xPercent:-120},{xPercent:260,duration:.9,ease:'power2.inOut'},T.glint);
+  tl.fromTo('.rp',{autoAlpha:0},{autoAlpha:1,duration:.4},T.end);
+  tl.to({},{duration:.01},T.end+.4);
+  render(0);
+  if(location.search.length>1){const q=parseFloat(location.search.slice(1));if(!isNaN(q)){tl.pause();tl.seek(q);render(q);document.title='OK '+tl.duration().toFixed(1)+'s';return}}
+  tl.play(0);
+}
+document.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();ad.style.visibility='hidden';document.querySelector('.closed').style.display='flex';tl.pause()});
+const replay=()=>{ad.style.visibility='visible';document.querySelector('.closed').style.display='none';tl.restart()};
+document.querySelector('.rp').addEventListener('click',e=>{e.stopPropagation();replay()});
+document.getElementById('replay').addEventListener('click',replay);
+ad.addEventListener('click',()=>{/* clickthrough goes here in production */});
+window.addEventListener('resize',layout);
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src});
+Promise.all([document.fonts.ready,loadImg('img/farmer.jpg'),loadImg('img/kula.png'),loadImg('img/packet.png')]).then(([,farm])=>{FARM=farm;build()});
+</script>
+</body>
+</html>
