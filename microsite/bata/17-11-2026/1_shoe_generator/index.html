@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bata Kids • Virtual Fit &amp; Style Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- GSAP Animation Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Top Sticky Glass Navigation -->
+    <header class="top-nav">
+      <div class="nav-inner">
+        <div class="nav-left">
+          <button type="button" class="nav-back-btn" id="navBackBtn" onclick="handleNavBack()" aria-label="Go Back">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="brand-badge">
+            <img src="Bata-Logo.png" alt="Bata" class="bata-brand-logo" />
+            <span class="brand-badge-divider"></span>
+            <img src="additional_assets/BFirst-Since-1894-Logo.png" alt="B.First" class="bfirst-brand-badge" />
+          </div>
+        </div>
+
+        <!-- 4-Step Segmented Tracker with Pulse Indicators -->
+        <nav class="step-segmented-tracker" aria-label="Progress">
+          <div class="step-segment active" id="seg1"><span class="step-dot"></span><span>1</span><span class="step-text">. Gender</span></div>
+          <div class="step-segment" id="seg2"><span class="step-dot"></span><span>2</span><span class="step-text">. Size</span></div>
+          <div class="step-segment" id="seg3"><span class="step-dot"></span><span>3</span><span class="step-text">. Photo</span></div>
+          <div class="step-segment" id="seg4"><span class="step-dot"></span><span>4</span><span class="step-text">. Try-On</span></div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Flow Stage -->
+    <main class="flow-stage" id="mainFlowStage">
+
+      <!-- ====================================================================
+           STEP 1: SELECT GENDER (MALE OR FEMALE ONLY - BESPOKE EDITORIAL CARDS)
+           ==================================================================== -->
+      <section class="step-view active" id="stepGender">
+        <!-- Official Bata Back-to-School Campaign Lead -->
+        <div class="campaign-lead-banner">
+          <div class="campaign-lead-art-wrap">
+            <img src="additional_assets/FULL দমে SCHOOL জমে.png" alt="ফুল দমে স্কুল জমে - Bata B.First" class="campaign-lead-img" />
+          </div>
+          <div class="campaign-lead-meta">
+            <span class="campaign-sub-pill">Official 2026 School Collection</span>
+            <p>Interactive Child Foot Sizing &amp; AI Virtual Try-On Studio</p>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <span class="section-tag">Step 1 of 4</span>
+          <h1 class="section-title">Who are we fitting today?</h1>
+          <p class="section-desc">Select gender to explore tailored Bata children footwear collections.</p>
+        </div>
+
+        <div class="gender-card-stack">
+          <!-- Boy / Male Tile -->
+          <div class="gender-option selected" data-gender="boy" onclick="chooseGender('boy')">
+            <div class="gender-left-content">
+              <div class="gender-avatar-bubble">
+                <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>
+                </svg>
+              </div>
+              <div class="gender-meta">
+                <span class="gender-badge-chip">Boys Collection</span>
+                <h3>Boys (Male)</h3>
+                <p>Action sneakers, school shoes &amp; sports runners</p>
+              </div>
+            </div>
+            <div class="gender-check-circle">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+          </div>
+
+          <!-- Girl / Female Tile -->
+          <div class="gender-option" data-gender="girl" onclick="chooseGender('girl')">
+            <div class="gender-left-content">
+              <div class="gender-avatar-bubble girl-bubble">
+                <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 12v6M16 15h6"/>
+                </svg>
+              </div>
+              <div class="gender-meta">
+                <span class="gender-badge-chip">Girls Collection</span>
+                <h3>Girls (Female)</h3>
+                <p>All-day comfort school shoes, runners &amp; casuals</p>
+              </div>
+            </div>
+            <div class="gender-check-circle">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-action-bar">
+          <button type="button" class="btn-bata-primary" onclick="goToStep(2)">
+            <span>Continue to Foot Size</span>
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           STEP 2: MEASURE FOOT SIZE + ANIMATED MEASURING GUIDER
+           ==================================================================== -->
+      <section class="step-view" id="stepMeasure">
+        <div class="section-header">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <span class="section-tag">Step 2 of 4</span>
+            <!-- Interactive Tooltip / Modal Trigger -->
+            <button type="button" class="how-to-measure-btn" onclick="openMeasureModal()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <span>Watch Measuring Guide</span>
+            </button>
+          </div>
+          <h1 class="section-title">Child's Foot Length</h1>
+          <p class="section-desc">Adjust the heel-to-toe length below. We calculate the exact Bata size and comfortable growth room.</p>
+        </div>
+
+        <div class="measure-card">
+          <!-- Live Readout Hero -->
+          <div class="size-readout-hero">
+            <div class="readout-label">Measured Foot Length</div>
+            <div class="readout-figure-wrap">
+              <span class="readout-giant-num" id="displayLengthNum">14.9</span>
+              <span class="readout-unit-tag" id="displayUnitTag">cm</span>
+            </div>
+
+            <!-- Floating Live Sizing Pill -->
+            <div>
+              <div class="live-size-pill-badge" id="livePillBadge">
+                <span class="pill-size-highlight" id="pillBataSize">BATA CH 7</span>
+                <span class="pill-divider">•</span>
+                <span class="pill-conversion" id="pillConversions">EU 24 / UK 7</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unit Switcher -->
+          <div class="unit-switcher-bar">
+            <div class="unit-switch-pill-wrap">
+              <button type="button" class="unit-btn active" id="btnCm" onclick="switchUnit('cm')">Centimeters (CM)</button>
+              <button type="button" class="unit-btn" id="btnInch" onclick="switchUnit('inch')">Inches (IN)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Tactile Range Slider -->
+          <div class="interactive-slider-box">
+            <input type="range" class="tactile-slider" id="measureSlider" min="10.0" max="24.5" step="0.1" value="14.9" oninput="onMeasureSlider(this.value)" />
+            <div class="slider-extremes" id="sliderExtremes">
+              <span>10.0 cm</span>
+              <span>14.9 cm</span>
+              <span>18.3 cm</span>
+              <span>24.5 cm</span>
+            </div>
+          </div>
+
+          <!-- Quick Age Presets -->
+          <div class="quick-age-presets">
+            <button type="button" class="preset-chip-btn" onclick="setPreset(11.5, 4.53)">Baby (0.2–2y)</button>
+            <button type="button" class="preset-chip-btn" onclick="setPreset(14.9, 5.86)">Toddler (2–5y)</button>
+            <button type="button" class="preset-chip-btn" onclick="setPreset(18.3, 7.20)">Kids (6–8y)</button>
+            <button type="button" class="preset-chip-btn" onclick="setPreset(20.8, 8.19)">Junior (9–11y)</button>
+            <button type="button" class="preset-chip-btn" onclick="setPreset(23.4, 9.21)">Teen (12–14y)</button>
+          </div>
+
+          <!-- Compact Inline Animated Measuring Guider Preview -->
+          <div class="inline-guider-banner" onclick="openMeasureModal()">
+            <div class="guider-mini-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <div class="guider-mini-text">
+              <strong>Need help measuring?</strong>
+              <p>Tap to view animated guide: heel against wall with +0.7cm insole comfort buffer.</p>
+            </div>
+            <span class="guider-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="flow-action-bar">
+          <button type="button" class="btn-bata-primary" onclick="goToStep(3)">
+            <span>Confirm Size &amp; Snap Feet</span>
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           STEP 3: FOOT PHOTO CAPTURE / UPLOAD (REDESIGNED STUDIO DOCK)
+           ==================================================================== -->
+      <section class="step-view" id="stepPhoto">
+        <div class="section-header">
+          <span class="section-tag">Step 3 of 4</span>
+          <h1 class="section-title">Snap or Upload Feet</h1>
+          <p class="section-desc">Take a photo of both feet standing flat. Our AI will automatically add clean white crew socks and fit your child's Bata shoes!</p>
+        </div>
+
+        <!-- Initial Studio Action Dock -->
+        <div class="photo-methods-stack" id="photoMethodsStack">
+          <!-- Live Camera Viewfinder Card -->
+          <div class="studio-viewfinder-card" onclick="startCameraView()">
+            <div class="viewfinder-lens-preview">
+              <div class="lens-bracket bracket-tl"></div>
+              <div class="lens-bracket bracket-tr"></div>
+              <div class="lens-bracket bracket-bl"></div>
+              <div class="lens-bracket bracket-br"></div>
+              <div class="viewfinder-foot-ghost">
+                <svg viewBox="0 0 100 120" class="ghost-feet-svg">
+                  <path d="M 32 15 C 24 15 17 28 17 50 C 17 74 21 98 19 110 C 17 116 23 118 32 118 C 41 118 47 116 45 110 C 43 98 47 74 47 50 C 47 28 40 15 32 15 Z" />
+                  <path d="M 68 15 C 60 15 53 28 53 50 C 53 74 57 98 55 110 C 53 116 59 118 68 118 C 77 118 83 116 81 110 C 79 98 83 74 83 50 C 83 28 76 15 68 15 Z" />
+                </svg>
+              </div>
+              <span class="live-lens-indicator">
+                <span class="rec-dot"></span>
+                <span>Both Feet Guide Ready</span>
+              </span>
+            </div>
+            <div class="viewfinder-meta">
+              <div class="meta-title-row">
+                <h4>Open Camera with Dual-Feet Guide</h4>
+                <span class="pill-rec">Recommended</span>
+              </div>
+              <p>On-screen alignment overlay ensures exact angle &amp; perspective lock</p>
+            </div>
+          </div>
+
+          <!-- Secondary Gallery Upload Card -->
+          <div class="studio-gallery-card" onclick="triggerFilePicker()">
+            <div class="gallery-icon-bubble">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+              </svg>
+            </div>
+            <div class="gallery-meta">
+              <h4>Choose Photo from Device Gallery</h4>
+              <p>Upload any clear photo of child's feet standing flat</p>
+            </div>
+            <svg class="chevron-arrow" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="onFileChosen(event)" />
+          </div>
+        </div>
+
+        <!-- Helpful Tip Callout -->
+        <div class="photo-tips-callout" id="photoTipsCallout">
+          <div class="tips-icon-wrap">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          </div>
+          <p><strong>Perspective Lock:</strong> Stand flat on the floor and take the picture looking down. <em>Even if barefoot, our AI automatically puts comfortable white crew socks on both feet before fitting the shoes.</em></p>
+        </div>
+
+        <!-- Photo Preview State (Replaces Methods when Photo is Picked) -->
+        <div class="photo-preview-card" id="photoPreviewCard">
+          <div class="preview-thumb-wrap">
+            <img id="photoThumbImg" alt="Foot Photo Preview" />
+            <div class="preview-badge-status">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+              <span>Both Feet Detected</span>
+            </div>
+          </div>
+          <div class="preview-actions-row">
+            <span style="font-size:0.85rem; font-weight:700; color:var(--slate-800);">Ready to fit official Bata shoes</span>
+            <button type="button" class="retake-btn" onclick="retakeFootPhoto()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+              <span>Retake</span>
+            </button>
+          </div>
+
+          <!-- Direct CTA button right below the preview -->
+          <div style="margin-top:14px;">
+            <button type="button" class="btn-bata-primary" onclick="goToStep(4)">
+              <span>Fit Bata Shoes with AI</span>
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           STEP 4: VIRTUAL TRY-ON & HIGH-IMPACT SIZE REVEAL (COMPACT, NO-SCROLL)
+           ==================================================================== -->
+      <section class="step-view" id="stepReveal">
+        <div class="reveal-grid">
+
+          <!-- Left: Main Studio Stage Viewport & Active Shoe Buy Hub -->
+          <div class="stage-presentation-card">
+            <div class="canvas-viewport" id="canvasViewport">
+              <img id="tryonCanvasImage" alt="Bata Kids Virtual Try-On" />
+
+              <!-- Floating Stage Controls & Badge -->
+              <div class="stage-floating-header">
+                <div class="floating-stage-tag">
+                  <span class="active-dot"></span>
+                  <span id="stageShoeNameTag">B.First Blite Sports Sneaker</span>
+                </div>
+
+                <!-- Compare Toggle: Sneaker vs Original Feet -->
+                <button type="button" class="compare-toggle-btn" id="compareToggleBtn" onclick="toggleCompareOriginal()">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span id="compareToggleText">View Original Feet</span>
+                </button>
+              </div>
+
+              <!-- Shimmer Walking Loader -->
+              <div class="stage-shimmer-loader" id="stageShimmerLoader">
+                <div class="sneaker-walking-animation">
+                  <svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M3.5 13.5l3.5-3.5 4 4 7-7 2.5 2.5"/><path d="M2 18h20"/>
+                  </svg>
+                </div>
+                <div class="loader-headline" id="shimmerHeadline">Fitting Bata Style...</div>
+                <div class="loader-step-text" id="shimmerSubtext">Locking perspective &amp; applying clean white socks...</div>
+                <div class="single-focus-pill" id="singleFocusPill">Single focused AI generation (~12-15s)</div>
+              </div>
+
+              <!-- Model Error & Retry State on Stage -->
+              <div class="stage-error-overlay" id="stageErrorOverlay" style="display:none;">
+                <div class="error-icon-bubble">⚠️</div>
+                <h4 id="stageErrorTitle">Could not fit this shoe model</h4>
+                <p id="stageErrorDesc">The AI engine experienced a temporary timeout.</p>
+                <button type="button" class="btn-stage-retry" onclick="retryCurrentActiveShoe()">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+                  <span>Retry This Model</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Shoe Details & Direct E-Commerce Buy CTA -->
+            <div class="active-shoe-card">
+              <div class="active-shoe-meta-header">
+                <div class="active-shoe-tags">
+                  <span class="active-shoe-cat-badge" id="activeShoeCategoryTag">Sports Runner</span>
+                  <span class="active-shoe-flagship-pill" id="activeShoeFlagshipPill">Featured Fit</span>
+                </div>
+                <div class="active-shoe-price" id="activeShoePriceTag">Tk 1299.00</div>
+              </div>
+
+              <h3 class="active-shoe-title" id="activeShoeTitle">B.First Blite School Sports Sneaker</h3>
+
+              <!-- Direct Buy Action to Official Bata Bangladesh Store -->
+              <a id="activeShoeBuyBtn" href="https://www.batabd.com/products/b-first-blite-school-sports" target="_blank" rel="noopener" class="btn-bata-buy-link">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span>Buy Size <strong id="btnCtaBataSize">CH 7</strong> on Bata Bangladesh</span>
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+              </a>
+
+              <!-- Trust & Durability Badges Strip -->
+              <div class="active-shoe-trust-row">
+                <div class="trust-pill">
+                  <img src="additional_assets/Distressed SCHOOL-PROOF Shoe Badge.png" alt="School Proof" class="trust-badge-icon" />
+                  <span>100% School-Proof</span>
+                </div>
+                <div class="trust-pill">
+                  <img src="additional_assets/Dual Protection Shield Logo.png" alt="Dual Protection" class="trust-badge-icon" />
+                  <span>Dual Protection Shield</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Visual Sizing & Option Switcher -->
+          <div class="reveal-sidebar-panel">
+
+            <!-- High-Impact Bata Sizing Banner (Digital Fitting Passport) -->
+            <div class="size-reveal-box">
+              <div class="reveal-box-header">
+                <div>
+                  <span class="section-tag" style="margin-bottom:4px;">Bata Recommended Fit</span>
+                  <div class="bata-size-hero-title" id="revealBataHeroSize">CH 7</div>
+                </div>
+                <div class="size-stamp-badge">Official Sizing</div>
+              </div>
+
+              <div class="meta-conversion-strip">
+                <span class="meta-chip" id="revealEuChip">Europe 24</span>
+                <span class="meta-chip" id="revealUkChip">UK 7</span>
+                <span class="meta-chip" id="revealAgeChip">2 to 5 years</span>
+              </div>
+
+              <!-- Insole Fit Gauge -->
+              <div class="insole-fit-gauge-wrap">
+                <div class="gauge-data-row">
+                  <span>Foot Length: <strong id="revealFootMeasurement">14.9 cm</strong></span>
+                  <span>Shoe Insole: <strong id="revealInsoleMeasurement">14.9 cm</strong></span>
+                </div>
+                <div class="gauge-track-container">
+                  <div class="gauge-fill-foot-bar" id="revealFootBar" style="width:78%;"></div>
+                  <div class="gauge-fill-room-bar" id="revealRoomBar" style="left:78%; width:22%;"></div>
+                </div>
+                <div class="gauge-legend-row">
+                  <span>Foot Span</span>
+                  <span>Comfort Growth Buffer (<span id="revealGrowthRoomVal">+0.7 cm</span>)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gender-Filtered Collection & Dynamic Extension Grid -->
+            <div class="catalog-section-wrap">
+              <div class="selector-header-row">
+                <div>
+                  <span class="selector-heading" id="catalogSectionTitle">Explore Collection</span>
+                  <span id="catalogCountSubheading" class="catalog-count-badge">Authentic Styles</span>
+                </div>
+              </div>
+              <p class="catalog-guideline-note">Select any style below to fit it directly on your child's feet.</p>
+
+              <div class="shoe-cards-list" id="shoeCardsList">
+                <!-- Dynamically injected via JavaScript -->
+              </div>
+            </div>
+
+            <!-- Secondary Actions -->
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+              <button type="button" class="btn-bata-secondary" onclick="goToStep(2)">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span>Change Size or Retake Photo</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- HOW TO MEASURE MODAL (WITH ANIMATED MEASUREMENT GUIDER SVG) -->
+  <div class="measure-modal-backdrop" id="measureModal">
+    <div class="measure-modal-card">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="modal-title-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20"/></svg>
+          </div>
+          <h3>How to Measure Foot Length</h3>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeMeasureModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Interactive Animated Measurement Guider SVG Canvas -->
+        <div class="animated-guider-stage">
+          <svg viewBox="0 0 320 180" class="guider-canvas-svg" id="guiderSvg">
+            <!-- Background Grid -->
+            <defs>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#F1F5F9" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="320" height="180" fill="url(#grid)" rx="12"/>
+
+            <!-- Wall on Left -->
+            <rect x="25" y="20" width="8" height="130" fill="#CBD5E1" rx="2"/>
+            <text x="29" y="15" font-size="9" font-weight="800" fill="#94A3B8" text-anchor="middle">WALL</text>
+
+            <!-- Floor Surface Line -->
+            <line x1="25" y1="150" x2="305" y2="150" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- Paper Sheet -->
+            <rect class="anim-paper" x="33" y="146" width="250" height="5" fill="#FFFFFF" stroke="#E2E8F0" rx="1"/>
+
+            <!-- Foot Profile (Stepping Down) -->
+            <g class="anim-foot-group">
+              <path class="foot-silhouette-path" d="M 33 138 C 33 100 48 95 65 95 C 95 95 125 120 160 120 C 185 120 205 130 215 138 C 218 142 216 146 208 146 L 33 146 Z" fill="#F87171" opacity="0.85"/>
+              <ellipse cx="120" cy="148" rx="75" ry="4" fill="rgba(15,23,42,0.12)"/>
+            </g>
+
+            <!-- Toe Pencil Guide Line (Drops Down) -->
+            <g class="anim-toe-bracket">
+              <line x1="215" y1="40" x2="215" y2="148" stroke="#D2141D" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="215" cy="40" r="4" fill="#D2141D"/>
+              <text x="215" y="32" font-size="9" font-weight="900" fill="#D2141D" text-anchor="middle">Longest Toe</text>
+            </g>
+
+            <!-- Dimension Measurement Arrow -->
+            <g class="anim-dimension-line">
+              <line x1="33" y1="75" x2="215" y2="75" stroke="#1E293B" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+              <rect x="95" y="62" width="60" height="22" rx="6" fill="#1E293B"/>
+              <text x="125" y="77" font-size="11" font-weight="900" fill="#FFFFFF" text-anchor="middle">14.9 cm</text>
+            </g>
+
+            <!-- Growth Allowance Forward Bracket -->
+            <g class="anim-growth-bracket">
+              <rect x="215" y="115" width="25" height="32" fill="rgba(16,185,129,0.18)" stroke="#10B981" stroke-dasharray="3 2" rx="4"/>
+              <text x="227" y="108" font-size="8.5" font-weight="800" fill="#059669" text-anchor="middle">+0.7 cm</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="modal-step-item">
+          <div class="step-num-badge">1</div>
+          <div class="step-text-body">
+            <strong>Stand flat against a wall</strong>
+            <p>Place a blank paper on hard floor. Child stands with heel touching the wall.</p>
+          </div>
+        </div>
+
+        <div class="modal-step-item">
+          <div class="step-num-badge">2</div>
+          <div class="step-text-body">
+            <strong>Mark the longest toe &amp; measure</strong>
+            <p>Draw a line at the furthest tip of the longest toe. Measure distance from wall to mark in CM or inches.</p>
+          </div>
+        </div>
+
+        <!-- Educational Explanation: Inside Foot vs Insole -->
+        <div class="inside-measure-explanation">
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+            <svg width="16" height="16" fill="none" stroke="#D2141D" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <strong>What does this measurement mean?</strong>
+          </div>
+          <p>This is your child's actual foot length. Bata shoes are crafted with an extra <strong>0.7 to 1.0 cm</strong> of internal insole length (shown in green above). This internal buffer prevents toe cramping and gives healthy wiggle room for active play and natural growth.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-bata-primary" style="padding:12px 20px;" onclick="closeMeasureModal()">
+          <span>Got it, let's measure!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMERA FULLVIEW MODAL (WITH ACCURATE DUAL-FEET OUTLINE) -->
+  <div class="camera-fullview-modal" id="cameraModal">
+    <div style="width:100%; display:flex; justify-content:flex-end;">
+      <button type="button" class="cam-round-icon-btn" onclick="closeCameraView()">✕</button>
+    </div>
+
+    <div class="camera-view-container">
+      <video id="cameraLiveFeed" autoplay playsinline muted></video>
+      <div class="camera-guide-svg-overlay">
+        <!-- Dual-Feet Outlined Silhouette Guide (Both Left & Right Feet with Natural Stance Gap) -->
+        <svg class="guide-footprint-shape" viewBox="0 0 100 160">
+          <!-- Left Foot Outline -->
+          <path d="M 30 18 C 22 18 15 32 15 54 C 15 78 20 105 18 132 C 16 144 23 150 30 150 C 37 150 44 144 42 132 C 40 105 45 78 45 54 C 45 32 38 18 30 18 Z" />
+          <!-- Right Foot Outline -->
+          <path d="M 70 18 C 62 18 55 32 55 54 C 55 78 60 105 58 132 C 56 144 63 150 70 150 C 77 150 84 144 82 132 C 80 105 85 78 85 54 C 85 32 78 18 70 18 Z" />
+        </svg>
+        <span class="camera-guide-prompt">Align both feet inside the guidelines</span>
+      </div>
+      <canvas id="cameraSnapCanvas" style="display:none;"></canvas>
+    </div>
+
+    <div class="camera-trigger-bar">
+      <button type="button" class="cam-round-icon-btn" onclick="flipCameraLens()" title="Flip Camera">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20 10c0-4.418-3.582-8-8-8s-8 3.582-8 8c0 1.5.4 2.9 1.1 4.1L3 17l4.9-1.1c1.2.7 2.6 1.1 4.1 1.1 4.418 0 8-3.582 8-8z"/><path d="M12 7v6M9 10l3-3 3 3"/></svg>
+      </button>
+      <button type="button" class="snap-shutter-btn" onclick="executeSnapPhoto()" aria-label="Take Photo"></button>
+      <button type="button" class="cam-round-icon-btn" style="visibility:hidden;">✕</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="app-toast-alert" id="appToast"></div>
+
+  <!-- Application Logic -->
+  <script src="chart-calculator.js"></script>
+  <script src="shoe-catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
