@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- # BANNER SIZE: 300x250 -->
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Bata Weather Banner - 300x250</title>
+
+  <!-- Google Fonts Direct CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind+Siliguri:wght@700&display=swap" rel="stylesheet">
+
+  <script>
+    var clickTag = "https://www.batabd.com/";
+  </script>
+
+  <style>
+    :root {
+      --red: #f80000;
+      --navy: #0d2a57;
+      --cyan: #7fe3ff;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #banner {
+      position: relative;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .asset {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+    }
+
+    /* Video Styling */
+    #main-video {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      top: 0;
+      left: 0;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    /* ---------- Scene: KV Finale ---------- */
+    #scene_kv {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      z-index: 10;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .s-court #scene_kv {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    #kv_plate {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      opacity: 0;
+    }
+
+    .s-court #kv_plate {
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    #red_panel {
+      position: absolute;
+      left: 201px;
+      top: 0;
+      width: 99px;
+      height: 250px; /* # BANNER SIZE */
+      background: var(--red);
+      transform: translateX(102%);
+      box-shadow: -6px 0 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .s-court #red_panel {
+      transform: none;
+      transition: transform 0.5s var(--ease) 0.1s;
+    }
+
+    .kvp {
+      position: absolute;
+      opacity: 0;
+    }
+
+    #shoe_black {
+      left: 0.64px;
+      top: 75.11px;
+      width: 89.02px;
+      height: 88.37px;
+      filter: drop-shadow(0 8px 12px rgba(5, 20, 50, 0.45));
+    }
+
+    #shoe_white {
+      left: 72.33px;
+      top: 45.79px;
+      width: 59.27px;
+      height: 98.86px;
+      filter: drop-shadow(0 8px 12px rgba(5, 20, 50, 0.45));
+    }
+
+    #shoe_mj {
+      left: 133.52px;
+      top: 79.39px;
+      width: 61.41px;
+      height: 79.39px;
+      filter: drop-shadow(0 8px 12px rgba(5, 20, 50, 0.45));
+    }
+
+    .s-shoes4 #shoe_black {
+      animation: inL 0.7s var(--ease) forwards, landBounce 0.4s ease-out 0.62s;
+    }
+
+    .s-shoes4 #shoe_white {
+      animation: inD 0.7s var(--ease) 0.15s forwards, landBounce 0.4s ease-out 0.77s;
+    }
+
+    .s-shoes4 #shoe_mj {
+      animation: inR 0.7s var(--ease) 0.3s forwards, landBounce 0.4s ease-out 0.92s;
+    }
+
+    @keyframes inL {
+      0% { opacity: 0; transform: translate(-120px, -30px) rotate(-26deg); }
+      30% { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+
+    @keyframes inD {
+      0% { opacity: 0; transform: translateY(-140px) rotate(10deg); }
+      30% { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+
+    @keyframes inR {
+      0% { opacity: 0; transform: translate(110px, -24px) rotate(22deg); }
+      30% { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+
+    @keyframes landBounce {
+      35% { transform: scale(1.04, 0.95); }
+      70% { transform: translateY(-3px); }
+      100% { transform: none; }
+    }
+
+    #kv_logo {
+      left: 205.42px;
+      top: 5.78px;
+      width: 72.75px;
+      height: 21.4px;
+      transform: translateY(-10px);
+    }
+
+    #kv_headline {
+      left: 209.7px;
+      top: 149.57px;
+      width: 80.88px;
+      height: 72.75px;
+      clip-path: inset(0 0 100% 0);
+      -webkit-clip-path: inset(0 0 100% 0);
+    }
+
+    #badge_dual_kv {
+      left: 8.13px;
+      top: 190.23px;
+      width: 33.38px;
+      height: 29.74px;
+      transform: scale(0.2) rotate(-25deg);
+    }
+
+    #badge_proof_kv {
+      left: 162.62px;
+      top: 192.15px;
+      width: 31.24px;
+      height: 29.1px;
+      transform: scale(0.2) rotate(25deg);
+    }
+
+    .s-brand #kv_logo {
+      opacity: 1;
+      transform: none;
+      transition: all 0.45s var(--ease);
+    }
+
+    .s-brand #kv_headline {
+      opacity: 1;
+      clip-path: inset(0);
+      -webkit-clip-path: inset(0);
+      transition: clip-path 0.6s var(--ease) 0.2s, -webkit-clip-path 0.6s var(--ease) 0.2s;
+    }
+
+    .s-brand #badge_dual_kv {
+      animation: popBadge 0.5s var(--spring) 0.35s forwards;
+    }
+
+    .s-brand #badge_proof_kv {
+      animation: popBadge 0.5s var(--spring) 0.5s forwards;
+    }
+
+    @keyframes popBadge {
+      to { opacity: 1; transform: none; }
+    }
+
+    /* Call-to-Action */
+    #btn_cta {
+      position: absolute;
+      z-index: 24;
+      left: 6px;
+      top: 231px;
+      width: 190px;
+      height: 17px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      overflow: hidden;
+      padding-top: 1px;
+      background: var(--red);
+      color: #ffffff;
+      font-family: "Anton", Impact, sans-serif;
+      font-size: 11.5px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 0 1.5px #ffffff, 0 3px 8px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    #btn_cta i {
+      font-style: normal;
+      font-size: 15px;
+      line-height: 1;
+      margin-top: -2px;
+    }
+
+    #btn_cta::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -50%;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+    }
+
+    .s-cta #btn_cta {
+      pointer-events: auto;
+      animation: ctaIn 0.45s var(--spring) forwards, ctaPulse 1.6s ease-in-out 0.9s 3;
+    }
+
+    .s-cta #btn_cta::after {
+      animation: ctaShine 1s ease 0.45s;
+    }
+
+    @keyframes ctaIn {
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes ctaPulse {
+      50% { transform: scale(1.04); box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 5px rgba(255, 255, 255, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4); }
+    }
+
+    @keyframes ctaShine {
+      to { left: 120%; }
+    }
+
+    @media (hover: hover) {
+      .s-cta #btn_cta:hover {
+        background: #ffffff;
+        color: var(--red);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- # BANNER SIZE: 300x250 -->
+  <a href="javascript:void(window.open(clickTag))" style="text-decoration: none; color: inherit; display: block;">
+    <div id="banner">
+      <!-- Main Video -->
+      <video id="main-video" class="asset" autoplay muted playsinline>
+        <source src="./video.mp4" type="video/mp4" />
+      </video>
+
+      <!-- Final KV Finale Scene -->
+      <section id="scene_kv">
+        <img id="kv_plate" class="asset" src="bg_court_empty.jpg" alt="Bata Court">
+        <div id="red_panel"></div>
+        <img id="shoe_white" class="kvp" src="shoe_kv_white.png" alt="Bata White School Shoe">
+        <img id="shoe_mj" class="kvp" src="shoe_kv_mary_jane.png" alt="Bata Mary Jane School Shoe">
+        <img id="shoe_black" class="kvp" src="shoe_kv_black.png" alt="Bata Black School Shoe">
+        <img id="kv_logo" class="kvp" src="logo_bata.png" alt="Bata Logo">
+        <img id="kv_headline" class="kvp" src="headline_school_jome.png" alt="FULL দমে SCHOOL জমে">
+        <img id="badge_dual_kv" class="kvp" src="badge_dual_protection.png" alt="Dual Protection Badge">
+        <img id="badge_proof_kv" class="kvp" src="badge_school_proof.png" alt="School-Proof Shoe Badge">
+        <div id="btn_cta"><span>EXPLORE BATA SCHOOL SHOES</span><i>›</i></div>
+      </section>
+    </div>
+  </a>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var banner = document.getElementById("banner");
+      var video = document.getElementById("main-video");
+      var finaleTriggered = false;
+
+      function triggerFinale() {
+        if (finaleTriggered) return;
+        finaleTriggered = true;
+        if (video) video.pause();
+
+        banner.classList.add("s-court");
+        setTimeout(function () { banner.classList.add("s-shoes4"); }, 250);
+        setTimeout(function () { banner.classList.add("s-brand"); }, 1400);
+        setTimeout(function () { banner.classList.add("s-cta"); }, 2400);
+      }
+
+      if (video) {
+        video.muted = true;
+        var playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function (error) {
+            console.warn("Autoplay prevented:", error);
+          });
+        }
+
+        // Trigger finale when video reaches near end or on ended event
+        video.addEventListener("timeupdate", function () {
+          if (video.duration && video.currentTime >= video.duration - 0.2) {
+            triggerFinale();
+          }
+        });
+
+        video.addEventListener("ended", triggerFinale);
+
+        // Fallback safety timeout in case video stalls (video is ~10s)
+        setTimeout(triggerFinale, 10500);
+      } else {
+        triggerFinale();
+      }
+    });
+  </script>
+</body>
+</html>
