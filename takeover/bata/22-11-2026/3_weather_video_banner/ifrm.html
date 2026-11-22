@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=100vw,height=100vh" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Bata - Weather Video Takeover</title>
+    <script type="text/javascript">
+      var clickTag = "https://www.bata.com.bd";
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100vw; /* # BANNER SIZE */
+        height: 100vh; /* # BANNER SIZE */
+        overflow: hidden;
+        background: transparent;
+      }
+      .container {
+        width: 100vw; /* # BANNER SIZE */
+        height: 100vh; /* # BANNER SIZE */
+        overflow: hidden;
+        position: relative;
+      }
+      .click-wrapper {
+        display: block;
+        width: 100%;
+        height: 100%;
+        text-decoration: none;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .media-wrap {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Asset Layering & Object Fill Fit */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill; /* # BANNER SIZE - object fill fit */
+        visibility: hidden;
+        display: block;
+        will-change: transform, opacity;
+        transform-origin: center center;
+      }
+
+      .main-vid {
+        z-index: 2;
+        opacity: 0;
+      }
+
+      .end-card {
+        z-index: 1;
+        opacity: 0;
+      }
+
+      /* Cinematic Light Bloom / Transition Flash */
+      .transition-flash {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.75) 0%,
+          rgba(255, 255, 255, 0.25) 55%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        pointer-events: none;
+        z-index: 4;
+        visibility: hidden;
+        opacity: 0;
+        mix-blend-mode: screen;
+      }
+
+      /* Specular Light Sheen across KV */
+      .shine-sweep {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0) 28%,
+          rgba(255, 255, 255, 0.48) 50%,
+          rgba(255, 255, 255, 0) 72%
+        );
+        background-size: 260% 100%;
+        background-position: 200% 0;
+        pointer-events: none;
+        z-index: 5;
+        visibility: hidden;
+        opacity: 0;
+        mix-blend-mode: overlay;
+      }
+
+      /* Responsive Containers */
+      .desktop-only {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .mobile-only {
+        display: none;
+        width: 100%;
+        height: 100%;
+      }
+
+      @media (max-width: 768px) {
+        .desktop-only {
+          display: none;
+        }
+        .mobile-only {
+          display: block;
+        }
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <a
+        href="javascript:void(window.open(clickTag))"
+        class="click-wrapper"
+        id="ad-click-wrapper"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <!-- # DESKTOP ASSETS -->
+        <div class="desktop-only scene" id="desktop-scene">
+          <div class="media-wrap" id="wrap-desktop">
+            <video
+              id="vid-desktop"
+              class="asset main-vid"
+              muted
+              autoplay
+              playsinline
+              preload="auto"
+            >
+              <source src="desktop.mp4" type="video/mp4" />
+            </video>
+            <img
+              id="img-desktop"
+              src="desktop_kv.png"
+              class="asset end-card"
+              alt="Bata Weather KV Desktop"
+            />
+            <div class="transition-flash" id="flash-desktop"></div>
+            <div class="shine-sweep" id="shine-desktop"></div>
+          </div>
+        </div>
+
+        <!-- # MOBILE ASSETS -->
+        <div class="mobile-only scene" id="mobile-scene">
+          <div class="media-wrap" id="wrap-mobile">
+            <video
+              id="vid-mobile"
+              class="asset main-vid"
+              muted
+              autoplay
+              playsinline
+              preload="auto"
+            >
+              <source src="mobile.mp4" type="video/mp4" />
+            </video>
+            <img
+              id="img-mobile"
+              src="mobile_kv.png"
+              class="asset end-card"
+              alt="Bata Weather KV Mobile"
+            />
+            <div class="transition-flash" id="flash-mobile"></div>
+            <div class="shine-sweep" id="shine-mobile"></div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <script>
+      const isMobile = window.innerWidth <= 768;
+
+      function init() {
+        setupVideoSwap();
+      }
+
+      function setupVideoSwap() {
+        const vid = document.getElementById(isMobile ? "vid-mobile" : "vid-desktop");
+        const img = document.getElementById(isMobile ? "img-mobile" : "img-desktop");
+        const flash = document.getElementById(isMobile ? "flash-mobile" : "flash-desktop");
+        const shine = document.getElementById(isMobile ? "shine-mobile" : "shine-desktop");
+        const inactiveVid = document.getElementById(isMobile ? "vid-desktop" : "vid-mobile");
+
+        if (inactiveVid) {
+          inactiveVid.pause();
+          inactiveVid.removeAttribute("autoplay");
+        }
+
+        if (!vid || !img) return;
+
+        let swapped = false;
+
+        function startShineLoop() {
+          if (!shine) return;
+          gsap.set(shine, { visibility: "visible" });
+
+          const shineTl = gsap.timeline({ repeat: -1, repeatDelay: 3.2 });
+          shineTl
+            .set(shine, { opacity: 0, backgroundPosition: "200% 0" })
+            .to(shine, { opacity: 1, duration: 0.25, ease: "power1.out" })
+            .to(shine, { backgroundPosition: "-100% 0", duration: 1.15, ease: "power2.inOut" }, "<")
+            .to(shine, { opacity: 0, duration: 0.3, ease: "power1.in" }, "-=0.3")
+            .set(shine, { backgroundPosition: "200% 0" });
+        }
+
+        function transitionToKV() {
+          if (swapped) return;
+          swapped = true;
+
+          // Cinematic reveal of the KV with light bloom and high-end settle
+          const tl = gsap.timeline();
+
+          // Step 1: Video forward momentum & soft flash bloom
+          tl.to(
+            vid,
+            {
+              scale: 1.03,
+              duration: 0.55,
+              ease: "power1.inOut"
+            },
+            0
+          );
+
+          if (flash) {
+            tl.set(flash, { visibility: "visible" }, 0.08).to(
+              flash,
+              {
+                opacity: 0.85,
+                duration: 0.42,
+                ease: "power2.in"
+              },
+              0.08
+            );
+          }
+
+          // Step 2: Key Visual appears beneath bloom and settles down smoothly
+          tl.set(img, { visibility: "visible", scale: 1.06, opacity: 0 }, 0.38)
+            .to(
+              img,
+              {
+                opacity: 1,
+                scale: 1.0,
+                duration: 1.15,
+                ease: "power3.out"
+              },
+              0.38
+            )
+            .to(
+              vid,
+              {
+                opacity: 0,
+                duration: 0.4,
+                ease: "power2.out"
+              },
+              0.4
+            );
+
+          if (flash) {
+            tl.to(
+              flash,
+              {
+                opacity: 0,
+                duration: 0.65,
+                ease: "power2.out"
+              },
+              0.48
+            );
+          }
+
+          // Step 3: Trigger specular shine sweep across the settled KV
+          tl.call(startShineLoop, null, 1.1);
+        }
+
+        // --- Cinematic Entrance for the Video ---
+        gsap.set(vid, { visibility: "visible", opacity: 0, scale: 1.06 });
+        gsap.to(vid, {
+          opacity: 1,
+          scale: 1.0,
+          duration: 1.25,
+          ease: "power2.out"
+        });
+
+        // Ensure video plays
+        const playPromise = vid.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(function (error) {
+            console.warn("Video autoplay prevented or failed:", error);
+            transitionToKV();
+          });
+        }
+
+        // Trigger swap when video ends
+        vid.addEventListener("ended", transitionToKV);
+
+        // Fallback safety check: in case ended event is delayed
+        vid.addEventListener("timeupdate", function () {
+          if (vid.duration && vid.currentTime >= vid.duration - 0.28) {
+            transitionToKV();
+          }
+        });
+
+        // Error fallback
+        vid.addEventListener("error", function () {
+          transitionToKV();
+        });
+      }
+
+      window.onload = init;
+    </script>
+  </body>
+</html>

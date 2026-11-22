@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="ad.size" content="width=100vw,height=100vh">
+<meta name="author" content="MD. Nahid Hasan">
+<title>Bata — The Power Behind the Kick · Takeover</title>
+<script type="text/javascript">var clickTag = "https://www.bata.com.bd";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* ================= TAKEOVER CANVAS ================= */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:transparent !important}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+
+#bt-takeover{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;pointer-events:none;overflow:hidden;background:transparent}
+#bt-scene{position:absolute;inset:0;pointer-events:none}
+.bt-abs{position:absolute;left:0;top:0;will-change:transform}
+.bt-fig img,.bt-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.bt-sh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.36),rgba(0,0,0,0));pointer-events:none}
+.bt-dot{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(255,250,240,.92),rgba(214,204,188,.6) 55%,rgba(214,204,188,0) 72%);pointer-events:none}
+.bt-ring{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.88);pointer-events:none}
+
+/* Specular leather light sweep across the shoe */
+.bt-shine{position:absolute;inset:0;background:linear-gradient(110deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 65%);background-size:260% 100%;background-position:200% 0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;pointer-events:none;opacity:0;will-change:transform,opacity,background-position}
+
+/* Final Key Visual Stage */
+#bt-kv-link{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;cursor:pointer;text-decoration:none;display:block;z-index:25}
+#bt-kv-bg-full{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;will-change:transform,opacity}
+#bt-kv-bg-full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
+#bt-kv-stage{position:absolute;pointer-events:none;overflow:visible}
+.kv-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform,opacity}
+.kv-layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+</style>
+</head>
+<body>
+
+<a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+<div id="bt-takeover" aria-label="Advertisement">
+  <div id="bt-scene"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* =====================================================================
+   BATA TAKEOVER — The Power Behind the Kick & Official Campaign KV
+   ===================================================================== */
+const CONFIG = {
+  ctaUrl: typeof clickTag !== 'undefined' ? clickTag : 'https://www.bata.com.bd',
+  assets: {
+    'football': 'football.png',
+    'child-01-running': 'assets/hero-01-run-1.png',
+    'child-01-run-2': 'assets/hero-02-run-2.png',
+    'child-01-run-3': 'assets/hero-03-run-approach.png',
+    'child-01-kick-prepare': 'assets/hero-04-kick-prepare.png',
+    'child-01-kick': 'assets/hero-05-kick.png',
+    'child-01-celebrate': 'assets/hero-06-celebrate.png',
+    'group-left-running': 'assets/group-left-01-run.png',
+    'group-left-laughing': 'assets/group-left-02-laughing.png',
+    'passer-running': 'assets/passer-01-run.png',
+    'passer-pass': 'assets/passer-02-pass.png',
+    'passer-reaction': 'assets/passer-03-laughing.png',
+    'group-right-running': 'assets/group-right-01-run.png',
+    'group-right-surprised': 'assets/group-right-02-surprised.png',
+    /* Official Campaign KV Layers (Desktop: tinified 24, Mobile: tinified 25) */
+    'kv-bg': 'kv-bg.png',
+    'kv-shape': 'kv-shape.png',
+    'kv-players': 'kv-players.png',
+    'kv-shoe': 'kv-shoe.png',
+    'kv-copy': 'kv-copy.png',
+    'kv-bg-m': 'kv-bg-m.png',
+    'kv-shape-m': 'kv-shape-m.png',
+    'kv-players-m': 'kv-players-m.png',
+    'kv-shoe-m': 'kv-shoe-m.png',
+    'kv-copy-m': 'kv-copy-m.png'
+  }
+};
+
+/* Story Timing (9.0s Narrative Arc) */
+const T = {
+  grIn: 0.10,        // Beat 1: Group right runs in (1.3s duration)
+  pasIn: 0.40,       // Beat 2: Passer runs in onto the ball (1.2s duration, meets ball at 1.60s)
+  glIn: 1.10,        // Beat 3: Group left runs in on stage left (1.3s duration), calling for the ball
+  ballIn: 1.60,      // Ball bounces in from right with physics
+  pass: 1.70,        // Beat 4: Passer delivers inside-foot pass
+  heroIn: 1.90,      // Beat 5: Hero sprints in diagonally with step-by-step 3D scale
+  heroRun2: 2.25,    // Stride 2
+  heroRun3: 2.55,    // Approach stride
+  prepare: 2.90,     // Hero plants foot in wind-up (0.35s anticipation hold)
+  kick: 3.25,        // Beat 6: Solid Kick strike! (Cut to 5.png) + Continuous rocket flight
+  reactGL: 3.45,     // Group Left cheers
+  reactGR: 3.55,     // Group Right reacts in excitement
+  reactPas: 3.55,    // Passer celebrates
+  celebrate: 3.60,   // Beat 7: Hero arms raised in triumph & victory! (Cut to 6.png)
+  ballCover: 4.15,   // Beat 8: Ball completely occludes 100% of the screen in camera center
+  ballExit: 4.45,    // Beat 9: Ball seamlessly swoops past lens off-screen
+  /* Step-by-Step Cinematic KV Reveal */
+  kvShape: 4.60,     // Step 1: Ground swoosh graphic sweeps up
+  kvPlayers: 4.90,   // Step 2: Smiling students slide in from left looking at shoe
+  kvCopy: 5.25,      // Step 3: Official Headline Lockup enters with smooth kinetic deceleration
+  shine: 5.75,       // Step 4: Grand specular leather sweep across shoe
+  copyShine: 6.30,   // Step 5: Specular light sheen glides across the headline typography
+  idle: 6.90         // Step 6: Seamless hand-off to continuous living idle loop
+};
+
+const D2R = Math.PI / 180;
+
+const ASSET = {};
+(function initAssets(){
+  for(const k in CONFIG.assets) {
+    if(CONFIG.assets[k]) ASSET[k] = CONFIG.assets[k];
+  }
+})();
+
+/* =================== RESPONSIVE LAYOUT ENGINE =================== */
+function layout(){
+  const W = innerWidth, H = innerHeight, M = W / H < 0.85;
+
+  /* Baseline Ground Line firmly anchored at the bottom edge of viewport */
+  const G = H;
+
+  /* Prominent Character Sizing (~400px–410px on desktop, ~34% on mobile) */
+  const basePersonH = M ? Math.min(H * 0.34, W * 0.68) : Math.min(H * 0.45, 410);
+
+  const heroSize = basePersonH * (1080 / 1072);
+  const heroW = heroSize, heroH = heroSize;
+  const heroTop = G - heroH * 0.991;
+
+  const pasSize = basePersonH * 1.02 * (1080 / 978);
+  const pasW = pasSize, pasH = pasSize;
+  const pasTop = G - pasH * 0.968;
+
+  const glSize = basePersonH * 0.96 * (1080 / 816);
+  const glW = glSize, glH = glSize;
+  const glTop = G - glH * 0.898;
+
+  const grSize = basePersonH * 0.96 * (1080 / 794);
+  const grW = grSize, grH = grSize;
+  const grTop = G - grH * 0.868;
+
+  /* Ball radius & passing corridor */
+  const r = basePersonH * 0.082;
+  const ballX = W * (M ? 0.52 : 0.44);
+  const heroLeft = ballX - heroW * 0.635;
+
+  /* Spacious Horizontal Centers */
+  const glCx = W * (M ? 0.08 : 0.11);
+  const pasCx = W * (M ? 0.80 : 0.74);
+  const grCx = W * (M ? 0.95 : 0.93);
+
+  /* Final Key Visual Responsive Geometry:
+     - Desktop aspect ratio: 1902 / 934 = 2.036
+     - Mobile aspect ratio: 410 / 900 = 0.455 */
+  const kvAspect = M ? (410 / 900) : (1902 / 934);
+  let kvW, kvH;
+  if(W / H > kvAspect) {
+    kvH = H;
+    kvW = kvH * kvAspect;
+  } else {
+    kvW = W;
+    kvH = kvW / kvAspect;
+  }
+  const kvLeft = (W - kvW) / 2;
+  const kvTop = (H - kvH) / 2;
+
+  /* Exact normalized center of Shoe inside KV:
+     - Desktop: X = (652 + 1411)/2 / 1902 = 0.5423, Y = (321 + 914)/2 / 934 = 0.6611
+     - Mobile:  X = (74 + 304)/2 / 410 = 0.4610,  Y = (706 + 894)/2 / 900 = 0.8889 */
+  const shoeNormX = M ? 0.4610 : 0.5423;
+  const shoeNormY = M ? 0.8889 : 0.6611;
+  const targetShoeX = kvLeft + kvW * shoeNormX;
+  const targetShoeY = kvTop + kvH * shoeNormY;
+
+  return {
+    W, H, M, G, basePersonH, r, ballX,
+    hero: { w: heroW, h: heroH, left: heroLeft, top: heroTop },
+    pas: { w: pasW, h: pasH, cx: pasCx, top: pasTop },
+    gl: { w: glW, h: glH, cx: glCx, top: glTop },
+    gr: { w: grW, h: grH, cx: grCx, top: grTop },
+    kvW, kvH, kvLeft, kvTop, targetShoeX, targetShoeY, shoeNormX, shoeNormY
+  };
+}
+
+/* =================== BUILD SCENE =================== */
+const TO = document.getElementById('bt-takeover');
+const scene = document.getElementById('bt-scene');
+let tl = null, L = null, Z = 1;
+let idleTweens = [], idlePeriodicTl = null;
+
+const el = (tag, cls, parent, props) => {
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(props) {
+    for(const k in props){
+      if(k === 'id') e.id = props[k];
+      else if(k === 'href') e.href = props[k];
+      else if(k === 'src') e.src = props[k];
+      else e.style[k] = props[k];
+    }
+  }
+  (parent || scene).appendChild(e);
+  return e;
+};
+
+const px = n => n + 'px';
+
+function makeFig(frames, w, h, left, top, z, shW = 0.55){
+  const k = el('div', 'bt-fig bt-abs', scene, {
+    width: px(w), height: px(h), left: px(left), top: px(top), zIndex: z
+  });
+  el('div', 'bt-sh', k, {
+    width: px(w * shW), height: px(w * 0.09),
+    left: px(w * (1 - shW) / 2), top: px(h - w * 0.045)
+  });
+  const imgs = {};
+  frames.forEach(f => {
+    const i = el('img', '', k);
+    i.src = ASSET[f] || '';
+    i.alt = '';
+    i.draggable = false;
+    imgs[f] = i;
+  });
+  const list = Object.values(imgs);
+  gsap.set(list, { autoAlpha: 0 });
+  if(list[0]) gsap.set(list[0], { autoAlpha: 1 });
+  gsap.set(k, { transformOrigin: '50% 100%' });
+  return { el: k, imgs, list, w, h, left, top };
+}
+
+/* Instant Crisp Cut: Zero-duration swap eliminates semi-transparent ghosting */
+function cut(fig, name, t){
+  if(!fig || !fig.imgs[name]) return;
+  tl.set(fig.imgs[name], { zIndex: ++Z, autoAlpha: 1 }, t);
+  tl.set(fig.list.filter(i => i !== fig.imgs[name]), { autoAlpha: 0 }, t);
+}
+
+/* Continuous 3D Perspective Flight & Full-Screen Camera Swoop Curve */
+function ballFlight(o, lag = 0){
+  const fr = [];
+  const fps = 60;
+  const n1 = Math.round(o.dur1 * fps);
+  const n2 = Math.round(o.dur2 * fps);
+  const totalN = n1 + n2;
+  const lagFrames = Math.round(lag * fps);
+
+  for(let i = 1; i <= totalN; i++){
+    const curIdx = Math.max(1, i - lagFrames);
+    let x, y, s, rot;
+
+    if(curIdx <= n1){
+      const p = curIdx / n1;
+      const u = Math.pow(p, 1.8);
+      x = o.x0 + (o.xc - o.x0) * u;
+      const arc = o.arc * Math.sin(Math.PI * Math.pow(p, 0.8));
+      y = o.y0 + (o.yc - o.y0) * u - arc;
+      s = o.s0 / (1 - p * (1 - o.s0 / o.s_full));
+      rot = 720 * u;
+    } else {
+      const p2 = (curIdx - n1) / n2;
+      const t = p2 * o.dur2;
+      x = o.xc + o.vx_end * t + 0.5 * o.ax * (t * t);
+      y = o.yc + o.vy_end * t + 0.5 * o.ay * (t * t);
+      s = o.s_full + (o.s_exit - o.s_full) * p2;
+      rot = 720 + 260 * p2;
+    }
+
+    fr.push({
+      x, y, scale: s, rotation: rot, duration: 1 / fps, ease: 'none'
+    });
+  }
+  return fr;
+}
+
+/* =================== LIVING IDLE ANIMATION =================== */
+function startIdle(){
+  stopIdle();
+  const layerShoe = document.getElementById('kv-layer-shoe');
+  const layerPlayers = document.getElementById('kv-layer-players');
+  const layerCopy = document.getElementById('kv-layer-copy');
+  const kvShine = document.getElementById('kv-shine');
+  if(!layerShoe) return;
+
+  /* 1. Continuous Harmonious Levitation of the Hero Shoe (Pure vertical sine wave) */
+  idleTweens.push(
+    gsap.to(layerShoe, {
+      y: -9,
+      duration: 2.8,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1
+    })
+  );
+
+  /* 2. Living Breathing Sway of the Joyful School Students */
+  if(layerPlayers){
+    idleTweens.push(
+      gsap.to(layerPlayers, {
+        y: -4,
+        duration: 2.4,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1
+      })
+    );
+  }
+
+  /* 3. Master Synchronized Periodic Loop (Shoe Shine Gleam + Headline Sheen on a Single Clock) */
+  /* Note: NO scale upbeats on typography; rock-solid stability with sophisticated specular luster */
+  idlePeriodicTl = gsap.timeline({ repeat: -1, repeatDelay: 2.4 });
+
+  // A) Specular leather gleam across shoe (fades in, sweeps across, fades out - 100% seamless)
+  if(kvShine){
+    idlePeriodicTl.set(kvShine, { autoAlpha: 0, backgroundPosition: '200% 0' }, 0);
+    idlePeriodicTl.to(kvShine, { autoAlpha: 1, duration: 0.15, ease: 'power1.out' }, 0.05);
+    idlePeriodicTl.to(kvShine, { backgroundPosition: '-100% 0', duration: 0.90, ease: 'power2.inOut' }, 0.05);
+    idlePeriodicTl.to(kvShine, { autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, 0.80);
+    idlePeriodicTl.set(kvShine, { backgroundPosition: '200% 0' }, 0.96);
+  }
+
+  // B) Elegant specular glint across the campaign headline typography (replaces cheap upbeats)
+  const copyShine = document.getElementById('copy-shine');
+  if(copyShine){
+    idlePeriodicTl.set(copyShine, { autoAlpha: 0, backgroundPosition: '200% 0' }, 0.70);
+    idlePeriodicTl.to(copyShine, { autoAlpha: 1, duration: 0.12, ease: 'power1.out' }, 0.75);
+    idlePeriodicTl.to(copyShine, { backgroundPosition: '-100% 0', duration: 0.80, ease: 'power2.inOut' }, 0.75);
+    idlePeriodicTl.to(copyShine, { autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, 1.45);
+    idlePeriodicTl.set(copyShine, { backgroundPosition: '200% 0' }, 1.58);
+  }
+}
+
+function stopIdle(){
+  idleTweens.forEach(tw => tw.kill());
+  idleTweens = [];
+  if(idlePeriodicTl){
+    idlePeriodicTl.kill();
+    idlePeriodicTl = null;
+  }
+  const layerShoe = document.getElementById('kv-layer-shoe');
+  const layerPlayers = document.getElementById('kv-layer-players');
+  const layerCopy = document.getElementById('kv-layer-copy');
+  const kvShine = document.getElementById('kv-shine');
+  const copyShine = document.getElementById('copy-shine');
+  if(layerShoe) gsap.set(layerShoe, { y: 0 });
+  if(layerPlayers) gsap.set(layerPlayers, { y: 0 });
+  if(layerCopy) gsap.set(layerCopy, { scale: 1, x: 0, y: 0 });
+  if(kvShine) gsap.set(kvShine, { autoAlpha: 0, backgroundPosition: '200% 0' });
+  if(copyShine) gsap.set(copyShine, { autoAlpha: 0, backgroundPosition: '200% 0' });
+}
+
+function build(){
+  if(tl) tl.kill();
+  stopIdle();
+  gsap.killTweensOf(scene);
+  scene.innerHTML = '';
+  gsap.set(scene, { clearProps: 'all' });
+  Z = 1;
+  L = layout();
+  const isM = L.M;
+
+  /* ---------------- 1. Final Key Visual Elements (z-index: 25) ---------------- */
+  const kvLink = el('a', '', scene, {
+    id: 'bt-kv-link', href: 'javascript:void(0)'
+  });
+  kvLink.onclick = (e) => {
+    e.preventDefault();
+    window.open(CONFIG.ctaUrl, '_blank');
+  };
+
+  /* Full opaque background covering viewport: covers pitch characters behind when revealed */
+  const kvBgWrap = el('div', '', kvLink, { id: 'bt-kv-bg-full' });
+  const kvImgBg = el('img', '', kvBgWrap);
+  kvImgBg.src = isM ? ASSET['kv-bg-m'] : ASSET['kv-bg'];
+
+  /* Stage container matching exact KV canvas ratio */
+  const kvStage = el('div', '', kvLink, {
+    id: 'bt-kv-stage',
+    width: px(L.kvW), height: px(L.kvH), left: px(L.kvLeft), top: px(L.kvTop)
+  });
+
+  /* Layer 1: Ground Shape Graphic */
+  const layerShape = el('div', 'kv-layer', kvStage, { id: 'kv-layer-shape' });
+  const kvImgShape = el('img', '', layerShape);
+  kvImgShape.src = isM ? ASSET['kv-shape-m'] : ASSET['kv-shape'];
+
+  /* Layer 2: Joyful School Students */
+  const layerPlayers = el('div', 'kv-layer', kvStage, { id: 'kv-layer-players' });
+  const kvImgPlayers = el('img', '', layerPlayers);
+  kvImgPlayers.src = isM ? ASSET['kv-players-m'] : ASSET['kv-players'];
+
+  /* Layer 3: Official Campaign Hero Shoe */
+  const layerShoe = el('div', 'kv-layer', kvStage, {
+    id: 'kv-layer-shoe',
+    transformOrigin: `${(L.shoeNormX * 100).toFixed(1)}% ${(L.shoeNormY * 100).toFixed(1)}%`
+  });
+  const kvImgShoe = el('img', '', layerShoe);
+  const shoeSrc = isM ? ASSET['kv-shoe-m'] : ASSET['kv-shoe'];
+  kvImgShoe.src = shoeSrc;
+
+  /* Specular light sweep masked directly to the shoe silhouette */
+  const kvShine = el('div', 'bt-shine', layerShoe, { id: 'kv-shine' });
+  const mask = `url("${shoeSrc}")`;
+  kvShine.style.webkitMaskImage = mask;
+  kvShine.style.maskImage = mask;
+
+  /* Layer 4: Official Headline, Logo & Copy Lockup */
+  const layerCopy = el('div', 'kv-layer', kvStage, { id: 'kv-layer-copy' });
+  const kvImgCopy = el('img', '', layerCopy);
+  const copySrc = isM ? ASSET['kv-copy-m'] : ASSET['kv-copy'];
+  kvImgCopy.src = copySrc;
+
+  /* Specular light sheen masked directly to the headline typography */
+  const copyShine = el('div', 'bt-shine', layerCopy, { id: 'copy-shine' });
+  const copyMask = `url("${copySrc}")`;
+  copyShine.style.webkitMaskImage = copyMask;
+  copyShine.style.maskImage = copyMask;
+
+  /* ---------------- 2. Story Pitch Elements (z-index: 10..15 < 25) ---------------- */
+  /* Group Left (2 kids, z: 10) */
+  const gl = makeFig(
+    ['group-left-running', 'group-left-laughing'],
+    L.gl.w, L.gl.h, L.gl.cx - L.gl.w / 2, L.gl.top, 10, 0.65
+  );
+
+  /* Group Right (2 kids, z: 10) */
+  const gr = makeFig(
+    ['group-right-running', 'group-right-surprised'],
+    L.gr.w, L.gr.h, L.gr.cx - L.gr.w / 2, L.gr.top, 10, 0.65
+  );
+
+  /* Passer (Boy with glasses & backpack, z: 12) */
+  const pas = makeFig(
+    ['passer-running', 'passer-pass', 'passer-reaction'],
+    L.pas.w, L.pas.h, L.pas.cx - L.pas.w / 2, L.pas.top, 12, 0.58
+  );
+
+  /* Hero Kid (Main character, z: 13) */
+  const hero = makeFig(
+    ['child-01-running', 'child-01-run-2', 'child-01-run-3', 'child-01-kick-prepare', 'child-01-kick', 'child-01-celebrate'],
+    L.hero.w, L.hero.h, L.hero.left, L.hero.top, 13, 0.58
+  );
+
+  /* Real Football & Shadow on Pitch (z: 14..15) */
+  const bsh = el('div', 'bt-sh bt-abs', scene, {
+    width: px(L.r * 2.6), height: px(L.r * 0.55), zIndex: 14
+  });
+  const ball = el('div', 'bt-abs', scene, {
+    width: px(L.r * 2), height: px(L.r * 2), zIndex: 15
+  });
+  const bspin = el('div', '', ball, { position: 'absolute', inset: 0 });
+  el('img', 'bt-fill', bspin).src = ASSET['football'];
+
+  /* ---------------- 3. Flying Football & Lens Impact Particles (z-index: 30..32 > 25) ---------------- */
+  const flyBallSize = 256;
+  const mkBall = (op) => {
+    const d = el('div', 'bt-abs', scene, {
+      width: px(flyBallSize),
+      height: px(flyBallSize),
+      zIndex: 30
+    });
+    const i = el('img', 'bt-fill', d);
+    i.src = ASSET['football'];
+    i.style.opacity = op;
+    return d;
+  };
+  const ghostBalls = [mkBall(0.18), mkBall(0.36)];
+  const flyBall = mkBall(1);
+
+  /* ---------------- Initial States ---------------- */
+  gsap.set([flyBall, ...ghostBalls, ball], { xPercent: -50, yPercent: -50 });
+  gsap.set([flyBall, ...ghostBalls], { autoAlpha: 0 });
+
+  /* All final KV layers start hidden */
+  gsap.set([kvBgWrap, layerShape, layerPlayers, layerShoe, layerCopy], { autoAlpha: 0 });
+  gsap.set(layerShape, { y: 100 });
+  gsap.set(layerPlayers, { x: -100, scale: 0.96 });
+  gsap.set(layerShoe, { scale: 1, rotation: 0 });
+  gsap.set(layerCopy, { x: 60 });
+  gsap.set([kvShine, copyShine], { autoAlpha: 0, backgroundPosition: '200% 0' });
+
+  /* Pitch characters initial positions */
+  gsap.set(gr.el, { x: L.W - gr.left + 50 });
+  gsap.set(pas.el, { x: L.W - pas.left + 50 });
+  gsap.set(gl.el, { x: -(gl.left + gl.w + 50) });
+  gsap.set(hero.el, { x: -(hero.left + hero.w + 60), scale: 0.80, y: -26 });
+
+  /* =================== GSAP STORY TIMELINE =================== */
+  tl = gsap.timeline({ paused: true, onUpdate: syncScrub });
+
+  /* 01 · Ball Bounces in from Right (Physics 60fps Keyframes) */
+  const restY = L.G - L.r;
+  const X1 = L.ballX;
+  const XP = L.pas.cx - L.pas.w * 0.44 - L.r;
+  const bx0 = L.W + L.r * 2.2;
+  const g = L.H * 3.4, e = 0.5;
+  let h = L.H * 0.38, v = L.H * 0.1;
+  const S = [], dt = 1 / 480;
+  for(let i = 0, t = 0; t <= T.ballIn + 1e-6; i++, t = i * dt){
+    if(i % 8 === 0) S.push({ t, h });
+    v -= g * dt;
+    h += v * dt;
+    if(h <= 0){
+      h = 0;
+      v = Math.abs(v) > L.H * 0.12 ? -v * e : 0;
+    }
+  }
+  const bxIn = t => {
+    const q = Math.min(1, t / T.ballIn);
+    return bx0 + (XP - bx0) * (1 - (1 - q) * (1 - q) * 0.85);
+  };
+  gsap.set(ball, { x: bxIn(0), y: restY - S[0].h });
+  gsap.set(bspin, { rotation: 0 });
+  gsap.set(bsh, { x: bxIn(0) - L.r * 1.3, y: L.G - L.r * 0.28, scale: 0.3, opacity: 0.15 });
+
+  tl.addLabel('ballIn', 0);
+  tl.to(ball, { keyframes: S.slice(1).map(p => ({ x: bxIn(p.t), y: restY - p.h, duration: 1 / 60, ease: 'none' })) }, 0);
+  tl.to(bspin, { keyframes: S.slice(1).map(p => ({ rotation: (bxIn(p.t) - bx0) / L.r / D2R, duration: 1 / 60, ease: 'none' })) }, 0);
+  tl.to(bsh, { keyframes: S.slice(1).map(p => {
+    const k = 1 - Math.min(p.h / (L.H * 0.4), 0.75);
+    return { x: bxIn(p.t) - L.r * 1.3, scale: k, opacity: 0.9 * k, duration: 1 / 60, ease: 'none' };
+  }) }, 0);
+
+  /* 02 · Group Right Runs In with Continuous Momentum Drift */
+  tl.to(gr.el, { x: 0, duration: 1.3, ease: 'power2.out' }, T.grIn);
+  tl.to(gr.el, { x: -45, duration: T.reactGR - (T.grIn + 1.3), ease: 'none' }, T.grIn + 1.3);
+
+  /* 03 · Passer Runs in onto the Incoming Ball */
+  tl.addLabel('passer', T.pasIn);
+  tl.to(pas.el, { x: 0, duration: 1.2, ease: 'power2.out' }, T.pasIn);
+
+  /* 04 · Group Left Runs In with Continuous Momentum Drift */
+  tl.to(gl.el, { x: 0, duration: 1.3, ease: 'power2.out' }, T.glIn);
+  tl.to(gl.el, { x: 35, duration: T.reactGL - (T.glIn + 1.3), ease: 'none' }, T.glIn + 1.3);
+
+  /* 05 · Passer Strikes the Ball & Delivers Inside-Foot Pass */
+  tl.addLabel('pass', T.pass);
+  cut(pas, 'passer-pass', T.pass);
+  tl.to(pas.el, { x: -28, duration: T.reactPas - T.pass, ease: 'power1.out' }, T.pass);
+
+  /* Roll smoothly from passer to the hero kick contact position */
+  const kickX = L.ballX;
+  const rollDur = T.kick - T.pass;
+  const rollDist = kickX - bxIn(T.ballIn);
+
+  tl.to(ball, { x: kickX, duration: rollDur, ease: 'power1.out' }, T.pass);
+  tl.to(bspin, { rotation: '+=' + (rollDist / L.r / D2R), duration: rollDur, ease: 'power1.out' }, T.pass);
+  tl.to(bsh, { x: kickX - L.r * 1.3, duration: rollDur, ease: 'power1.out' }, T.pass);
+
+  /* 06 · Hero Kid Sprints Diagonally Forward Towards Camera (Step-by-Step 3D Scale) */
+  tl.addLabel('heroIn', T.heroIn);
+  tl.to(hero.el, { x: 0, duration: 1.0, ease: 'power2.out' }, T.heroIn);
+
+  /* Step 1 -> Step 2 */
+  tl.to(hero.el, { scale: 0.93, y: -16, duration: T.heroRun2 - T.heroIn, ease: 'power2.out' }, T.heroIn);
+  cut(hero, 'child-01-run-2', T.heroRun2);
+
+  /* Step 2 -> Step 3 */
+  tl.to(hero.el, { scale: 1.06, y: -7, duration: T.heroRun3 - T.heroRun2, ease: 'power2.out' }, T.heroRun2);
+  cut(hero, 'child-01-run-3', T.heroRun3);
+
+  /* Step 3 -> Final Wind-Up Plant */
+  tl.to(hero.el, { scale: 1.18, y: 0, duration: T.prepare - T.heroRun3, ease: 'power2.out' }, T.heroRun3);
+
+  /* 07 · Hero Plants Foot in Wind-Up Anticipation */
+  tl.addLabel('kickPrepare', T.prepare);
+  cut(hero, 'child-01-kick-prepare', T.prepare);
+
+  /* 08 · The Solid Kick Strike! (Cut to 5.png) + Continuous Rocket Flight */
+  tl.addLabel('kick', T.kick);
+  cut(hero, 'child-01-kick', T.kick);
+  tl.set([ball, bsh], { autoAlpha: 0 }, T.kick);
+
+  const heroScale = 1.18;
+  const s0 = (L.r * 2) / flyBallSize;
+  const diag = Math.hypot(L.W, L.H);
+  const s_full = (diag * 1.25) / flyBallSize;
+  const s_exit = s_full * 1.40;
+
+  const dur1 = T.ballCover - T.kick; // 0.90s
+  const dur2 = T.ballExit - T.ballCover; // 0.30s
+
+  const xc = L.W * 0.50;
+  const yc = L.H * 0.50;
+  const xe = L.W * 1.70;
+  const ye = -L.H * 0.35;
+  const arc = L.H * 0.10;
+
+  /* C1 continuous velocity matching so there is zero pause at the screen */
+  const v_u_end = 1.8 / dur1;
+  const vx_end = (xc - kickX) * v_u_end;
+  const vy_end = (yc - restY) * v_u_end + (arc * Math.PI * 0.8 / dur1);
+  const ax = 2 * (xe - xc - vx_end * dur2) / (dur2 * dur2);
+  const ay = 2 * (ye - yc - vy_end * dur2) / (dur2 * dur2);
+
+  const flightParams = {
+    x0: kickX,
+    y0: restY,
+    xc, yc, xe, ye,
+    s0, s_full, s_exit,
+    arc, dur1, dur2,
+    vx_end, vy_end, ax, ay
+  };
+
+  /* Launch flying ball with single continuous uninterrupted trajectory (zero pause!) */
+  [flyBall, ...ghostBalls].forEach(b => tl.set(b, { x: kickX, y: restY, scale: s0, rotation: 0 }, T.kick));
+  tl.set(flyBall, { autoAlpha: 1 }, T.kick);
+  tl.to(flyBall, { keyframes: ballFlight(flightParams) }, T.kick);
+
+  ghostBalls.forEach((gh, i) => {
+    const lag = 0.05 - 0.025 * i;
+    tl.to(gh, { keyframes: ballFlight(flightParams, lag) }, T.kick);
+    tl.fromTo(gh, { autoAlpha: 0 }, { autoAlpha: 0.75, duration: 0.18, ease: 'power1.out', immediateRender: false }, T.kick + 0.25);
+    tl.to(gh, { autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, T.ballCover - 0.05);
+  });
+
+  /* 09 · Reactions: Kids React in Excitement & Hero Celebrates (Cut to 6.png) */
+  tl.addLabel('reactions', T.reactGL);
+  cut(gl, 'group-left-laughing', T.reactGL);
+  cut(gr, 'group-right-surprised', T.reactGR);
+  cut(pas, 'passer-reaction', T.reactPas);
+
+  tl.addLabel('celebrate', T.celebrate);
+  cut(hero, 'child-01-celebrate', T.celebrate);
+
+  /* 10 · 100% Full-Screen Occlusion & Pure Flowy Video Reveal (Zero Shake, Zero Impacts) */
+  /* At T.ballCover (4.15s), the ball is centered at (W/2, H/2) and covers 100% of the screen */
+  tl.addLabel('ballCover', T.ballCover);
+  tl.set(kvBgWrap, { autoAlpha: 1, scale: 1 }, T.ballCover);
+  tl.set(layerShoe, { autoAlpha: 1, scale: 1, y: 0, rotation: 0 }, T.ballCover);
+  tl.set([hero.el, pas.el, gl.el, gr.el, ball, bsh], { autoAlpha: 0 }, T.ballCover);
+
+  /* The ball smoothly swoops past the top-right edge off-screen by T.ballExit (4.45s) */
+  tl.addLabel('ballExit', T.ballExit);
+  tl.set([flyBall, ...ghostBalls], { autoAlpha: 0 }, T.ballExit);
+  tl.set(kvLink, { pointerEvents: 'auto' }, T.ballExit);
+
+  /* =================== CINEMATIC KV REVEAL =================== */
+  /* Step 1: Ground Swoosh Graphic sweeps up */
+  tl.addLabel('kvShape', T.kvShape);
+  tl.fromTo(layerShape, { autoAlpha: 0, y: 100 }, {
+    autoAlpha: 1, y: 0, duration: 0.60, ease: 'power3.out', immediateRender: false
+  }, T.kvShape);
+
+  /* Step 2: Joyful Students surge in from left with forward running momentum */
+  tl.addLabel('kvPlayers', T.kvPlayers);
+  tl.fromTo(layerPlayers, { autoAlpha: 0, x: -100, scale: 0.96 }, {
+    autoAlpha: 1, x: 0, scale: 1.0, duration: 0.65, ease: 'power3.out', immediateRender: false
+  }, T.kvPlayers);
+
+  /* Step 3: Official Headline Lockup glides in with kinetic authority (Zero rubbery bounce / zero upbeats) */
+  tl.addLabel('kvCopy', T.kvCopy);
+  tl.fromTo(layerCopy, { autoAlpha: 0, x: 60 }, {
+    autoAlpha: 1, x: 0, duration: 0.65, ease: 'power4.out', immediateRender: false
+  }, T.kvCopy);
+
+  /* Step 4: Grand Specular Leather Light Sweep across the shoe */
+  tl.addLabel('shine', T.shine);
+  tl.fromTo(kvShine, { autoAlpha: 0, backgroundPosition: '200% 0' }, { autoAlpha: 1, duration: 0.15, ease: 'power1.out', immediateRender: false }, T.shine);
+  tl.to(kvShine, { backgroundPosition: '-100% 0', duration: 0.85, ease: 'power2.inOut' }, T.shine);
+  tl.to(kvShine, { autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, T.shine + 0.70);
+  tl.set(kvShine, { backgroundPosition: '200% 0' }, T.shine + 0.90);
+
+  /* Step 5: Specular Sheen glides across the headline typography (Prestigious light interaction instead of upbeats) */
+  tl.addLabel('copyShine', T.copyShine);
+  tl.fromTo(copyShine, { autoAlpha: 0, backgroundPosition: '200% 0' }, { autoAlpha: 1, duration: 0.12, ease: 'power1.out', immediateRender: false }, T.copyShine);
+  tl.to(copyShine, { backgroundPosition: '-100% 0', duration: 0.75, ease: 'power2.inOut' }, T.copyShine);
+  tl.to(copyShine, { autoAlpha: 0, duration: 0.12, ease: 'power1.in' }, T.copyShine + 0.63);
+  tl.set(copyShine, { backgroundPosition: '200% 0' }, T.copyShine + 0.75);
+
+  /* Step 6: Seamless Hand-off to Continuous Living Idle Animation */
+  tl.addLabel('idle', T.idle);
+  tl.call(startIdle, null, T.idle);
+
+  return tl;
+}
+
+/* =================== INTERACTION & CONTROLS =================== */
+function syncScrub(){
+  if(tl){
+    const t = tl.time();
+    if(t < T.idle && (idleTweens.length > 0 || idlePeriodicTl)){
+      stopIdle();
+    } else if(t >= T.idle && idleTweens.length === 0){
+      startIdle();
+    }
+  }
+}
+
+function preload(){
+  return Promise.all([...new Set(Object.values(ASSET))].map(src => {
+    const i = new Image();
+    i.src = src;
+    return i.decode ? i.decode().catch(() => {}) : Promise.resolve();
+  }));
+}
+
+function start(){
+  TO.style.display = '';
+  gsap.set(TO, { autoAlpha: 1 });
+  build();
+  const urlParams = new URLSearchParams(window.location.search);
+  const seekT = urlParams.get('t') || (location.hash ? location.hash.replace('#t=', '').replace('#', '') : null);
+  if(seekT !== null && !isNaN(+seekT)){
+    tl.pause();
+    tl.seek(+seekT, false);
+    syncScrub();
+  } else if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    tl.seek(tl.duration(), false);
+    gsap.fromTo(scene, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+  } else {
+    tl.play(0);
+  }
+}
+
+let rz;
+addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => {
+    const t = tl.time(), playing = tl.isActive();
+    build();
+    tl.seek(t, false);
+    if(playing) tl.play();
+  }, 250);
+});
+
+preload().then(start);
+</script>
+</body>
+</html>
