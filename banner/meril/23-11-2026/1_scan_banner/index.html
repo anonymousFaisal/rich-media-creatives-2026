@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Meril Skin Scan - 300x250</title>
+
+  <!-- Google Display / ClickTag Standard -->
+  <script type="text/javascript">
+    var clickTag = "https://creative.reachableads.com/meril/23-11-2026/1_winter_face_scan/?scan=1";
+  </script>
+
+  <style>
+    /* --- Core Reset & Box Sizing --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #07192f;
+      overflow: hidden;
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #07192f;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); /* IAB Standard Border */
+    }
+
+    /* Background image layer - rock solid, no distortion */
+    #bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Button Container - Grounded, centered position */
+    #btn-wrap {
+      position: absolute;
+      top: 185px;
+      left: 184px;
+      width: 112px;
+      height: auto;
+      z-index: 5;
+      visibility: hidden; /* FOUC guard, revealed via GSAP */
+      cursor: pointer;
+      transform-origin: center center;
+    }
+
+    #btn-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 20px;
+      display: block;
+      transition: filter 0.25s ease;
+    }
+
+    #btn-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 3px 6px rgba(0, 20, 50, 0.25));
+    }
+
+    /* Very subtle, soft glint */
+    #btn-glint {
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard ClickTag Anchor Wrapper -->
+  <a href="javascript:void(window.open(clickTag, '_blank'))" style="text-decoration: none; color: inherit; display: block;">
+    <div id="banner">
+      <!-- Background Graphic & Copy -->
+      <img src="BG.png" id="bg" alt="Meril Skin Scan Background" />
+
+      <!-- Clean Action Button -->
+      <div id="btn-wrap">
+        <div id="btn-inner">
+          <img src="Button.png" id="btn-img" alt="Start Skin Scan" />
+          <div id="btn-glint"></div>
+        </div>
+      </div>
+    </div>
+  </a>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const banner = document.getElementById("banner");
+      const btnWrap = document.getElementById("btn-wrap");
+      const btnInner = document.getElementById("btn-inner");
+      const btnGlint = document.getElementById("btn-glint");
+
+      // Reveal button cleanly
+      gsap.set(btnWrap, { visibility: "visible" });
+
+      // Clean, calm entrance: simple smooth fade + soft 6px settle
+      const tl = gsap.timeline({ delay: 0.25 });
+
+      tl.from(btnWrap, {
+        opacity: 0,
+        y: 6,
+        duration: 0.6,
+        ease: "power2.out"
+      })
+      // One single subtle glint on arrival
+      .fromTo(
+        btnGlint,
+        { left: "-120%" },
+        { left: "180%", duration: 0.7, ease: "power1.inOut" },
+        "+=0.1"
+      );
+
+      // Periodic subtle glint (every 5.5s) - no moving/shaking the button itself
+      function scheduleGlint() {
+        gsap.delayedCall(5.5, () => {
+          gsap.fromTo(
+            btnGlint,
+            { left: "-120%" },
+            {
+              left: "180%",
+              duration: 0.75,
+              ease: "power1.inOut",
+              onComplete: scheduleGlint
+            }
+          );
+        });
+      }
+      scheduleGlint();
+
+      // Subtle, calm hover response (no drastic jumping)
+      banner.addEventListener("mouseenter", () => {
+        gsap.to(btnWrap, {
+          scale: 1.025,
+          duration: 0.2,
+          ease: "power1.out",
+          overwrite: "auto"
+        });
+        btnInner.style.filter = "brightness(1.04)";
+      });
+
+      banner.addEventListener("mouseleave", () => {
+        gsap.to(btnWrap, {
+          scale: 1.0,
+          duration: 0.25,
+          ease: "power1.out",
+          overwrite: "auto"
+        });
+        btnInner.style.filter = "brightness(1)";
+      });
+
+      banner.addEventListener("mousedown", () => {
+        gsap.to(btnWrap, { scale: 0.98, duration: 0.08, ease: "power1.out" });
+      });
+
+      banner.addEventListener("mouseup", () => {
+        gsap.to(btnWrap, { scale: 1.025, duration: 0.12, ease: "power1.out" });
+      });
+    });
+  </script>
+</body>
+</html>
