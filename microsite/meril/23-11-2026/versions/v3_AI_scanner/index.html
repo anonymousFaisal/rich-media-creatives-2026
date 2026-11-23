@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a14" />
+  <title>Meril Winter Care · Skin Scan</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+
+  <style>
+    /* =========================================================
+       DESIGN TOKENS — Meril brand blues on a deep winter-night ink
+       ========================================================= */
+    :root {
+      --ink-0: #050a14;
+      --ink-1: #08101f;
+      --ink-2: #0e1829;
+
+      --meril: #014692;          /* logo blue */
+      --meril-500: #135fab;      /* primary action */
+      --meril-400: #2f7cc8;
+      --frost: #9ccbf2;          /* icy highlight */
+      --frost-2: #cfe6fa;
+
+      --berry: #e0668c;          /* dryness alert (Meril Winter deck) */
+      --amber: #e8b06a;
+      --good: #8fd3c1;
+
+      --mist: #eef3fa;
+      --muted: #a7b3c8;
+      --dim: #7a879e;
+
+      --hair: rgba(180, 205, 238, 0.12);
+      --hair-2: rgba(180, 205, 238, 0.22);
+
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: 20px;
+      --topbar: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--mist);
+      background:
+        radial-gradient(120% 70% at 12% -10%, rgba(1, 70, 146, 0.42) 0%, transparent 60%),
+        radial-gradient(80% 60% at 100% 110%, rgba(19, 95, 171, 0.16) 0%, transparent 60%),
+        var(--ink-0);
+      background-attachment: fixed;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--frost); outline-offset: 3px; border-radius: 12px; }
+
+    #frost-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .grain {
+      position: fixed; inset: -50%; pointer-events: none; z-index: 1; opacity: 0.05; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* =========================================================
+       APP SHELL
+       ========================================================= */
+    .app {
+      position: relative; z-index: 2;
+      height: 100dvh; width: 100%; max-width: 1180px; margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .topbar {
+      height: var(--topbar); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--gutter); position: relative; z-index: 10;
+    }
+
+    .logo-slot { display: flex; align-items: center; }
+    .logo-slot--header { height: 28px; min-width: 70px; }
+    .logo-slot--header img { height: 28px; }
+    .logo-slot--hero { height: clamp(56px, 14vw, 80px); margin-bottom: clamp(28px, 6vh, 44px); }
+    .logo-slot--hero img { height: 100%; }
+    #brand-logo { width: auto; display: block; will-change: transform; }
+
+    .climate-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px 7px 10px; border-radius: 999px;
+      border: 1px solid var(--hair-2); background: rgba(8, 16, 31, 0.6);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      font-size: 0.8rem; font-weight: 500; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      opacity: 0; visibility: hidden;
+    }
+    .climate-chip b { color: var(--mist); font-weight: 600; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--frost); animation: live 2.4s infinite; }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(156,203,242,.55); } 70%,100% { box-shadow: 0 0 0 7px rgba(156,203,242,0); } }
+
+    .stage { flex: 1; position: relative; min-height: 0; }
+
+    .screen {
+      position: absolute; inset: 0;
+      overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+      padding: 4px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+      visibility: hidden; opacity: 0; pointer-events: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.is-active { visibility: visible; opacity: 1; pointer-events: auto; }
+
+    .eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--frost); }
+    .fineprint { font-size: 0.8rem; color: var(--dim); line-height: 1.5; text-align: center; }
+
+    /* =========================================================
+       BUTTONS
+       ========================================================= */
+    .btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; height: 56px; padding: 0 24px; border-radius: 999px;
+      font-size: 1rem; font-weight: 600; text-decoration: none;
+      transition: transform .25s var(--ease-out), background-color .25s, border-color .25s, opacity .25s;
+      -webkit-user-select: none; user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { cursor: default; opacity: 0.6; }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 55%), var(--meril-500);
+      border: 1px solid rgba(156, 203, 242, 0.38);
+      box-shadow: 0 14px 34px -14px rgba(19, 95, 171, 0.9), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .btn-primary:not(:disabled):hover { background-color: var(--meril-400); }
+
+    .btn-secondary { color: var(--mist); background: rgba(234, 240, 248, 0.04); border: 1px solid var(--hair-2); }
+    .btn-secondary:not(:disabled):hover { border-color: rgba(156,203,242,.5); background: rgba(234,240,248,.08); }
+
+    .btn-arrow {
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(255,255,255,0.16); transition: transform .35s var(--ease-out);
+    }
+    .btn:hover .btn-arrow { transform: translateX(4px); }
+
+    .btn-link {
+      display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px;
+      color: var(--muted); font-weight: 500; font-size: 0.95rem;
+    }
+    .btn-link:hover { color: var(--mist); }
+
+    .spin { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.3); border-top-color: #fff; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =========================================================
+       SCREEN 1 — INTRO
+       ========================================================= */
+    #screen-intro { display: flex; flex-direction: column; }
+
+    .intro-dial {
+      position: absolute; pointer-events: none; z-index: -1;
+      width: min(150vw, 980px); aspect-ratio: 1;
+      top: 50%; left: 50%; transform: translate(-18%, -58%);
+      opacity: 0.45;
+      -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+              mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    }
+    .dial-inner { width: 100%; height: 100%; }
+    .intro-dial svg { width: 100%; height: 100%; animation: spin 180s linear infinite; }
+
+    .intro {
+      flex: 1; width: 100%; max-width: 540px; margin: 0 auto;
+      display: flex; flex-direction: column; justify-content: center; padding: 8px 0 24px;
+    }
+    .intro .eyebrow { margin-bottom: 14px; }
+
+    .display {
+      font-family: var(--font-display); font-variation-settings: "opsz" 96;
+      font-weight: 380; font-size: clamp(2.8rem, 12vw, 4.6rem);
+      line-height: 1.02; letter-spacing: -0.012em; color: var(--mist);
+      margin-bottom: 18px;
+    }
+    .display .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+    .display .line > span { display: inline-block; }
+    .display em { font-style: italic; font-weight: 340; color: var(--frost); }
+
+    .lede { font-size: 1.08rem; line-height: 1.55; color: var(--muted); max-width: 30ch; }
+
+    .intro-foot { width: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .intro-foot .btn { justify-content: space-between; padding: 0 12px 0 26px; }
+
+    /* =========================================================
+       SCREEN 2 — SCANNER
+       ========================================================= */
+    .scan-layout { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 4px; }
+
+    .cam {
+      position: relative; flex-shrink: 0;
+      width: min(100%, calc((100dvh - var(--topbar) - 330px) * 0.75));
+      min-width: 220px; aspect-ratio: 3 / 4; border-radius: 28px; overflow: hidden;
+      background: var(--ink-1);
+      box-shadow: 0 0 0 1px var(--hair-2), 0 40px 80px -30px rgba(0,0,0,0.9);
+      isolation: isolate;
+    }
+    #webcam, #freeze-canvas, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #webcam { object-fit: cover; transform: scaleX(-1); z-index: 1; }
+    #freeze-canvas { z-index: 2; opacity: 0; }
+    #overlay { z-index: 3; pointer-events: none; }
+    .cam-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+
+    .scan-panel { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 18px; }
+    .scan-head { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+    .scan-title {
+      font-family: var(--font-display); font-variation-settings: "opsz" 40;
+      font-weight: 420; font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.01em;
+    }
+    .scan-hint {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 0.98rem; font-weight: 500; color: var(--muted); min-height: 1.5em;
+    }
+    .scan-hint i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex-shrink: 0; transition: background-color .3s; }
+    .scan-hint[data-tone="ok"] { color: var(--mist); }
+    .scan-hint[data-tone="ok"] i { background: var(--good); }
+    .scan-hint[data-tone="warn"] i { background: var(--amber); }
+
+    .checks { list-style: none; display: flex; flex-direction: column; gap: 12px; padding: 2px 4px; }
+    .check { display: flex; align-items: center; gap: 12px; font-size: 1rem; color: var(--muted); transition: color .3s; }
+    .check-dot {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--dim); display: grid; place-items: center; color: transparent;
+      transition: border-color .3s, background-color .3s, color .3s;
+    }
+    .check-dot svg { width: 11px; height: 11px; }
+    .check.is-active { color: var(--mist); }
+    .check.is-active .check-dot { border-color: var(--frost); border-top-color: transparent; animation: spin 0.85s linear infinite; }
+    .check.is-done { color: var(--mist); }
+    .check.is-done .check-dot { border-color: var(--frost); background: var(--frost); color: var(--ink-0); animation: none; }
+    .check small { color: var(--dim); font-size: 0.88rem; margin-left: 2px; }
+
+    /* =========================================================
+       SCREEN 3 — RESULTS
+       ========================================================= */
+    #screen-results { display: flex; }
+    .results {
+      width: 100%; max-width: 440px; margin: auto; padding: 8px 0 12px;
+      display: flex; flex-direction: column;
+    }
+
+    .res-label { font-size: 1rem; font-weight: 500; color: var(--muted); }
+
+    .score-line { display: flex; align-items: baseline; gap: 12px; margin: 6px 0 14px; }
+    .score-num {
+      font-family: var(--font-display); font-variation-settings: "opsz" 96;
+      font-weight: 360; font-size: clamp(4.6rem, 22vw, 6rem); line-height: 1; letter-spacing: -0.03em;
+      font-variant-numeric: lining-nums tabular-nums; color: var(--mist);
+    }
+    .score-num sup { font-size: 0.42em; font-weight: 340; vertical-align: 0.95em; margin-left: 2px; color: var(--muted); letter-spacing: 0; }
+    .score-unit { font-size: 1.05rem; font-weight: 500; color: var(--muted); }
+
+    .alert-pill {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.92rem; font-weight: 600;
+      margin-bottom: 26px;
+    }
+    .alert-pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .alert-pill[data-tone="berry"] { color: var(--berry); background: rgba(224,102,140,0.12); border: 1px solid rgba(224,102,140,0.35); }
+    .alert-pill[data-tone="amber"] { color: var(--amber); background: rgba(232,176,106,0.12); border: 1px solid rgba(232,176,106,0.35); }
+    .alert-pill[data-tone="good"]  { color: var(--good);  background: rgba(143,211,193,0.12); border: 1px solid rgba(143,211,193,0.35); }
+
+    .metrics { list-style: none; display: flex; flex-direction: column; gap: 18px; margin-bottom: 26px; }
+    .m-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
+    .m-name { font-size: 1rem; font-weight: 500; color: var(--mist); }
+    .m-val { font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+    .m-bar { height: 6px; border-radius: 6px; background: rgba(234,240,248,0.07); overflow: hidden; }
+    .m-bar b { display: block; height: 100%; width: 0; border-radius: 6px; transform-origin: left; background: linear-gradient(90deg, var(--meril-500), var(--frost)); }
+
+    .kit {
+      position: relative; border-radius: 20px; padding: 18px 20px; margin-bottom: 16px;
+      background: radial-gradient(120% 120% at 100% 0%, rgba(19,95,171,0.35), transparent 60%), var(--ink-2);
+      border: 1px solid var(--hair-2);
+    }
+    .kit-name { font-family: var(--font-display); font-variation-settings: "opsz" 32; font-weight: 460; font-size: 1.2rem; line-height: 1.25; color: var(--mist); padding-right: 76px; margin-bottom: 4px; }
+    .kit-items { font-size: 0.95rem; color: var(--muted); line-height: 1.45; }
+    .kit-off {
+      position: absolute; top: 18px; right: 18px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--ink-0); background: var(--frost); padding: 5px 10px; border-radius: 999px;
+    }
+
+    .cta { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .cta .btn { height: 54px; }
+
+    .res-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+    /* =========================================================
+       DESKTOP
+       ========================================================= */
+    @media (min-width: 900px) {
+      :root { --gutter: 40px; --topbar: 84px; }
+      .logo-slot--header, .logo-slot--header img { height: 32px; }
+      .intro-dial { transform: translate(-8%, -50%); }
+
+      .scan-layout { flex-direction: row; justify-content: center; align-items: center; gap: 64px; padding-bottom: 24px; }
+      .cam { width: min(460px, calc((100dvh - var(--topbar) - 70px) * 0.75)); }
+      .scan-panel { max-width: 360px; gap: 24px; }
+      .scan-head { text-align: left; }
+      .scan-hint { justify-content: flex-start; }
+      .scan-title { font-size: 1.9rem; }
+
+      .results {
+        max-width: 460px; padding: 32px 32px 20px; border-radius: 32px;
+        background: rgba(8, 16, 31, 0.55); border: 1px solid var(--hair);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 40px 90px -40px rgba(0,0,0,0.9);
+      }
+    }
+
+    @media (max-height: 700px) and (max-width: 899px) {
+      .cam { width: min(100%, calc((100dvh - var(--topbar) - 300px) * 0.75)); }
+      .scan-title { font-size: 1.3rem; }
+      .checks { gap: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="frost-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="logo-slot logo-slot--header" id="logo-header-slot"></div>
+      <div class="climate-chip" id="climate-chip">
+        <span class="live-dot"></span>
+        <span id="chip-text">Reading local air…</span>
+      </div>
+    </header>
+
+    <main class="stage">
+
+      <!-- ============ SCREEN 1 · INTRO ============ -->
+      <section class="screen is-active" id="screen-intro" aria-label="Welcome">
+        <div class="intro-dial" aria-hidden="true"><div class="dial-inner"><svg id="dial-svg" viewBox="0 0 400 400"></svg></div></div>
+
+        <div class="intro">
+          <div class="logo-slot logo-slot--hero" id="logo-hero-slot">
+            <img id="brand-logo" src="./meril_logo_white.png" alt="Meril" />
+          </div>
+          <p class="eyebrow i-anim">Winter care</p>
+          <h1 class="display">
+            <span class="line"><span class="i-line">Is your skin</span></span>
+            <span class="line"><span class="i-line"><em>winter-ready?</em></span></span>
+          </h1>
+          <p class="lede i-anim">Scan your skin and see your dryness level in seconds.</p>
+        </div>
+
+        <div class="intro-foot i-anim">
+          <button class="btn btn-primary" id="btn-start">
+            <span>Start skin scan</span>
+            <span class="btn-arrow" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <p class="fineprint">Your photo is analysed securely and never stored.</p>
+        </div>
+      </section>
+
+      <!-- ============ SCREEN 2 · SCANNER ============ -->
+      <section class="screen" id="screen-scan" aria-label="Skin scan">
+        <div class="scan-layout">
+          <div class="cam s-anim" id="cam">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="freeze-canvas"></canvas>
+            <canvas id="overlay"></canvas>
+            <div class="cam-flash" id="cam-flash"></div>
+          </div>
+
+          <div class="scan-panel">
+            <div class="scan-head s-anim">
+              <h2 class="scan-title">Align your cheek and forehead</h2>
+              <p class="scan-hint" id="scan-hint" aria-live="polite"><i></i><span id="scan-hint-text">Starting camera…</span></p>
+            </div>
+
+            <ol class="checks s-anim" id="checks">
+              <li class="check" data-step="texture"><span class="check-dot"></span>Checking skin texture</li>
+              <li class="check" data-step="dullness"><span class="check-dot"></span>Checking dullness</li>
+              <li class="check" data-step="climate"><span class="check-dot"></span><span>Checking local climate <small id="climate-city"></small></span></li>
+            </ol>
+
+            <button class="btn btn-primary s-anim" id="btn-scan">Allow camera and scan</button>
+
+            <p class="fineprint s-anim">Your photo is analysed securely and never stored.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SCREEN 3 · RESULTS ============ -->
+      <section class="screen" id="screen-results" aria-label="Your results">
+        <div class="results">
+          <p class="res-label r-anim">Skin dryness estimate</p>
+
+          <div class="score-line r-anim" aria-live="polite">
+            <span class="score-num"><span id="score-num">0</span><sup>%</sup></span>
+            <span class="score-unit">winter shield</span>
+          </div>
+
+          <p class="alert-pill r-anim" id="alert-pill" data-tone="berry"><i></i><span id="alert-text">High dryness alert</span></p>
+
+          <ul class="metrics r-anim">
+            <li>
+              <div class="m-top"><span class="m-name">Surface texture</span><span class="m-val" id="m-texture-val">—</span></div>
+              <div class="m-bar"><b id="m-texture-bar"></b></div>
+            </li>
+            <li>
+              <div class="m-top"><span class="m-name">Dullness</span><span class="m-val" id="m-dull-val">—</span></div>
+              <div class="m-bar"><b id="m-dull-bar"></b></div>
+            </li>
+            <li>
+              <div class="m-top"><span class="m-name">Local humidity</span><span class="m-val" id="m-hum-val">—</span></div>
+              <div class="m-bar"><b id="m-hum-bar"></b></div>
+            </li>
+          </ul>
+
+          <div class="kit r-anim">
+            <p class="kit-name" id="kit-name">Meril Winter Glow-Up Kit</p>
+            <p class="kit-items" id="kit-items">Lip gel, petroleum jelly, rose water glycerin</p>
+            <span class="kit-off">15% off</span>
+          </div>
+
+          <div class="cta r-anim">
+            <a class="btn btn-primary" href="https://shajgoj.com" target="_blank" rel="noopener">Buy on Shajgoj, 15% off <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-secondary" href="https://daraz.com.bd" target="_blank" rel="noopener">Buy on Daraz, 15% off <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <div class="res-foot r-anim">
+            <p class="fineprint">Estimate from a photo. Not a medical assessment.</p>
+            <button class="btn-link" id="btn-retake">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2.5 1.8v2.6h2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Scan again
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+  /* =====================================================================
+     CONFIG & STATE
+     ===================================================================== */
+  const CONFIG = {
+    // NOTE: client-side keys are visible to anyone. Move these behind a proxy before launch.
+    geminiApiKey: "YOUR_GEMINI_API_KEY",
+    owmApiKey: "20f75f8b45942de0af72cf3d3d7189b2",
+    faceApiModelUrl: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model",
+    aiTimeoutMs: 10000,
+    holdMs: 1000,          // how long the face must be good + steady before auto-capture
+    relaxAfterMs: 7000     // after this, only framing is required (keeps it from being annoying)
+  };
+
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const mid = (p, q, t = 0.5) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t) });
+
+  if (window.gsap && window.Flip) gsap.registerPlugin(Flip);
+
+  const State = {
+    weather: { city: "Dhaka", temp: 21, humidity: 34 },
+    stream: null,
+    modelsReady: false, modelsLoading: null,
+    phase: "idle",           // idle | waiting | aligning | analyzing | done
+    rafId: 0,
+    lm: null, lmTarget: null, faceSeenAt: 0, lastRaw: null,
+    readiness: 0, smoothProg: 0, lastTick: 0, lastNose: null,
+    best: { score: -1, canvas: document.createElement("canvas"), raw: null, has: false },
+    frozenSrc: null, frozenRaw: null,
+    analysisStep: null, stepStart: 0, meshStart: 0,
+    particles: [],
+    camStart: 0, hint: ""
+  };
+
+  const el = {
+    intro: $("screen-intro"), scan: $("screen-scan"), results: $("screen-results"),
+    logo: $("brand-logo"), headerSlot: $("logo-header-slot"),
+    chip: $("climate-chip"), chipText: $("chip-text"),
+    cam: $("cam"), video: $("webcam"), freeze: $("freeze-canvas"), overlay: $("overlay"),
+    flash: $("cam-flash"),
+    hint: $("scan-hint"), hintText: $("scan-hint-text"),
+    checks: $("checks"), btnScan: $("btn-scan")
+  };
+
+  /* =====================================================================
+     AMBIENT FROST PARTICLES (background)
+     ===================================================================== */
+  (function frost() {
+    const c = $("frost-canvas");
+    const ctx = c.getContext("2d");
+    let w, h, dpr, flakes = [];
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = innerWidth; h = innerHeight;
+      c.width = w * dpr; c.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(clamp((w * h) / 24000, 20, 60));
+      flakes = Array.from({ length: n }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.2 + 0.3, vy: Math.random() * 0.16 + 0.04,
+        vx: (Math.random() - 0.5) * 0.08, a: Math.random() * 0.4 + 0.08, ph: Math.random() * 6.28
+      }));
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        if (!REDUCED) {
+          f.y += f.vy; f.x += f.vx + Math.sin(t * 0.0004 + f.ph) * 0.06;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        }
+        ctx.globalAlpha = f.a * (0.65 + Math.sin(t * 0.0012 + f.ph) * 0.35);
+        ctx.fillStyle = "#cfe6fa";
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (!REDUCED) requestAnimationFrame(draw);
+    }
+    resize(); addEventListener("resize", resize);
+    requestAnimationFrame(draw);
+  })();
+
+  (function dial() {
+    const svg = $("dial-svg");
+    let s = "";
+    const N = 120;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2, major = i % 10 === 0;
+      const r1 = 190, r2 = major ? 172 : 182;
+      s += `<line x1="${200 + Math.cos(a) * r1}" y1="${200 + Math.sin(a) * r1}" x2="${200 + Math.cos(a) * r2}" y2="${200 + Math.sin(a) * r2}" stroke="${major ? "rgba(156,203,242,.55)" : "rgba(156,203,242,.22)"}" stroke-width="${major ? 1.2 : 0.8}"/>`;
+    }
+    s += `<circle cx="200" cy="200" r="150" fill="none" stroke="rgba(156,203,242,.08)"/>`;
+    s += `<ellipse cx="200" cy="200" rx="92" ry="124" fill="none" stroke="rgba(156,203,242,.12)" stroke-dasharray="2 6"/>`;
+    svg.innerHTML = s;
+  })();
+
+  /* =====================================================================
+     BANGLADESH 64 DISTRICTS & CLIMATE ENGINE
+     ===================================================================== */
+  const BD_DISTRICTS = [
+    // Dhaka Division
+    { id: "dhaka", name: "Dhaka", div: "Dhaka", lat: 23.8103, lon: 90.4125 },
+    { id: "gazipur", name: "Gazipur", div: "Dhaka", lat: 24.0023, lon: 90.4264 },
+    { id: "narayanganj", name: "Narayanganj", div: "Dhaka", lat: 23.6238, lon: 90.5000 },
+    { id: "tangail", name: "Tangail", div: "Dhaka", lat: 24.2513, lon: 89.9167 },
+    { id: "kishoreganj", name: "Kishoreganj", div: "Dhaka", lat: 24.4449, lon: 90.7766 },
+    { id: "manikganj", name: "Manikganj", div: "Dhaka", lat: 23.8617, lon: 90.0003 },
+    { id: "munshiganj", name: "Munshiganj", div: "Dhaka", lat: 23.5422, lon: 90.5305 },
+    { id: "narsingdi", name: "Narsingdi", div: "Dhaka", lat: 23.9322, lon: 90.7154 },
+    { id: "faridpur", name: "Faridpur", div: "Dhaka", lat: 23.6071, lon: 89.8429 },
+    { id: "gopalganj", name: "Gopalganj", div: "Dhaka", lat: 23.0051, lon: 89.8266 },
+    { id: "madaripur", name: "Madaripur", div: "Dhaka", lat: 23.1641, lon: 90.1897 },
+    { id: "rajbari", name: "Rajbari", div: "Dhaka", lat: 23.7574, lon: 89.6445 },
+    { id: "shariatpur", name: "Shariatpur", div: "Dhaka", lat: 23.2423, lon: 90.4348 },
+
+    // Chattogram Division
+    { id: "chattogram", name: "Chattogram", div: "Chattogram", lat: 22.3569, lon: 91.7832 },
+    { id: "coxs_bazar", name: "Cox's Bazar", div: "Chattogram", lat: 21.4272, lon: 92.0058 },
+    { id: "cumilla", name: "Cumilla", div: "Chattogram", lat: 23.4607, lon: 91.1809 },
+    { id: "feni", name: "Feni", div: "Chattogram", lat: 23.0187, lon: 91.3966 },
+    { id: "brahmanbaria", name: "Brahmanbaria", div: "Chattogram", lat: 23.9571, lon: 91.1115 },
+    { id: "chandpur", name: "Chandpur", div: "Chattogram", lat: 23.2333, lon: 90.6667 },
+    { id: "lakshmipur", name: "Lakshmipur", div: "Chattogram", lat: 22.9425, lon: 90.8412 },
+    { id: "noakhali", name: "Noakhali", div: "Chattogram", lat: 22.8696, lon: 91.0994 },
+    { id: "bandarban", name: "Bandarban", div: "Chattogram", lat: 22.1953, lon: 92.2184 },
+    { id: "khagrachhari", name: "Khagrachhari", div: "Chattogram", lat: 23.1193, lon: 91.9847 },
+    { id: "rangamati", name: "Rangamati", div: "Chattogram", lat: 22.7324, lon: 92.2985 },
+
+    // Rajshahi Division
+    { id: "rajshahi", name: "Rajshahi", div: "Rajshahi", lat: 24.3745, lon: 88.6042 },
+    { id: "bogura", name: "Bogura", div: "Rajshahi", lat: 24.8465, lon: 89.3777 },
+    { id: "pabna", name: "Pabna", div: "Rajshahi", lat: 24.0064, lon: 89.2372 },
+    { id: "sirajganj", name: "Sirajganj", div: "Rajshahi", lat: 24.4534, lon: 89.7008 },
+    { id: "naogaon", name: "Naogaon", div: "Rajshahi", lat: 24.7936, lon: 88.9318 },
+    { id: "natore", name: "Natore", div: "Rajshahi", lat: 24.4206, lon: 88.9324 },
+    { id: "chapai_nawabganj", name: "Chapai Nawabganj", div: "Rajshahi", lat: 24.5965, lon: 88.2776 },
+    { id: "joypurhat", name: "Joypurhat", div: "Rajshahi", lat: 25.1015, lon: 89.0277 },
+
+    // Khulna Division
+    { id: "khulna", name: "Khulna", div: "Khulna", lat: 22.8456, lon: 89.5403 },
+    { id: "jashore", name: "Jashore", div: "Khulna", lat: 23.1664, lon: 89.2081 },
+    { id: "satkhira", name: "Satkhira", div: "Khulna", lat: 22.7185, lon: 89.0705 },
+    { id: "bagerhat", name: "Bagerhat", div: "Khulna", lat: 22.6516, lon: 89.7859 },
+    { id: "kushtia", name: "Kushtia", div: "Khulna", lat: 23.9013, lon: 89.1205 },
+    { id: "jhenaidah", name: "Jhenaidah", div: "Khulna", lat: 23.5448, lon: 89.1539 },
+    { id: "chuadanga", name: "Chuadanga", div: "Khulna", lat: 23.6402, lon: 88.8418 },
+    { id: "meherpur", name: "Meherpur", div: "Khulna", lat: 23.7622, lon: 88.6318 },
+    { id: "magura", name: "Magura", div: "Khulna", lat: 23.4873, lon: 89.4199 },
+    { id: "narail", name: "Narail", div: "Khulna", lat: 23.1725, lon: 89.5127 },
+
+    // Barishal Division
+    { id: "barishal", name: "Barishal", div: "Barishal", lat: 22.7010, lon: 90.3535 },
+    { id: "bhola", name: "Bhola", div: "Barishal", lat: 22.6859, lon: 90.6482 },
+    { id: "patuakhali", name: "Patuakhali", div: "Barishal", lat: 22.3596, lon: 90.3299 },
+    { id: "pirojpur", name: "Pirojpur", div: "Barishal", lat: 22.5841, lon: 89.9720 },
+    { id: "barguna", name: "Barguna", div: "Barishal", lat: 22.0953, lon: 90.0601 },
+    { id: "jhalokati", name: "Jhalokati", div: "Barishal", lat: 22.6406, lon: 90.1987 },
+
+    // Sylhet Division
+    { id: "sylhet", name: "Sylhet", div: "Sylhet", lat: 24.8949, lon: 91.8687 },
+    { id: "moulvibazar", name: "Moulvibazar", div: "Sylhet", lat: 24.4829, lon: 91.7774 },
+    { id: "habiganj", name: "Habiganj", div: "Sylhet", lat: 24.3749, lon: 91.4155 },
+    { id: "sunamganj", name: "Sunamganj", div: "Sylhet", lat: 25.0658, lon: 91.3950 },
+
+    // Rangpur Division
+    { id: "rangpur", name: "Rangpur", div: "Rangpur", lat: 25.7439, lon: 89.2752 },
+    { id: "dinajpur", name: "Dinajpur", div: "Rangpur", lat: 25.6217, lon: 88.6355 },
+    { id: "kurigram", name: "Kurigram", div: "Rangpur", lat: 25.8054, lon: 89.6362 },
+    { id: "gaibandha", name: "Gaibandha", div: "Rangpur", lat: 25.3288, lon: 89.5408 },
+    { id: "nilphamari", name: "Nilphamari", div: "Rangpur", lat: 25.9318, lon: 88.8560 },
+    { id: "panchagarh", name: "Panchagarh", div: "Rangpur", lat: 26.3411, lon: 88.5542 },
+    { id: "thakurgaon", name: "Thakurgaon", div: "Rangpur", lat: 26.0337, lon: 88.4617 },
+    { id: "lalmonirhat", name: "Lalmonirhat", div: "Rangpur", lat: 25.9923, lon: 89.2847 },
+
+    // Mymensingh Division
+    { id: "mymensingh", name: "Mymensingh", div: "Mymensingh", lat: 24.7471, lon: 90.4203 },
+    { id: "jamalpur", name: "Jamalpur", div: "Mymensingh", lat: 24.9375, lon: 89.9378 },
+    { id: "netrokona", name: "Netrokona", div: "Mymensingh", lat: 24.8709, lon: 90.7279 },
+    { id: "sherpur", name: "Sherpur", div: "Mymensingh", lat: 25.0205, lon: 90.0153 }
+  ];
+
+  function findNearestDistrict(lat, lon) {
+    let nearest = BD_DISTRICTS[0], minDist = Infinity;
+    for (const d of BD_DISTRICTS) {
+      const dy = d.lat - lat;
+      const dx = (d.lon - lon) * Math.cos(((lat + d.lat) * Math.PI) / 360);
+      const dsq = dx * dx + dy * dy;
+      if (dsq < minDist) {
+        minDist = dsq;
+        nearest = d;
+      }
+    }
+    return nearest;
+  }
+
+  function getDistrictById(id) {
+    return BD_DISTRICTS.find((d) => d.id === id) || BD_DISTRICTS[0];
+  }
+
+  function updateWeatherUI() {
+    const { city, temp, humidity } = State.weather;
+    el.chipText.innerHTML = `<b>${city}</b> · ${temp}° · ${humidity}% humidity`;
+    $("climate-city").textContent = `(${city})`;
+  }
+
+  async function fetchWeatherForDistrict(district) {
+    let temp = 24, humidity = 65;
+    try {
+      const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${district.lat}&lon=${district.lon}&appid=${CONFIG.owmApiKey}&units=metric`);
+      if (res.ok) {
+        const d = await res.json();
+        if (d.main && typeof d.main.temp === "number") {
+          temp = Math.round(d.main.temp);
+          humidity = Math.round(d.main.humidity);
+        }
+      } else {
+        throw new Error("OWM HTTP " + res.status);
+      }
+    } catch (e) {
+      try {
+        const om = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${district.lat}&longitude=${district.lon}&current=temperature_2m,relative_humidity_2m`).then((r) => r.json());
+        if (om && om.current) {
+          temp = Math.round(om.current.temperature_2m);
+          humidity = Math.round(om.current.relative_humidity_2m);
+        }
+      } catch (err) {
+        console.warn("Weather fallback err:", err);
+      }
+    }
+
+    State.weather = {
+      districtId: district.id,
+      city: district.name,
+      district: district.name,
+      division: district.div,
+      temp,
+      humidity
+    };
+    updateWeatherUI();
+  }
+
+  async function initWeather() {
+    let district = BD_DISTRICTS[0]; // default Dhaka
+    try {
+      // 100% IP-based geolocation (no browser location/GPS prompt needed)
+      const geo = await fetch("https://get.geojs.io/v1/ip/geo.json").then((r) => r.json());
+      const lat = parseFloat(geo.latitude) || 23.8103;
+      const lon = parseFloat(geo.longitude) || 90.4125;
+      district = findNearestDistrict(lat, lon);
+    } catch (err) {
+      console.warn("IP Geolocation fallback:", err);
+    }
+
+    await fetchWeatherForDistrict(district);
+  }
+
+  /* =====================================================================
+     FACE MODELS + CAMERA
+     ===================================================================== */
+  function loadModels() {
+    if (State.modelsReady || !window.faceapi) return Promise.resolve();
+    if (State.modelsLoading) return State.modelsLoading;
+    State.modelsLoading = (async () => {
+      try {
+        // Pick a working TF backend explicitly (the default "wasm" needs extra binaries and fails)
+        const tf = faceapi.tf;
+        let ok = false;
+        try { ok = await tf.setBackend("webgl"); } catch (e) {}
+        if (!ok) { try { await tf.setBackend("cpu"); } catch (e) {} }
+        await tf.ready();
+        await faceapi.nets.tinyFaceDetector.loadFromUri(CONFIG.faceApiModelUrl);
+        await faceapi.nets.faceLandmark68TinyNet.loadFromUri(CONFIG.faceApiModelUrl);
+        State.modelsReady = true;
+      } catch (err) {
+        console.error("Model load error:", err);
+        State.modelsLoading = null;
+      }
+    })();
+    return State.modelsLoading;
+  }
+
+  /* Single scan button, three jobs: ask for camera → take photo now → scanning */
+  function setScanButton(mode) {
+    const b = el.btnScan;
+    b.dataset.mode = mode;
+    b.disabled = mode === "starting" || mode === "scanning";
+    b.classList.toggle("btn-primary", mode !== "capture");
+    b.classList.toggle("btn-secondary", mode === "capture");
+    b.innerHTML = {
+      allow: "Allow camera and scan",
+      starting: '<span class="spin"></span>Starting camera…',
+      capture: "Take photo now",
+      scanning: '<span class="spin"></span>Scanning…'
+    }[mode];
+  }
+
+  el.btnScan.addEventListener("click", () => {
+    const m = el.btnScan.dataset.mode;
+    if (m === "allow") startCamera();
+    else if (m === "capture") capture();
+  });
+
+  async function startCamera() {
+    setScanButton("starting");
+    setHint("Starting camera…");
+    State.phase = "waiting";
+    if (!State.rafId) State.rafId = requestAnimationFrame(renderOverlay);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false
+      });
+      State.stream = stream;
+      el.video.srcObject = stream;
+      el.video.style.visibility = "visible";
+      await el.video.play();
+      setScanButton("capture");
+      beginAligning();
+    } catch (err) {
+      console.error("Camera access failed:", err);
+      setScanButton("allow");
+      setHint(err && err.name === "NotAllowedError" ? "Camera blocked. Allow access to scan." : "Camera unavailable. Try again.", "warn");
+    }
+  }
+
+  function stopCamera() {
+    if (State.stream) { State.stream.getTracks().forEach((t) => t.stop()); State.stream = null; }
+  }
+
+  function setHint(text, tone = "") {
+    if (State.hint === text + tone) return;
+    State.hint = text + tone;
+    gsap.killTweensOf(el.hint);
+    gsap.timeline()
+      .to(el.hint, { opacity: 0, duration: 0.14, ease: "power2.in" })
+      .add(() => { el.hintText.textContent = text; el.hint.dataset.tone = tone; })
+      .to(el.hint, { opacity: 1, duration: 0.3, ease: "power2.out" });
+  }
+
+  /* =====================================================================
+     GEOMETRY HELPERS
+     ===================================================================== */
+  function camSize() { const r = el.cam.getBoundingClientRect(); return { w: r.width, h: r.height }; }
+
+  function getOval(w, h) {
+    const ry = h * 0.33;
+    const rx = Math.min(ry * 0.76, w * 0.37);
+    return { cx: w / 2, cy: h * 0.465, rx, ry };
+  }
+
+  function coverMap(w, h, vw, vh) {
+    const s = Math.max(w / vw, h / vh);
+    const ox = (w - vw * s) / 2, oy = (h - vh * s) / 2;
+    return { s, ox, oy, map: (p) => ({ x: w - (ox + p.x * s), y: oy + p.y * s }) };
+  }
+
+  function sizeCanvas(c) {
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    return { w: r.width, h: r.height, dpr };
+  }
+
+  function rawPoints(det) { return det.landmarks.positions.map((p) => ({ x: p.x, y: p.y })); }
+
+  function faceBox(raw, pad = 0.1) {
+    const xs = raw.map((p) => p.x), ys = raw.map((p) => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const w = x1 - x0, h = y1 - y0;
+    return { x: x0 - w * pad, y: y0 - h * pad, w: w * (1 + pad * 2), h: h * (1 + pad * 2) };
+  }
+
+  /* =====================================================================
+     IMAGE QUALITY MEASUREMENTS (lighting, evenness, sharpness)
+     ===================================================================== */
+  const probe = document.createElement("canvas");
+  const probeCtx = probe.getContext("2d", { willReadFrequently: true });
+  const sharpC = document.createElement("canvas");
+  const sharpCtx = sharpC.getContext("2d", { willReadFrequently: true });
+  const luma = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+
+  function regionStats(data, W, x0, y0, x1, y1) {
+    let sum = 0, n = 0, clip = 0;
+    for (let y = Math.max(0, y0 | 0); y < y1; y++) {
+      for (let x = Math.max(0, x0 | 0); x < x1; x++) {
+        const L = luma(data, (y * W + x) * 4);
+        sum += L; n++; if (L > 246) clip++;
+      }
+    }
+    return n ? { mean: sum / n, clip: clip / n } : { mean: 0, clip: 0 };
+  }
+
+  function measureLight(src, vw, vh, raw) {
+    const PW = 160, PH = Math.round(160 * vh / vw), k = PW / vw;
+    probe.width = PW; probe.height = PH;
+    probeCtx.drawImage(src, 0, 0, PW, PH);
+    const d = probeCtx.getImageData(0, 0, PW, PH).data;
+    const b = faceBox(raw, -0.15);
+    const face = regionStats(d, PW, b.x * k, b.y * k, Math.min(PW, (b.x + b.w) * k), Math.min(PH, (b.y + b.h) * k));
+    const r = dist(raw[0], raw[16]) * 0.09 * k;
+    const cl = mid(raw[2], raw[31]), cr = mid(raw[14], raw[35]);
+    const L = regionStats(d, PW, cl.x * k - r, cl.y * k - r, cl.x * k + r, cl.y * k + r);
+    const R = regionStats(d, PW, cr.x * k - r, cr.y * k - r, cr.x * k + r, cr.y * k + r);
+    const uneven = Math.abs(L.mean - R.mean) / Math.max(1, Math.max(L.mean, R.mean));
+    return { mean: face.mean, clip: face.clip, uneven };
+  }
+
+  function laplacianVar(src, sx, sy, sw, sh, outW = 128) {
+    const outH = Math.max(8, Math.round(outW * sh / sw));
+    sharpC.width = outW; sharpC.height = outH;
+    sharpCtx.drawImage(src, sx, sy, sw, sh, 0, 0, outW, outH);
+    const d = sharpCtx.getImageData(0, 0, outW, outH).data;
+    const g = new Float32Array(outW * outH);
+    for (let i = 0; i < g.length; i++) g[i] = luma(d, i * 4);
+    let s = 0, s2 = 0, n = 0;
+    for (let y = 1; y < outH - 1; y++) for (let x = 1; x < outW - 1; x++) {
+      const i = y * outW + x;
+      const v = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - outW] - g[i + outW];
+      s += v; s2 += v * v; n++;
+    }
+    const m = s / n; return s2 / n - m * m;
+  }
+
+  /* =====================================================================
+     SCANNER: ALIGNING PHASE (friendly quality checks)
+     ===================================================================== */
+  function beginAligning() {
+    State.phase = "aligning";
+    State.readiness = 0; State.smoothProg = 0; State.lastTick = 0; State.lastNose = null;
+    State.lm = null; State.lmTarget = null; State.faceSeenAt = 0; State.lastRaw = null;
+    State.best.score = -1; State.best.has = false; State.best.raw = null;
+    State.frozenSrc = null; State.frozenRaw = null;
+    State.camStart = performance.now();
+    seedParticles();
+    setHint(State.modelsReady ? "Fit your face inside the oval" : "Getting ready…");
+    if (!State.rafId) State.rafId = requestAnimationFrame(renderOverlay);
+    detectLoop();
+  }
+
+  async function detectLoop() {
+    await loadModels();
+    const opts = window.faceapi ? new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.35 }) : null;
+    while (State.phase === "aligning" || State.phase === "analyzing") {
+      const t0 = performance.now();
+      if (State.modelsReady && el.video.readyState >= 2 && el.video.videoWidth) {
+        let det = null;
+        try { det = await faceapi.detectSingleFace(el.video, opts).withFaceLandmarks(true); } catch (e) {}
+        if (State.phase !== "aligning" && State.phase !== "analyzing") break;
+        handleDetection(det);
+      }
+      await sleep(Math.max(0, 70 - (performance.now() - t0)));
+    }
+  }
+
+  function handleDetection(det) {
+    const now = performance.now();
+    const dt = State.lastTick ? Math.min(250, now - State.lastTick) : 70;
+    State.lastTick = now;
+
+    if (!det || det.detection.score < 0.45) {
+      if (State.phase === "aligning") {
+        State.readiness = Math.max(0, State.readiness - dt / 1500);
+        State.lastNose = null;
+        setHint("Fit your face inside the oval");
+      }
+      return;
+    }
+
+    const { w, h } = camSize();
+    const vw = el.video.videoWidth, vh = el.video.videoHeight;
+    const { map } = coverMap(w, h, vw, vh);
+    const raw = rawPoints(det);
+    const p = raw.map(map);
+    State.lmTarget = p; State.faceSeenAt = now; State.lastRaw = raw;
+
+    // During live analysis, landmark tracking stays active on live video without realignment checks
+    if (State.phase === "analyzing") return;
+
+    const relaxed = now - State.camStart > CONFIG.relaxAfterMs;
+    const oval = getOval(w, h);
+    const faceW = dist(p[0], p[16]);
+
+    // Framing (always required, but generous)
+    const ratio = faceW / (oval.rx * 2);
+    const cx = (p[0].x + p[16].x) / 2, cy = (p[27].y + p[8].y) / 2;
+    const dx = (cx - oval.cx) / oval.rx, dy = (cy - (oval.cy + oval.ry * 0.3)) / oval.ry;
+    let msg = null;
+    if (ratio < (relaxed ? 0.45 : 0.55)) msg = "Move a little closer";
+    else if (ratio > 1.35) msg = "Move back a little";
+    else if (Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4) msg = "Centre your face in the oval";
+
+    // Angle + light (skipped once relaxed, except very dark)
+    if (!msg && !relaxed) {
+      const avg = (a, b) => { let x = 0, y = 0; for (let i = a; i <= b; i++) { x += p[i].x; y += p[i].y; } const n = b - a + 1; return { x: x / n, y: y / n }; };
+      const eL = avg(36, 41), eR = avg(42, 47);
+      let roll = Math.abs(Math.atan2(eR.y - eL.y, eR.x - eL.x) * 180 / Math.PI);
+      if (roll > 90) roll = 180 - roll;
+      const yaw = dist(p[30], p[2]) / Math.max(1, dist(p[30], p[14]));
+      if (roll > 16 || yaw < 0.5 || yaw > 2) msg = "Look straight at the camera";
+    }
+    if (!msg) {
+      const L = measureLight(el.video, vw, vh, raw);
+      if (L.mean < (relaxed ? 35 : 55)) msg = "Find a little more light";
+      else if (!relaxed && (L.mean > 235 || L.clip > 0.3)) msg = "Too bright. Move out of direct light";
+      else if (!relaxed && L.uneven > 0.45) msg = "Face the light evenly";
+    }
+
+    // Stillness
+    const motion = State.lastNose ? dist(p[30], State.lastNose) / faceW : 1;
+    State.lastNose = p[30];
+    const steady = motion < (relaxed ? 0.08 : 0.05);
+
+    if (!msg && steady) State.readiness = Math.min(1, State.readiness + dt / CONFIG.holdMs);
+    else if (!msg) State.readiness = Math.max(0, State.readiness - dt / 4000);
+    else State.readiness = Math.max(0, State.readiness - dt / 1500);
+
+    if (msg) setHint(msg, "warn");
+    else setHint(steady ? "Looks good. Hold still" : "Hold still", "ok");
+
+    // Keep the sharpest frame from the good window
+    if (!msg && State.readiness > 0.2) {
+      const b = faceBox(raw, 0.05);
+      const sharp = laplacianVar(el.video, b.x, b.y, b.w, b.h);
+      if (sharp > State.best.score) {
+        const bc = State.best.canvas;
+        bc.width = vw; bc.height = vh;
+        bc.getContext("2d").drawImage(el.video, 0, 0, vw, vh);
+        State.best.score = sharp; State.best.raw = raw; State.best.has = true;
+      }
+    }
+
+    if (State.readiness >= 1) capture();
+  }
+
+  /* =====================================================================
+     OVERLAY RENDERING (ring, veil, contour points, mesh, regions)
+     ===================================================================== */
+  const EDGES = [
+    [0,1],[1,2],[2,3],[3,4],[0,5],[1,5],[2,6],[3,7],[4,7],[5,6],[6,7],
+    [6,8],[8,9],[6,10],[6,13],[8,11],[8,14],[9,11],[9,14],
+    [10,11],[11,12],[13,14],[14,15],[0,10],[4,13],[10,16],[12,17],[13,20],[15,19],
+    [16,17],[17,18],[18,19],[19,20],[12,18],[15,18]
+  ];
+
+  function upVector(p) {
+    const vx = p[27].x - p[8].x, vy = p[27].y - p[8].y, n = Math.hypot(vx, vy) || 1;
+    return { x: vx / n, y: vy / n, len: n };
+  }
+
+  function structuralNodes(p) {
+    const u = upVector(p), bd = dist(p[27], p[33]);
+    const up = (pt, k) => ({ x: pt.x + u.x * bd * k, y: pt.y + u.y * bd * k });
+    return [
+      up(p[0], 0.55), up(p[19], 0.8), up(p[27], 0.95), up(p[24], 0.8), up(p[16], 0.55),
+      p[19], p[27], p[24], p[29], p[33],
+      p[36], mid(p[31], p[2]), p[48], p[45], mid(p[35], p[14]), p[54],
+      p[3], p[6], p[8], p[10], p[13]
+    ];
+  }
+
+  function quad(a, c, b, n) {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, it = 1 - t;
+      out.push({ x: it * it * a.x + 2 * it * t * c.x + t * t * b.x, y: it * it * a.y + 2 * it * t * c.y + t * t * b.y });
+    }
+    return out;
+  }
+
+  function facePaths(p) {
+    const u = upVector(p);
+    const top = { x: p[27].x + u.x * u.len * 0.55, y: p[27].y + u.y * u.len * 0.55 };
+    const m016 = mid(p[0], p[16]);
+    const ctrl = { x: 2 * top.x - m016.x, y: 2 * top.y - m016.y };
+    return [
+      p.slice(0, 17),
+      quad(p[0], ctrl, p[16], 18),
+      p.slice(17, 22), p.slice(22, 27),
+      p.slice(27, 31).concat(p.slice(31, 36)),
+      quad(p[1], mid(p[3], p[29], 0.45), p[31], 10),
+      quad(p[15], mid(p[13], p[29], 0.45), p[35], 10)
+    ];
+  }
+
+  function pathPoint(path, t) {
+    const n = path.length - 1;
+    const f = clamp(t, 0, 1) * n, i = Math.min(n - 1, Math.floor(f));
+    return mid(path[i], path[i + 1], f - i);
+  }
+
+  function seedParticles() {
+    const pool = [0, 0, 1, 1, 2, 3, 4, 5, 6];
+    State.particles = Array.from({ length: 9 }, (_, i) => ({
+      path: pool[i % pool.length], t: Math.random(), dir: Math.random() > 0.5 ? 1 : -1,
+      speed: 0.16 + Math.random() * 0.16, trail: 0.14 + Math.random() * 0.1
+    }));
+  }
+
+  function renderOverlay(now) {
+    State.rafId = 0;
+    if (!["waiting", "aligning", "analyzing"].includes(State.phase)) return;
+    const ctx = el.overlay.getContext("2d");
+    const { w, h, dpr } = sizeCanvas(el.overlay);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const oval = getOval(w, h);
+    const dt = Math.min(50, now - (State._lastFrame || now)) / 1000; State._lastFrame = now;
+    const analyzing = State.phase === "analyzing";
+
+    // 60fps buttery-smooth interpolation for ring progress (eliminates any stepped lag)
+    const targetProg = analyzing ? 1 : State.readiness;
+    const blend = 1 - Math.exp(-dt * 12);
+    State.smoothProg += (targetProg - State.smoothProg) * blend;
+    if (Math.abs(targetProg - State.smoothProg) < 0.001) State.smoothProg = targetProg;
+
+    if (State.lmTarget) {
+      if (!State.lm || State.lm.length !== State.lmTarget.length) State.lm = State.lmTarget.map((q) => ({ ...q }));
+      else for (let i = 0; i < State.lm.length; i++) {
+        State.lm[i].x += (State.lmTarget[i].x - State.lm[i].x) * 0.35;
+        State.lm[i].y += (State.lmTarget[i].y - State.lm[i].y) * 0.35;
+      }
+    }
+
+    // Veil outside the oval
+    ctx.fillStyle = analyzing ? "rgba(5,10,20,0.62)" : "rgba(5,10,20,0.45)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath(); ctx.ellipse(oval.cx, oval.cy, oval.rx, oval.ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+
+    const faceVisible = State.lm && (analyzing || now - State.faceSeenAt < 450);
+    if (faceVisible) {
+      const alpha = analyzing ? 1 : clamp(1 - (now - State.faceSeenAt - 200) / 250, 0, 1) * 0.85;
+      drawContours(ctx, facePaths(State.lm), dt, alpha, analyzing);
+      if (analyzing) { drawMesh(ctx, State.lm, now); drawRegions(ctx, State.lm, oval, now, w, h); }
+    } else if (analyzing) {
+      drawRegions(ctx, null, oval, now, w, h);
+    } else if (!State.stream && State.phase === "waiting") {
+      // Frosted camera ready glyph when waiting for permission
+      ctx.save();
+      ctx.fillStyle = `rgba(156,203,242,${0.06 + Math.sin(now * 0.003) * 0.03})`;
+      ctx.beginPath();
+      ctx.arc(oval.cx, oval.cy - 12, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(156,203,242,0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = "round";
+      const cw = 26, ch = 18, cx = oval.cx - cw / 2, cy = oval.cy - 12 - ch / 2 + 2;
+      if (ctx.roundRect) ctx.roundRect(cx, cy, cw, ch, 4);
+      else ctx.strokeRect(cx, cy, cw, ch);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(oval.cx, oval.cy - 10, 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(oval.cx - 4, cy);
+      ctx.lineTo(oval.cx - 2, cy - 3);
+      ctx.lineTo(oval.cx + 2, cy - 3);
+      ctx.lineTo(oval.cx + 4, cy);
+      ctx.stroke();
+
+      ctx.font = '500 12px "Hanken Grotesk", sans-serif';
+      ctx.fillStyle = "rgba(234,240,248,0.7)";
+      ctx.textAlign = "center";
+      ctx.fillText("Camera ready", oval.cx, oval.cy + 22);
+      ctx.restore();
+    }
+
+    drawRing(ctx, oval, now, analyzing);
+    State.rafId = requestAnimationFrame(renderOverlay);
+  }
+
+  function drawRing(ctx, o, now, analyzing) {
+    const N = 84;
+    const prog = analyzing ? 1 : State.smoothProg;
+    const faceNear = now - State.faceSeenAt < 450;
+    const tickProg = prog * N;
+
+    ctx.save();
+    ctx.lineCap = "round";
+
+    // 1. Base hairline guide oval behind the ticks
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = faceNear || analyzing 
+      ? "rgba(156,203,242,0.3)" 
+      : `rgba(234,240,248,${0.18 + Math.sin(now * 0.002) * 0.06})`;
+    ctx.beginPath();
+    ctx.ellipse(o.cx, o.cy, o.rx, o.ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 2. Smooth baseline glow arc that follows prog along the oval perimeter
+    if (prog > 0.01) {
+      const startA = -Math.PI / 2;
+      const endA = startA + prog * Math.PI * 2;
+      const glowAlpha = (prog >= 0.95 || analyzing) 
+        ? 0.58 + 0.15 * Math.sin(now * 0.004) 
+        : 0.22 + prog * 0.35;
+
+      ctx.save();
+      ctx.shadowColor = "#48a3da";
+      ctx.shadowBlur = (prog >= 0.95 || analyzing) ? 14 : 8;
+      ctx.lineWidth = (prog >= 0.95 || analyzing) ? 2.4 : 1.8;
+      ctx.strokeStyle = `rgba(72,163,218,${glowAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(o.cx, o.cy, o.rx, o.ry, 0, startA, endA, false);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. 84 tick marks with continuous smooth per-tick fill transition (butter-smooth)
+    const sweep = (now * 0.0012) % 1;
+    for (let i = 0; i < N; i++) {
+      const f = i / N;
+      const a = -Math.PI / 2 + f * Math.PI * 2;
+      const cos = Math.cos(a), sin = Math.sin(a);
+      const x = o.cx + o.rx * cos, y = o.cy + o.ry * sin;
+
+      let nx = cos / o.rx, ny = sin / o.ry;
+      const nn = Math.hypot(nx, ny);
+      nx /= nn;
+      ny /= nn;
+
+      const major = (i % 7 === 0);
+      // Continuous fill factor: 0 = unlit, 0..1 = smoothly lighting up, 1 = fully lit
+      const fill = clamp(tickProg - i, 0, 1);
+
+      let alpha = 0.18 + fill * 0.77;
+      if (analyzing) {
+        // Continuous orbital light sweep during analysis
+        const d = Math.min(Math.abs(f - sweep), 1 - Math.abs(f - sweep));
+        const sweepGlow = Math.max(0, 1 - d * 7);
+        alpha = 0.35 + sweepGlow * 0.65;
+      }
+
+      const baseLen = major ? 11 : 6;
+      const len = baseLen + fill * 2.5;
+
+      ctx.strokeStyle = (fill > 0.05 || analyzing) 
+        ? `rgba(156,203,242,${alpha})` 
+        : `rgba(234,240,248,${alpha})`;
+      ctx.lineWidth = (major ? 1.6 : 1.1) + fill * 0.4;
+
+      ctx.beginPath();
+      ctx.moveTo(x + nx * 5, y + ny * 5);
+      ctx.lineTo(x + nx * (5 + len), y + ny * (5 + len));
+      ctx.stroke();
+    }
+
+    // 4. Smooth leading spark at the tip of the filling wave
+    if (!analyzing && prog > 0.015 && prog < 0.995) {
+      const headA = -Math.PI / 2 + prog * Math.PI * 2;
+      const cosH = Math.cos(headA), sinH = Math.sin(headA);
+      const hx = o.cx + o.rx * cosH;
+      const hy = o.cy + o.ry * sinH;
+
+      ctx.save();
+      // Outer ambient glow
+      ctx.fillStyle = "rgba(72,163,218,0.35)";
+      ctx.beginPath();
+      ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing frost core
+      ctx.shadowColor = "#48a3da";
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#9ccbf2";
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White spark
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(hx, hy, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawContours(ctx, paths, dt, alpha, analyzing) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = `rgba(156,203,242,${0.12 * alpha})`;
+    for (const path of paths) {
+      ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+    }
+    const speedMul = analyzing ? 1.6 : 1;
+    for (const pt of State.particles) {
+      const path = paths[pt.path]; if (!path) continue;
+      if (!REDUCED) {
+        pt.t += pt.dir * pt.speed * speedMul * dt;
+        if (pt.t > 1) { pt.t = 1; pt.dir = -1; } else if (pt.t < 0) { pt.t = 0; pt.dir = 1; }
+      }
+      const STEPS = 14;
+      let prev = pathPoint(path, pt.t);
+      const head = prev;
+      for (let k = 1; k <= STEPS; k++) {
+        const q = pathPoint(path, pt.t - pt.dir * pt.trail * (k / STEPS));
+        ctx.strokeStyle = `rgba(207,230,250,${(1 - k / STEPS) * 0.75 * alpha})`;
+        ctx.lineWidth = 1.8 * (1 - k / STEPS) + 0.4;
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        prev = q;
+      }
+      ctx.fillStyle = `rgba(156,203,242,${0.22 * alpha})`;
+      ctx.beginPath(); ctx.arc(head.x, head.y, 6, 0, 6.283); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.beginPath(); ctx.arc(head.x, head.y, 1.9, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawMesh(ctx, p, now) {
+    const t = clamp((now - State.meshStart) / 1400, 0, 1);
+    const reveal = 1 - Math.pow(1 - t, 3);
+    const nodes = structuralNodes(p).map((n, i) => ({
+      x: n.x + (REDUCED ? 0 : Math.sin(now * 0.0012 + i * 1.7) * 2.4),
+      y: n.y + (REDUCED ? 0 : Math.cos(now * 0.0014 + i * 2.3) * 2.4)
+    }));
+    ctx.save();
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = "rgba(156,203,242,0.3)";
+    const count = EDGES.length * reveal;
+    for (let e = 0; e < Math.ceil(count); e++) {
+      const [i, j] = EDGES[e];
+      const part = Math.min(1, count - e);
+      const a = nodes[i], b = nodes[j];
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(lerp(a.x, b.x, part), lerp(a.y, b.y, part)); ctx.stroke();
+    }
+    nodes.forEach((n, i) => {
+      const on = clamp(reveal * 21 - i, 0, 1);
+      if (!on) return;
+      const pulse = 0.6 + Math.sin(now * 0.004 + i) * 0.4;
+      ctx.fillStyle = `rgba(156,203,242,${0.18 * on * pulse})`;
+      ctx.beginPath(); ctx.arc(n.x, n.y, 5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = `rgba(234,240,248,${0.9 * on})`;
+      ctx.beginPath(); ctx.arc(n.x, n.y, 1.5, 0, 6.283); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function tag(ctx, ax, ay, text, w, h, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '600 12px "Hanken Grotesk", sans-serif';
+    const tw = ctx.measureText(text).width + 20, th = 26;
+    const tx = clamp(ax + 24, 8, w - tw - 8);
+    const ty = clamp(ay - 34, 8, h - th - 8);
+    ctx.strokeStyle = "rgba(156,203,242,0.7)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(tx, ty + th / 2); ctx.stroke();
+    ctx.fillStyle = "rgba(5,10,20,0.8)"; ctx.strokeStyle = "rgba(156,203,242,0.35)";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(tx, ty, tw, th, 13); else ctx.rect(tx, ty, tw, th);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#eef3fa"; ctx.textBaseline = "middle";
+    ctx.fillText(text, tx + 10, ty + th / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function focusRing(ctx, x, y, r, now, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(156,203,242,${0.26 * alpha})`); g.addColorStop(1, "rgba(156,203,242,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(now * 0.0012);
+    ctx.strokeStyle = `rgba(207,230,250,${0.8 * alpha})`; ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 7]); ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]); ctx.beginPath(); ctx.arc(0, 0, r * 0.72, -0.4, 0.5); ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRegions(ctx, p, o, now, w, h) {
+    const step = State.analysisStep;
+    if (!step || step === "done") return;
+    const a = clamp((now - State.stepStart) / 400, 0, 1);
+    const fw = p ? dist(p[0], p[16]) : o.rx * 2;
+    if (step === "texture") {
+      const cl = p ? mid(p[2], p[31], 0.45) : { x: o.cx - o.rx * 0.5, y: o.cy + o.ry * 0.15 };
+      const cr = p ? mid(p[14], p[35], 0.45) : { x: o.cx + o.rx * 0.5, y: o.cy + o.ry * 0.15 };
+      focusRing(ctx, cl.x, cl.y, fw * 0.17, now, a);
+      focusRing(ctx, cr.x, cr.y, fw * 0.17, now + 600, a);
+      tag(ctx, cr.x + fw * 0.1, cr.y - fw * 0.06, "Texture", w, h, a);
+    } else if (step === "dullness") {
+      let fh;
+      if (p) { const u = upVector(p); fh = { x: p[27].x + u.x * u.len * 0.3, y: p[27].y + u.y * u.len * 0.3 }; }
+      else fh = { x: o.cx, y: o.cy - o.ry * 0.55 };
+      focusRing(ctx, fh.x, fh.y, fw * 0.24, now, a);
+      tag(ctx, fh.x + fw * 0.12, fh.y - fw * 0.08, "Dullness", w, h, a);
+    } else if (step === "climate") {
+      const pulse = (now - State.stepStart) / 1400 % 1;
+      ctx.strokeStyle = `rgba(156,203,242,${(1 - pulse) * 0.5 * a})`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(o.cx, o.cy, o.rx * (1 + pulse * 0.25), o.ry * (1 + pulse * 0.25), 0, 0, 6.283); ctx.stroke();
+      tag(ctx, o.cx + o.rx * 0.6, o.cy - o.ry * 0.75, `Humidity ${State.weather.humidity}%`, w, h, a);
+    }
+  }
+
+  /* =====================================================================
+     CAPTURE + ANALYSIS
+     ===================================================================== */
+  async function capture() {
+    if (State.phase !== "aligning") return;
+    State.phase = "analyzing";
+    setScanButton("scanning");
+
+    // Best steady frame if we have one, otherwise the current frame (manual capture)
+    let src = State.best.canvas, raw = State.best.raw;
+    if (!State.best.has) {
+      const vw = el.video.videoWidth || 640, vh = el.video.videoHeight || 480;
+      src.width = vw; src.height = vh;
+      try { src.getContext("2d").drawImage(el.video, 0, 0, vw, vh); } catch (e) {}
+      raw = State.lastRaw;
+    }
+    State.frozenSrc = src; State.frozenRaw = raw;
+    if (!raw) { State.lm = null; State.lmTarget = null; }
+
+    gsap.timeline().set(el.flash, { opacity: 0.55 }).to(el.flash, { opacity: 0, duration: 0.35, ease: "power2.out" });
+    // Live camera remains active during analysis; do NOT stop camera or hide video
+    State.meshStart = performance.now();
+    State.readiness = 1;
+
+    const local = computeLocalMetrics(src, raw);
+    let b64 = "";
+    try { b64 = src.toDataURL("image/jpeg", 0.85).split(",")[1]; } catch (e) {}
+    const aiPromise = analyzeSkin(b64, State.weather, local);
+
+    setHint("Analysing your skin…", "ok");
+    const steps = [["texture", 1500], ["dullness", 1400], ["climate", 1200]];
+    for (const [key, ms] of steps) {
+      State.analysisStep = key; State.stepStart = performance.now();
+      const row = el.checks.querySelector(`[data-step="${key}"]`);
+      row.classList.add("is-active");
+      await sleep(ms);
+      row.classList.remove("is-active"); row.classList.add("is-done");
+      row.querySelector(".check-dot").innerHTML = '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.3l2.6 2.5L10 3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    State.analysisStep = "done";
+    setHint("Almost done…", "ok");
+    const res = await aiPromise;
+    toResults(res);
+  }
+
+  /* On-device fallback estimate (used if the AI call fails) */
+  function computeLocalMetrics(src, raw) {
+    try {
+      const W = src.width, H = src.height;
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(src, 0, 0);
+      let b, cheeks;
+      if (raw) {
+        b = faceBox(raw, -0.1);
+        const fw = dist(raw[0], raw[16]) * 0.12;
+        cheeks = [mid(raw[2], raw[31]), mid(raw[14], raw[35])].map((q) => ({ x: q.x - fw, y: q.y - fw, w: fw * 2, h: fw * 2 }));
+      } else {
+        b = { x: W * 0.3, y: H * 0.25, w: W * 0.4, h: H * 0.5 };
+        cheeks = [{ x: W * 0.32, y: H * 0.5, w: W * 0.1, h: W * 0.1 }, { x: W * 0.58, y: H * 0.5, w: W * 0.1, h: W * 0.1 }];
+      }
+      const tex = cheeks.map((r) => laplacianVar(src, r.x, r.y, r.w, r.h, 64)).reduce((a, v) => a + v, 0) / 2;
+      const d = cx.getImageData(Math.max(0, b.x | 0), Math.max(0, b.y | 0), Math.max(1, b.w | 0), Math.max(1, b.h | 0)).data;
+      let s = 0, s2 = 0, n = 0, sat = 0;
+      for (let i = 0; i < d.length; i += 16) {
+        const L = luma(d, i); s += L; s2 += L * L; n++;
+        const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+        sat += mx ? (mx - mn) / mx : 0;
+      }
+      const mean = s / n, std = Math.sqrt(Math.max(0, s2 / n - mean * mean));
+      let hi = 0; for (let i = 0; i < d.length; i += 16) if (luma(d, i) > mean + 1.8 * std) hi++;
+      const highlight = hi / n; sat /= n;
+      const roughness = clamp(Math.round(22 + (Math.log10(tex + 1) - 0.8) * 32), 25, 75);
+      const dullness = clamp(Math.round(68 - highlight * 500 - (sat - 0.25) * 60 - (mean - 120) * 0.08), 25, 75);
+      const hydration = clamp(Math.round(100 - roughness * 0.55 - dullness * 0.55), 20, 80);
+      return { visual_hydration: hydration, surface_roughness: roughness, dullness_score: dullness };
+    } catch (e) {
+      return { visual_hydration: 45, surface_roughness: 45, dullness_score: 50 };
+    }
+  }
+
+  async function analyzeSkin(b64, weather, local) {
+    const prompt = `Analyze this face selfie for winter skin dryness in ${weather.city} (${weather.humidity}% humidity).
+Return strict JSON:
+{
+  "visual_hydration": <number 20-80>,
+  "surface_roughness": <number 25-75>,
+  "dullness_score": <number 25-75>
+}`;
+    try {
+      if (!b64) throw new Error("No image");
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), CONFIG.aiTimeoutMs);
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${CONFIG.geminiApiKey}`, {
+        method: "POST", signal: ctrl.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+          generationConfig: { response_mime_type: "application/json", temperature: 0.1, thinkingConfig: { thinkingBudget: 0 } }
+        })
+      });
+      clearTimeout(to);
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleanJson = rawText.replace(/```(?:json)?/gi, "").trim();
+        const ai = JSON.parse(cleanJson);
+        if (typeof ai.visual_hydration === "number") return computeFinal(ai, weather);
+      }
+    } catch (e) {
+      console.warn("Using on-device estimate:", e);
+    }
+    return computeFinal(local, weather);
+  }
+
+  function computeFinal(ai, weather) {
+    const H = typeof ai.visual_hydration === "number" ? ai.visual_hydration : 45;
+    const R = typeof ai.surface_roughness === "number" ? ai.surface_roughness : 42;
+    const D = typeof ai.dullness_score === "number" ? ai.dullness_score : 48;
+    const RH = weather && typeof weather.humidity === "number" ? weather.humidity : 34;
+    const city = weather?.city || "Bangladesh";
+    const score = clamp(Math.round(H * 0.35 + (100 - R) * 0.25 + RH * 0.4), 15, 95);
+    return { score, roughness: R, dullness: D, humidity: RH, city };
+  }
+
+  /* =====================================================================
+     RESULTS
+     ===================================================================== */
+  const KITS = {
+    glowup:   { name: "Meril Winter Glow-Up Kit",  items: "Lip gel, petroleum jelly, rose water glycerin" },
+    duo:      { name: "Meril Moisture Hydration Duo", items: "Petroleum jelly, lip gel" },
+    radiance: { name: "Meril Daily Radiance Care", items: "Rose water glycerin, lip gel" }
+  };
+
+  function tierFor(score) {
+    if (score <= 35) return { label: "Severe dryness alert", tone: "berry", kit: "glowup" };
+    if (score <= 50) return { label: "High dryness alert", tone: "berry", kit: "duo" };
+    if (score <= 70) return { label: "Moderate dryness alert", tone: "amber", kit: "duo" };
+    return { label: "Winter-ready", tone: "good", kit: "radiance" };
+  }
+
+  function fillResults(res) {
+    const tier = tierFor(res.score);
+    $("alert-pill").dataset.tone = tier.tone;
+    $("alert-text").textContent = tier.label;
+
+    $("m-texture-val").textContent = res.roughness > 55 ? "Rough" : res.roughness > 40 ? "Moderate" : "Smooth";
+    $("m-texture-bar").style.width = clamp(res.roughness + 15, 10, 100) + "%";
+
+    $("m-dull-val").textContent = res.dullness > 60 ? "High" : res.dullness > 35 ? "Moderate" : "Low";
+    $("m-dull-bar").style.width = clamp(res.dullness + 10, 10, 100) + "%";
+
+    $("m-hum-val").textContent = `${res.humidity < 46 ? "Low" : res.humidity <= 60 ? "Moderate" : "Good"} · ${res.humidity}%`;
+    $("m-hum-bar").style.width = clamp(res.humidity, 8, 100) + "%";
+
+    const kit = KITS[tier.kit];
+    $("kit-name").textContent = kit.name;
+    $("kit-items").textContent = kit.items;
+  }
+
+  function toResults(res) {
+    State.phase = "done";
+    stopCamera();
+    fillResults(res);
+    gsap.timeline()
+      .to(el.scan.querySelectorAll(".scan-panel > *"), { opacity: 0, y: -10, duration: 0.35, stagger: 0.04, ease: "power2.in" })
+      .to(el.cam, { scale: 0.94, opacity: 0, filter: "blur(6px)", duration: 0.55, ease: "power3.in" }, 0.05)
+      .add(() => {
+        el.scan.classList.remove("is-active");
+        el.results.classList.add("is-active");
+        el.results.scrollTop = 0;
+        gsap.set(el.results, { opacity: 1 });
+        playResults(res);
+      });
+  }
+
+  function playResults(res) {
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    tl.fromTo(el.results.querySelectorAll(".r-anim"), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.07 });
+    const num = $("score-num"), o = { v: 0 };
+    tl.to(o, { v: res.score, duration: 1.6, ease: "power3.out", onUpdate: () => { num.textContent = Math.round(o.v); } }, 0.2)
+      .fromTo(".m-bar b", { scaleX: 0 }, { scaleX: 1, duration: 1.2, stagger: 0.12 }, 0.45);
+  }
+
+  /* =====================================================================
+     SCREEN TRANSITIONS
+     ===================================================================== */
+  function introIn() {
+    gsap.set(el.logo, { opacity: 0, y: 14, filter: "blur(10px)" });
+    gsap.timeline({ defaults: { ease: "expo.out" } })
+      .to(el.logo, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.3 }, 0.1)
+      .fromTo(".i-line", { yPercent: 110 }, { yPercent: 0, duration: 1.2, stagger: 0.1 }, 0.3)
+      .fromTo(".i-anim", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 0.45)
+      .fromTo(".dial-inner", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 2.2, ease: "power2.out" }, 0);
+  }
+
+  function startScan() {
+    $("btn-start").disabled = true;
+    loadModels();
+    setScanButton("starting");
+
+    const tl = gsap.timeline();
+    tl.to(".i-line", { yPercent: -110, duration: 0.6, stagger: 0.05, ease: "power3.in" }, 0)
+      .to("#screen-intro .i-anim", { opacity: 0, y: -14, duration: 0.45, stagger: 0.04, ease: "power2.in" }, 0)
+      .to(".dial-inner", { opacity: 0, scale: 1.08, duration: 0.8, ease: "power2.in" }, 0);
+
+    // Logo glides into the header corner (FLIP)
+    tl.add(() => {
+      const state = Flip.getState(el.logo);
+      el.headerSlot.appendChild(el.logo);
+      Flip.from(state, { duration: 1.05, ease: "expo.inOut", absolute: true });
+    }, 0.25);
+
+    tl.add(() => {
+      el.intro.classList.remove("is-active");
+      el.scan.classList.add("is-active");
+      gsap.set(el.scan, { opacity: 1 });
+      startCamera();
+    }, 0.65);
+    tl.fromTo(el.cam, { clipPath: "inset(14% 14% 14% 14% round 60px)", opacity: 0 }, { clipPath: "inset(0% 0% 0% 0% round 28px)", opacity: 1, duration: 1.1, ease: "expo.out" }, 0.7)
+      .fromTo("#screen-scan .scan-panel .s-anim", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: "expo.out" }, 0.9)
+      .to(el.chip, { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, 1.0);
+  }
+
+  function retake() {
+    el.checks.querySelectorAll(".check").forEach((r) => {
+      r.classList.remove("is-active", "is-done");
+      r.querySelector(".check-dot").innerHTML = "";
+    });
+    gsap.set(el.freeze, { opacity: 0 });
+    gsap.set(el.scan.querySelectorAll(".scan-panel > *"), { clearProps: "opacity,transform" });
+    State.analysisStep = null; State.hint = "";
+    $("score-num").textContent = "0";
+
+    gsap.timeline()
+      .to(el.results.querySelectorAll(".r-anim"), { opacity: 0, y: 14, duration: 0.35, stagger: 0.03, ease: "power2.in" })
+      .add(() => {
+        el.results.classList.remove("is-active");
+        el.scan.classList.add("is-active");
+        el.scan.scrollTop = 0;
+        startCamera();
+      })
+      .fromTo(el.cam, { scale: 0.94, opacity: 0, filter: "blur(6px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "expo.out" })
+      .fromTo(el.scan.querySelectorAll(".scan-panel .s-anim"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06, ease: "expo.out" }, "<0.15");
+  }
+
+  /* =====================================================================
+     BANNER REDIRECT / DIRECT SCAN ROUTING
+     ===================================================================== */
+  function isScanSlug() {
+    const p = window.location.pathname.toLowerCase();
+    const s = new URLSearchParams(window.location.search);
+    const h = window.location.hash.toLowerCase();
+    return (
+      s.has("scan") ||
+      s.has("banner") ||
+      s.get("step") === "scan" ||
+      s.get("mode") === "scan" ||
+      s.get("src") === "banner" ||
+      s.get("source") === "banner" ||
+      h === "#scan" ||
+      h === "#/scan" ||
+      h === "#scanner" ||
+      p.endsWith("/scan") ||
+      p.endsWith("/scan/") ||
+      p.endsWith("/scan.html")
+    );
+  }
+
+  async function directToScan() {
+    // 1. Move logo directly to header slot
+    el.headerSlot.appendChild(el.logo);
+
+    // 2. Hide intro and activate scan screen
+    el.intro.classList.remove("is-active");
+    el.scan.classList.add("is-active");
+    el.scan.scrollTop = 0;
+
+    // 3. Set bottom button to allow camera permission
+    setScanButton("allow");
+    setHint("Tap 'Allow camera and scan' to begin");
+    State.phase = "waiting";
+    if (!State.rafId) State.rafId = requestAnimationFrame(renderOverlay);
+
+    // 4. Preload face models in background
+    loadModels();
+
+    // 5. Cinematic Entrance Reveal Animation (matching landing page quality)
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+
+    // Logo & climate chip enter gracefully in the header
+    tl.fromTo(el.logo, 
+        { opacity: 0, y: -14, filter: "blur(10px)" }, 
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.2 }, 0.1)
+      .fromTo(el.chip, 
+        { autoAlpha: 0, y: -10 }, 
+        { autoAlpha: 1, y: 0, duration: 1.0 }, 0.2);
+
+    // Camera aperture iris expansion
+    tl.fromTo(el.cam, 
+      { clipPath: "inset(14% 14% 14% 14% round 60px)", opacity: 0, scale: 0.94 }, 
+      { clipPath: "inset(0% 0% 0% 0% round 28px)", opacity: 1, scale: 1, duration: 1.2 }, 0.25);
+
+    // Scan title, hint, checks, button & fineprint staggered reveal
+    tl.fromTo("#screen-scan .scan-panel .s-anim", 
+      { opacity: 0, y: 22 }, 
+      { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.45);
+
+    // 6. If browser already remembers persistent camera permission, activate camera
+    if (navigator.permissions && navigator.permissions.query) {
+      try {
+        const status = await navigator.permissions.query({ name: "camera" });
+        if (status.state === "granted") {
+          setTimeout(() => { if (State.phase === "waiting") startCamera(); }, 750);
+        }
+      } catch (e) {}
+    }
+  }
+
+  /* =====================================================================
+     EVENTS + BOOT
+     ===================================================================== */
+  $("btn-start").addEventListener("click", startScan);
+  $("btn-retake").addEventListener("click", retake);
+
+  window.addEventListener("DOMContentLoaded", () => {
+    initWeather();
+    if (isScanSlug()) {
+      directToScan();
+    } else {
+      introIn();
+      loadModels();
+    }
+  });
+  </script>
+</body>
+</html>
