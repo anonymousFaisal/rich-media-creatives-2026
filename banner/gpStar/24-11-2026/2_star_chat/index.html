@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>GPStar — Ask Star (300x250)</title>
+
+  <!-- Google Display / ClickTag Standard -->
+  <script type="text/javascript">
+    var clickTag = "https://creative.reachableads.com/gp/GPStar/24-11-26/microsite/";
+  </script>
+
+  <!-- Typography: Official Grameenphone Brand Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'LiAdor';
+      src: url('LiAdorNoirritAV2VR-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TelenorEv';
+      src: url('telenor-normal.otf') format('opentype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TelenorEv';
+      src: url('telenor-medium.otf') format('opentype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TelenorEv';
+      src: url('telenor-bold.otf') format('opentype');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --blue: #0A7CFF;
+      --blue2: #00B4FF;
+      --ink: #0B2545;
+      --muted: #5E6F88;
+      --bg1: #F7FBFF;
+      --bg2: #E3EFFD;
+      --line: #D9E7F8;
+      --ok: #22B573;
+      --bn: 'TelenorEv', 'LiAdor', 'Hind Siliguri', sans-serif;
+      --en: 'TelenorEv', 'LiAdor', 'Hind Siliguri', sans-serif;
+    }
+
+    /* --- Core Reset & Box Sizing --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: var(--bn);
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); /* # BANNER SIZE */
+    }
+
+    /* Ambient Fog */
+    .fogb {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      filter: blur(14px);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .fogb.a {
+      width: 180px;
+      height: 60px;
+      left: -40px;
+      top: 150px;
+    }
+    .fogb.b {
+      width: 160px;
+      height: 50px;
+      left: 170px;
+      top: 90px;
+      opacity: 0.6;
+    }
+
+    /* Header */
+    .hdr {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      z-index: 3;
+      visibility: hidden; /* FOUC guard */
+    }
+    .av {
+      width: 22px;
+      height: 22px;
+      flex: none;
+    }
+    .hname {
+      font: 700 13.5px/1 var(--bn);
+      color: var(--ink);
+      letter-spacing: -0.1px;
+    }
+    .hname b { 
+      font-family: var(--en);
+      color: var(--blue); 
+    }
+    .status {
+      font: 500 9.5px/1 var(--bn);
+      color: var(--ok);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 3px;
+    }
+    .status i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: block;
+      box-shadow: 0 0 5px rgba(34, 181, 115, 0.6);
+    }
+    .hcol {
+      display: flex;
+      flex-direction: column;
+    }
+    .gp {
+      margin-left: auto;
+      width: 21px;
+      height: auto;
+      display: block;
+    }
+
+    /* Thread Viewport */
+    .view {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 36px;
+      bottom: 0;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .thread {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      visibility: hidden; /* FOUC guard */
+    }
+    .row {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .mini {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      display: block;
+      transform-origin: center center;
+    }
+    .bub {
+      background: #ffffff;
+      color: var(--ink);
+      font: 500 13px/1.3 var(--bn);
+      padding: 6px 10px 7px;
+      border-radius: 14px 14px 14px 4px;
+      box-shadow: 0 2px 6px rgba(10, 60, 130, 0.09);
+      transform-origin: 0 100%;
+    }
+    .bub .w { display: inline-block; }
+
+    /* Clean Category Chips (No AI Slop / Bespoke Vector Icons) */
+    .chips {
+      display: flex;
+      gap: 5px;
+      padding-left: 21px;
+    }
+    .chip {
+      font: 600 11px/1 var(--bn);
+      color: var(--blue);
+      background: #ffffff;
+      border: 1.5px solid var(--blue);
+      border-radius: 20px;
+      padding: 5px 9px 4px;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transform-origin: center center;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .chip:hover {
+      border-color: #0056C6 !important;
+      box-shadow: 0 4px 12px rgba(10, 124, 255, 0.28) !important;
+    }
+    .chip:active {
+      transform: scale(0.93) !important;
+    }
+    .chip .c-ico {
+      width: 11px;
+      height: 11px;
+      flex: none;
+    }
+
+    /* Offer Card */
+    .card {
+      margin-left: 21px;
+      width: 204px;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      transform-origin: 0 100%;
+      box-shadow: 0 5px 16px rgba(10, 60, 130, 0.15);
+      cursor: pointer;
+      position: relative;
+      transition: box-shadow 0.25s ease;
+    }
+    .card .pic {
+      height: 54px;
+      position: relative;
+      overflow: hidden;
+      background: #D9E7F8;
+    }
+    .card .pic img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+    .card-shine {
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 45%;
+      height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .card .tag {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      font: 700 9.5px/1 var(--bn);
+      color: #ffffff;
+      background: var(--blue);
+      padding: 4px 7px 3px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 40, 120, 0.25);
+      z-index: 2;
+      transform-origin: center center;
+    }
+    .card .tag img {
+      width: 9px;
+      height: 9px;
+      vertical-align: -1px;
+      margin-right: 2px;
+    }
+    .card .body {
+      padding: 5px 9px 7px;
+    }
+    .ttl {
+      font: 700 13px/1.25 var(--bn);
+      color: var(--ink);
+    }
+    .off {
+      font: 500 10px/1.3 var(--bn);
+      color: var(--muted);
+    }
+    .save {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #EAF4FF;
+      border-radius: 8px;
+      padding: 3px 8px 2px;
+      transition: background 0.2s ease;
+    }
+    .save span {
+      font: 500 10px/1 var(--bn);
+      color: var(--muted);
+    }
+    .save b {
+      font: 700 15px/1.3 var(--bn);
+      color: var(--blue);
+      transition: color 0.2s ease;
+    }
+
+    .typing {
+      position: absolute;
+      left: 31px;
+      top: 0;
+      background: #ffffff;
+      border-radius: 14px 14px 14px 4px;
+      padding: 9px 11px;
+      display: flex;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(10, 60, 130, 0.09);
+      transform-origin: 0 100%;
+      visibility: hidden; /* FOUC guard */
+    }
+    .typing i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #9DB4CF;
+      display: block;
+    }
+
+    /* Star Flyer (Only original star.png asset, smooth physics) */
+    .flyer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 90px;
+      height: 90px;
+      z-index: 5;
+      pointer-events: none;
+      visibility: hidden; /* FOUC guard */
+    }
+    .flyer .s {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 90px;
+      height: 90px;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 80, 200, 0.28));
+    }
+    .burst {
+      position: absolute;
+      left: 105px;
+      top: 80px;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid var(--blue2);
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden; /* FOUC guard */
+    }
+
+    /* Interactive Microsite CTA Button with Idle Shimmer & Pulse */
+    .cta {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      z-index: 4;
+      visibility: hidden; /* FOUC guard */
+      transform-origin: center center;
+    }
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0A7CFF 0%, #0056C6 100%);
+      color: #ffffff;
+      padding: 6px 16px 5px;
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(10, 124, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      font: 700 13px/1 var(--bn);
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+      cursor: pointer;
+      overflow: hidden;
+      transform-origin: center center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-shine {
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 45%;
+      height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: rotate(25deg);
+      pointer-events: none;
+    }
+    .cta-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+    }
+    .cta-arrow svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+    .cta-btn:hover {
+      box-shadow: 0 6px 18px rgba(10, 124, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .cta-btn:hover .cta-arrow {
+      transform: translateX(3px);
+    }
+    .cta-btn:active {
+      transform: scale(0.93) !important;
+      box-shadow: 0 2px 6px rgba(10, 124, 255, 0.3);
+    }
+
+    /* Hand Hint Pointer */
+    .hint {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 26px;
+      height: 26px;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden; /* FOUC guard */
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25));
+    }
+    .ripple {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(10, 124, 255, 0.25);
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden; /* FOUC guard */
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden Validator Anchor for DSP / GDN Compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true" id="clickTag-validator"></a>
+
+  <!-- # BANNER SIZE: 300x250 -->
+  <div id="banner">
+    <div class="fogb a"></div>
+    <div class="fogb b"></div>
+    
+    <div class="hdr" id="hdr">
+      <div class="av" id="av"></div>
+      <div class="hcol">
+        <div class="hname">GP<b>Star</b> প্ল্যানার</div>
+        <div class="status"><i></i>অনলাইন</div>
+      </div>
+      <img class="gp" id="gp-logo" src="gp.png" alt="Grameenphone" />
+    </div>
+    
+    <div class="view" id="view">
+      <div class="thread" id="thread">
+        <div class="row" id="r1">
+          <img class="mini" src="star.png" alt="Star" />
+          <div class="bub" id="b1"></div>
+        </div>
+        <div class="chips" id="chips">
+          <div class="chip" data-cat="travel">
+            <svg class="c-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
+            <span>ঘুরতে যাব</span>
+          </div>
+          <div class="chip" data-cat="food">
+            <svg class="c-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>খেতে যাব</span>
+          </div>
+          <div class="chip" data-cat="life">
+            <svg class="c-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span>শপিং করব</span>
+          </div>
+        </div>
+        <div class="row" id="r2">
+          <img class="mini" src="star.png" alt="Star" />
+          <div class="card" id="card">
+            <div class="pic" id="pic">
+              <span class="card-shine"></span>
+              <img id="pic-img" src="travel.jpg" alt="GPStar Offer" />
+            </div>
+            <div class="tag" id="tag">
+              <img src="star.png" alt="Star" />GPStar ছাড়
+            </div>
+            <div class="body">
+              <div class="ttl" id="ttl"></div>
+              <div class="off" id="off"></div>
+              <div class="save">
+                <span>আপনার সেভ</span>
+                <b id="amt">৳০</b>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" id="r3">
+          <img class="mini" id="prompt-mini" src="star.png" alt="Star" />
+          <div class="bub" id="b2"></div>
+        </div>
+        <div class="typing" id="typing"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    
+    <div class="burst" id="burst"></div>
+    <div class="flyer" id="flyer">
+      <img class="s" src="star.png" alt="Star" />
+    </div>
+    <div class="ripple" id="ripple"></div>
+    
+    <!-- User-provided clean hand SVG -->
+    <img class="hint" id="hint" src="hand.svg" alt="Tap" />
+    
+    <!-- Direct Microsite Action CTA with Idle Shimmer -->
+    <div class="cta" id="cta">
+      <div class="cta-btn" id="cta-btn">
+        <span class="cta-shine"></span>
+        <span class="cta-txt">প্ল্যান সাজান</span>
+        <span class="cta-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Preload images into memory
+      ['travel.jpg', 'food.jpg', 'shopping.jpg'].forEach(src => {
+        const img = new Image();
+        img.src = src;
+      });
+
+      const DATA = {
+        travel: { img: 'travel.jpg',   ttl: 'সিলেটে শীতের উইকেন্ড',      off: 'রিসোর্ট ও হোটেল বুকিংয়ে GPStar ছাড়', save: 1800 },
+        food:   { img: 'food.jpg',     ttl: 'পিঠা-চায়ের শীতের সন্ধ্যা',   off: 'পার্টনার রেস্টুরেন্টে GPStar ছাড়',  save: 650 },
+        life:   { img: 'shopping.jpg', ttl: 'উইন্টার শপিং উৎসব',         off: 'ফ্যাশন ও লাইফস্টাইল ব্র্যান্ডে ছাড়',   save: 1200 }
+      };
+
+      const GREET = 'হ্যালো! এই শীতে প্ল্যান কী?';
+      const FOLLOW = 'বাকি প্ল্যানটাও সাজিয়ে দিই?';
+
+      const $ = s => document.querySelector(s);
+      const $$ = s => [...document.querySelectorAll(s)];
+      const bnNum = n => n.toLocaleString('en-IN').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+      const words = (el, txt) => {
+        el.innerHTML = txt.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+        return el.querySelectorAll('.w');
+      };
+
+      let choice = null;
+      let hasInteracted = false;
+      let isPlanning = false;
+      let introTl = null;
+      let planTl = null;
+      let autoTimer = null;
+      let hintAnim = null;
+      let avY = 0;
+      const cnt = { p: 0 };
+
+      function fill(cat) {
+        const d = DATA[cat];
+        $('#pic-img').src = d.img;
+        $('#ttl').textContent = d.ttl;
+        $('#off').textContent = d.off;
+        render();
+      }
+
+      function render() {
+        const d = DATA[choice || 'travel'];
+        $('#amt').textContent = '৳' + bnNum(Math.round(cnt.p * d.save));
+      }
+
+      function updateChipStyles(activeCat) {
+        $$('.chip').forEach(c => {
+          const on = c.dataset.cat === activeCat;
+          gsap.to(c, {
+            backgroundColor: on ? '#0A7CFF' : '#ffffff',
+            color: on ? '#ffffff' : '#0A7CFF',
+            borderColor: on ? '#0A7CFF' : '#BFD9FF',
+            opacity: on ? 1 : 0.68,
+            scale: on ? 1.05 : 0.98,
+            boxShadow: on ? '0 3px 10px rgba(10, 124, 255, 0.3)' : '0 1px 3px rgba(10, 60, 130, 0.05)',
+            duration: 0.25,
+            ease: 'power2.out'
+          });
+          if (on) {
+            gsap.fromTo(c, { scale: 0.92 }, { scale: 1.05, duration: 0.28, ease: 'back.out(2.5)' });
+          }
+        });
+      }
+
+      function switchCategory(cat) {
+        if (cat === choice) return;
+        choice = cat;
+        updateChipStyles(cat);
+        const d = DATA[cat];
+
+        // Smooth image cross-fade and scale
+        gsap.to('#pic-img', {
+          opacity: 0.2,
+          scale: 1.08,
+          duration: 0.14,
+          ease: 'power1.in',
+          onComplete: () => {
+            $('#pic-img').src = d.img;
+            $('#ttl').textContent = d.ttl;
+            $('#off').textContent = d.off;
+            gsap.to('#pic-img', { opacity: 1, scale: 1, duration: 0.32, ease: 'power2.out' });
+          }
+        });
+
+        // Tag bounce
+        gsap.fromTo('#tag', { scale: 1.25, rotation: -6 }, { scale: 1, rotation: 0, duration: 0.35, ease: 'back.out(2.5)' });
+
+        // Savings animated counter up to new target
+        cnt.p = 0;
+        gsap.to(cnt, { p: 1, duration: 0.65, ease: 'power2.out', onUpdate: render });
+        gsap.fromTo('.save', { scale: 0.96 }, { scale: 1.05, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
+      }
+
+      function handleChipClick(cat) {
+        // Clear any waiting auto-timers & hide hint immediately
+        if (autoTimer) {
+          clearTimeout(autoTimer);
+          autoTimer = null;
+        }
+        if (hintAnim) {
+          hintAnim.kill();
+          hintAnim = null;
+        }
+        gsap.killTweensOf(['#hint', '#ripple']);
+        gsap.to('#hint, #ripple', { autoAlpha: 0, duration: 0.15 });
+
+        if (!hasInteracted) {
+          if (introTl) {
+            introTl.progress(1);
+            introTl.pause();
+          }
+          proceedWithChoice(cat, false);
+        } else {
+          switchCategory(cat);
+        }
+      }
+
+      function startUserSelectionWait() {
+        if (hasInteracted) return;
+
+        const ad = $('#banner').getBoundingClientRect();
+        const chip1 = $('.chip[data-cat="travel"]').getBoundingClientRect();
+        const hx = chip1.left - ad.left + chip1.width * 0.55;
+        const hy = chip1.top - ad.top + chip1.height * 0.65;
+
+        // After 1.4s of idle waiting, glide hand hint in to suggest clicking
+        hintAnim = gsap.timeline({ delay: 1.4 });
+        hintAnim
+          .set('#hint', { x: 245, y: 220, autoAlpha: 0, scale: 1 })
+          .to('#hint', { autoAlpha: 1, duration: 0.25 })
+          .to('#hint', { x: hx - 11, y: hy - 5, duration: 0.75, ease: 'power2.inOut' })
+          .to('#hint', { scale: 0.82, duration: 0.12, ease: 'power2.in' })
+          .to('#hint', { scale: 1, duration: 0.25, ease: 'back.out(3)' })
+          .fromTo('#ripple', { x: hx - 15, y: hy - 15, scale: 0.3, opacity: 0.9, autoAlpha: 1 }, { scale: 1.6, opacity: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, '-=0.32')
+          .to('.chip[data-cat="travel"]', { scale: 1.08, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' }, '-=0.32')
+          .to('#hint', { autoAlpha: 0, duration: 0.25 }, '+=0.1');
+
+        // Auto-proceed with default 'travel' if untouched after 2.8s
+        autoTimer = setTimeout(() => {
+          if (!hasInteracted) {
+            proceedWithChoice('travel', true);
+          }
+        }, 2800);
+      }
+
+      function proceedWithChoice(cat, isAuto) {
+        if (isPlanning) return;
+        isPlanning = true;
+        hasInteracted = true;
+        choice = cat;
+
+        if (introTl) {
+          introTl.progress(1);
+          introTl.pause();
+        }
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+        if (hintAnim) { hintAnim.kill(); hintAnim = null; }
+        gsap.killTweensOf(['#hint', '#ripple']);
+        gsap.to('#hint, #ripple', { autoAlpha: 0, duration: 0.15 });
+
+        updateChipStyles(cat);
+        fill(cat);
+
+        const b2w = words($('#b2'), FOLLOW);
+        const viewH = $('#view').clientHeight, pad = 10;
+        const bottomOf = el => el.offsetTop + el.offsetHeight;
+        const r2 = $('#r2'), r3 = $('#r3');
+        const scroll1 = Math.max(0, bottomOf(r2) - viewH + pad);
+        const scroll2 = Math.max(0, bottomOf(r3) - (viewH - 46) + 4);
+
+        planTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+
+        planTl
+          // Scroll up to reveal row 2
+          .to('#thread', { y: -scroll1, duration: 0.55, ease: 'power2.inOut' })
+          .set('#typing', { top: r2.offsetTop + r2.offsetHeight - 26 })
+          .to('#r2 .mini', { scale: 1, duration: 0.32, ease: 'back.out(2.5)' }, '-=0.25')
+          .to('#typing', { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(2)' }, '-=0.25')
+          .to('#typing i', { y: -4, duration: 0.18, ease: 'sine.inOut', stagger: { each: 0.09, repeat: 3, yoyo: true } }, '+=0.05')
+          .to('#typing', { opacity: 0, scale: 0.7, duration: 0.12, ease: 'power3.in' })
+          
+          // Reveal Offer Card with the selected category's photo & headline
+          .fromTo('#r2 .card', { scale: 0.7, opacity: 0, y: 14 }, { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.3)' }, '-=0.05')
+          .fromTo('#pic-img', { scale: 1.15 }, { scale: 1, duration: 1.0, ease: 'power2.out' }, '<')
+          .fromTo('#tag', { scale: 1.9, rotation: -12, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.28, ease: 'power4.in' }, '+=0.2')
+          .to('#card', { y: 2, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' }, '+=0.1')
+          
+          // Counter counts up to target savings for that category
+          .fromTo(cnt, { p: 0 }, { p: 1, duration: 0.9, ease: 'power2.out', onUpdate: render }, '-=0.15')
+          .fromTo('.save', { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' })
+          
+          // Scroll to Row 3
+          .to('#thread', { y: -scroll2, duration: 0.55, ease: 'power2.inOut' }, '+=0.25')
+          .to('#r3 .mini', { scale: 1, duration: 0.32, ease: 'back.out(2.5)' }, '-=0.25')
+          .to('#r3 .bub', { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.5)' }, '-=0.2')
+          .fromTo(b2w, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.06 }, '-=0.35')
+          
+          // Reveal CTA
+          .to('#cta', { y: 0, duration: 0.55, ease: 'expo.out' }, '-=0.1')
+          .to('#cta-btn', { scale: 0.94, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.inOut' })
+          .call(() => startIdlePhase());
+      }
+
+      function build() {
+        const b1w = words($('#b1'), GREET);
+        fill('travel');
+
+        // Layout measurements
+        const ad = $('#banner').getBoundingClientRect(), avR = $('#av').getBoundingClientRect();
+        const r1 = $('#r1');
+        const avX = avR.left - ad.left + 11 - 45;
+        avY = avR.top - ad.top + 11 - 45;
+        const cX = 150 - 45, cY = 118 - 45;
+
+        // Reveal hidden elements cleanly
+        gsap.set(['#hdr', '#thread', '#flyer', '#burst', '#typing', '#cta', '#hint', '#ripple'], { visibility: 'visible' });
+
+        gsap.set('#cta', { xPercent: -50, y: 60 });
+        gsap.set('#flyer', { x: cX, y: cY, scale: 0, rotation: -140 });
+        gsap.set(['#r1 .bub', '#r2 .card', '#r3 .bub'], { scale: 0, opacity: 0 });
+        gsap.set('.mini', { scale: 0 });
+        gsap.set('.chip', { opacity: 0, y: 10, scale: 0.8 });
+        gsap.set('#typing', { opacity: 0, scale: 0.5 });
+        gsap.set('#hdr', { y: -36 });
+        gsap.set('#hdr > *', { opacity: 0, y: -6 });
+        gsap.set('#tag', { scale: 0 });
+        gsap.set('#hint', { x: 245, y: 220, autoAlpha: 0 });
+        gsap.set('#thread', { y: 0 });
+
+        // Ambient Fog Drift
+        gsap.to('.fogb.a', { x: 40, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        gsap.to('.fogb.b', { x: -35, duration: 8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+
+        // Ambient Live Status Dot Pulse
+        gsap.to('.status i', {
+          scale: 1.4,
+          opacity: 0.45,
+          duration: 1.1,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        introTl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+
+        introTl
+          .to('#flyer', { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(1.7)' })
+          .fromTo('#burst', { scale: 0.6, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.6, ease: 'expo.out' }, '-=0.3')
+          
+          .to('#flyer', { scale: 1.1, rotation: -10, duration: 0.18, ease: 'power2.out' }, '+=0.15')
+          
+          .to('#flyer', { x: avX, duration: 0.55, ease: 'power2.inOut' })
+          .to('#flyer', { y: avY, duration: 0.55, ease: 'power3.inOut' }, '<')
+          .to('#flyer', { scale: 0.244, duration: 0.55, ease: 'power2.inOut' }, '<')
+          .to('#flyer', { rotation: 14, duration: 0.3, ease: 'sine.inOut' }, '<')
+          .to('#flyer', { rotation: 0, duration: 0.25, ease: 'power2.out' }, '-=0.25')
+          // Elastic landing squash & settle into header avatar position
+          .to('#flyer', { scaleX: 0.30, scaleY: 0.20, duration: 0.09, ease: 'power2.out' })
+          .to('#flyer', { scaleX: 0.244, scaleY: 0.244, duration: 0.42, ease: 'elastic.out(1.1, 0.45)' })
+          
+          .to('#hdr', { y: 0, duration: 0.45, ease: 'expo.out' }, '-=0.45')
+          .to('#hdr > *', { opacity: 1, y: 0, duration: 0.35, stagger: 0.06, ease: 'expo.out' }, '-=0.25')
+          
+          .set('#typing', { top: r1.offsetTop + r1.offsetHeight - 26 })
+          .to('#r1 .mini', { scale: 1, duration: 0.35, ease: 'back.out(2.5)' }, '-=0.1')
+          .to('#typing', { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, '-=0.2')
+          .to('#typing i', { y: -4, duration: 0.22, ease: 'sine.inOut', stagger: { each: 0.12, repeat: 3, yoyo: true } }, '+=0.05')
+          
+          .to('#typing', { opacity: 0, scale: 0.7, duration: 0.12, ease: 'power3.in' })
+          .to('#r1 .bub', { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.5)' }, '-=0.08')
+          .fromTo(b1w, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.07 }, '-=0.37')
+          
+          .to('.chip', { opacity: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.08, ease: 'back.out(2)' }, '-=0.1')
+          .call(startUserSelectionWait);
+
+        render();
+      }
+
+      // Continuous Idle Motion for the Final Phase (Keeps user hooked without being overwhelming)
+      function startIdlePhase() {
+        // 1. CTA Button Breathing Glow & Scale
+        gsap.to('#cta-btn', {
+          scale: 1.04,
+          boxShadow: '0 6px 18px rgba(10, 124, 255, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+          duration: 1.4,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        // 2. CTA Shimmer Light Beam Sweep
+        gsap.to('.cta-shine', {
+          left: '140%',
+          duration: 0.8,
+          ease: 'power2.inOut',
+          repeat: -1,
+          repeatDelay: 2.4
+        });
+
+        // 3. CTA Arrow Nudge Loop
+        gsap.timeline({ repeat: -1, repeatDelay: 2.4 })
+          .to('.cta-arrow', { x: 3.5, duration: 0.18, ease: 'power2.out' })
+          .to('.cta-arrow', { x: 0, duration: 0.25, ease: 'power2.in' });
+
+        // 4. Header Avatar Star Gentle Micro-Floating
+        gsap.to('#flyer', {
+          y: avY - 1.5,
+          rotation: 2,
+          duration: 2.2,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        // 5. Prompt Mascot Mini-Star Friendly Bob
+        gsap.to('#prompt-mini', {
+          y: -2,
+          rotation: -4,
+          duration: 1.7,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        // 6. Discount Tag Gentle Micro-Tilt
+        gsap.to('#tag', {
+          y: -1.5,
+          rotation: -1.5,
+          duration: 2.0,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        // 7. Savings Counter Micro-Pulse
+        gsap.to('#amt', {
+          color: '#005AC6',
+          duration: 1.4,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        // 8. CTA Interactive Hover & Press Feedback
+        const ctaBtn = $('#cta-btn');
+        ctaBtn.addEventListener('mouseenter', () => {
+          gsap.to(ctaBtn, { scale: 1.07, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+          gsap.to('.cta-arrow', { x: 4, duration: 0.2, ease: 'power2.out' });
+        });
+        ctaBtn.addEventListener('mouseleave', () => {
+          gsap.to(ctaBtn, { scale: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+          gsap.to('.cta-arrow', { x: 0, duration: 0.2, ease: 'power2.out' });
+        });
+        ctaBtn.addEventListener('mousedown', () => {
+          gsap.to(ctaBtn, { scale: 0.93, duration: 0.08, ease: 'power1.in', overwrite: 'auto' });
+        });
+        ctaBtn.addEventListener('mouseup', () => {
+          gsap.to(ctaBtn, { scale: 1.06, duration: 0.2, ease: 'back.out(2)', overwrite: 'auto' });
+        });
+
+        // 9. Card Idle Ambient Motion (Continuous, NO Hover)
+        gsap.to('#card', {
+          y: -2.5,
+          boxShadow: '0 8px 22px rgba(10, 60, 130, 0.20)',
+          duration: 2.4,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        gsap.to('#pic-img', {
+          scale: 1.06,
+          duration: 4.0,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1
+        });
+
+        gsap.to('.card-shine', {
+          left: '140%',
+          duration: 0.85,
+          ease: 'power2.inOut',
+          repeat: -1,
+          repeatDelay: 2.8
+        });
+      }
+
+      // Interactive Chips: Hover & Click Handling
+      $$('.chip').forEach(c => {
+        c.addEventListener('mouseenter', () => {
+          const on = c.dataset.cat === choice;
+          gsap.to(c, {
+            y: -2,
+            scale: on ? 1.09 : 1.06,
+            duration: 0.2,
+            ease: 'power2.out',
+            overwrite: 'auto'
+          });
+        });
+        c.addEventListener('mouseleave', () => {
+          const on = c.dataset.cat === choice;
+          gsap.to(c, {
+            y: 0,
+            scale: on ? 1.05 : 0.98,
+            duration: 0.25,
+            ease: 'power2.out',
+            overwrite: 'auto'
+          });
+        });
+        c.addEventListener('click', e => {
+          e.stopPropagation();
+          handleChipClick(c.dataset.cat);
+        });
+      });
+
+      // Background / Main Banner Click Handling -> Opens Microsite
+      $('#banner').addEventListener('click', () => {
+        window.open(clickTag, '_blank');
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(build);
+      } else {
+        build();
+      }
+    });
+  </script>
+</body>
+</html>
