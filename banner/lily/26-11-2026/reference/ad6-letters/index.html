@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=300,height=250">
+<title>Lily Lip Balm – The I in LILY (300x250)</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Hind+Siliguri:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#ECE8E3;font-family:'Hind Siliguri',sans-serif}
+  #ad{position:relative;width:300px;height:250px;overflow:hidden;background:#C2BEBC;cursor:pointer}
+  #bgwrap{position:absolute;inset:0;isolation:isolate;z-index:0}
+  .bg{position:absolute;inset:0;background-size:cover;background-position:center;clip-path:circle(0px at 150px 150px)}
+  .bg.base{clip-path:none}
+  #word{position:absolute;left:0;top:0;width:300px;height:250px;z-index:2}
+  .ltr{position:absolute;left:0;top:0;font:600 124px/1 'Montserrat',sans-serif;color:#6E2E2B;white-space:nowrap}
+  #ghost{position:absolute;border:2px dashed rgba(110,46,43,.5);border-radius:6px 12px 3px 3px}
+  .stk{position:absolute;left:0;top:0;filter:drop-shadow(0 3px 3px rgba(40,10,0,.25))}
+  #dust{position:absolute;left:0;top:0;width:60px;height:14px;margin-left:-30px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.7),rgba(255,255,255,0) 70%);opacity:0}
+  #head{position:absolute;left:35px;top:82px;width:232px;height:58px;z-index:3}
+  #head img{position:absolute;filter:brightness(0) invert(1)}
+  #b1{left:0;top:0;width:223.6px;height:37px}
+  #b2{left:0;top:37.4px;width:230px;height:19.8px}
+  #icons{position:absolute;left:0;top:150px;width:300px;height:36px;z-index:3}
+  .ic{position:absolute;top:0;width:36px;height:36px;border-radius:50%;border:1.6px solid rgba(255,255,255,.85);background:rgba(255,255,255,.12)}
+  .ic img{position:absolute;left:6px;top:6px;width:21px;height:21px;object-fit:contain;filter:brightness(0) invert(1)}
+  #cta{position:absolute;left:50%;top:200px;height:28px;padding:0 16px;border-radius:14px;background:#fff;color:#D9560F;font-weight:700;font-size:13px;line-height:29px;box-shadow:0 3px 0 rgba(120,40,0,.35);z-index:3;white-space:nowrap}
+  #replay{font:600 12px/1 'Hind Siliguri',sans-serif;padding:7px 14px;border:1px solid #bbb;border-radius:14px;background:#fff;cursor:pointer}
+  .embed body{display:block}.embed #replay{display:none}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+<div id="ad" onclick="window.open('https://example.com','_blank')">
+  <div id="bgwrap">
+    <div class="bg base" style="background-image:url(assets/bg-white.jpg)"></div>
+    <div class="bg" style="background-image:url(assets/bg-purple.jpg)"></div>
+    <div class="bg" style="background-image:url(assets/bg-yellow.jpg)"></div>
+    <div class="bg" style="background-image:url(assets/bg-shea.jpg)"></div>
+    <div class="bg" style="background-image:url(assets/bg-white.jpg)"></div>
+    <div class="bg" style="background-image:url(assets/bg-orange.jpg)"></div>
+  </div>
+  <div id="word">
+    <div class="ltr" id="L1">L</div>
+    <div id="ghost"></div>
+    <img class="stk" src="assets/stick-purple.png" alt="">
+    <img class="stk" src="assets/stick-yellow.png" alt="">
+    <img class="stk" src="assets/stick-shea.png" alt="">
+    <img class="stk" src="assets/stick-white.png" alt="">
+    <img class="stk" src="assets/stick-orange.png" alt="">
+    <div id="dust"></div>
+    <div class="ltr" id="L2">L</div>
+    <div class="ltr" id="Y">Y</div>
+  </div>
+  <div id="head"><img id="b1" src="assets/hl-b1.svg" alt="LIPS এর যত্নে"><img id="b2" src="assets/hl-b2.svg" alt="NO COMPROMISE"></div>
+  <div id="icons">
+    <div class="ic"><img src="assets/ic-barrier.svg" alt="Lip barrier care"></div>
+    <div class="ic"><img src="assets/ic-restore.svg" alt="Lip restoration"></div>
+    <div class="ic"><img src="assets/ic-moist.svg" alt="24H moisture"></div>
+    <div class="ic"><img src="assets/ic-spf.svg" alt="SPF 15"></div>
+  </div>
+  <div id="cta">এখনই কিনুন</div>
+</div>
+<button id="replay" onclick="tl.restart()">↻ Replay</button>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+/* ===================== MOTION SPEC =====================
+ IDEA      "The I in LILY" – giant LILY lettering with the I missing. Lily sticks drop into the gap one
+           after another; each landing knocks the last one out, floods the world in that shade and
+           recolours the letters to that pack's print colour. Then it locks up like the pack wordmark.
+ FORMAT    300x250, ~9.7s, plays twice (≈20.4s), ends on end frame.
+ LOOK      Supplied shade gradients. Letters Montserrat 600 124px (closest free match to the pack's
+           geometric LILY wordmark), coloured like each pack's print: white on purple/shea/orange,
+           green #4E8F2A on yellow, maroon #6E2E2B on white. Sticks have a 3px soft drop shadow.
+           TYPE: headline = supplied art B (white). CTA Hind Siliguri 700 13px, white pill, orange text.
+           Benefit icons = supplied symbols, white in 36px outlined circles.
+ PERSONALITY  Playful: gravity drops (power2.in), squash 0.82 / stretch 1.1 on impact, elastic settle.
+ EASES     fall power2.in · settle elastic.out(1,.5) · knock-out power3.in · flood power2.inOut ·
+           lockup power3.inOut · icon stamp back.out(2.4)
+ SIGNATURE MOVE  each stick landing in the I: impact squash → neighbours jolt → colour floods from the slot.
+ BEATS
+   letters  0.00 0.80  L, L, Y fall and squash in; dashed ghost marks the missing I
+   drop1-5  0.90 5x0.85  purple, yellow, shea, white, orange drop into the I (previous one is knocked out)
+   lockup   5.20 0.70  the word scales to 56% and rises like the pack wordmark
+   end      5.70 4.00  headline B (mask + blur-in), 4 benefit icons stamp in, CTA, hold
+ ======================================================== */
+const SEQ = [
+  {k:'purple', ink:'#FFFFFF'},
+  {k:'yellow', ink:'#4E8F2A'},
+  {k:'shea',   ink:'#FFFFFF'},
+  {k:'white',  ink:'#6E2E2B'},
+  {k:'orange', ink:'#FFFFFF'},
+];
+const F = 124, GAP = 11, MID_Y = 112, T_DROP0 = 0.9, DROP_STEP = 0.85, FALL = 0.42;
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const sticks = $$('.stk'), bgs = $$('.bg:not(.base)'), ltrs = $$('.ltr');
+let G = {};   // geometry
+
+function layout(){
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `600 ${F}px Montserrat, sans-serif`;
+  const mL = c.measureText('L'), mY = c.measureText('Y');
+  const capH = mL.actualBoundingBoxAscent;
+  const fA = mL.fontBoundingBoxAscent || F*.97, fD = mL.fontBoundingBoxDescent || F*.25;
+  const baseOff = fA + (F - fA - fD)/2;                // baseline offset inside a line-height:1 box
+  const inkL = mL.actualBoundingBoxLeft + mL.actualBoundingBoxRight;
+  const inkY = mY.actualBoundingBoxLeft + mY.actualBoundingBoxRight;
+  const sH = capH, sW = sH*166/600;
+  const total = inkL*2 + sW + inkY + 3*GAP;
+  let x = 150 - total/2;
+  const base = MID_Y + capH/2;
+  const place = (el, ink, m) => { $(el)._y = base - baseOff; gsap.set(el,{x: x + m.actualBoundingBoxLeft, y: base - baseOff, transformOrigin:`50% ${baseOff}px`}); x += ink + GAP; };
+  place('#L1', inkL, mL);
+  G.slotX = x; G.sW = sW; G.sH = sH; G.top = base - sH; G.base = base;
+  x += sW + GAP;
+  place('#L2', inkL, mL);
+  place('#Y', inkY, mY);
+  sticks.forEach(s=> gsap.set(s,{width:sW, height:sH, x:G.slotX, y:G.top, transformOrigin:'50% 100%'}));
+  gsap.set('#ghost',{width:sW, height:sH, x:G.slotX, y:G.top});
+  gsap.set('#dust',{x:G.slotX + sW/2, y:base - 7});
+  $$('.ic').forEach((el,i)=> gsap.set(el,{x: 64 + i*46}));
+  gsap.set('#cta',{xPercent:-50});
+}
+
+function build(){
+  const tl = gsap.timeline({repeat:1, repeatDelay:1});
+  /* letters fall in */
+  tl.addLabel('letters',0);
+  ltrs.forEach((el,i)=>{
+    const t = i*.11;
+    tl.fromTo(el,{y:el._y - 220, color:'#6E2E2B'},{y:el._y, duration:.38, ease:'power2.in'}, t)
+      .fromTo(el,{scaleY:1, scaleX:1},{scaleY:.82, scaleX:1.1, duration:.06, ease:'power2.out', immediateRender:false}, t+.38)
+      .to(el,{scaleY:1, scaleX:1, duration:.45, ease:'elastic.out(1,.5)'}, t+.44);
+  });
+  tl.fromTo('#ghost',{autoAlpha:0, scaleY:.6, transformOrigin:'50% 100%'},{autoAlpha:1, scaleY:1, duration:.35, ease:'back.out(2)'}, .55);
+
+  /* 5 drops into the I */
+  SEQ.forEach((s,i)=>{
+    const t = T_DROP0 + i*DROP_STEP, land = t + FALL, st = sticks[i];
+    tl.addLabel('drop'+(i+1), t);
+    if (i>0){
+      const prev = sticks[i-1], dir = i%2 ? 1 : -1;
+      tl.to(prev,{y:G.top - 290, x:G.slotX + dir*70, rotation:dir*55, duration:.42, ease:'power3.in'}, t+.02)
+        .to(prev,{autoAlpha:0, duration:.05}, t+.4);
+    } else {
+      tl.to('#ghost',{autoAlpha:0, duration:.15}, land - .05);
+    }
+    tl.fromTo(st,{autoAlpha:1, y:G.top - 270, x:G.slotX, rotation:i%2?-14:14, scaleX:1, scaleY:1},
+                 {y:G.top, rotation:0, duration:FALL, ease:'power2.in', immediateRender:false}, t)
+      .to(st,{scaleY:.84, scaleX:1.12, duration:.06, ease:'power2.out'}, land)
+      .to(st,{scaleY:1, scaleX:1, duration:.5, ease:'elastic.out(1,.45)'}, land+.06)
+      .fromTo('#dust',{autoAlpha:.9, scaleX:.3},{autoAlpha:0, scaleX:1.6, duration:.4, ease:'power2.out', immediateRender:false}, land)
+      /* neighbours jolt (support, 60ms late, 60% travel) */
+      .to(['#L1','#L2'],{y:(i,el)=>el._y - 7, duration:.1, ease:'power2.out'}, land+.06)
+      .to(['#L1','#L2'],{y:(i,el)=>el._y, duration:.3, ease:'bounce.out'}, land+.16)
+      .to('#Y',{y:$('#Y')._y - 4, duration:.1, ease:'power2.out'}, land+.1)
+      .to('#Y',{y:$('#Y')._y, duration:.3, ease:'bounce.out'}, land+.2)
+      /* flood from the slot */
+      .fromTo(bgs[i],{zIndex:i+2, clipPath:`circle(0px at ${G.slotX+G.sW/2}px ${G.base}px)`},
+                     {clipPath:`circle(360px at ${G.slotX+G.sW/2}px ${G.base}px)`, duration:.55, ease:'power2.inOut', immediateRender:false}, land-.02)
+      .to(ltrs,{color:s.ink, duration:.3, ease:'power1.inOut'}, land+.08);
+  });
+
+  /* lockup */
+  const tL = T_DROP0 + 4*DROP_STEP + FALL + .55;            // ≈5.27
+  tl.addLabel('lockup', tL)
+    .to('#word',{scale:.56, y:-(MID_Y - 40), duration:.7, ease:'power3.inOut', transformOrigin:`150px ${MID_Y}px`}, tL);
+  /* end frame */
+  const tE = tL + .45;
+  tl.addLabel('end', tE)
+    .fromTo('#b1',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)', duration:.6, ease:'expo.out'}, tE)
+    .fromTo('#b2',{autoAlpha:0, y:8, filter:'blur(6px) brightness(0) invert(1)'},{autoAlpha:1, y:0, filter:'blur(0px) brightness(0) invert(1)', duration:.5, ease:'power3.out'}, tE+.3)
+    .fromTo('.ic',{autoAlpha:0, scale:1.6},{autoAlpha:1, scale:1, duration:.4, ease:'back.out(2.4)', stagger:.1}, tE+.65)
+    .fromTo('#cta',{autoAlpha:0, scale:.5},{autoAlpha:1, scale:1, duration:.5, ease:'back.out(2.2)'}, tE+1.15)
+    .to({}, {duration:2.6}, tE+1.5);
+  return tl;
+}
+gsap.set(['#b2','.ic','#cta','#ghost'],{autoAlpha:0});
+gsap.set('#b1',{clipPath:'inset(0 100% 0 0)'});
+gsap.set('.stk',{autoAlpha:0});
+let tl;
+document.fonts.ready.then(()=>{ layout(); tl = build(); /*TEST_HOOK*/ });
+</script>
+</body>
+</html>

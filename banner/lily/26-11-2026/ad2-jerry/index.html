@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Banner Ad - 300x250</title>
+    <script>
+      var clickTag = "https://example.com";
+    </script>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      a.banner-link {
+        display: block;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        text-decoration: none;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #ffffff;
+      }
+
+      /* --- Asset Styling Standards --- */
+      .asset {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+      }
+
+      #main-video {
+        z-index: 1;
+      }
+
+      #kv {
+        z-index: 2;
+        visibility: hidden;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <a class="banner-link" href="javascript:void(window.open(clickTag))">
+      <div id="banner">
+        <video id="main-video" muted autoplay playsinline class="asset">
+          <source src="./video.mp4" type="video/mp4" />
+        </video>
+        <img src="./kv.png" id="kv" class="asset" alt="Key Visual" />
+      </div>
+    </a>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const video = document.getElementById("main-video");
+        let transitioned = false;
+
+        function showFinalKV() {
+          if (transitioned) return;
+          transitioned = true;
+
+          gsap.set("#kv", { visibility: "visible" });
+          gsap.fromTo(
+            "#kv",
+            { opacity: 0, scale: 1.04 },
+            { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }
+          );
+        }
+
+        video.addEventListener("ended", showFinalKV);
+        video.addEventListener("error", showFinalKV);
+      });
+    </script>
+  </body>
+</html>
