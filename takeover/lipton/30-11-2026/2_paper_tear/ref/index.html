@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="ad.size" content="width=100%,height=100%">
+<title>Lipton Green Tea – Honey Lemon</title>
+<!--
+  BRAND CREATIVE — Lipton Green Tea Honey Lemon (Torn Paper Takeover)
+  - Full screen behind the news page. Desktop layout for landscape, mobile layout for portrait.
+  - Before the reveal (seen through the tears): background, product and logo.
+  - On {type:'tt:reveal'} from the publisher tag: honey pours, NEW slams in, copy wipes on, CTA appears.
+  - Click-through comes from ?clickTag=...  Opened directly, it plays by itself for preview.
+  - Upload this file together with the assets/ folder.
+-->
+<link rel="preload" as="image" href="/Lipton-page-tier/assets/cup-packet.webp">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#bfdf3f}
+body{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;font-family:"Open Sans","Segoe UI",Arial,sans-serif}
+img{display:block;width:100%;height:auto;-webkit-user-drag:none;pointer-events:none}
+
+/* ---------- background ---------- */
+#bg{position:fixed;inset:-2%;background:#c4e146 url(assets/bg-desktop.jpg) center/cover no-repeat;transform:scale(1.06);transition:transform 2.2s cubic-bezier(.2,.8,.2,1)}
+.mob #bg{background-image:url(assets/bg-mobile.jpg)}
+.revealed #bg{transform:scale(1)}
+#light{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 45% 40% at 48% 52%,rgba(255,252,210,.55),rgba(255,252,210,0) 70%);opacity:.6;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1}}
+
+/* ---------- stage (scaled to fit, centred) ---------- */
+#stage{position:absolute;left:50%;top:50%;transform-origin:0 0}
+.desk #stage{width:1902px;height:934px}
+.mob  #stage{width:410px;height:900px}
+.el{position:absolute}
+
+/* desktop positions (from the key visual) */
+.desk .logo  {left:1680px;top:62px;width:205px}
+.desk .new   {left:455px;top:108px;width:256px}
+.desk .copy  {left:445px;top:212px;width:872px}
+.desk .prod  {left:432px;top:366px;width:850px}
+.desk .honey {left:1262px;top:-14px;width:346px}
+.desk .cta   {left:740px;top:846px}
+.desk .steam {left:955px;top:300px;width:200px;height:190px}
+
+/* mobile positions */
+.mob .logo   {left:145px;top:66px;width:120px}
+.mob .honey  {left:290px;top:-46px;width:114px}
+.mob .new    {left:145px;top:216px;width:120px}
+.mob .copy   {left:14px;top:282px;width:382px}
+.mob .prod   {left:8px;top:392px;width:394px}
+.mob .cta    {left:50%;top:676px;transform:translateX(-50%)}
+.mob .steam  {left:240px;top:360px;width:100px;height:96px}
+
+/* ---------- logo ---------- */
+.logo .in{animation:none}
+.logo .glow{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(255,244,120,.85) 0%,rgba(255,236,80,.35) 40%,rgba(255,236,80,0) 70%);animation:pulse 3.2s ease-in-out infinite}
+.logo .rays{position:absolute;inset:-35%;background:repeating-conic-gradient(from 0deg,rgba(255,250,190,.0) 0deg 9deg,rgba(255,250,190,.22) 9deg 12deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 66%);mask:radial-gradient(circle,#000 25%,transparent 66%);animation:spin 26s linear infinite;opacity:.8}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.revealed .logo .in{animation:logoPop .9s cubic-bezier(.3,1.6,.5,1) .15s both}
+@keyframes logoPop{0%{transform:scale(.6) rotate(-14deg)}100%{transform:none}}
+
+/* ---------- product ---------- */
+.prod .in{transform-origin:50% 90%}
+.revealed .prod .in{animation:punch .8s cubic-bezier(.3,1.5,.5,1) both, float 4.5s ease-in-out 1.2s infinite}
+@keyframes punch{0%{transform:scale(.88) translateY(30px)}60%{transform:scale(1.04)}100%{transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.steam{pointer-events:none}
+.steam i{position:absolute;bottom:0;width:34%;height:60%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.75),rgba(255,255,255,0) 65%);filter:blur(6px);opacity:0;animation:steam 3.6s ease-in infinite}
+.steam i:nth-child(1){left:8%}
+.steam i:nth-child(2){left:34%;animation-delay:1.2s}
+.steam i:nth-child(3){left:58%;animation-delay:2.4s}
+@keyframes steam{0%{transform:translateY(0) scale(.6,.8);opacity:0}25%{opacity:.8}100%{transform:translateY(-110%) translateX(12%) scale(1.3,1.6);opacity:0}}
+
+/* ---------- honey pour ---------- */
+.honey .in{clip-path:inset(calc(-1 * var(--ext,80px)) 0 calc(100% + var(--ext,80px)) 0);transform-origin:50% 0}
+.honey .ext{position:absolute;left:0;bottom:calc(100% - 3px);width:100%;height:var(--ext,80px);background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVoAAAABCAYAAACfb2b2AAABAUlEQVR4Xu2SvW7CMBDH/5cAIUhIqAWpCJWFoWydGXgSBp6tA6+BujHzAJWqsqCuKSUh8RnZToKTpk1Xqv6Wu/N9+O5swh9l+7aYuJvNMli/zz2OJ9HH6T4UxWHbLtDpEm5vCL0B0BrdoTF9gOyPTaAIAflpdA61IBnlRaQMQUlsbCcCRKJV6QaXizjN/w6nU+khx4fkY0HWwu2fQ9irLaGJfTOHn4COja85wgPcdA9KryKLsf0qx7ZVP2pver9pHWX/tk+b+AQ0W9CyjLi8WQ6ncWz5sjPdj1XH1su+nIo7Msj8HcMBKP3DwhgH7AJqvu55+Cxms6fH8eqlesH/XBNnjQJeAvIT4esAAAAASUVORK5CYII=) 0 0/100% 1px repeat-y}
+.revealed .honey .in{animation:pour 1.05s cubic-bezier(.55,0,.85,.35) .25s both, sway 5s ease-in-out 1.6s infinite}
+@keyframes pour{0%{clip-path:inset(calc(-1 * var(--ext,80px)) 0 calc(100% + var(--ext,80px)) 0)}100%{clip-path:inset(calc(-1 * var(--ext,80px)) 0 0 0)}}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(.9deg)}}
+.honey .shine{position:absolute;inset:0;-webkit-mask:url(assets/honey-lemon.webp) center/100% 100% no-repeat;mask:url(assets/honey-lemon.webp) center/100% 100% no-repeat;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,250,215,.7) 50%,rgba(255,255,255,0) 100%) 0 -40%/100% 28% no-repeat;mix-blend-mode:screen;opacity:0}
+.revealed .honey .shine{opacity:1;animation:drip 2.6s linear 1.4s infinite}
+@keyframes drip{0%{background-position:0 -40%}100%{background-position:0 140%}}
+.splash{position:absolute;left:50%;bottom:9%;width:70%;aspect-ratio:1;transform:translate(-50%,50%) scale(0);border-radius:50%;border:3px solid rgba(255,200,60,.8);opacity:0}
+.revealed .splash{animation:splash .7s ease-out 1.25s}
+@keyframes splash{0%{transform:translate(-50%,50%) scale(.2);opacity:1}100%{transform:translate(-50%,50%) scale(1.5);opacity:0}}
+
+/* ---------- NEW badge ---------- */
+.new .in{opacity:0;transform:translateX(-70px) skewX(-14deg)}
+.revealed .new .in{animation:slam .65s cubic-bezier(.25,1.6,.5,1) .7s both}
+@keyframes slam{0%{opacity:0;transform:translateX(-70px) skewX(-14deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+.new .shine,.copy .shine{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 60%) -150% 0/250% 100% no-repeat}
+.new .shine{-webkit-mask:url(assets/new.webp) center/100% 100% no-repeat;mask:url(assets/new.webp) center/100% 100% no-repeat}
+.copy .shine{-webkit-mask:url(assets/copy.webp) center/100% 100% no-repeat;mask:url(assets/copy.webp) center/100% 100% no-repeat}
+.revealed .new .shine{opacity:1;animation:sweep 3.6s ease-in-out 1.6s infinite}
+.revealed .copy .shine{opacity:1;animation:sweep 3.6s ease-in-out 2.4s infinite}
+@keyframes sweep{0%{background-position:150% 0}35%,100%{background-position:-150% 0}}
+
+/* ---------- copy ---------- */
+.copy .in{clip-path:inset(-20% 100% -20% 0);transform:translateY(10px)}
+.revealed .copy .in{animation:wipe .85s cubic-bezier(.65,0,.35,1) .95s both}
+@keyframes wipe{0%{clip-path:inset(-20% 100% -20% 0);transform:translateY(10px)}100%{clip-path:inset(-20% 0 -20% 0);transform:none}}
+
+/* ---------- CTA ---------- */
+.cta{z-index:5}
+.cta a{position:relative;display:inline-flex;align-items:center;gap:12px;padding:0 34px;height:62px;border-radius:999px;
+  background:linear-gradient(180deg,#25a147,#11793a);color:#fff;text-decoration:none;font-weight:800;font-size:24px;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 10px 26px rgba(17,90,40,.35),inset 0 2px 0 rgba(255,255,255,.25);pointer-events:auto;
+  opacity:0;transform:translateY(22px) scale(.9);transition:transform .25s}
+.mob .cta a{height:52px;font-size:19px;padding:0 28px}
+.cta a::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:3px solid rgba(255,153,0,.9);opacity:0}
+.revealed .cta a{animation:ctaIn .6s cubic-bezier(.3,1.5,.5,1) 1.55s both}
+.revealed .cta a::after{animation:ring 2.2s ease-out 2.4s infinite}
+@keyframes ctaIn{to{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(.95);opacity:.9}100%{transform:scale(1.18,1.4);opacity:0}}
+.cta a span{display:inline-block;transition:transform .2s}
+.cta a:hover span{transform:translateX(5px)}
+
+/* ---------- floating honey bokeh ---------- */
+#bokeh{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s .8s}
+.revealed #bokeh{opacity:1}
+#bokeh b{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,230,.95),rgba(255,214,60,.55) 45%,rgba(255,200,40,0) 72%);animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx),-115vh);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .honey .in,.copy .in{clip-path:none!important}.new .in,.cta a{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body class="desk">
+<div id="root">
+  <div id="bg"></div>
+  <div id="light"></div>
+  <div id="bokeh"></div>
+
+  <div id="stage">
+    <div class="el honey"><div class="in"><div class="ext"></div><img src="/Lipton-page-tier/assets/honey-lemon.webp" alt=""><div class="shine"></div></div><div class="splash"></div></div>
+    <div class="el logo"><div class="rays"></div><div class="glow"></div><div class="in"><img src="/Lipton-page-tier/assets/logo.webp" alt="Lipton"></div></div>
+    <div class="el new"><div class="in"><img src="/Lipton-page-tier/assets/new.webp" alt="New"><div class="shine"></div></div></div>
+    <div class="el copy"><div class="in"><img src="/Lipton-page-tier/assets/copy.webp" alt="Honey Lemon Flavor!"><div class="shine"></div></div></div>
+    <div class="el steam"><i></i><i></i><i></i></div>
+    <div class="el prod"><div class="in"><img src="/Lipton-page-tier/assets/cup-packet.webp" alt="Lipton Green Tea Honey Lemon"></div></div>
+    <div class="el cta"><a id="cta" href="#" target="_blank" rel="noopener">Try it now <span>&rarr;</span></a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ---------- click-through ---------- */
+  var DEFAULT_URL = 'https://www.example.com';
+  var m = location.search.match(/[?&]clickTag=([^&]+)/);
+  var clickTag = m ? decodeURIComponent(m[1]) : DEFAULT_URL;
+  if (!/^https?:\/\//i.test(clickTag)) clickTag = DEFAULT_URL;
+  var cta = document.getElementById('cta'); cta.href = clickTag;
+  var framed = window.parent !== window;
+  function notify(type){ if (framed) try { window.parent.postMessage({type: type}, '*'); } catch (e) {} }
+  cta.addEventListener('click', function(e){ e.stopPropagation(); notify('tt:click'); });
+  document.addEventListener('click', function(){ notify('tt:click'); window.open(clickTag, '_blank', 'noopener'); });
+
+  /* ---------- layout: desktop (landscape) / mobile (portrait), scaled to fit ---------- */
+  var stage = document.getElementById('stage'), body = document.body;
+  function fit(){
+    var w = window.innerWidth, h = window.innerHeight, mob = w / h < .9;
+    body.className = body.className.replace(/\b(desk|mob)\b/g, '').trim() + (mob ? ' mob' : ' desk');
+    var sw = mob ? 410 : 1902, sh = mob ? 900 : 934;
+    var s = Math.min(w / sw, h / sh);
+    stage.style.transform = 'scale(' + s + ') translate(-50%,-50%)';
+    stage.style.setProperty('--ext', Math.ceil(Math.max(0, (h - sh * s) / 2) / s + 90) + 'px');   // honey always pours from the top edge
+  }
+  fit(); window.addEventListener('resize', fit);
+
+  /* ---------- floating honey bokeh ---------- */
+  var bk = document.getElementById('bokeh');
+  for (var i = 0; i < 18; i++) {
+    var b = document.createElement('b'), size = 6 + Math.random() * 22;
+    b.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;--dx:' + ((Math.random() - .5) * 120) + 'px;animation-duration:' + (7 + Math.random() * 8) + 's;animation-delay:' + (-Math.random() * 12) + 's';
+    bk.appendChild(b);
+  }
+
+  /* ---------- reveal (sent by the publisher tag when the page rips in two) ---------- */
+  var revealed = false;
+  function reveal(){ if (revealed) return; revealed = true; body.classList.add('revealed'); }
+  window.addEventListener('message', function(e){ if (e.data && e.data.type === 'tt:reveal') reveal(); });
+  if (!framed) setTimeout(reveal, 400);   // opened on its own → play for preview
+})();
+</script>
+</body>
+</html>

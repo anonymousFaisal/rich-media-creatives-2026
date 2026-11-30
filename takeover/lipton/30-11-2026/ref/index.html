@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Full-screen Tear Takeover — mock</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Galada&family=Noto+Serif+Bengali:wght@500;800&family=Hind+Siliguri:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none;-webkit-user-select:none;user-select:none}
+#ad{position:fixed;inset:0;cursor:pointer}
+/* ---------- the reveal (what's behind the paper) ---------- */
+#reveal{position:absolute;inset:0;overflow:hidden;background:radial-gradient(110% 70% at 50% 45%,#fff06a 0%,#ffb21f 38%,#ff5a1f 72%,#b8220f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#rays{position:absolute;left:50%;top:46%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,255,255,.16) 0 7deg,rgba(255,255,255,0) 7deg 18deg);mix-blend-mode:soft-light}
+#pack{position:relative;width:min(62vw,40vh);z-index:2;filter:drop-shadow(0 30px 30px rgba(90,20,0,.45))}
+.mint{position:absolute;z-index:3;width:min(15vw,9vh);filter:drop-shadow(0 10px 10px rgba(90,20,0,.35))}
+#headline{position:absolute;top:9%;width:100%;text-align:center;z-index:4;color:#fff;text-shadow:0 4px 0 #b8220f}
+#headline .en{font:clamp(44px,13vw,110px)/.9 'Anton',sans-serif;letter-spacing:.01em}
+#headline .bn{font:clamp(26px,7.5vw,60px)/1.2 'Galada',cursive;color:#3b0d05;text-shadow:none;transform:rotate(-4deg);display:inline-block;margin-top:4px}
+#cta{position:absolute;bottom:9%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px}
+#cta a{font:600 clamp(16px,4.4vw,22px) 'Hind Siliguri';color:#fff;background:#14221a;padding:14px 34px;border-radius:40px;text-decoration:none;box-shadow:0 8px 0 #000a}
+#cta small{font:500 13px 'Hind Siliguri';color:#3b0d05}
+/* ---------- paper canvas + chrome ---------- */
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:10}
+.chrome{position:absolute;z-index:20}
+#label{top:12px;left:12px;font:500 12px 'Hind Siliguri';background:rgba(0,0,0,.55);color:#fff;padding:3px 9px;border-radius:4px}
+#close{top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:18px/34px sans-serif;text-align:center}
+#hint{left:50%;bottom:6%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(15,15,15,.88);color:#fff;font:600 clamp(14px,4vw,17px) 'Hind Siliguri';padding:11px 20px;border-radius:30px;white-space:nowrap}
+#hint .hand{display:inline-block;font-size:18px}
+</style>
+</head>
+<body>
+<div id="ad">
+  <div id="reveal">
+    <div id="rays"></div>
+    <div id="headline"><div class="en">BREAK FREE</div><div class="bn">একঘেয়েমি ছিঁড়ে ফেলো!</div></div>
+    <!-- drawn stand-in product: mint roll -->
+    <svg id="pack" viewBox="0 0 300 380">
+      <defs>
+        <linearGradient id="wr" x1="0" x2="1"><stop offset="0" stop-color="#0b5a2f"/><stop offset=".45" stop-color="#21a356"/><stop offset=".62" stop-color="#5fd88a"/><stop offset="1" stop-color="#0a4726"/></linearGradient>
+        <linearGradient id="foil" x1="0" x2="1"><stop offset="0" stop-color="#8b8f94"/><stop offset=".5" stop-color="#f4f6f8"/><stop offset="1" stop-color="#6f7378"/></linearGradient>
+        <linearGradient id="band" x1="0" x2="1"><stop offset="0" stop-color="#c4231b"/><stop offset=".5" stop-color="#ff5a3c"/><stop offset="1" stop-color="#a11a13"/></linearGradient>
+      </defs>
+      <g transform="rotate(-16 150 190)">
+        <rect x="80" y="20" width="140" height="22" rx="6" fill="url(#foil)"/>
+        <rect x="76" y="36" width="148" height="300" rx="26" fill="url(#wr)"/>
+        <rect x="76" y="150" width="148" height="76" fill="url(#band)"/>
+        <text x="150" y="203" text-anchor="middle" font-family="Archivo Black" font-size="40" fill="#fff" letter-spacing="2">ZESTO</text>
+        <text x="150" y="110" text-anchor="middle" font-family="Archivo Black" font-size="15" fill="#d9ffe6" letter-spacing="5">MINT</text>
+        <text x="150" y="128" text-anchor="middle" font-family="Archivo Black" font-size="15" fill="#d9ffe6" letter-spacing="5">BURST</text>
+        <path d="M96 250 q54 26 108 0" stroke="#d9ffe6" stroke-width="3" fill="none" opacity=".7"/>
+        <text x="150" y="290" text-anchor="middle" font-family="Hind Siliguri" font-weight="600" font-size="17" fill="#fff">ঝাঁঝালো পুদিনা</text>
+        <rect x="80" y="330" width="140" height="22" rx="6" fill="url(#foil)"/>
+        <rect x="96" y="40" width="16" height="290" rx="8" fill="#fff" opacity=".18"/>
+      </g>
+    </svg>
+    <svg class="mint" id="m1" viewBox="0 0 100 100"><defs><radialGradient id="mg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e9f6ee"/><stop offset="1" stop-color="#a8cdb6"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#mg)"/><ellipse cx="38" cy="32" rx="14" ry="8" fill="#fff" opacity=".9"/></svg>
+    <svg class="mint" id="m2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#mg)"/><ellipse cx="38" cy="32" rx="14" ry="8" fill="#fff" opacity=".9"/></svg>
+    <svg class="mint" id="m3" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#mg)"/><ellipse cx="38" cy="32" rx="14" ry="8" fill="#fff" opacity=".9"/></svg>
+    <div id="cta"><a href="#" onclick="event.stopPropagation();return false">এখনই কিনুন</a><small>ZESTO Mint Burst · প্রতিটি দোকানে</small></div>
+  </div>
+  <canvas id="gl"></canvas>
+  <div class="chrome" id="label">বিজ্ঞাপন</div>
+  <div class="chrome" id="close">×</div>
+  <div class="chrome" id="hint"><span class="hand">☝</span>ট্যাপ করো, ছিঁড়ে ফেলো!</div>
+</div>
+
+<script>
+// ================= paper art (the newspaper page) =================
+function drawCover(W,H,dpr){
+  const c=document.createElement('canvas');c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const M=Math.min(W,H*.56);
+  x.fillStyle='#f0ece2';x.fillRect(0,0,W,H);
+  // masthead
+  const mh=Math.max(64,H*.1);
+  x.fillStyle='#1c1a17';x.textAlign='center';
+  x.font=`500 ${M*.028}px 'Noto Serif Bengali'`;
+  x.fillText('ঢাকা, সোমবার · ৩০ নভেম্বর ২০২৬ · ১২ পৃষ্ঠা · মূল্য ১০ টাকা',W/2,mh*.22);
+  x.font=`800 ${M*.105}px 'Noto Serif Bengali'`;x.fillText('দৈনিক সময়রেখা',W/2,mh*.72);
+  x.fillRect(W*.04,mh*.86,W*.92,2);x.fillRect(W*.04,mh*.86+4,W*.92,.8);
+  // full-page print ad on the newspaper
+  const ax=W*.04,ay=mh*.95,aw=W*.92,ah=H-ay-H*.025;
+  const g=x.createLinearGradient(ax,ay,ax+aw,ay+ah);g.addColorStop(0,'#0f5a33');g.addColorStop(.5,'#17733f');g.addColorStop(1,'#08301b');
+  x.fillStyle=g;x.fillRect(ax,ay,aw,ah);
+  // brushy streaks
+  x.save();x.beginPath();x.rect(ax,ay,aw,ah);x.clip();
+  for(let i=0;i<70;i++){x.strokeStyle=`rgba(${Math.random()<.5?'140,230,170':'0,30,15'},${Math.random()*.12})`;x.lineWidth=2+Math.random()*16;
+    const sx=ax+Math.random()*aw,sy=ay+Math.random()*ah;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+aw*.5,sy-aw*.22);x.stroke();}
+  // newsprint halftone
+  x.fillStyle='rgba(0,0,0,.10)';for(let i=0;i<aw;i+=3)for(let j=0;j<ah;j+=3)if(Math.random()<.35)x.fillRect(ax+i,ay+j,1.2,1.2);
+  x.restore();
+  // ad copy
+  x.textAlign='left';x.fillStyle='#fff';
+  x.font=`${M*.03}px 'Archivo Black'`;x.fillStyle='#ffdf3a';x.fillText('ZESTO',ax+aw*.07,ay+ah*.06);
+  x.fillStyle='#f4fff7';x.font=`${M*.105}px 'Anton'`;
+  ['SHRED IT','TEAR IT','RIP IT'].forEach((t,i)=>x.fillText(t,ax+aw*.07,ay+ah*.14+i*M*.11));
+  x.save();x.translate(ax+aw*.5,ay+ah*.9);x.rotate(-.08);x.textAlign='center';x.font=`${M*.2}px Galada`;x.fillStyle='#e9fff0';
+  x.fillText('ছিঁড়ে ফেলো!',0,0);x.restore();
+  x.textAlign='center';x.font=`500 ${M*.026}px 'Hind Siliguri'`;x.fillStyle='rgba(255,255,255,.75)';x.fillText('পাতাটা ছিঁড়ে দেখো ভেতরে কী আছে',ax+aw/2,ay+ah*.965);
+  // paper grain on top
+  for(let i=0;i<W*H*.04;i++){x.fillStyle=`rgba(${Math.random()<.5?'60,50,30':'255,255,255'},${Math.random()*.05})`;x.fillRect(Math.random()*W,Math.random()*H,1,1);}
+  return c;
+}
+
+// ================= WebGL =================
+const cv=document.getElementById('gl');
+const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,depth:true});gl.depthFunc(gl.LEQUAL);
+const LIB=`precision highp float;
+uniform vec2 uRes;
+uniform vec4 uC0,uC1,uC2,uC3;  // per piece: peel corner.xy, peel direction.zw
+uniform vec4 uP;               // per piece: peel progress (px)
+float h1(float x){return fract(sin(x*127.1)*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
+float jg(float u,float s){return 2.4*sin(u*61.+s)+1.4*sin(u*157.+s*2.)+.8*sin(u*401.+s*3.)+1.2*(n1(u*90.+s)-.5);}
+float t1(float x){float u=x/uRes.x;return uRes.y*.30+uRes.y*.025*sin(u*3.1+.5)+9.*sin(u*9.+2.)+jg(u,1.);}
+float t2(float x){float u=x/uRes.x;return uRes.y*.69+uRes.y*.03*sin(u*2.7+2.2)+10.*sin(u*8.+.4)+jg(u,5.);}
+float vL(float y){float u=y/uRes.y;return uRes.x*.5+uRes.x*.05*sin(u*5.+1.)+8.*sin(u*17.)+jg(u*1.6,9.);}
+float pieceOf(vec2 p){if(p.y>t2(p.x))return 0.;if(p.y<t1(p.x))return 1.;return p.x<vL(p.y)?2.:3.;}
+bool torn(vec4 C,float P,vec2 q){return dot(q-C.xy,C.zw)<P+1.;}
+float rim(float x,float d,float sd){
+  float fw=2.4+2.2*n1(x*.45+sd*31.)+1.4*n1(x*1.9+sd*7.)+.8*n1(x*6.3);
+  return 1.-smoothstep(fw-.9,fw+.4,d);
+}
+float claw(vec2 p){
+  float M=min(uRes.x,uRes.y*.56),best=-1e4;
+  vec2 dir=normalize(vec2(1.,-.82)),pr=vec2(-dir.y,dir.x);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    vec2 c=vec2(uRes.x*.5,uRes.y*.5)+pr*(fi-1.)*M*.2+dir*(fi-1.)*M*.04;
+    float L=M*(.62+.08*sin(fi*2.3)),w=M*(.034+.008*fi);
+    vec2 q=p-c;float u=dot(q,dir),v=dot(q,pr);
+    float t=clamp(1.-pow(2.*u/L,2.),0.,1.);
+    float prof=w*pow(t,.65);
+    float j=jg(u/L*1.3,fi*4.)*min(1.,prof/5.)+3.*sin(u*.05+fi);
+    float d=prof-abs(v-j);
+    if(abs(u)>L*.5)d=min(d,-(abs(u)-L*.5));
+    best=max(best,d);
+  }
+  return best;
+}
+const vec3 PAPER=vec3(.99,.985,.965);`;
+
+const VS=LIB+`attribute vec2 a;
+uniform vec4 uBox,uMyC,uFly;   // uFly: vx, vy, spin, gravity
+uniform vec2 uCen;
+uniform float uMyP,uR,uT,uPass,uTime;
+varying vec2 vO;varying float vZ,vTh,vA;
+vec2 rot(vec2 p,vec2 c,float a){p-=c;return vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a))+c;}
+void main(){
+  float W=uRes.x,H=uRes.y;
+  vec2 p=mix(uBox.xy,uBox.zw,a);vO=p;
+  vec2 C=uMyC.xy,d=uMyC.zw,pr=vec2(-d.y,d.x);
+  float s=dot(p-C,d),q=dot(p-C,pr),pe=uMyP-s;
+  float al=s,z=0.,th=0.;
+  if(pe>0.){
+    float R=uR,TM=2.35;
+    if(pe<R*TM){th=pe/R;al=uMyP-R*sin(th);z=R*(1.-cos(th));}
+    else{
+      float e=pe-R*TM;th=TM;
+      al=uMyP-R*sin(TM)-e*cos(TM);z=R*(1.-cos(TM))+e*sin(TM);
+      // thin newsprint: the free flap ripples and sags a little
+      z+=sin(e*.016-uTime*4.+q*.008)*e*.045;
+      al-=e*e*.00012*H/800.;
+      th+=sin(e*.016-uTime*4.+q*.008)*.12;
+    }
+  }
+  vec2 P=C+d*al+pr*q;
+  // free flight once detached: velocity + gravity + spin + flutter
+  if(uT>0.){
+    float t=uT;
+    P=rot(P,uCen,uFly.z*t+.22*sin(t*6.)*t);
+    P+=uFly.xy*t+vec2(0.,uFly.w)*t*t+vec2(sin(t*5.)*12.,0.);
+    z+=170.*sin(min(t,1.2)/1.2*3.1416)+sin(t*7.+q*.01)*18.*t;
+  }
+  vZ=z;vTh=th;vA=pe;
+  if(uPass>.5&&uPass<1.5){P+=vec2(.22,.42)*z;z=0.;}
+  float D=max(W,H)*1.9,sc=D/(D-z);
+  vec2 S=vec2(W,H)*.5+(P-vec2(W,H)*.5)*sc;
+  gl_Position=vec4(S.x/W*2.-1.,1.-S.y/H*2.,clamp(-z/(D*1.2),-.99,.99),1.);
+}`;
+const FS=LIB+`uniform sampler2D uTex,uMask;uniform float uPiece,uPass,uT;
+varying vec2 vO;varying float vZ,vTh,vA;
+void main(){
+  vec2 p=vO;float W=uRes.x,H=uRes.y;
+  if(p.x<0.||p.y<0.||p.x>W||p.y>H)discard;
+  vec2 uv=vec2(p.x/W,1.-p.y/H);
+  vec4 m=texture2D(uMask,uv);
+  float pc=floor(m.r*3.+.5);if(abs(pc-uPiece)>.5)discard;
+  float cd=(m.g-.5)*32.,dl=m.b*16.,dv=m.a*16.;
+  float A=1.-smoothstep(.9,1.4,uT);
+  if(uPass>.5&&uPass<1.5){
+    if(vA<=0.||cd>0.)discard;
+    gl_FragColor=vec4(0.,0.,0.,.26*smoothstep(0.,70.,vZ)*A);return;}
+  if(uPass>1.5&&vA<=0.)discard;
+  if(cd>0.){
+    if(vA>0.)discard;
+    float a=.45*(1.-smoothstep(0.,5.,cd))+.18;gl_FragColor=vec4(0.,0.,0.,a);return;}
+  vec3 tex=texture2D(uTex,uv).rgb;
+  bool back=vTh>1.5708;
+  vec3 col=back? vec3(.955,.945,.91)-.07*(1.-dot(tex,vec3(.333))) : tex;
+  float r=rim(p.x+p.y*.3,-cd,3.);
+  if(dl<8.){bool tt=p.y<H*.5?torn(uC1,uP.y,p):torn(uC0,uP.x,p);if(tt)r=max(r,rim(p.x,dl,(p.y<H*.5?5.:1.)+pc));}
+  if(pc>1.5&&dv<8.){if(pc<2.5?torn(uC2,uP.z,p):torn(uC3,uP.w,p))r=max(r,rim(p.y,dv,9.+pc));}
+  col=mix(col,PAPER-.03*n1(p.x*2.3+p.y*1.1),r);
+  float th=vTh;
+  float sh=back? .8+.2*sin(th) : .95+.05*cos(th)-.12*smoothstep(.3,1.4,th);
+  sh+=.14*exp(-pow((th-1.15)*2.6,2.));
+  gl_FragColor=vec4(col*sh*A,A);
+}`;
+// one-time bake of the static geometry (piece id, claw distance, tear-line distances)
+const BAKE_VS=`attribute vec2 a;uniform vec2 uRes;varying vec2 vPx;void main(){vPx=vec2((a.x+1.)*.5*uRes.x,(1.-(a.y+1.)*.5)*uRes.y);gl_Position=vec4(a,0.,1.);}`;
+const BAKE_FS=LIB+`varying vec2 vPx;void main(){
+  vec2 p=vPx;float pc=pieceOf(p);float cd=claw(p);
+  float dl=p.y<uRes.y*.5?abs(p.y-t1(p.x)):abs(p.y-t2(p.x));
+  float dv=abs(p.x-vL(p.y));
+  gl_FragColor=vec4(pc/3.,clamp(cd,-16.,16.)/32.+.5,min(dl,16.)/16.,min(dv,16.)/16.);
+}`;
+function mk(v,f){const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o);});gl.linkProgram(p);return p;}
+const prog=mk(VS,FS),bakeP=mk(BAKE_VS,BAKE_FS);gl.useProgram(prog);
+const U=n=>gl.getUniformLocation(prog,n);
+const u={};['uRes','uC0','uC1','uC2','uC3','uP','uBox','uMyC','uFly','uCen','uMyP','uR','uT','uPass','uTime','uPiece','uTex','uMask'].forEach(n=>u[n]=U(n));
+const NX=90,NY=90,v=[],ix=[];
+for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++)v.push(i/NX,j/NY);
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,d=c+1;ix.push(a,b,c,b,d,c);}
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+const aL=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(aL);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
+const tex=gl.createTexture(),mask=gl.createTexture(),fbo=gl.createFramebuffer(),quad=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+
+let W,H,pieces=[];
+const st={p:[0,0,0,0],t:[0,0,0,0]};   // peel progress 0..1, flight time (s)
+let dirty=true,animating=false;
+function norm(x,y){const l=Math.hypot(x,y);return [x/l,y/l];}
+function layout(){
+  const M=Math.min(W,H*.56)/390;
+  const mk=(box,cx,cy,dx,dy,R,fly,cen)=>{
+    const [nx,ny]=norm(dx,dy);
+    const corners=[[box[0],box[1]],[box[2],box[1]],[box[0],box[3]],[box[2],box[3]]];
+    const smax=Math.max(...corners.map(([x,y])=>(x-cx)*nx+(y-cy)*ny));
+    return {box,C:[cx,cy,nx,ny],R:R*M,pMax:smax+R*M*2.6+40,fly,cen};
+  };
+  pieces=[
+    mk([-10,H*.6,W+10,H+10],     0,H,   1,-.6,  52,[-.25*W,.25*H,-.55,1.25*H],[W*.35,H*.86]), // 0 bottom
+    mk([-10,-10,W+10,H*.4],      W,0,  -1,.6,   52,[.3*W,-.95*H,.6,.9*H],      [W*.65,H*.15]), // 1 top
+    mk([-10,H*.2,W*.64,H*.8],    W*.5,H*.27,-.5,1, 40,[-.95*W,-.2*H,-.7,1.1*H],[W*.25,H*.5]),  // 2 mid-left
+    mk([W*.36,H*.2,W+10,H*.8],   W*.5,H*.27,.5,1,  40,[.95*W,-.2*H,.7,1.1*H],  [W*.75,H*.5]),  // 3 mid-right
+  ];
+}
+function resize(){
+  const dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;gl.viewport(0,0,cv.width,cv.height);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,drawCover(W,H,dpr));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  layout();
+  // bake mask
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mask);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mask,0);
+  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.useProgram(bakeP);
+  gl.uniform2f(gl.getUniformLocation(bakeP,'uRes'),W,H);
+  const ab=gl.getAttribLocation(bakeP,'a');gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(ab,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(ab);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND);
+  gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.vertexAttribPointer(aL,2,gl.FLOAT,false,0,0);
+  gl.uniform1i(u.uTex,0);gl.uniform1i(u.uMask,1);gl.activeTexture(gl.TEXTURE0);
+  dirty=true;
+}
+function render(){
+  if(!dirty&&!animating)return;dirty=false;
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const P=pieces.map((pc,k)=>st.p[k]*pc.pMax);
+  gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uTime,performance.now()/1000);
+  ['uC0','uC1','uC2','uC3'].forEach((n,k)=>gl.uniform4fv(u[n],pieces[k].C));
+  gl.uniform4f(u.uP,P[0],P[1],P[2],P[3]);
+  const live=[2,3,1,0].filter(k=>st.t[k]<1.4);
+  const setP=k=>{const pc=pieces[k];gl.uniform4fv(u.uBox,pc.box);gl.uniform4fv(u.uMyC,pc.C);gl.uniform4fv(u.uFly,pc.fly);gl.uniform2fv(u.uCen,pc.cen);
+    gl.uniform1f(u.uMyP,P[k]);gl.uniform1f(u.uR,pc.R);gl.uniform1f(u.uT,st.t[k]);gl.uniform1f(u.uPiece,k);};
+  for(const pass of [0,1,2])for(const k of live){
+    if(pass>0&&P[k]<=0)continue;
+    setP(k);gl.uniform1f(u.uPass,pass);
+    if(pass===1)gl.disable(gl.DEPTH_TEST);else{gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);}
+    gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0);
+  }
+}
+
+// ================= motion =================
+let state='idle';
+const hint=document.getElementById('hint');
+gsap.timeline({repeat:-1}).to('#hint .hand',{y:-6,duration:.35,ease:'power1.out'}).to('#hint .hand',{y:0,duration:.35,ease:'bounce.out'}).to({},{duration:.6});
+gsap.from(hint,{y:30,opacity:0,duration:.6,delay:.6,ease:'back.out(2)'});
+gsap.set(['#headline','#pack','.mint','#cta'],{opacity:0});
+// smooth peel that speeds up as the tear gives way, then the free piece takes flight
+function peel(ks,dur){
+  const tl=gsap.timeline();
+  ks.forEach(k=>tl.to(st.p,{[k]:1,duration:dur,ease:'power1.in'},0));
+  ks.forEach(k=>tl.to(st.t,{[k]:1.4,duration:1.4,ease:'none'},dur-.05));
+  return tl;
+}
+function tear(){
+  if(state!=='idle')return;state='tearing';animating=true;auto.kill();
+  gsap.to(hint,{opacity:0,y:20,duration:.25});
+  const m=window.M=gsap.timeline({onComplete:()=>{state='done';animating=false;dirty=true;}});
+  m.add(peel([0],1.05),0)          // 1. bottom part
+   .add(peel([1],1.05),.75)        // 2. top part
+   .add(peel([2,3],1.1),1.5);      // 3. middle rips in half
+  m.addLabel('rev',2.75);
+  gsap.fromTo('#rays',{rotation:0},{rotation:60,duration:14,ease:'none'});
+  m.fromTo('#pack',{opacity:0,scale:.6,rotation:-8,y:40},{opacity:1,scale:1,rotation:0,y:0,duration:.9,ease:'back.out(1.8)'},'rev')
+   .fromTo('#headline',{opacity:0,y:-30},{opacity:1,y:0,duration:.6,ease:'power3.out'},'rev+=.15')
+   .fromTo('.mint',{opacity:0,scale:0},{opacity:1,scale:1,duration:.5,stagger:.08,ease:'back.out(3)'},'rev+=.3')
+   .fromTo('#cta',{opacity:0,y:30},{opacity:1,y:0,duration:.5,ease:'power3.out'},'rev+=.6');
+}
+function placeMints(){
+  const r=document.getElementById('pack').getBoundingClientRect();
+  gsap.set('#m1',{left:r.left-r.width*.18,top:r.top+r.height*.12});
+  gsap.set('#m2',{left:r.right-r.width*.05,top:r.top+r.height*.45});
+  gsap.set('#m3',{left:r.left+r.width*.05,top:r.bottom-r.height*.12});
+}
+gsap.to('#m1',{y:-14,rotation:20,duration:1.6,yoyo:true,repeat:-1,ease:'sine.inOut'});
+gsap.to('#m2',{y:12,rotation:-25,duration:1.9,yoyo:true,repeat:-1,ease:'sine.inOut'});
+gsap.to('#m3',{y:-10,rotation:15,duration:1.4,yoyo:true,repeat:-1,ease:'sine.inOut'});
+const auto=gsap.delayedCall(6,tear);
+document.getElementById('ad').addEventListener('pointerdown',tear);
+document.getElementById('close').addEventListener('pointerdown',e=>e.stopPropagation());
+
+Promise.all(["10px Anton","10px 'Archivo Black'","10px Galada","800 10px 'Noto Serif Bengali'","500 10px 'Noto Serif Bengali'","500 10px 'Hind Siliguri'"].map(f=>document.fonts.load(f,'ছিঁড়ে A'))).catch(()=>{}).then(()=>{
+  resize();placeMints();gsap.ticker.add(render);
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{resize();placeMints();},150);});
+});
+</script>
+</body>
+</html>

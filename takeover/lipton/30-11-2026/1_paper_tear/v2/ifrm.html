@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Lipton Honey Lemon — Paper Tear Takeover v2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      /* ---------- Reveal Layer (underneath the newspaper) ---------- */
+      #reveal {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      .asset {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Responsive Visibility */
+      .desktop-only {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      .mobile-only {
+        display: none;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      @media (max-width: 768px) {
+        .desktop-only {
+          display: none;
+        }
+        .mobile-only {
+          display: block;
+        }
+      }
+
+      /* ---------- Desktop Reveal Layout (1902x934 KV-reference.png proportions) ---------- */
+      #bg-desktop {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        visibility: visible;
+      }
+      #cup-packet-desktop {
+        left: 22.8%;
+        bottom: 11.5%;
+        width: 44.5vw;
+        height: auto;
+        z-index: 5;
+        visibility: visible;
+      }
+      #lemon-honey-desktop {
+        top: 0;
+        right: 16.4%;
+        width: 18.2vw;
+        height: auto;
+        z-index: 6;
+        visibility: visible;
+      }
+      #new-badge-desktop {
+        top: 11.5%;
+        left: 23.8%;
+        width: 13.6vw;
+        height: auto;
+        z-index: 8;
+      }
+      #copy-desktop {
+        top: 23.8%;
+        left: 23.4%;
+        width: 45.8vw;
+        height: auto;
+        z-index: 8;
+      }
+      #lipton-logo-desktop {
+        top: 3.5%;
+        right: 2%;
+        width: 11.4vw;
+        height: auto;
+        z-index: 9;
+      }
+
+      /* ---------- Mobile Reveal Layout (410x900 Mobile/Reference.png proportions) ---------- */
+      #bg-mobile {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        visibility: visible;
+      }
+      #lipton-logo-mobile {
+        top: 15.5%;
+        left: 26%;
+        width: 23vw;
+        height: auto;
+        z-index: 8;
+      }
+      #green-tea-mobile {
+        top: 26.2%;
+        left: 26%;
+        width: 23vw;
+        text-align: center;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 700;
+        font-size: 3.6vw;
+        color: #0b6e35;
+        z-index: 8;
+      }
+      #new-badge-mobile {
+        top: 32.5%;
+        left: 11.5%;
+        width: 29vw;
+        height: auto;
+        z-index: 8;
+      }
+      #headline-mobile {
+        top: 38.2%;
+        left: 11.5%;
+        z-index: 8;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+      }
+      #headline-mobile .line-orange {
+        display: block;
+        font-size: 6.5vw;
+        color: #f47b00;
+      }
+      #headline-mobile .line-green {
+        display: block;
+        font-size: 9vw;
+        color: #007a33;
+      }
+      #cup-packet-mobile {
+        top: 49.5%;
+        left: 3%;
+        width: 66vw;
+        height: auto;
+        z-index: 5;
+        visibility: visible;
+      }
+      #lemon-honey-mobile {
+        top: 8.5%;
+        right: -1%;
+        width: 41vw;
+        height: auto;
+        z-index: 6;
+        visibility: visible;
+      }
+
+      /* ---------- WebGL Paper Canvas & Hint ---------- */
+      #gl {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+      }
+      #hint {
+        position: absolute;
+        left: 50%;
+        bottom: 6%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(15, 15, 15, 0.88);
+        color: #fff;
+        font: 600 clamp(0.875rem, 4vw, 1.0625rem) "Hind Siliguri", sans-serif;
+        padding: 0.65rem 1.25rem;
+        border-radius: 2rem;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      #hint .hand {
+        display: inline-block;
+        font-size: 1.125rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="ad">
+      <div id="reveal">
+        <!-- # DESKTOP ASSETS -->
+        <div class="desktop-only">
+          <img id="bg-desktop" class="asset" src="./bg-desktop.png" alt="" />
+          <img id="cup-packet-desktop" class="asset d-anim" src="./cup-packet.png" alt="Lipton Green Tea Honey Lemon" />
+          <img id="lemon-honey-desktop" class="asset d-anim" src="./lemon-honey.png" alt="Honey and Lemon" />
+          <img id="new-badge-desktop" class="asset d-anim" src="./new-button.png" alt="New" />
+          <img id="copy-desktop" class="asset d-anim" src="./copy-desktop.png" alt="Honey Lemon Flavour!" />
+          <img id="lipton-logo-desktop" class="asset d-anim" src="./lipton-logo.png" alt="Lipton" />
+        </div>
+
+        <!-- # MOBILE ASSETS -->
+        <div class="mobile-only">
+          <img id="bg-mobile" class="asset" src="./bg-mobile.png" alt="" />
+          <img id="cup-packet-mobile" class="asset m-anim" src="./cup-packet.png" alt="Lipton Green Tea Honey Lemon" />
+          <img id="lemon-honey-mobile" class="asset m-anim" src="./lemon-honey.png" alt="Honey and Lemon" />
+          <img id="lipton-logo-mobile" class="asset m-anim" src="./lipton-logo.png" alt="Lipton" />
+          <div id="green-tea-mobile" class="asset m-anim">Green Tea</div>
+          <img id="new-badge-mobile" class="asset m-anim" src="./new-button.png" alt="New" />
+          <div id="headline-mobile" class="asset m-anim">
+            <span class="line-orange">HONEY LEMON</span>
+            <span class="line-green">FLAVOR!</span>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="gl"></canvas>
+      <div id="hint"><span class="hand">☝</span>ট্যাপ করো, ছিঁড়ে ফেলো!</div>
+    </div>
+
+    <script>
+      const isMobileViewport = () => window.innerWidth <= 768;
+
+      // ================= Paper Cover Texture (from Newspaper PNG) =================
+      const coverImages = {
+        desktop: new Image(),
+        mobile: new Image(),
+      };
+      coverImages.desktop.src = "./newspaper-desktop.png";
+      coverImages.mobile.src = "./newspaper-mobile.png";
+
+      function drawCover(W, H, dpr) {
+        const c = document.createElement("canvas");
+        c.width = W * dpr;
+        c.height = H * dpr;
+        const x = c.getContext("2d");
+        x.scale(dpr, dpr);
+
+        const img = isMobileViewport() ? coverImages.mobile : coverImages.desktop;
+        if (img.complete && img.naturalWidth > 0) {
+          const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+          const dw = img.naturalWidth * scale;
+          const dh = img.naturalHeight * scale;
+          const dx = (W - dw) * 0.5;
+          const dy = (H - dh) * 0.5;
+          x.drawImage(img, dx, dy, dw, dh);
+        } else {
+          x.fillStyle = "#f0ece2";
+          x.fillRect(0, 0, W, H);
+        }
+        return c;
+      }
+
+      // ================= WebGL Diagonal Rough-Edge Paper-Tear Engine =================
+      const cv = document.getElementById("gl");
+      const gl = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, depth: true });
+      gl.depthFunc(gl.LEQUAL);
+
+      const LIB = `precision highp float;
+uniform vec2 uRes;
+uniform vec4 uC0,uC1,uC2,uC3;
+uniform vec4 uP;
+float h1(float x){return fract(sin(x*127.1)*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
+float jg(float u,float s){return 2.4*sin(u*61.+s)+1.4*sin(u*157.+s*2.)+.8*sin(u*401.+s*3.)+1.2*(n1(u*90.+s)-.5);}
+// Clean diagonal tear lines (first tear steep diagonal) + angled cross-rip
+float t1(float x){
+  float u=x/uRes.x;
+  return mix(uRes.y*.16,uRes.y*.42,u)+uRes.y*.025*sin(u*3.1+.5)+9.*sin(u*9.+2.)+jg(u,1.);
+}
+float t2(float x){
+  float u=x/uRes.x;
+  return mix(uRes.y*.88,uRes.y*.48,u)+uRes.y*.03*sin(u*2.7+2.2)+10.*sin(u*8.+.4)+jg(u,5.);
+}
+float vL(float y){
+  float u=y/uRes.y;
+  return mix(uRes.x*.56,uRes.x*.42,u)+uRes.x*.04*sin(u*5.+1.)+8.*sin(u*17.)+jg(u*1.6,9.);
+}
+float pieceOf(vec2 p){
+  if(p.y>t2(p.x))return 0.;
+  if(p.y<t1(p.x))return 1.;
+  return p.x<vL(p.y)?2.:3.;
+}
+bool torn(vec4 C,float P,vec2 q){return dot(q-C.xy,C.zw)<P+1.;}
+float rim(float x,float d,float sd){
+  float fw=2.4+2.2*n1(x*.45+sd*31.)+1.4*n1(x*1.9+sd*7.)+.8*n1(x*6.3);
+  return 1.-smoothstep(fw-.9,fw+.4,d);
+}
+float claw(vec2 p){return -1e4;}
+const vec3 PAPER=vec3(.99,.985,.965);`;
+
+      const VS =
+        LIB +
+        `attribute vec2 a;
+uniform vec4 uBox,uMyC,uFly;
+uniform vec2 uCen;
+uniform float uMyP,uR,uT,uPass,uTime;
+varying vec2 vO;varying float vZ,vTh,vA;
+vec2 rot(vec2 p,vec2 c,float a){p-=c;return vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a))+c;}
+void main(){
+  float W=uRes.x,H=uRes.y;
+  vec2 p=mix(uBox.xy,uBox.zw,a);vO=p;
+  vec2 C=uMyC.xy,d=uMyC.zw,pr=vec2(-d.y,d.x);
+  float s=dot(p-C,d),q=dot(p-C,pr),pe=uMyP-s;
+  float al=s,z=0.,th=0.;
+  if(pe>0.){
+    float R=uR,TM=2.35;
+    if(pe<R*TM){th=pe/R;al=uMyP-R*sin(th);z=R*(1.-cos(th));}
+    else{
+      float e=pe-R*TM;th=TM;
+      al=uMyP-R*sin(TM)-e*cos(TM);z=R*(1.-cos(TM))+e*.28;
+      z+=sin(e*.016-uTime*4.+q*.008)*e*.035;
+      al-=e*e*.00012*H/800.;
+      th+=sin(e*.016-uTime*4.+q*.008)*.12;
+    }
+  }
+  vec2 P=C+d*al+pr*q;
+  if(uT>0.){
+    float t=uT;
+    P=rot(P,uCen,uFly.z*t+.22*sin(t*6.)*t);
+    P+=uFly.xy*t+vec2(0.,uFly.w)*t*t+vec2(sin(t*5.)*12.,0.);
+    z+=90.*sin(min(t,1.2)/1.2*3.1416)+sin(t*7.+q*.01)*12.*t;
+  }
+  vZ=z;vTh=th;vA=pe;
+  if(uPass>.5&&uPass<1.5){P+=vec2(.22,.42)*z;z=0.;}
+  float D=max(W,H)*1.9,sc=D/(D-z);
+  vec2 S=vec2(W,H)*.5+(P-vec2(W,H)*.5)*sc;
+  gl_Position=vec4(S.x/W*2.-1.,1.-S.y/H*2.,clamp(-z/(D*1.2),-.99,.99),1.);
+}`;
+
+      const FS =
+        LIB +
+        `uniform sampler2D uTex,uMask;uniform float uPiece,uPass,uT;
+varying vec2 vO;varying float vZ,vTh,vA;
+void main(){
+  vec2 p=vO;float W=uRes.x,H=uRes.y;
+  if(p.x<0.||p.y<0.||p.x>W||p.y>H)discard;
+  vec2 uv=vec2(p.x/W,1.-p.y/H);
+  vec4 m=texture2D(uMask,uv);
+  float pc=floor(m.r*3.+.5);if(abs(pc-uPiece)>.5)discard;
+  float dl=m.b*16.,dv=m.a*16.;
+  float A=1.-smoothstep(.4,1.1,uT);
+  if(uPass>.5&&uPass<1.5){
+    if(vA<=0.)discard;
+    gl_FragColor=vec4(0.,0.,0.,.30*smoothstep(0.,70.,vZ)*A);return;}
+  if(uPass>1.5&&vA<=0.)discard;
+  vec3 tex=texture2D(uTex,uv).rgb;
+  bool back=vTh>1.5708;
+  vec3 col=back? vec3(.955,.945,.91)-.07*(1.-dot(tex,vec3(.333))) : tex;
+  float r=0.;
+  if(dl<8.){bool tt=p.y<(t1(p.x)+t2(p.x))*.5?torn(uC1,uP.y,p):torn(uC0,uP.x,p);if(tt)r=max(r,rim(p.x,dl,(p.y<H*.5?5.:1.)+pc));}
+  if(pc>1.5&&dv<8.){if(pc<2.5?torn(uC2,uP.z,p):torn(uC3,uP.w,p))r=max(r,rim(p.y,dv,9.+pc));}
+  col=mix(col,PAPER-.03*n1(p.x*2.3+p.y*1.1),r);
+  float th=vTh;
+  float sh=back? .8+.2*sin(th) : .95+.05*cos(th)-.12*smoothstep(.3,1.4,th);
+  sh+=.14*exp(-pow((th-1.15)*2.6,2.));
+  gl_FragColor=vec4(col*sh*A,A);
+}`;
+
+      const BAKE_VS = `attribute vec2 a;uniform vec2 uRes;varying vec2 vPx;void main(){vPx=vec2((a.x+1.)*.5*uRes.x,(1.-(a.y+1.)*.5)*uRes.y);gl_Position=vec4(a,0.,1.);}`;
+      const BAKE_FS =
+        LIB +
+        `varying vec2 vPx;void main(){
+  vec2 p=vPx;float pc=pieceOf(p);
+  float dl=min(abs(p.y-t1(p.x)),abs(p.y-t2(p.x)));
+  float dv=abs(p.x-vL(p.y));
+  gl_FragColor=vec4(pc/3.,0.,min(dl,16.)/16.,min(dv,16.)/16.);
+}`;
+
+      function mk(v, f) {
+        const p = gl.createProgram();
+        [
+          [gl.VERTEX_SHADER, v],
+          [gl.FRAGMENT_SHADER, f],
+        ].forEach(([t, s]) => {
+          const o = gl.createShader(t);
+          gl.shaderSource(o, s);
+          gl.compileShader(o);
+          if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o));
+          gl.attachShader(p, o);
+        });
+        gl.linkProgram(p);
+        return p;
+      }
+
+      const prog = mk(VS, FS),
+        bakeP = mk(BAKE_VS, BAKE_FS);
+      gl.useProgram(prog);
+      const U = (n) => gl.getUniformLocation(prog, n);
+      const u = {};
+      ["uRes", "uC0", "uC1", "uC2", "uC3", "uP", "uBox", "uMyC", "uFly", "uCen", "uMyP", "uR", "uT", "uPass", "uTime", "uPiece", "uTex", "uMask"].forEach(
+        (n) => (u[n] = U(n))
+      );
+
+      const NX = 96,
+        NY = 96,
+        v = [],
+        ix = [];
+      for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) v.push(i / NX, j / NY);
+      for (let j = 0; j < NY; j++)
+        for (let i = 0; i < NX; i++) {
+          const a = j * (NX + 1) + i,
+            b = a + 1,
+            c = a + NX + 1,
+            d = c + 1;
+          ix.push(a, b, c, b, d, c);
+        }
+
+      const vb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      const ib = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+      const aL = gl.getAttribLocation(prog, "a");
+      gl.enableVertexAttribArray(aL);
+      gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
+
+      const tex = gl.createTexture(),
+        mask = gl.createTexture(),
+        fbo = gl.createFramebuffer(),
+        quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      let W,
+        H,
+        pieces = [];
+      const st = { p: [0, 0, 0, 0], t: [0, 0, 0, 0] };
+      let dirty = true,
+        animating = false;
+
+      function norm(x, y) {
+        const l = Math.hypot(x, y);
+        return [x / l, y / l];
+      }
+
+      function layout() {
+        const M = Math.min(W, H * 0.56) / 390;
+        const fullBox = [-40, -40, W + 40, H + 40];
+        const makePiece = (box, cx, cy, dx, dy, R, fly, cen) => {
+          const [nx, ny] = norm(dx, dy);
+          const corners = [
+            [box[0], box[1]],
+            [box[2], box[1]],
+            [box[0], box[3]],
+            [box[2], box[3]],
+          ];
+          const smax = Math.max(...corners.map(([x, y]) => (x - cx) * nx + (y - cy) * ny));
+          return { box, C: [cx, cy, nx, ny], R: R * M, pMax: smax + R * M * 2.6 + 60, fly, cen };
+        };
+        // Every piece's C is behind its region (s >= 0 everywhere) so t=0 is 100% flat & intact
+        // Top piece flies up & away (0 gravity) so nothing ever drops back down from the top
+        pieces = [
+          makePiece(fullBox, 0, H, 0.75, -0.66, 62, [-0.5 * W, 0.9 * H, -0.4, 0.4 * H], [W * 0.35, H * 0.85]),
+          makePiece(fullBox, W, 0, -0.75, 0.66, 62, [0.45 * W, -1.25 * H, 0.4, 0], [W * 0.65, H * 0.15]),
+          makePiece(fullBox, W * 0.62, H * 0.5, -1, 0, 50, [-1.4 * W, 0, -0.35, 0.15 * H], [W * 0.25, H * 0.5]),
+          makePiece(fullBox, W * 0.36, H * 0.5, 1, 0, 50, [1.4 * W, 0, 0.35, 0.15 * H], [W * 0.75, H * 0.5]),
+        ];
+      }
+
+      function resize() {
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        W = innerWidth;
+        H = innerHeight;
+        cv.width = W * dpr;
+        cv.height = H * dpr;
+        gl.viewport(0, 0, cv.width, cv.height);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        try {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawCover(W, H, dpr));
+        } catch (err) {
+          console.warn("Cover image tainted WebGL texture (use a local HTTP server instead of file://):", err);
+          const fb = document.createElement("canvas");
+          fb.width = Math.max(1, W * dpr);
+          fb.height = Math.max(1, H * dpr);
+          const fx = fb.getContext("2d");
+          fx.fillStyle = "#f0ece2";
+          fx.fillRect(0, 0, fb.width, fb.height);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fb);
+        }
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        layout();
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, mask);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mask, 0);
+        gl.disable(gl.BLEND);
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(bakeP);
+        gl.uniform2f(gl.getUniformLocation(bakeP, "uRes"), W, H);
+        const ab = gl.getAttribLocation(bakeP, "a");
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.vertexAttribPointer(ab, 2, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(ab);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.enable(gl.BLEND);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+        gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1i(u.uTex, 0);
+        gl.uniform1i(u.uMask, 1);
+        gl.activeTexture(gl.TEXTURE0);
+        dirty = true;
+      }
+
+      function render() {
+        if (!dirty && !animating) return;
+        dirty = false;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const P = pieces.map((pc, k) => st.p[k] * pc.pMax);
+        gl.uniform2f(u.uRes, W, H);
+        gl.uniform1f(u.uTime, performance.now() / 1000);
+        ["uC0", "uC1", "uC2", "uC3"].forEach((n, k) => gl.uniform4fv(u[n], pieces[k].C));
+        gl.uniform4f(u.uP, P[0], P[1], P[2], P[3]);
+        const live = [2, 3, 1, 0].filter((k) => st.t[k] < 1.2);
+        const setP = (k) => {
+          const pc = pieces[k];
+          gl.uniform4fv(u.uBox, pc.box);
+          gl.uniform4fv(u.uMyC, pc.C);
+          gl.uniform4fv(u.uFly, pc.fly);
+          gl.uniform2fv(u.uCen, pc.cen);
+          gl.uniform1f(u.uMyP, P[k]);
+          gl.uniform1f(u.uR, pc.R);
+          gl.uniform1f(u.uT, st.t[k]);
+          gl.uniform1f(u.uPiece, k);
+        };
+        for (const pass of [0, 2])
+          for (const k of live) {
+            if (pass > 0 && P[k] <= 0) continue;
+            setP(k);
+            gl.uniform1f(u.uPass, pass);
+            gl.enable(gl.DEPTH_TEST);
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+            gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
+          }
+      }
+
+      // ================= Motion & Reveal =================
+      let state = "idle";
+      let auto;
+      const hint = document.getElementById("hint");
+
+      function peel(ks, dur) {
+        const tl = gsap.timeline();
+        ks.forEach((k) => tl.to(st.p, { [k]: 1, duration: dur, ease: "sine.inOut" }, 0));
+        ks.forEach((k) => tl.to(st.t, { [k]: 1.2, duration: 1.2, ease: "none" }, dur - 0.05));
+        return tl;
+      }
+
+      function tear() {
+        if (state !== "idle") return;
+        state = "tearing";
+        animating = true;
+        if (auto) auto.kill();
+
+        gsap.to(hint, { opacity: 0, y: 20, duration: 0.25 });
+
+        const m = (window.M = gsap.timeline({
+          onComplete: () => {
+            state = "done";
+            animating = false;
+            dirty = true;
+          },
+        }));
+
+        // Slower, clearly visible diagonal curls before the center rips outward
+        m.add(peel([0], 1.75), 0).add(peel([1], 1.75), 1.1).add(peel([2, 3], 1.8), 2.2);
+        m.addLabel("rev", 3.8);
+
+        if (isMobileViewport()) {
+          m.fromTo(["#lipton-logo-mobile", "#green-tea-mobile"], { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.55, ease: "back.out(2)" }, "rev")
+            .fromTo("#new-badge-mobile", { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(2.2)" }, "rev+=.12")
+            .fromTo("#headline-mobile", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" }, "rev+=.22");
+        } else {
+          m.fromTo("#new-badge-desktop", { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(2.2)" }, "rev")
+            .fromTo("#copy-desktop", { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" }, "rev+=.12")
+            .fromTo("#lipton-logo-desktop", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.55, ease: "back.out(2)" }, "rev+=.2");
+        }
+      }
+
+      function init() {
+        gsap.timeline({ repeat: -1 }).to("#hint .hand", { y: -6, duration: 0.35, ease: "power1.out" }).to("#hint .hand", { y: 0, duration: 0.35, ease: "bounce.out" }).to({}, { duration: 0.6 });
+        gsap.from(hint, { y: 30, opacity: 0, duration: 0.6, delay: 0.6, ease: "back.out(2)" });
+
+        auto = gsap.delayedCall(6, tear);
+        document.getElementById("ad").addEventListener("pointerdown", tear);
+
+        const activeImg = isMobileViewport() ? coverImages.mobile : coverImages.desktop;
+        const startRender = () => {
+          resize();
+          if (!window.__tickerAdded) {
+            window.__tickerAdded = true;
+            gsap.ticker.add(render);
+          }
+          render();
+        };
+
+        if (activeImg.complete && activeImg.naturalWidth > 0) {
+          startRender();
+        } else {
+          startRender();
+          activeImg.addEventListener("load", startRender, { once: true });
+        }
+
+        let rt;
+        addEventListener("resize", () => {
+          clearTimeout(rt);
+          rt = setTimeout(resize, 150);
+        });
+      }
+
+      window.onload = init;
+    </script>
+  </body>
+</html>

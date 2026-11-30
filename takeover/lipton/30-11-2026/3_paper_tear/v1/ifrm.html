@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Lipton Honey Lemon — Interactive Drag Paper Tear Takeover</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        cursor: grab;
+        opacity: 0;
+      }
+      .container.is-dragging {
+        cursor: grabbing;
+      }
+      .container.is-done {
+        cursor: default;
+      }
+
+      /* ---------- Reveal Layer (underneath the newspaper) ---------- */
+      #reveal {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        transform-origin: 50% 55%;
+        will-change: transform;
+      }
+      .asset {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Responsive Visibility */
+      .desktop-only {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      .mobile-only {
+        display: none;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      @media (max-width: 768px) {
+        .desktop-only {
+          display: none;
+        }
+        .mobile-only {
+          display: block;
+        }
+      }
+
+      /* ---------- Desktop Reveal Layout (1902x934 KV-reference.png proportions) ---------- */
+      #bg-desktop {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        visibility: visible;
+      }
+      .cup-wrap-desktop {
+        position: absolute;
+        left: 22.8%;
+        bottom: 11.5%;
+        width: 44.5vw;
+        aspect-ratio: 847 / 449;
+        z-index: 5;
+        pointer-events: none;
+      }
+      #cup-shadow-desktop {
+        left: 4%;
+        bottom: -4%;
+        width: 92%;
+        height: 18%;
+        background: radial-gradient(ellipse at center, rgba(40, 58, 4, 0.44) 0%, rgba(40, 58, 4, 0.16) 52%, rgba(40, 58, 4, 0) 76%);
+        filter: blur(6px);
+        z-index: 1;
+        visibility: visible;
+      }
+      #cup-packet-desktop {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        visibility: visible;
+        filter: drop-shadow(0 10px 14px rgba(35, 55, 0, 0.22));
+      }
+      .lemon-wrap-desktop {
+        position: absolute;
+        top: 0;
+        right: 16.4%;
+        width: 18.2vw;
+        aspect-ratio: 346 / 763;
+        z-index: 6;
+        pointer-events: none;
+      }
+      #lemon-shadow-desktop {
+        left: 6%;
+        bottom: -2.5%;
+        width: 92%;
+        height: 8%;
+        background: radial-gradient(ellipse at center, rgba(40, 58, 4, 0.42) 0%, rgba(40, 58, 4, 0.15) 55%, rgba(40, 58, 4, 0) 78%);
+        filter: blur(5px);
+        z-index: 1;
+        visibility: visible;
+      }
+      #lemon-honey-desktop,
+      #honey-flow-desktop {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        visibility: visible;
+      }
+      #lemon-honey-desktop {
+        filter: drop-shadow(0 8px 12px rgba(45, 65, 5, 0.2));
+      }
+      #honey-flow-desktop {
+        z-index: 3;
+        -webkit-mask: url(./lemon-honey.png) center / 100% 100% no-repeat;
+        mask: url(./lemon-honey.png) center / 100% 100% no-repeat;
+        background: linear-gradient(180deg, rgba(255, 248, 200, 0) 0%, rgba(255, 250, 215, 0.72) 48%, rgba(255, 215, 100, 0.28) 62%, rgba(255, 248, 200, 0) 100%) no-repeat;
+        background-size: 100% 42%;
+        background-position: 0 -70%;
+        mix-blend-mode: soft-light;
+        opacity: 0;
+      }
+      .steam-box {
+        position: absolute;
+        left: 57%;
+        top: 10%;
+        width: 22%;
+        height: 28%;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .steam {
+        position: absolute;
+        bottom: 0;
+        width: 28%;
+        height: 75%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 72%);
+        filter: blur(6px);
+        opacity: 0;
+      }
+      .steam.s1 { left: 18%; }
+      .steam.s2 { left: 42%; width: 32%; }
+      .steam.s3 { left: 62%; }
+      #new-badge-desktop {
+        top: 11.5%;
+        left: 23.8%;
+        width: 13.6vw;
+        height: auto;
+        z-index: 8;
+        filter: drop-shadow(0 8px 10px rgba(45, 65, 5, 0.25));
+      }
+      #copy-desktop,
+      #copy-shine {
+        top: 23.8%;
+        left: 23.4%;
+        width: 45.8vw;
+        height: auto;
+        z-index: 8;
+      }
+      #copy-desktop {
+        filter: drop-shadow(0 5px 8px rgba(45, 65, 5, 0.18));
+      }
+      #copy-shine {
+        aspect-ratio: 1920 / 169;
+        z-index: 9;
+        -webkit-mask: url(./copy-desktop.png) center / 100% 100% no-repeat;
+        mask: url(./copy-desktop.png) center / 100% 100% no-repeat;
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 62%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 160% 0;
+      }
+      #lipton-logo-desktop {
+        top: 3.5%;
+        right: 2%;
+        width: 11.4vw;
+        height: auto;
+        z-index: 9;
+        filter: drop-shadow(0 6px 10px rgba(45, 65, 5, 0.2));
+      }
+
+      /* ---------- Mobile Reveal Layout (Logo top-left, Honey top-right, Center-focused hero) ---------- */
+      #bg-mobile {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        visibility: visible;
+      }
+      #lipton-logo-mobile {
+        top: 4%;
+        left: 5%;
+        width: 22vw;
+        height: auto;
+        z-index: 8;
+        filter: drop-shadow(0 6px 10px rgba(45, 65, 5, 0.2));
+      }
+      #green-tea-mobile {
+        top: 14.2%;
+        left: 5%;
+        width: 22vw;
+        text-align: center;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 700;
+        font-size: 3.3vw;
+        color: #0b6e35;
+        z-index: 8;
+      }
+      .lemon-wrap-mobile {
+        position: absolute;
+        top: 0;
+        right: 2%;
+        width: 35vw;
+        aspect-ratio: 346 / 763;
+        z-index: 6;
+        pointer-events: none;
+      }
+      #lemon-shadow-mobile {
+        left: 6%;
+        bottom: -2.5%;
+        width: 92%;
+        height: 8%;
+        background: radial-gradient(ellipse at center, rgba(40, 58, 4, 0.4) 0%, rgba(40, 58, 4, 0.14) 55%, rgba(40, 58, 4, 0) 78%);
+        filter: blur(5px);
+        z-index: 1;
+        visibility: visible;
+      }
+      #lemon-honey-mobile,
+      #honey-flow-mobile {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        visibility: visible;
+      }
+      #lemon-honey-mobile {
+        filter: drop-shadow(0 8px 12px rgba(45, 65, 5, 0.2));
+      }
+      #honey-flow-mobile {
+        z-index: 3;
+        -webkit-mask: url(./lemon-honey.png) center / 100% 100% no-repeat;
+        mask: url(./lemon-honey.png) center / 100% 100% no-repeat;
+        background: linear-gradient(180deg, rgba(255, 248, 200, 0) 0%, rgba(255, 250, 215, 0.72) 48%, rgba(255, 215, 100, 0.28) 62%, rgba(255, 248, 200, 0) 100%) no-repeat;
+        background-size: 100% 42%;
+        background-position: 0 -70%;
+        mix-blend-mode: soft-light;
+        opacity: 0;
+      }
+      #new-badge-mobile {
+        top: 31%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 32vw;
+        height: auto;
+        z-index: 8;
+        filter: drop-shadow(0 8px 10px rgba(45, 65, 5, 0.24));
+      }
+      #headline-mobile {
+        top: 37.5%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 88vw;
+        text-align: center;
+        z-index: 8;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        filter: drop-shadow(0 4px 8px rgba(45, 65, 5, 0.16));
+      }
+      #headline-mobile .line-orange {
+        display: block;
+        font-size: 7vw;
+        color: #f47b00;
+      }
+      #headline-mobile .line-green {
+        display: block;
+        font-size: 9.6vw;
+        color: #007a33;
+      }
+      .cup-wrap-mobile {
+        position: absolute;
+        top: 52%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 82vw;
+        aspect-ratio: 847 / 449;
+        z-index: 5;
+        pointer-events: none;
+      }
+      #cup-shadow-mobile {
+        left: 4%;
+        bottom: -4%;
+        width: 92%;
+        height: 18%;
+        background: radial-gradient(ellipse at center, rgba(40, 58, 4, 0.44) 0%, rgba(40, 58, 4, 0.16) 52%, rgba(40, 58, 4, 0) 76%);
+        filter: blur(6px);
+        z-index: 1;
+        visibility: visible;
+      }
+      #cup-packet-mobile {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        visibility: visible;
+        filter: drop-shadow(0 10px 14px rgba(35, 55, 0, 0.22));
+      }
+
+      /* ---------- WebGL Paper Canvas, Debris & Hint ---------- */
+      #gl,
+      #bits {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        pointer-events: none;
+      }
+      #bits {
+        z-index: 11;
+      }
+      .ring {
+        position: absolute;
+        z-index: 18;
+        border: 1.5px solid rgba(227, 22, 29, 0.7);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+      }
+      #hint-wrap {
+        position: absolute;
+        left: 50%;
+        bottom: 5%;
+        z-index: 20;
+        pointer-events: none;
+        filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.42)) drop-shadow(0 3px 0 #073d1c);
+      }
+      #hint {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        background: linear-gradient(135deg, #0a8a3e 0%, #00662a 100%);
+        color: #fff;
+        font: 700 clamp(0.95rem, 4vw, 1.12rem) / 1 "Hind Siliguri", sans-serif;
+        letter-spacing: 0.01em;
+        padding: 0.52rem 1.45rem 0.52rem 0.65rem;
+        /* Jagged torn-paper sticker silhouette */
+        clip-path: polygon(
+          3% 0%, 97% 2%, 100% 18%, 98% 36%, 100% 54%, 97.5% 74%, 100% 92%,
+          96% 100%, 4% 98%, 0% 84%, 2.5% 65%, 0% 45%, 2% 24%, 0% 8%
+        );
+        white-space: nowrap;
+      }
+      #hint::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.05) 0 4px,
+          rgba(255, 255, 255, 0) 4px 10px
+        );
+        pointer-events: none;
+      }
+      #hint .tap {
+        position: relative;
+        width: 2.15em;
+        height: 2.15em;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffe36e 0%, #ffb703 75%, #e88d00 100%);
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 2px 6px rgba(0, 0, 0, 0.28);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      #hint .tap img.hand-icon {
+        position: relative;
+        width: 1.45em;
+        height: 1.45em;
+        z-index: 1;
+        display: block;
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+      }
+      #hint .rip {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1.4em;
+        height: 1.4em;
+        margin: -0.7em 0 0 -0.7em;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 240, 170, 0.95);
+      }
+      #hint .label {
+        position: relative;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      #hint .corner-fold {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 0.9em;
+        height: 0.9em;
+        background: linear-gradient(225deg, rgba(255, 255, 255, 0.55) 50%, rgba(0, 0, 0, 0.22) 52%);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="ad">
+      <div id="reveal">
+        <!-- # DESKTOP ASSETS -->
+        <div class="desktop-only">
+          <img id="bg-desktop" class="asset" src="./bg-desktop.png" alt="" />
+          <div class="cup-wrap-desktop">
+            <div id="cup-shadow-desktop" class="asset"></div>
+            <img id="cup-packet-desktop" class="asset d-anim" src="./cup-packet.png" alt="Lipton Green Tea Honey Lemon" />
+            <div class="steam-box" id="steam-desktop">
+              <div class="steam s1"></div>
+              <div class="steam s2"></div>
+              <div class="steam s3"></div>
+            </div>
+          </div>
+          <div class="lemon-wrap-desktop">
+            <div id="lemon-shadow-desktop" class="asset"></div>
+            <img id="lemon-honey-desktop" class="asset d-anim" src="./lemon-honey.png" alt="Honey and Lemon" />
+            <div id="honey-flow-desktop" class="asset"></div>
+          </div>
+          <img id="new-badge-desktop" class="asset d-anim" src="./new-button.png" alt="New" />
+          <img id="copy-desktop" class="asset d-anim" src="./copy-desktop.png" alt="Honey Lemon Flavour!" />
+          <div id="copy-shine" class="asset"></div>
+          <img id="lipton-logo-desktop" class="asset d-anim" src="./lipton-logo.png" alt="Lipton" />
+        </div>
+
+        <!-- # MOBILE ASSETS -->
+        <div class="mobile-only">
+          <img id="bg-mobile" class="asset" src="./bg-mobile.png" alt="" />
+          <div class="cup-wrap-mobile">
+            <div id="cup-shadow-mobile" class="asset"></div>
+            <img id="cup-packet-mobile" class="asset m-anim" src="./cup-packet.png" alt="Lipton Green Tea Honey Lemon" />
+            <div class="steam-box" id="steam-mobile">
+              <div class="steam s1"></div>
+              <div class="steam s2"></div>
+              <div class="steam s3"></div>
+            </div>
+          </div>
+          <div class="lemon-wrap-mobile">
+            <div id="lemon-shadow-mobile" class="asset"></div>
+            <img id="lemon-honey-mobile" class="asset m-anim" src="./lemon-honey.png" alt="Honey and Lemon" />
+            <div id="honey-flow-mobile" class="asset"></div>
+          </div>
+          <img id="lipton-logo-mobile" class="asset m-anim" src="./lipton-logo.png" alt="Lipton" />
+          <div id="green-tea-mobile" class="asset m-anim">Green Tea</div>
+          <img id="new-badge-mobile" class="asset m-anim" src="./new-button.png" alt="New" />
+          <div id="headline-mobile" class="asset m-anim">
+            <span class="line-orange">HONEY LEMON</span>
+            <span class="line-green">FLAVOR!</span>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="gl"></canvas>
+      <canvas id="bits"></canvas>
+      <div class="ring" id="ring1"></div>
+      <div class="ring" id="ring2"></div>
+      <div id="hint-wrap">
+        <div id="hint">
+          <span class="tap">
+            <span class="rip"></span>
+            <img class="hand-icon" src="./hand.svg" alt="" />
+          </span>
+          <span class="label">টেনে ছিঁড়ে ফেলো!</span>
+          <span class="corner-fold"></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const isMobileViewport = () => window.innerWidth <= 768;
+
+      // ================= Paper Cover Texture (from Newspaper PNG) =================
+      const coverImages = {
+        desktop: new Image(),
+        mobile: new Image(),
+      };
+      coverImages.desktop.src = "./newspaper-desktop.png";
+      coverImages.mobile.src = "./newspaper-mobile.png";
+
+      function drawCover(W, H, dpr) {
+        const c = document.createElement("canvas");
+        c.width = W * dpr;
+        c.height = H * dpr;
+        const x = c.getContext("2d");
+        x.scale(dpr, dpr);
+
+        const img = isMobileViewport() ? coverImages.mobile : coverImages.desktop;
+        if (img.complete && img.naturalWidth > 0) {
+          const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+          const dw = img.naturalWidth * scale;
+          const dh = img.naturalHeight * scale;
+          const dx = (W - dw) * 0.5;
+          const dy = (H - dh) * 0.5;
+          x.drawImage(img, dx, dy, dw, dh);
+        } else {
+          x.fillStyle = "#f0ece2";
+          x.fillRect(0, 0, W, H);
+        }
+        return c;
+      }
+
+      // ================= WebGL Rough-Edge Paper-Tear Engine =================
+      const cv = document.getElementById("gl");
+      const gl = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, depth: true });
+      gl.depthFunc(gl.LEQUAL);
+
+      // Shared: noise + the three main tear lines (fractal, not sine-regular)
+      const LIB = `precision highp float;
+uniform vec2 uRes;
+uniform vec4 uC0,uC1,uC2,uC3;
+uniform vec4 uP;
+float h1(float x){return fract(sin(x*127.1)*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float fb1(float x){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*(n1(x)-.5);x=x*2.13+17.3;a*=.5;}return s*2.;}
+// jagged offset in px along a tear: big wander + mid tooth + fine fibre chatter
+float jg(float x,float s){return 15.*fb1(x*.011+s)+3.4*fb1(x*.075+s*3.1)+1.3*(n1(x*.62+s*7.)-.5);}
+float td(float x){float u=x/uRes.x;return mix(uRes.y*.78,uRes.y*.22,u)+uRes.y*.035*sin(u*3.2+.7)+jg(x,3.);}
+float pieceOf(vec2 p){return p.y<td(p.x)?0.:1.;}
+bool torn(vec4 C,float P,vec2 q){return dot(q-C.xy,C.zw)<P+1.;}
+const vec3 PAPER=vec3(.992,.988,.97);`;
+
+      const VS =
+        LIB +
+        `attribute vec2 a;
+uniform vec4 uBox,uMyC,uFly;
+uniform vec2 uCen;
+uniform float uMyP,uR,uT,uPass,uTime;
+varying vec2 vO;varying float vZ,vTh,vA;
+vec2 rot(vec2 p,vec2 c,float a){p-=c;return vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a))+c;}
+void main(){
+  float W=uRes.x,H=uRes.y;
+  vec2 p=mix(uBox.xy,uBox.zw,a);vO=p;
+  vec2 C=uMyC.xy,d=uMyC.zw,pr=vec2(-d.y,d.x);
+  float s=dot(p-C,d),q=dot(p-C,pr),pe=uMyP-s;
+  float al=s,z=0.,th=0.;
+  if(pe>0.){
+    float R=uR,TM=2.35;
+    if(pe<R*TM){th=pe/R;al=uMyP-R*sin(th);z=R*(1.-cos(th));}
+    else{
+      float e=pe-R*TM;th=TM;
+      al=uMyP-R*sin(TM)-e*cos(TM);z=R*(1.-cos(TM))+e*.28;
+      z+=sin(e*.016-uTime*4.+q*.008)*e*.035;
+      al-=e*e*.00012*H/800.;
+      th+=sin(e*.016-uTime*4.+q*.008)*.12;
+    }
+  }
+  vec2 P=C+d*al+pr*q;
+  if(uT>0.){
+    float t=uT;
+    P=rot(P,uCen,uFly.z*t+.22*sin(t*6.)*t);
+    P+=uFly.xy*t+vec2(0.,uFly.w)*t*t+vec2(sin(t*5.)*12.,0.);
+    z+=90.*sin(min(t,1.2)/1.2*3.1416)+sin(t*7.+q*.01)*12.*t;
+  }
+  vZ=z;vTh=th;vA=pe;
+  if(uPass>.5&&uPass<1.5){P+=vec2(.18,.34)*z+vec2(6.,10.);z=0.;}
+  float D=max(W,H)*1.9,sc=D/(D-z);
+  vec2 S=vec2(W,H)*.5+(P-vec2(W,H)*.5)*sc;
+  gl_Position=vec4(S.x/W*2.-1.,1.-S.y/H*2.,clamp(-z/(D*1.2),-.99,.99),1.);
+}`;
+
+      const FS =
+        LIB +
+        `uniform sampler2D uTex,uMask;
+uniform float uPiece,uPass,uT,uTime;
+uniform vec4 uHA[6],uHB[6],uHC[6]; // pre-tears: (cx,cy,rx,ry) / (angle,hasFlap,seed,foldFrac) / (grow,flapAngle,rimFade,-)
+varying vec2 vO;varying float vZ,vTh,vA;
+vec2 rotv(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x+s*v.y,-s*v.x+c*v.y);}
+// x: px inside the ragged hole outline (+ = inside), y: px past the straight fold line
+vec2 hsd(vec2 l,vec4 A,vec4 B){
+  float m=min(A.z,A.w),R=(A.z+A.w)*.5;
+  vec2 cs=l/max(length(l),1e-3);
+  float rn=length(l/A.zw);
+  float b=1.+.3*(n2(cs*1.2+B.z)-.5)+.16*(n2(cs*3.4+B.z*1.9)-.5)
+    +(3.4*(n2(cs*R*.09+B.z*3.)-.5)+1.7*(n2(cs*R*.34+B.z*5.)-.5)+.9*(n2(cs*R*1.15+B.z*7.)-.5))/m;
+  return vec2((b-rn)*m, B.y>.5? l.y-B.w*A.w : 1e4);
+}
+// d = px into paper from a torn edge, w = white core width, f = fibre noise
+vec2 tornEdge(float d,float w,float f){
+  return vec2(1.-smoothstep(w-.8,w+.6,d), smoothstep(0.,1.1,d-2.8*f*f*f+.3));
+}
+void main(){
+  vec2 p=vO;float W=uRes.x,H=uRes.y;
+  if(p.x<0.||p.y<0.||p.x>W||p.y>H)discard;
+  vec2 uv=vec2(p.x/W,1.-p.y/H);
+  vec4 m=texture2D(uMask,uv);
+  float pc=floor(m.r*3.+.5);if(abs(pc-uPiece)>.5)discard;
+  float dl=m.b*16.,dv=m.a*16.;
+  float A=1.-smoothstep(.4,1.1,uT);
+  bool lifted=vA>0.||uT>0.;
+
+  // ---------- pre-tears (holes with folded-back flaps) ----------
+  float inHole=0.,hSh=0.,hRim=0.,hA=1.,hLip=0.,fA=0.,fSh=0.;
+  vec3 fCol=vec3(0.);
+  for(int i=0;i<6;i++){
+    vec4 HA=uHA[i],HB=uHB[i],HC=uHC[i];
+    if(HA.z<=0.)continue;
+    float s=HC.x; // rip growth (pattern scales, so the jag doesn't shimmer)
+    vec2 l=rotv(p-HA.xy,HB.x)/s;
+    if(length(l/HA.zw)>3.4)continue;
+    vec2 d=hsd(l,HA,HB)*s;
+    float dd=min(d.x,d.y);
+    float R=(HA.z+HA.w)*.5;
+    vec2 cs=l/max(length(l),1e-3);
+    // flap fold angle: 0 = lying flat in place, PI/2 = standing up, ~2.5 = folded back & dangling
+    float c=-cos(HC.y);
+    if(abs(c)<.03)c=c<0.?-.03:.03;
+    if(dd>0.){
+      inHole=1.;
+      vec2 d2=hsd(rotv(p-vec2(3.,5.5)-HA.xy,HB.x)/s,HA,HB)*s;
+      hSh=max(hSh,(.5*(1.-smoothstep(-2.5,2.5,min(d2.x,d2.y)))+.2*(1.-smoothstep(0.,9.,dd)))*HC.z);
+    }else if(d.x<d.y){
+      float o=-d.x;
+      float w=1.2+5.8*pow(n2(cs*R*.05+HB.z+7.),1.4)+.9*n2(cs*R*.4+HB.z);
+      float f=n2(cs*R*.9+HB.z*2.)*.6+n2(cs*R*2.7+HB.z*4.)*.4;
+      vec2 e=tornEdge(o,w,f);
+      hRim=max(hRim,e.x*HC.z);hA=min(hA,mix(1.,e.y,HC.z));
+      hLip=max(hLip,exp(-(o-w-.7)*(o-w-.7)*1.3)*HC.z);
+    }
+    if(HB.y>.5){
+      float y0=HB.w*HA.w;
+      bool fwd=c>0.; // folded past vertical: we see its back, lying over the paper
+      if(fwd?l.y<y0:l.y>y0){
+        vec2 sv=vec2(l.x,y0+(y0-l.y)/c);
+        vec2 ds=hsd(sv,HA,HB)*s;
+        if(ds.x>0.&&sv.y>y0){
+          vec2 cS=sv/max(length(sv),1e-3);
+          float f=n2(cS*R*.9+HB.z*2.+3.)*.6+n2(cS*R*2.7+HB.z*4.)*.4;
+          float a=smoothstep(0.,1.1,ds.x-2.4*f*f*f+.3);
+          vec2 wp=HA.xy+rotv(sv*s,-HB.x);
+          vec3 tx=texture2D(uTex,vec2(wp.x/W,1.-wp.y/H)).rgb;
+          float fy=(sv.y-y0)*s;
+          vec3 bc;
+          if(fwd){
+            bc=vec3(.958,.95,.92)-.085*(1.-dot(tx,vec3(.333)));
+            bc*=.8+.2*smoothstep(0.,18.,fy);
+            bc*=mix(1.06,.97,c);
+          }else{
+            bc=tx*(.74+.28*abs(c));
+            bc*=.86+.14*smoothstep(0.,18.,fy);
+          }
+          bc=mix(bc,PAPER,.55*HC.z*(1.-smoothstep(1.,4.5,ds.x)));
+          if(a>fA){fA=a;fCol=bc;}
+        }
+      }
+      if(fwd){
+        vec2 l2=l-rotv(vec2(3.5,6.)*(1.+(1.-c)*3.5),HB.x)/s;
+        if(l2.y<y0){
+          vec2 d3=hsd(vec2(l2.x,y0+(y0-l2.y)/c),HA,HB)*s;
+          fSh=max(fSh,.3*smoothstep(-4.,5.,d3.x));
+        }
+      }
+    }
+  }
+
+  if(uPass>.5&&uPass<1.5){
+    if(inHole>.5)discard;
+    float shA=vA>0.?.28*smoothstep(0.,80.,vZ):.34;
+    gl_FragColor=vec4(0.,0.,0.,shA*A);return;}
+  if(uPass>1.5&&vA<=0.)discard;
+  if(inHole>.5){
+    if(lifted)discard;
+    gl_FragColor=vec4(fCol*fA*A,(fA+hSh*(1.-fA))*A);return;
+  }
+
+  vec3 tex=texture2D(uTex,uv).rgb;
+  bool back=vTh>1.5708;
+  vec3 col;
+  if(back)col=vec3(.955,.945,.91)-.07*(1.-dot(tex,vec3(.333)));
+  else{
+    col=tex*(.988+.028*(n2(p*.85)-.5));
+    col*=1.-.1*smoothstep(.35,1.,length((p/uRes-.5)*vec2(1.,.8))*1.55);
+  }
+
+  // ---------- main tear edge: asymmetric white core + fibre fray ----------
+  float r=0.,ea=1.;
+  if(dl<12.&&(uP.x>1.||uP.y>1.)){
+    float wide=pc<.5?0.:1.;
+    float sd=pc<.5?3.:7.;
+    float w=mix(1.,2.,wide)+mix(1.3,7.,wide)*pow(n1(p.x*.03+sd),1.5)+.9*n1(p.x*.25+sd*3.);
+    float f=n1(p.x*.8+sd*5.)*.6+n1(p.x*2.6+sd*9.)*.4;
+    vec2 e=tornEdge(dl,w,f);r=max(r,e.x);ea=min(ea,e.y);
+    hLip=max(hLip,exp(-(dl-w-.7)*(dl-w-.7)*1.3)*.8);
+  }
+  float rr=max(r,hRim);
+  col*=1.-.13*hLip*(1.-rr);
+  col=mix(col,PAPER-.04*n1(p.x*2.3+p.y*1.7)-.02*n2(p*1.9),rr);
+  col*=1.-fSh;
+  float a=ea*hA;
+
+  float th=vTh;
+  float sh=back? .8+.2*sin(th) : .95+.05*cos(th)-.12*smoothstep(.3,1.4,th);
+  sh+=.14*exp(-pow((th-1.15)*2.6,2.));
+  vec3 oc=col*sh*a;
+  if(!back&&fA>0.){oc=mix(oc,fCol*sh,fA);a=mix(a,1.,fA);}
+  gl_FragColor=vec4(oc*A,a*A);
+}`;
+
+      const BAKE_VS = `attribute vec2 a;uniform vec2 uRes;varying vec2 vPx;void main(){vPx=vec2((a.x+1.)*.5*uRes.x,(1.-(a.y+1.)*.5)*uRes.y);gl_Position=vec4(a,0.,1.);}`;
+      const BAKE_FS =
+        LIB +
+        `varying vec2 vPx;void main(){
+  vec2 p=vPx;float pc=pieceOf(p);
+  float dl=abs(p.y-td(p.x));
+  gl_FragColor=vec4(pc/3.,0.,min(dl,16.)/16.,1.);
+}`;
+
+      function mk(v, f) {
+        const p = gl.createProgram();
+        [
+          [gl.VERTEX_SHADER, v],
+          [gl.FRAGMENT_SHADER, f],
+        ].forEach(([t, s]) => {
+          const o = gl.createShader(t);
+          gl.shaderSource(o, s);
+          gl.compileShader(o);
+          if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o));
+          gl.attachShader(p, o);
+        });
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+        return p;
+      }
+
+      const prog = mk(VS, FS),
+        bakeP = mk(BAKE_VS, BAKE_FS);
+      gl.useProgram(prog);
+      const U = (n) => gl.getUniformLocation(prog, n);
+      const u = {};
+      ["uRes", "uC0", "uC1", "uC2", "uC3", "uP", "uBox", "uMyC", "uFly", "uCen", "uMyP", "uR", "uT", "uPass", "uTime", "uPiece", "uTex", "uMask", "uHA", "uHB", "uHC"].forEach(
+        (n) => (u[n] = U(n))
+      );
+
+      const NX = 110,
+        NY = 110,
+        v = [],
+        ix = [];
+      for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) v.push(i / NX, j / NY);
+      for (let j = 0; j < NY; j++)
+        for (let i = 0; i < NX; i++) {
+          const a = j * (NX + 1) + i,
+            b = a + 1,
+            c = a + NX + 1,
+            d = c + 1;
+          ix.push(a, b, c, b, d, c);
+        }
+
+      const vb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      const ib = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+      const aL = gl.getAttribLocation(prog, "a");
+      gl.enableVertexAttribArray(aL);
+      gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
+
+      const tex = gl.createTexture(),
+        mask = gl.createTexture(),
+        fbo = gl.createFramebuffer(),
+        quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      let W,
+        H,
+        pieces = [];
+      const st = { p: [0, 0, 0, 0], t: [0, 0, 0, 0] };
+      let dirty = true,
+        animating = true;
+      const holeA = new Float32Array(24),
+        holeB = new Float32Array(24),
+        holeC = new Float32Array(24);
+      // Lipton rip intro state: grow = rip size, th = flap fold angle, rim = torn-edge fade, sway = dangle amount
+      const lip = { grow: 0.5, th: 0.0, rim: 0, sway: 0 };
+
+      function norm(x, y) {
+        const l = Math.hypot(x, y);
+        return [x / l, y / l];
+      }
+
+      // Macro (noise-free) version of the shader diagonal tear line, for debris & notch placement
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const TD = (x) => lerp(H * 0.78, H * 0.22, x / W) + H * 0.035 * Math.sin((x / W) * 3.2 + 0.7);
+
+      // Pre-tears: small rips that already leak the KV underneath
+      function layoutHoles() {
+        const mob = isMobileViewport();
+        const S = Math.min(W, H),
+          k = mob ? 1.3 : 1;
+        const rect = (id) => document.getElementById(id).getBoundingClientRect();
+        const cup = rect(mob ? "cup-packet-mobile" : "cup-packet-desktop");
+        const lem = rect(mob ? "lemon-honey-mobile" : "lemon-honey-desktop");
+        const at = (r, fx, fy) => [r.left + r.width * fx, r.top + r.height * fy];
+        const ang = (f, x0, x1) => Math.atan2(f(x1) - f(x0), x1 - x0);
+        // [cx, cy, rx, ry,   angle, hasFlap, seed, foldFrac]
+        // open area of a flap hole sits ~.22ry along local +y, so shift centre to keep the subject framed
+        const framed = ([x, y], ry, a, f = 0.22) => [x + Math.sin(a) * ry * f, y - Math.cos(a) * ry * f];
+        const lipRy = 0.112 * S * k;
+        const defs = [
+          [...framed(at(cup, 0.437, 0.3), lipRy, 2.75), 0.125 * S * k, lipRy, 2.75, 1, 3.7, -0.55], // Lipton logo on the pack
+          [...at(lem, 0.6, 0.79), 0.058 * S * k, 0.05 * S * k, -2.35, 1, 8.2, -0.28], // lemon slice
+          [...at(lem, 0.44, 0.36), 0.022 * S * k, 0.042 * S * k, 0.35, 0, 5.3, 0], // honey stream peep
+          [W, TD(W), 0.13 * S * k, 0.026 * S * k, ang(TD, W - 20, W), 0, 12.4, 0], // edge nick where diagonal rip meets right edge
+          [0, TD(0), 0.11 * S * k, 0.024 * S * k, ang(TD, 0, 20), 0, 15.1, 0], // edge nick where diagonal rip meets left edge
+        ];
+        holeA.fill(0);
+        holeB.fill(0);
+        defs.forEach((h, i) => {
+          holeA.set(h.slice(0, 4), i * 4);
+          holeB.set(h.slice(4, 8), i * 4);
+        });
+        // tap rings around the main rip
+        const [cx, cy, rx] = defs[0];
+        const size = rx * 2.6;
+        gsap.set([".ring"], { left: cx, top: cy, width: size, height: size, xPercent: -50, yPercent: -50 });
+      }
+
+      function orientPiece(pc, dx, dy) {
+        const [nx, ny] = norm(dx, dy);
+        const box = pc.box;
+        const corners = [
+          [box[0], box[1]],
+          [box[2], box[1]],
+          [box[0], box[3]],
+          [box[2], box[3]],
+        ];
+        const projs = corners.map(([x, y]) => x * nx + y * ny);
+        const sMin = Math.min(...projs);
+        const sMax = Math.max(...projs);
+        pc.C = [nx * sMin, ny * sMin, nx, ny];
+        pc.sMin = sMin;
+        pc.pMax = sMax - sMin + pc.R * 2.6 + 60;
+        pc.fly = [nx * W * 1.15, ny * H * 1.15, nx >= 0 ? 0.35 : -0.35, 0.18 * H];
+      }
+
+      function layout() {
+        const M = Math.min(W, H * 0.56) / 390;
+        const fullBox = [-40, -40, W + 40, H + 40];
+        const makePiece = (box, dx, dy, R, cen) => {
+          const pc = { box, C: [0, 0, 1, 0], R: R * M, sMin: 0, pMax: 1000, fly: [0, 0, 0, 0], cen };
+          orientPiece(pc, dx, dy);
+          return pc;
+        };
+        pieces = [
+          makePiece(fullBox, -0.55, -0.83, 60, [W * 0.35, H * 0.25]), // Top-left half
+          makePiece(fullBox, 0.55, 0.83, 60, [W * 0.65, H * 0.75]), // Bottom-right half
+        ];
+        layoutHoles();
+      }
+
+      function resize() {
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        W = innerWidth;
+        H = innerHeight;
+        cv.width = W * dpr;
+        cv.height = H * dpr;
+        bitsCv.width = W * dpr;
+        bitsCv.height = H * dpr;
+        bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gl.viewport(0, 0, cv.width, cv.height);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        try {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawCover(W, H, dpr));
+        } catch (err) {
+          console.warn("Cover image tainted WebGL texture (use a local HTTP server instead of file://):", err);
+          const fb = document.createElement("canvas");
+          fb.width = Math.max(1, W * dpr);
+          fb.height = Math.max(1, H * dpr);
+          const fx = fb.getContext("2d");
+          fx.fillStyle = "#f0ece2";
+          fx.fillRect(0, 0, fb.width, fb.height);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fb);
+        }
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        layout();
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, mask);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mask, 0);
+        gl.disable(gl.BLEND);
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(bakeP);
+        gl.uniform2f(gl.getUniformLocation(bakeP, "uRes"), W, H);
+        const ab = gl.getAttribLocation(bakeP, "a");
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.vertexAttribPointer(ab, 2, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(ab);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.enable(gl.BLEND);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+        gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1i(u.uTex, 0);
+        gl.uniform1i(u.uMask, 1);
+        gl.activeTexture(gl.TEXTURE0);
+        dirty = true;
+      }
+
+      // ================= Paper debris (little scraps that fly off the rip) =================
+      const bitsCv = document.getElementById("bits"),
+        bx = bitsCv.getContext("2d");
+      let bits = [];
+      const rnd = (a, b) => a + Math.random() * (b - a);
+
+      let introBits = [];
+      function spawnAlong(kind, t0, dur, n, push, list = bits, at) {
+        const sc = Math.max(0.65, Math.min(1.4, Math.min(W, H) / 620));
+        for (let i = 0; i < n; i++) {
+          const f = (i + Math.random()) / n;
+          let x, y;
+          if (at) (x = at[0] + rnd(-1, 1) * at[2]), (y = at[1] + rnd(-1, 1) * at[2] * 0.7);
+          else (x = f * W), (y = TD(x));
+          const pts = [];
+          const np = 4 + ((Math.random() * 3) | 0);
+          for (let k = 0; k < np; k++) {
+            const a = (k / np) * Math.PI * 2 + rnd(-0.3, 0.3);
+            const r = rnd(0.45, 1);
+            pts.push([Math.cos(a) * r, Math.sin(a) * r * rnd(0.5, 1)]);
+          }
+          list.push({
+            t: t0 + dur * f + rnd(-0.05, 0.05),
+            x0: x + rnd(-6, 6),
+            y0: y + rnd(-6, 6),
+            vx: push[0] + rnd(-220, 220) * sc,
+            vy: push[1] + rnd(-320, -60) * sc,
+            rot: rnd(0, 6.28),
+            rv: rnd(-9, 9),
+            fl: rnd(0, 6.28),
+            fv: rnd(5, 14),
+            s: (Math.random() < 0.25 ? rnd(7, 12) : rnd(3, 7)) * sc,
+            pts,
+            col: Math.random() < 0.7 ? "#f6f2e8" : "#e4dfd2",
+            ink: Math.random() < 0.35,
+          });
+        }
+      }
+
+      function drawBits(bits, clock) {
+        const g = 900,
+          k = 1.5;
+        for (const b of bits) {
+          const tau = clock - b.t;
+          if (tau < 0 || tau > 1.9) continue;
+          const e = (1 - Math.exp(-k * tau)) / k;
+          const x = b.x0 + b.vx * e;
+          const y = b.y0 + b.vy * e + 0.5 * g * tau * tau * 0.55;
+          const alpha = 1 - Math.max(0, (tau - 1.3) / 0.6);
+          const flip = Math.cos(b.fl + b.fv * tau);
+          bx.save();
+          bx.globalAlpha = alpha;
+          bx.translate(x, y);
+          bx.rotate(b.rot + b.rv * tau);
+          bx.scale(b.s, b.s * (0.15 + 0.85 * Math.abs(flip)));
+          bx.beginPath();
+          b.pts.forEach(([px, py], i) => (i ? bx.lineTo(px, py) : bx.moveTo(px, py)));
+          bx.closePath();
+          bx.fillStyle = flip > 0 ? b.col : "#d8d2c4";
+          bx.shadowColor = "rgba(0,0,0,.18)";
+          bx.shadowBlur = 3;
+          bx.shadowOffsetY = 2;
+          bx.fill();
+          if (b.ink && flip > 0) {
+            bx.shadowColor = "transparent";
+            bx.fillStyle = "rgba(30,30,30,.55)";
+            bx.fillRect(-0.55, -0.12, 0.9, 0.22);
+          }
+          bx.restore();
+        }
+      }
+
+      function render() {
+        if (!dirty && !animating && state === "done") return;
+        dirty = false;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const P = pieces.map((pc, k) => st.p[k] * pc.pMax);
+        gl.uniform2f(u.uRes, W, H);
+        gl.uniform1f(u.uTime, performance.now() / 1000);
+        gl.uniform4fv(u.uHA, holeA);
+        gl.uniform4fv(u.uHB, holeB);
+        const now = performance.now() / 1000;
+        for (let i = 0; i < 6; i++) holeC.set([1, 2.54 + 0.24 * Math.sin(now * 2.1 + holeB[i * 4 + 2] * 3), 1, 0], i * 4);
+        // Lipton flap: driven by the intro, then keeps dangling (sway + slow secondary wobble)
+        holeC.set([lip.grow, Math.min(3.05, lip.th) + lip.sway * (0.32 * Math.sin(now * 2.2) + 0.08 * Math.sin(now * 5.1 + 1)), lip.rim, 0], 0);
+        gl.uniform4fv(u.uHC, holeC);
+        ["uC0", "uC1"].forEach((n, k) => gl.uniform4fv(u[n], pieces[k].C));
+        gl.uniform4f(u.uP, P[0], P[1], 0, 0);
+        const live = [0, 1].filter((k) => st.t[k] < 1.2);
+        const setP = (k) => {
+          const pc = pieces[k];
+          gl.uniform4fv(u.uBox, pc.box);
+          gl.uniform4fv(u.uMyC, pc.C);
+          gl.uniform4fv(u.uFly, pc.fly);
+          gl.uniform2fv(u.uCen, pc.cen);
+          gl.uniform1f(u.uMyP, P[k]);
+          gl.uniform1f(u.uR, pc.R);
+          gl.uniform1f(u.uT, st.t[k]);
+          gl.uniform1f(u.uPiece, k);
+        };
+        // pass 1: depth shadows (remaining + curled) onto reveal, pass 0: flat paper, pass 2: curled parts on top
+        for (const pass of [1, 0, 2])
+          for (const k of live) {
+            if (pass === 2 && P[k] <= 0) continue;
+            setP(k);
+            gl.uniform1f(u.uPass, pass);
+            if (pass === 1) gl.disable(gl.DEPTH_TEST);
+            else {
+              gl.enable(gl.DEPTH_TEST);
+              gl.clear(gl.DEPTH_BUFFER_BIT);
+            }
+            gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
+          }
+        bx.clearRect(0, 0, W, H);
+        const gTime = gsap.globalTimeline.time();
+        drawBits(introBits, gTime);
+        drawBits(bits, gTime);
+      }
+
+      // ================= Interactive 360° Free-Drag Peel & Reveal =================
+      let state = "idle"; // idle | tearing | revealing | done
+      let idleTl;
+      const hint = document.getElementById("hint-wrap");
+      const adEl = document.getElementById("ad");
+      const tornOff = [false, false];
+      const pieceTweens = [null, null];
+      let hintHidden = false;
+      let kvRevealed = false;
+
+      const drag = {
+        active: false,
+        pointerId: null,
+        piece: -1,
+        oriented: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        lastT: 0,
+        vx: 0,
+        vy: 0,
+        maxDist: 0,
+        lastScrapP: 0,
+      };
+
+      function pickPiece(x, y) {
+        const k = y < TD(x) ? 0 : 1;
+        if (!tornOff[k]) return k;
+        const other = 1 - k;
+        return tornOff[other] ? -1 : other;
+      }
+
+      function hideHint() {
+        if (hintHidden) return;
+        hintHidden = true;
+        if (idleTl) idleTl.kill();
+        gsap.to(hint, { autoAlpha: 0, y: 24, duration: 0.3, ease: "power2.in" });
+        gsap.to(".ring", { autoAlpha: 0, duration: 0.2, overwrite: true });
+      }
+
+      function spawnPieceDebris(k) {
+        const T = gsap.globalTimeline.time();
+        const dir = pieces[k].C;
+        spawnAlong("td", T, 0.42, 42, [dir[2] * 90, dir[3] * 90 - 40]);
+      }
+
+      function commitPiece(k) {
+        if (tornOff[k]) return;
+        tornOff[k] = true;
+        state = "tearing";
+        animating = true;
+        hideHint();
+
+        if (window.RIP && window.RIP.isActive()) {
+          window.RIP.kill();
+          gsap.to(lip, { grow: 1, th: 2.45, rim: 1, sway: 1, duration: 0.35, ease: "power2.out" });
+        }
+
+        if (pieceTweens[k]) pieceTweens[k].kill();
+        spawnPieceDebris(k);
+
+        const rem = Math.max(0, 1 - st.p[k]);
+        const peelDur = Math.max(0.45, 1.25 * rem);
+        const tl = (pieceTweens[k] = gsap.timeline());
+        tl.to(st.p, {
+          [k]: 1,
+          duration: peelDur,
+          ease: "power2.out",
+          onUpdate: () => {
+            dirty = true;
+          },
+        }).to(
+          st.t,
+          {
+            [k]: 1.2,
+            duration: 1.4,
+            ease: "none",
+            onUpdate: () => {
+              dirty = true;
+            },
+          },
+          Math.max(0, peelDur - 0.12)
+        );
+
+        const tornCount = tornOff.filter(Boolean).length;
+        gsap.to("#reveal", {
+          scale: 1.05 - 0.025 * tornCount,
+          x: 0,
+          y: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+
+        if (tornCount === 2 && !kvRevealed) {
+          revealKV(peelDur + 0.15);
+        }
+      }
+
+      function springBackPiece(k) {
+        if (tornOff[k]) return;
+        if (pieceTweens[k]) pieceTweens[k].kill();
+        pieceTweens[k] = gsap.to(st.p, {
+          [k]: 0,
+          duration: 0.55,
+          ease: "back.out(1.4)",
+          onUpdate: () => {
+            dirty = true;
+          },
+        });
+      }
+
+      function tugPiece(k) {
+        if (tornOff[k]) return;
+        if (pieceTweens[k]) pieceTweens[k].kill();
+        pieceTweens[k] = gsap
+          .timeline()
+          .to(st.p, {
+            [k]: 0.1,
+            duration: 0.14,
+            ease: "power2.out",
+            onUpdate: () => {
+              dirty = true;
+            },
+          })
+          .to(st.p, {
+            [k]: 0,
+            duration: 0.28,
+            ease: "back.out(1.8)",
+            onUpdate: () => {
+              dirty = true;
+            },
+          });
+        gsap.fromTo(hint, { scale: 1 }, { scale: 1.08, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" });
+      }
+
+      function revealKV(delay = 0) {
+        if (kvRevealed) return;
+        kvRevealed = true;
+        state = "revealing";
+        adEl.classList.add("is-done");
+        const mob = isMobileViewport();
+
+        const m = (window.M = gsap.timeline({
+          delay,
+          onComplete: () => {
+            gsap.delayedCall(0.75, () => {
+              state = "done";
+              animating = false;
+              dirty = true;
+              render();
+            });
+            startLoops(mob);
+          },
+        }));
+
+        m.to("#reveal", { scale: 1, x: 0, y: 0, duration: 0.85, ease: "power2.out" }, 0);
+        m.addLabel("rev", 0.15);
+
+        if (mob) {
+          m.fromTo(["#lipton-logo-mobile", "#green-tea-mobile"], { autoAlpha: 0, y: -12, scale: 0.85 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, ease: "power3.out", stagger: 0.08 }, "rev")
+            .fromTo("#new-badge-mobile", { autoAlpha: 0, scale: 0.55, rotation: -8 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2.2)" }, "rev+=.14")
+            .fromTo("#headline-mobile span", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.1 }, "rev+=.24")
+            .to("#headline-mobile", { autoAlpha: 1, duration: 0.01 }, "rev+=.24")
+            .fromTo("#cup-packet-mobile", { scale: 1 }, { scale: 1.025, duration: 0.3, yoyo: true, repeat: 1, ease: "power2.out", transformOrigin: "50% 90%" }, "rev");
+        } else {
+          m.fromTo("#new-badge-desktop", { autoAlpha: 0, scale: 0.55, rotation: -8 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2.2)" }, "rev")
+            .fromTo("#copy-desktop", { autoAlpha: 0, y: -18, clipPath: "inset(0 100% 0 0)" }, { autoAlpha: 1, y: 0, clipPath: "inset(0 0% 0 0)", duration: 0.75, ease: "power3.out" }, "rev+=.12")
+            .fromTo("#lipton-logo-desktop", { autoAlpha: 0, y: -12, scale: 0.82 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, ease: "back.out(1.8)" }, "rev+=.22")
+            .fromTo("#cup-packet-desktop", { scale: 1 }, { scale: 1.025, duration: 0.3, yoyo: true, repeat: 1, ease: "power2.out", transformOrigin: "50% 90%" }, "rev");
+        }
+      }
+
+      // QA / fallback helper: peels all remaining pieces sequentially
+      function tear() {
+        if (kvRevealed) return;
+        const order = [0, 1].filter((k) => !tornOff[k]);
+        order.forEach((k, idx) => {
+          gsap.delayedCall(idx * 0.65, () => commitPiece(k));
+        });
+      }
+
+      // Living end-frame: honey liquid flow, rising tea steam, logo sun-glow breath, badge pulse, copy sheen
+      function startLoops(mob) {
+        const sfx = mob ? "mobile" : "desktop";
+        gsap.set(`#honey-flow-${sfx}`, { autoAlpha: 1 });
+        gsap.fromTo(`#honey-flow-${sfx}`, { backgroundPosition: "0 -70%" }, { backgroundPosition: "0 170%", duration: 1.8, ease: "sine.inOut", repeat: -1, repeatDelay: 0.3 });
+        gsap.to(`#lipton-logo-${sfx}`, { scale: 1.045, duration: 2.0, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to(`#new-badge-${sfx}`, { scale: 1.06, duration: 0.55, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 1.6 });
+
+        document.querySelectorAll(`#steam-${sfx} .steam`).forEach((el, idx) => {
+          gsap.fromTo(
+            el,
+            { y: 6, x: idx === 1 ? 0 : idx === 0 ? -4 : 4, scale: 0.7, opacity: 0 },
+            {
+              y: -38,
+              x: idx === 1 ? 4 : idx === 0 ? -10 : 10,
+              scale: 1.35,
+              keyframes: [{ opacity: 0.55, duration: 0.9 }, { opacity: 0, duration: 1.5 }],
+              duration: 2.4,
+              ease: "sine.out",
+              repeat: -1,
+              delay: idx * 0.75,
+            }
+          );
+        });
+
+        if (!mob) {
+          gsap.set("#copy-shine", { autoAlpha: 1 });
+          gsap.fromTo("#copy-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.3, ease: "power2.inOut", repeat: -1, repeatDelay: 2.4, delay: 0.2 });
+        }
+      }
+
+      function onPointerDown(e) {
+        if (kvRevealed || e.button > 0) return;
+        const k = pickPiece(e.clientX, e.clientY);
+        if (k < 0) return;
+
+        if (pieceTweens[k]) pieceTweens[k].kill();
+        drag.active = true;
+        drag.pointerId = e.pointerId;
+        drag.piece = k;
+        drag.oriented = false;
+        drag.startX = e.clientX;
+        drag.startY = e.clientY;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        drag.lastT = performance.now();
+        drag.vx = 0;
+        drag.vy = 0;
+        drag.maxDist = 0;
+        drag.lastScrapP = 0;
+        dirty = true;
+        animating = true;
+
+        adEl.classList.add("is-dragging");
+        try {
+          adEl.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+
+      function onPointerMove(e) {
+        if (!drag.active || e.pointerId !== drag.pointerId) {
+          if (!isMobileViewport() && state === "idle") {
+            gsap.to("#reveal", { x: -(e.clientX / W - 0.5) * 16, y: -(e.clientY / H - 0.5) * 12, duration: 0.9, ease: "power2.out", overwrite: "auto" });
+          }
+          return;
+        }
+
+        const k = drag.piece;
+        if (tornOff[k]) return;
+
+        const now = performance.now();
+        const dt = Math.max(8, now - drag.lastT) / 1000;
+        const ivx = (e.clientX - drag.lastX) / dt;
+        const ivy = (e.clientY - drag.lastY) / dt;
+        drag.vx = drag.vx * 0.55 + ivx * 0.45;
+        drag.vy = drag.vy * 0.55 + ivy * 0.45;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        drag.lastT = now;
+
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        const dist = Math.hypot(dx, dy);
+        drag.maxDist = Math.max(drag.maxDist, dist);
+
+        if (dist < 6) return;
+
+        const pc = pieces[k];
+        // Dynamically orient the curl to match the user's actual drag direction (360° freedom)
+        if (!drag.oriented) {
+          orientPiece(pc, dx, dy);
+          if (dist >= 20) drag.oriented = true;
+        }
+
+        const nx = pc.C[2];
+        const ny = pc.C[3];
+        const startS = drag.startX * nx + drag.startY * ny - pc.sMin;
+        const dragProj = Math.max(0, dx * nx + dy * ny);
+
+        // Sweep curl gradually from trailing edge up to finger, with weighty paper resistance
+        const leadDist = Math.max(120, Math.min(W, H) * 0.22);
+        const lead = Math.min(1, dragProj / leadDist);
+        const myP = startS * lead + Math.max(0, dragProj - leadDist) * 0.85 + 12;
+        const nextP = Math.max(0.01, Math.min(1, myP / pc.pMax));
+        st.p[k] = nextP;
+        dirty = true;
+
+        // Spawn small paper scraps along the tear while dragging
+        if (nextP - drag.lastScrapP >= 0.08) {
+          drag.lastScrapP = nextP;
+          spawnAlong("", gsap.globalTimeline.time(), 0.08, 4, [nx * 60, ny * 60 - 40], bits, [e.clientX, e.clientY, 18]);
+        }
+
+        // Auto-release once peeled all the way across
+        if (nextP >= 0.96) {
+          endDrag(e, true);
+        }
+      }
+
+      function endDrag(e, forceCommit = false) {
+        if (!drag.active || (e && e.pointerId !== drag.pointerId)) return;
+        const k = drag.piece;
+        drag.active = false;
+        drag.pointerId = null;
+        adEl.classList.remove("is-dragging");
+        try {
+          if (e) adEl.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+
+        if (k < 0 || tornOff[k]) return;
+
+        const nx = pieces[k].C[2];
+        const ny = pieces[k].C[3];
+        const dirVel = drag.vx * nx + drag.vy * ny;
+        const commitDist = Math.min(W, H) * 0.34;
+
+        if (forceCommit || drag.maxDist >= commitDist || (drag.maxDist >= 90 && dirVel > 650)) {
+          commitPiece(k);
+        } else if (drag.maxDist < 12) {
+          tugPiece(k);
+        } else {
+          springBackPiece(k);
+        }
+      }
+
+      function init() {
+        // Smooth entrance reveal for the takeover creative
+        gsap.fromTo("#ad", { autoAlpha: 0, scale: 1.03 }, { autoAlpha: 1, scale: 1, duration: 0.65, ease: "power2.out" });
+
+        // pre-tear idle: KV sits a touch forward so peeking through the rips feels deep
+        gsap.set("#reveal", { scale: 1.05 });
+        gsap.set(hint, { xPercent: -50, rotation: -1.5 });
+
+        // Drag-gesture hint animation (swipe motion instead of tap)
+        idleTl = gsap.timeline({ repeat: -1 });
+        idleTl
+          .fromTo("#hint .tap img.hand-icon", { x: -4, y: 2, rotation: 6 }, { x: 6, y: -4, rotation: -12, duration: 0.65, ease: "power2.inOut" })
+          .to("#hint .tap img.hand-icon", { x: -4, y: 2, rotation: 6, duration: 0.45, ease: "power1.inOut" })
+          .to({}, { duration: 0.45 });
+        gsap.fromTo("#hint .rip", { scale: 0.3, autoAlpha: 0.9 }, { scale: 2.1, autoAlpha: 0, duration: 1.1, ease: "power2.out", repeat: -1, repeatDelay: 0.25 });
+        gsap.from(hint, { y: 30, autoAlpha: 0, duration: 0.6, delay: 0.6, ease: "back.out(2)" });
+        gsap.fromTo("#ring1", { scale: 0.55, autoAlpha: 0.9 }, { scale: 1.25, autoAlpha: 0, duration: 1.6, ease: "power2.out", repeat: -1, delay: 3, immediateRender: false });
+        gsap.fromTo("#ring2", { scale: 0.55, autoAlpha: 0.9 }, { scale: 1.25, autoAlpha: 0, duration: 1.6, ease: "power2.out", repeat: -1, delay: 3.8, immediateRender: false });
+
+        // Lipton rip: tugs twice, tears free, flap flips back and dangles
+        const rip = (window.RIP = gsap.timeline({ delay: 0.7 }));
+        const burst = (n) => () => {
+          const T = gsap.globalTimeline.time();
+          spawnAlong("", T, 0.12, n, [0, -60], introBits, [holeA[0], holeA[1], holeA[2] * 0.9]);
+        };
+        rip
+          .to(lip, { grow: 0.68, th: 0.35, rim: 0.6, duration: 0.16, ease: "power3.out" })
+          .call(burst(6), null, 0)
+          .to(lip, { th: 0.18, duration: 0.22, ease: "sine.inOut" })
+          .to(lip, { grow: 0.84, th: 0.75, rim: 0.85, duration: 0.15, ease: "power3.out" }, "+=0.12")
+          .call(burst(8))
+          .to(lip, { th: 0.55, duration: 0.2, ease: "sine.inOut" })
+          .addLabel("free", "+=0.1")
+          .to(lip, { grow: 1, rim: 1, duration: 0.18, ease: "power4.out" }, "free")
+          .call(burst(14), null, "free")
+          .to(lip, { th: 2.45, duration: 2.4, ease: "elastic.out(1.1, 0.42)" }, "free")
+          .to(lip, { sway: 1, duration: 1.4, ease: "sine.inOut" }, "free+=1.4");
+
+        adEl.addEventListener("pointerdown", onPointerDown);
+        adEl.addEventListener("pointermove", onPointerMove);
+        adEl.addEventListener("pointerup", endDrag);
+        adEl.addEventListener("pointercancel", endDrag);
+
+        const activeImg = isMobileViewport() ? coverImages.mobile : coverImages.desktop;
+        const startRender = () => {
+          resize();
+          if (!window.__tickerAdded) {
+            window.__tickerAdded = true;
+            gsap.ticker.add(render);
+          }
+          render();
+        };
+
+        if (activeImg.complete && activeImg.naturalWidth > 0) {
+          startRender();
+        } else {
+          startRender();
+          activeImg.addEventListener("load", startRender, { once: true });
+        }
+
+        let rt;
+        addEventListener("resize", () => {
+          clearTimeout(rt);
+          rt = setTimeout(resize, 150);
+        });
+      }
+
+      // hooks for frame capture / QA
+      window.__tear = tear;
+      window.__render = () => {
+        dirty = true;
+        render();
+      };
+
+      window.onload = init;
+    </script>
+  </body>
+</html>
