@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=250,height=450" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Knorr Winter Soup Time (250x450)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script type="text/javascript">
+      var clickTag = "https://www.knorr.com/";
+    </script>
+
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* # BANNER SIZE: 278x478 canvas holding 250x450 card + 14px shadow buffer */
+      html, body {
+        width: 278px;   /* # BANNER SIZE */
+        height: 478px;  /* # BANNER SIZE */
+        overflow: hidden;
+        background: transparent !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Anek Bangla', Arial, sans-serif;
+      }
+
+      /* Rounded Floating Card Wrapper (Initially hidden to prevent FOUC) */
+      .banner-wrapper {
+        position: relative;
+        width: 250px;   /* # BANNER SIZE: Visual Card Width */
+        height: 450px;  /* # BANNER SIZE: Visual Card Height */
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.12);
+        visibility: hidden;
+        pointer-events: auto;
+      }
+
+      .container {
+        position: absolute;
+        display: block;
+        text-decoration: none;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #13283a;
+        cursor: pointer;
+      }
+
+      .abs {
+        position: absolute;
+      }
+
+      /* ---------- Backgrounds ---------- */
+      #bgWarm {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+      }
+
+      #table {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      #packGlow {
+        left: -30px;
+        top: 110px;
+        width: 310px;
+        height: 250px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(255, 224, 120, 0.55), rgba(255, 224, 120, 0));
+        opacity: 0;
+        z-index: 1;
+      }
+
+      #bgCold {
+        inset: 0;
+        background: radial-gradient(90% 65% at 50% 48%, #6a93ad 0%, #33586f 45%, #13283a 100%);
+        z-index: 2;
+      }
+
+      .mist {
+        width: 340px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(214, 232, 245, 0.16);
+        filter: blur(16px);
+      }
+
+      #snow {
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .flake {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      #frostSvg {
+        left: 0;
+        top: 0;
+        z-index: 8;
+        pointer-events: none;
+        filter: drop-shadow(0 0 4px rgba(190, 232, 255, 0.95));
+      }
+
+      .frostHaze {
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(220, 242, 255, 0.62), rgba(200, 234, 255, 0.22) 55%, rgba(235, 247, 255, 0));
+        opacity: 0;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* ---------- Packshots ---------- */
+      .pack {
+        opacity: 0;
+        filter: drop-shadow(0 9px 11px rgba(0, 0, 0, 0.35));
+        pointer-events: none;
+      }
+
+      #pL { left: 10px; top: 178px; width: 106px; height: 122px; z-index: 4; }
+      #pR { left: 134px; top: 178px; width: 106px; height: 122px; z-index: 4; }
+      #pC { left: 65px; top: 170px; width: 120px; height: 138px; z-index: 5; }
+
+      /* ---------- Muffler (Back behind #pC, Front in front of #pC) ---------- */
+      #mufBack { left: 47px; top: 214px; width: 156px; height: 58px; z-index: 4; pointer-events: none; }
+      #mufFront { left: 47px; top: 214px; width: 156px; height: 58px; z-index: 6; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.35)); pointer-events: none; }
+
+      .shake {
+        position: absolute;
+        width: 3.5px;
+        height: 3.5px;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0;
+        z-index: 8;
+      }
+
+      /* ---------- Hero Clock / Top Bowl ---------- */
+      #bowlMove {
+        left: 25px;
+        top: 124px;
+        width: 200px;
+        height: 200px;
+        z-index: 5;
+      }
+
+      #clockImg, #bowlImg, #clockFx, #hands {
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 200px;
+      }
+
+      #heroShadow {
+        left: 4px;
+        top: 6px;
+        width: 192px;
+        height: 192px;
+        border-radius: 50%;
+        box-shadow: 0 14px 24px rgba(0, 0, 0, 0.36);
+        opacity: 0;
+      }
+
+      #clockImg {
+        border-radius: 50%;
+      }
+
+      #clockFx {
+        clip-path: circle(96px at 100px 100px);
+      }
+
+      #bowlImg {
+        border-radius: 50%;
+        -webkit-mask-image: linear-gradient(transparent, transparent);
+        mask-image: linear-gradient(transparent, transparent);
+      }
+
+      #icicles {
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 240px;
+        overflow: visible;
+      }
+
+      #hands {
+        filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.35));
+      }
+
+      /* ---------- Tilted Foreground Bowl ---------- */
+      #bowlAngle {
+        left: 76px;
+        top: 324px;
+        width: 230px;
+        height: 168px;
+        opacity: 0;
+        z-index: 7;
+        filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.38));
+        pointer-events: none;
+      }
+
+      /* ---------- Steam, Clouds, Dust ---------- */
+      .steam {
+        width: 60px;
+        height: 110px;
+        opacity: 0;
+        filter: blur(5px);
+        z-index: 8;
+        pointer-events: none;
+      }
+
+      .cloud {
+        width: 175px;
+        height: 175px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(245, 243, 238, 0.88) 0%, rgba(242, 240, 235, 0.62) 48%, rgba(242, 240, 235, 0) 100%);
+        filter: blur(10px);
+        opacity: 0;
+        z-index: 9;
+        pointer-events: none;
+      }
+
+      .dust {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 224, 120, 0.95), rgba(255, 224, 120, 0) 70%);
+        opacity: 0;
+        z-index: 8;
+        pointer-events: none;
+      }
+
+      /* ---------- Overlays & Logo Ribbon ---------- */
+      #frostEdge {
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(78% 72% at 50% 52%, rgba(210, 238, 255, 0) 56%, rgba(210, 238, 255, 0.32) 84%, rgba(240, 250, 255, 0.72) 100%);
+        box-shadow: inset 0 0 38px 14px rgba(215, 238, 255, 0.65);
+        z-index: 8;
+      }
+
+      #breath {
+        left: 150px;
+        top: 104px;
+        width: 50px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.7);
+        filter: blur(7px);
+        opacity: 0;
+        z-index: 8;
+      }
+
+      #sparks {
+        left: 0;
+        top: 0;
+        z-index: 9;
+        pointer-events: none;
+      }
+
+      #ribbon {
+        left: 12px;
+        top: 0;
+        width: 58px;
+        height: 68px;
+        z-index: 10;
+      }
+
+      #ribbonBg {
+        width: 58px;
+        height: 68px;
+        display: block;
+      }
+
+      #knorrLogo {
+        position: absolute;
+        left: 5px;
+        top: 13px;
+        width: 48px;
+        height: auto;
+        transform: rotate(-6deg);
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+      }
+
+      /* ---------- Copy: Phase 1 (Bangla Cold Intro) ---------- */
+      #c1 {
+        left: 0;
+        top: 66px;
+        width: 250px;
+        text-align: center;
+        z-index: 10;
+      }
+
+      #brr {
+        font: 800 22px/26px 'Anek Bangla', sans-serif;
+        white-space: nowrap;
+        filter: drop-shadow(0 2px 8px rgba(140, 200, 255, 0.65));
+      }
+
+      #brr span {
+        display: inline-block;
+        background: linear-gradient(180deg, #ffffff 0%, #e3f4ff 50%, #9cd0f2 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      #c1s {
+        margin-top: 2px;
+        font: 700 15px/20px 'Anek Bangla', sans-serif;
+        color: #dcefff;
+        text-shadow: 0 2px 6px rgba(10, 28, 44, 0.6);
+        opacity: 0;
+      }
+
+      /* ---------- Copy: Phase 2 (Bangla Soup Time) ---------- */
+      #c2 {
+        left: 0;
+        top: 332px;
+        width: 250px;
+        text-align: center;
+        z-index: 10;
+      }
+
+      #k2 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font: 700 14px/18px 'Anek Bangla', sans-serif;
+        color: #5c3a18;
+        opacity: 0;
+      }
+
+      #k2 i {
+        display: block;
+        width: 20px;
+        height: 1.5px;
+        background: rgba(92, 58, 24, 0.55);
+      }
+
+      #oClock {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        margin-right: 1px;
+      }
+
+      #t2 {
+        font: 800 28px/36px 'Anek Bangla', sans-serif;
+        white-space: nowrap;
+        margin-top: 2px;
+      }
+
+      #t2 span {
+        display: inline-block;
+        opacity: 0;
+      }
+
+      #w1 {
+        color: #1b7a2c;
+        text-shadow: 0 2px 6px rgba(255, 255, 255, 0.85);
+      }
+
+      /* ---------- End Frame Copy & CTA ---------- */
+      #copyWrap {
+        left: 20px;
+        top: 76px;
+        width: 210px;
+        z-index: 10;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #copyImg {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+      }
+
+      #cta {
+        left: 12px;
+        top: 396px;
+        width: 112px;
+        height: 38px;
+        border-radius: 19px;
+        z-index: 25;
+        cursor: pointer;
+        pointer-events: auto;
+        filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
+        transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.24s ease;
+      }
+
+      #cta:hover {
+        transform: translateY(-3px) scale(1.08);
+        filter: drop-shadow(0 8px 16px rgba(29, 110, 42, 0.5)) brightness(1.07);
+      }
+
+      #cta:active {
+        transform: translateY(0) scale(0.96);
+      }
+
+      #ctaInner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 19px;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      #ctaImg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+      }
+
+      #shine {
+        position: absolute;
+        top: 0;
+        left: -50px;
+        width: 30px;
+        height: 100%;
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+        transform: skewX(-20deg);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner-wrapper" id="bannerWrapper">
+      <a class="container" id="container" href="https://www.knorr.com/" target="_blank" rel="noopener noreferrer" onclick="if(typeof clickTag!=='undefined'&&clickTag){this.href=clickTag;}">
+        <!-- WARM BACKGROUND + SLIDING TABLE -->
+        <img class="abs" id="bgWarm" src="./bg.png" alt="" />
+        <img class="abs" id="table" src="./table.png" alt="" />
+        <div class="abs" id="packGlow"></div>
+
+        <!-- COLD INTRO BACKGROUND -->
+        <div class="abs" id="bgCold">
+          <div class="abs mist" id="mist1" style="left:-70px;top:280px"></div>
+          <div class="abs mist" id="mist2" style="left:-30px;top:360px"></div>
+          <div class="abs mist" id="mist3" style="left:-90px;top:30px;opacity:.7"></div>
+        </div>
+        <div class="abs" id="snow"></div>
+        <div class="abs frostHaze" style="left:150px;top:-80px"></div>
+        <div class="abs frostHaze" style="left:-80px;top:360px"></div>
+        <div class="abs frostHaze" style="left:160px;top:370px"></div>
+        <svg class="abs" id="frostSvg" width="250" height="450" viewBox="0 0 250 450">
+          <g id="frostG" fill="none" stroke="#f2f9ff" stroke-linecap="round"></g>
+        </svg>
+
+        <!-- PACKSHOTS + MUFFLER SANDWICH -->
+        <img class="abs pack" id="pL" src="./pack_thai.png" alt="Knorr Thai Soup" />
+        <img class="abs pack" id="pR" src="./pack_hot_sour.png" alt="Knorr Hot and Sour Soup" />
+        <img class="abs" id="mufBack" src="./muffler_back.png" alt="" />
+        <img class="abs pack" id="pC" src="./pack_corn.png" alt="Knorr Chicken Corn Soup" />
+
+        <!-- HERO: CLOCK -> TOP BOWL -->
+        <div class="abs" id="bowlMove">
+          <div class="abs" id="heroShadow"></div>
+          <svg class="abs" id="icicles" viewBox="0 0 200 240">
+            <defs>
+              <linearGradient id="ice" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset=".5" stop-color="#dff1ff" stop-opacity=".95" />
+                <stop offset="1" stop-color="#a8d8f7" stop-opacity=".6" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <img class="abs" id="clockImg" src="./clock.png" alt="" />
+          <svg class="abs" id="clockFx" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="frostMaskG" cx=".5" cy=".5" r=".5">
+                <stop offset=".4" stop-color="#000" />
+                <stop offset=".85" stop-color="#fff" />
+                <stop offset="1" stop-color="#fff" />
+              </radialGradient>
+              <mask id="frostMask"><circle cx="100" cy="100" r="88" fill="url(#frostMaskG)" /></mask>
+              <filter id="frostF">
+                <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="7" />
+                <feColorMatrix values="0 0 0 0 .93  0 0 0 0 .97  0 0 0 0 1  0 0 0 2.8 -0.95" />
+              </filter>
+              <filter id="rimFrost">
+                <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="2" />
+                <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3 -1.6" />
+              </filter>
+              <mask id="rimMask">
+                <circle cx="100" cy="100" r="98" fill="#fff" />
+                <circle cx="100" cy="100" r="88" fill="#000" />
+              </mask>
+            </defs>
+            <rect id="rimFrostR" width="200" height="200" filter="url(#rimFrost)" mask="url(#rimMask)" opacity="0" />
+            <rect id="frostRect" width="200" height="200" filter="url(#frostF)" mask="url(#frostMask)" opacity="0" />
+            <g id="glassCracks" stroke="#fff" stroke-width="1.1" fill="none" opacity="0">
+              <path d="M22 78 l14 6 m-7-3 l-3 6 m3-6 l6-2" />
+              <path d="M170 132 l-15 5 m8-3 l2 7 m-2-7 l-7-3" />
+              <path d="M128 18 l-4 13 m2-6 l6 2" />
+              <path d="M52 168 l9-10 m-4 5 l6 3" />
+            </g>
+          </svg>
+          <img class="abs" id="bowlImg" src="./bowl_top.png" alt="" />
+          <svg class="abs" id="hands" viewBox="0 0 200 200">
+            <g id="hourH"><path d="M96.5 112 L98.6 52 Q100 46 101.4 52 L103.5 112 Z" fill="#1b2733" /></g>
+            <g id="minH"><path d="M97.6 116 L99.3 22 Q100 17 100.7 22 L102.4 116 Z" fill="#1b2733" /></g>
+            <g id="secH">
+              <line x1="100" y1="124" x2="100" y2="18" stroke="#d63a2c" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="100" cy="116" r="3.2" fill="#d63a2c" />
+            </g>
+            <g id="pin">
+              <circle cx="100" cy="100" r="5.5" fill="#1b2733" />
+              <circle cx="100" cy="100" r="2.6" fill="#d63a2c" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- MUFFLER FRONT + SHAKE FLAKES -->
+        <img class="abs" id="mufFront" src="./muffler_front.png" alt="" />
+        <div id="shakes"></div>
+
+        <!-- FOREGROUND ANGLED BOWL -->
+        <img class="abs" id="bowlAngle" src="./bowl_angle.png" alt="Hot Corn Soup" />
+
+        <!-- STEAM / CLOUDS / DUST -->
+        <svg class="abs steam" id="st1" style="left:70px;top:140px" viewBox="0 0 60 110"><path d="M30 105 C12 85 46 70 30 50 C18 34 40 20 30 4" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" /></svg>
+        <svg class="abs steam" id="st2" style="left:100px;top:128px" viewBox="0 0 60 110"><path d="M30 105 C48 86 14 70 30 50 C42 34 20 20 30 4" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" /></svg>
+        <svg class="abs steam" id="st3" style="left:128px;top:144px" viewBox="0 0 60 110"><path d="M30 105 C14 86 44 70 30 52 C20 36 38 22 30 6" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" /></svg>
+        <svg class="abs steam" id="fw1" style="left:166px;top:290px" viewBox="0 0 60 110"><path d="M30 105 C12 85 46 70 30 50 C18 34 40 20 30 4" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" /></svg>
+        <svg class="abs steam" id="fw2" style="left:196px;top:282px" viewBox="0 0 60 110"><path d="M30 105 C48 86 14 70 30 50 C42 34 20 20 30 4" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" /></svg>
+        <svg class="abs steam" id="fw3" style="left:138px;top:300px" viewBox="0 0 60 110"><path d="M30 105 C14 86 44 70 30 52 C20 36 38 22 30 6" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" /></svg>
+        <div id="clouds"></div>
+        <div id="dusts"></div>
+
+        <!-- OVERLAYS -->
+        <div class="abs" id="frostEdge"></div>
+        <div class="abs" id="breath"></div>
+        <svg class="abs" id="sparks" width="250" height="450" viewBox="0 0 250 450"></svg>
+
+        <!-- KNORR LOGO RIBBON -->
+        <div class="abs" id="ribbon">
+          <svg id="ribbonBg" viewBox="0 0 58 68">
+            <defs>
+              <pattern id="wave" width="14" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 4 Q3.5 0 7 4 T14 4" stroke="#f3a600" stroke-width="1.4" fill="none" />
+              </pattern>
+            </defs>
+            <path d="M0 0 H58 V60 L29 68 L0 60 Z" fill="#ffd21f" />
+            <path d="M0 0 H58 V60 L29 68 L0 60 Z" fill="url(#wave)" opacity=".7" />
+          </svg>
+          <img id="knorrLogo" src="./logo.png" alt="Knorr" />
+        </div>
+
+        <!-- PHASE 1 COPY -->
+        <div class="abs" id="c1">
+          <div id="brr"></div>
+          <div id="c1s">শীতে কি দাপট! ❄</div>
+        </div>
+
+        <!-- PHASE 2 COPY -->
+        <div class="abs" id="c2">
+          <div id="k2"><i></i><svg id="oClock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#5c3a18" stroke-width="3.2" /><g id="oHand"><line x1="12" y1="12" x2="12" y2="5.5" stroke="#1b7a2c" stroke-width="2.4" stroke-linecap="round" /></g><line x1="12" y1="12" x2="16" y2="12" stroke="#5c3a18" stroke-width="2.2" stroke-linecap="round" /></svg>এখন সময়<i></i></div>
+          <div id="t2"><span id="w1">নর স্যুপের</span></div>
+        </div>
+
+        <!-- END COPY + CTA -->
+        <div class="abs" id="copyWrap">
+          <img id="copyImg" src="./copy.png" alt="Thandake Bolo Bye, Knorr Ke Bolo Hi" />
+        </div>
+        <div class="abs" id="cta">
+          <div id="ctaInner">
+            <img id="ctaImg" src="./cta.png" alt="Get Yours" />
+            <div id="shine"></div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const bannerWrapper = document.getElementById("bannerWrapper");
+        const container = document.getElementById("container");
+        const svgNS = "http://www.w3.org/2000/svg";
+        const $ = (s) => document.querySelector(s);
+        const bowlImg = $("#bowlImg");
+        const minH = $("#minH");
+
+        let seed = 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const mk = (tag, attrs, parent) => {
+          const e = document.createElementNS(svgNS, tag);
+          for (const k in attrs) e.setAttribute(k, attrs[k]);
+          if (parent) parent.appendChild(e);
+          return e;
+        };
+
+        /* Frost crystals from corners */
+        const frostPaths = [];
+        function seg(x, y, x2, y2, w, gen, corner) {
+          const p = mk("path", {
+            d: `M${x.toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}`,
+            "stroke-width": w.toFixed(2),
+            opacity: (0.95 - gen * 0.15).toFixed(2)
+          }, $("#frostG"));
+          frostPaths.push({ p, gen, corner });
+        }
+        function crystal(x, y, ang, len, w, gen, corner) {
+          const x2 = x + Math.cos(ang) * len;
+          const y2 = y + Math.sin(ang) * len;
+          seg(x, y, x2, y2, w, gen, corner);
+          if (gen >= 3) return;
+          const n = gen === 0 ? 5 : gen === 1 ? 3 : 2;
+          for (let k = 1; k <= n; k++) {
+            const t = k / (n + 1) + (rnd() - 0.5) * 0.06;
+            const bx = x + (x2 - x) * t;
+            const by = y + (y2 - y) * t;
+            const sl = len * (0.42 - 0.18 * t) * (gen ? 0.9 : 1);
+            [-1, 1].forEach((sd) =>
+              crystal(bx, by, ang + sd * (1.05 + (rnd() - 0.5) * 0.12), sl * (0.8 + rnd() * 0.4), w * 0.62, gen + 1, corner)
+            );
+          }
+        }
+        [[250, 0, 2.36, 62], [0, 450, -0.79, 66], [250, 450, -2.36, 64], [0, 0, 0.78, 50], [250, 0, 1.95, 44], [0, 450, -1.15, 46], [250, 450, -2.75, 44], [250, 200, 3.1, 38], [0, 262, 0, 34], [0, 130, 0.2, 32]]
+          .forEach(([x, y, a, l], c) => crystal(x, y, a, l, 1.6, 0, c % 6));
+
+        /* Icicles under clock bezel */
+        const icicles = [];
+        const drops = [];
+        [[-48, 12], [-36, 19], [-22, 15], [-8, 27], [5, 22], [18, 14], [31, 24], [45, 11]].forEach(([deg, len]) => {
+          const r = 96.5;
+          const a = (deg * Math.PI) / 180;
+          const x = 100 + r * Math.sin(a);
+          const y = 100 + r * Math.cos(a) - 2;
+          const w = 3 + len * 0.09;
+          const g = mk("g", {}, $("#icicles"));
+          mk("path", { d: `M${x - w} ${y} Q${x - w * 0.5} ${y + len * 0.55} ${x} ${y + len} Q${x + w * 0.5} ${y + len * 0.55} ${x + w} ${y} Z`, fill: "url(#ice)" }, g);
+          mk("path", { d: `M${x - w * 0.35} ${y + 1} L${x - w * 0.05} ${y + len * 0.75}`, stroke: "#fff", "stroke-width": 0.8, opacity: 0.9 }, g);
+          icicles.push({ g, x, y });
+          drops.push(mk("ellipse", { cx: x, cy: y + len + 2, rx: 1.6, ry: 2.2, fill: "#cfeaff", opacity: 0 }, $("#icicles")));
+        });
+
+        /* Ice sparkles */
+        const sparks = [[58, 150], [194, 148], [205, 262], [46, 262], [150, 122], [226, 412], [24, 330]].map(([x, y]) =>
+          mk("path", { d: "M0 -7 L1.3 -1.3 L7 0 L1.3 1.3 L0 7 L-1.3 1.3 L-7 0 L-1.3 -1.3Z", fill: "#fff", transform: `translate(${x} ${y}) scale(0)` }, $("#sparks"))
+        );
+
+        /* Shivering Bangla intro characters */
+        "ইইইইইইইইইই".split("").forEach((ch) => {
+          const s = document.createElement("span");
+          s.textContent = ch;
+          $("#brr").appendChild(s);
+        });
+        const brr = [...document.querySelectorAll("#brr span")];
+
+        /* Snow, clouds, shake-off flakes, dust */
+        const snow = $("#snow");
+        const flakes = [];
+        for (let i = 0; i < 26; i++) {
+          const f = document.createElement("div");
+          f.className = "flake";
+          const big = i > 22;
+          const s = big ? 7 + rnd() * 4 : 1.5 + rnd() * 3.2;
+          Object.assign(f.style, {
+            width: s + "px",
+            height: s + "px",
+            left: rnd() * 250 + "px",
+            top: rnd() * 440 - 30 + "px",
+            opacity: big ? 0.45 : 0.4 + rnd() * 0.5,
+            filter: big ? "blur(3px)" : s > 4 ? "blur(1px)" : "none"
+          });
+          snow.appendChild(f);
+          flakes.push({ f, big });
+        }
+
+        const clouds = [];
+        const cloudEnd = [[55, 275], [115, 295], [165, 285], [70, 350], [135, 360], [180, 335]];
+        for (let i = 0; i < 6; i++) {
+          const c = document.createElement("div");
+          c.className = "abs cloud";
+          Object.assign(c.style, { left: "110px", top: "320px" });
+          $("#clouds").appendChild(c);
+          clouds.push(c);
+        }
+
+        const shakes = [];
+        for (let i = 0; i < 8; i++) {
+          const s = document.createElement("div");
+          s.className = "shake";
+          Object.assign(s.style, { left: 72 + i * 14 + "px", top: "238px" });
+          $("#shakes").appendChild(s);
+          shakes.push(s);
+        }
+
+        const dusts = [];
+        for (let i = 0; i < 16; i++) {
+          const d = document.createElement("div");
+          d.className = "dust";
+          const s = 4 + rnd() * 7;
+          Object.assign(d.style, { width: s + "px", height: s + "px", left: 10 + rnd() * 230 + "px", top: 140 + rnd() * 190 + "px" });
+          $("#dusts").appendChild(d);
+          dusts.push(d);
+        }
+
+        function renderMask() {
+          const a = Math.max(0, gsap.getProperty(minH, "rotation"));
+          let m;
+          if (a >= 359.9) m = "none";
+          else if (a <= 0.01) m = "linear-gradient(transparent,transparent)";
+          else m = `conic-gradient(from 0deg at 100px 100px, #000 0deg, #000 ${Math.max(0, a - 3)}deg, transparent ${a}deg)`;
+          bowlImg.style.webkitMaskImage = m;
+          bowlImg.style.maskImage = m;
+        }
+
+        /* Initial states (Zero FOUC) */
+        gsap.set(bannerWrapper, { visibility: "visible" });
+        gsap.set(["#hourH", "#minH", "#secH", "#pin"], { svgOrigin: "100 100" });
+        gsap.set("#hourH", { rotation: 213 });
+        gsap.set("#minH", { rotation: 0 });
+        gsap.set("#secH", { rotation: 140 });
+        gsap.set("#oHand", { svgOrigin: "12 12", rotation: 0 });
+        gsap.set(["#clockImg", "#clockFx", "#hands", "#bowlMove"], { transformOrigin: "50% 50%" });
+        gsap.set("#bowlImg", { transformOrigin: "50% 50%", transformPerspective: 700 });
+        gsap.set("#table", { y: 150 });
+        gsap.set(["#pL", "#pR", "#pC"], { transformOrigin: "50% 100%" });
+        gsap.set("#pC", { y: 60, scale: 0.82, opacity: 0, filter: "blur(8px) drop-shadow(0 8px 10px rgba(0,0,0,.35))" });
+        gsap.set("#pL", { x: 46, rotation: 0, scale: 0.9, opacity: 0 });
+        gsap.set("#pR", { x: -46, rotation: 0, scale: 0.9, opacity: 0 });
+        gsap.set(["#mufFront", "#mufBack"], { y: -340, transformOrigin: "50% 30%" });
+        gsap.set("#ribbon", { y: -70 });
+        gsap.set(["#ctaInner", "#packGlow"], { opacity: 0 });
+        gsap.set("#packGlow", { scale: 0.6 });
+        gsap.set("#w1", { scale: 0.4, opacity: 0, transformOrigin: "50% 70%" });
+        gsap.set("#k2 i", { scaleX: 0 });
+        gsap.set("#copyWrap", { opacity: 0, y: 16, scale: 0.94 });
+        icicles.forEach((o) => gsap.set(o.g, { svgOrigin: `${o.x} ${o.y}`, scaleY: 0 }));
+        frostPaths.forEach((o) => {
+          const L = o.p.getTotalLength();
+          o.L = L;
+          o.p.style.strokeDasharray = L;
+          o.p.style.strokeDashoffset = L;
+        });
+
+        const T = {
+          INTRO: 0.4,
+          WINDUP: 2.5,
+          SWEEP: 2.9,
+          SWEEP_DUR: 1.85,
+          RETRACT: 4.75,
+          BOWL: 4.95,
+          TILT: 6.7,
+          TILT_DUR: 1.05,
+          PACKS: 7.05,
+          MUF: 8.1,
+          FALL: 0.56,
+          END: 8.5
+        };
+
+        const tl = gsap.timeline({ onUpdate: renderMask, onComplete: startIdle });
+
+        /* Card Slide Reveal from Right (Zero FOUC) */
+        tl.from(bannerWrapper, { x: 295, opacity: 0, duration: 0.85, ease: "power3.out" }, 0.15);
+
+        /* ================= INTRO: frozen clock ================= */
+        tl.addLabel("intro", T.INTRO)
+          .fromTo(["#clockImg", "#clockFx", "#hands", "#icicles", "#heroShadow"], { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.95, ease: "power3.out" }, "intro")
+          .to("#ribbon", { y: 0, duration: 0.7, ease: "back.out(1.6)" }, "intro-=0.05")
+          .to("#frostRect", { opacity: 1, duration: 1.3, ease: "power1.out" }, "intro+=0.25")
+          .to("#rimFrostR", { opacity: 0.9, duration: 1.1, ease: "power1.out" }, "intro+=0.45")
+          .to("#glassCracks", { opacity: 0.85, duration: 0.8, ease: "power1.out" }, "intro+=0.85")
+          .to("#secH", { rotation: "+=6", duration: 0.18, ease: "back.out(4)" }, "intro+=0.75")
+          .to("#secH", { rotation: "+=6", duration: 0.18, ease: "back.out(4)" }, "intro+=1.25")
+          .to("#secH", { rotation: "+=6", duration: 0.18, ease: "back.out(4)" }, "intro+=1.75")
+          .fromTo("#breath", { scale: 0.3, opacity: 0.7, x: 0, y: 0 }, { scale: 1.6, opacity: 0, x: 14, y: -14, duration: 1.1, ease: "power1.out" }, "intro+=1.2")
+          .to("#mist1", { x: 70, duration: 5, ease: "none" }, 0)
+          .to("#mist2", { x: -50, duration: 5, ease: "none" }, 0)
+          .to("#mist3", { x: 60, duration: 5, ease: "none" }, 0);
+
+        frostPaths.forEach((o) =>
+          tl.to(o.p, { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, 0.3 + o.gen * 0.25 + o.corner * 0.05 + rnd() * 0.06)
+        );
+        tl.to(".frostHaze", { opacity: 1, duration: 1.1, ease: "power1.out" }, 0.3);
+        icicles.forEach((o, i) => tl.to(o.g, { scaleY: 1, duration: 0.85, ease: "power2.out" }, 0.85 + i * 0.05));
+        flakes.forEach(({ f, big }) => tl.to(f, { y: big ? 60 : 110 + rnd() * 80, x: (rnd() - 0.5) * 36, duration: 4.1, ease: "none" }, 0));
+        sparks.forEach((s, i) => {
+          const at = 1.05 + i * 0.18;
+          const [x, y] = s.getAttribute("transform").match(/[\d.]+/g);
+          tl.fromTo(s, { attr: { transform: `translate(${x} ${y}) scale(0) rotate(0)` } }, { attr: { transform: `translate(${x} ${y}) scale(1) rotate(45)` }, duration: 0.28, ease: "sine.out" }, at)
+            .to(s, { attr: { transform: `translate(${x} ${y}) scale(0) rotate(90)` }, duration: 0.32, ease: "sine.in" }, at + 0.28);
+        });
+
+        /* Copy 1 */
+        tl.fromTo(brr, { opacity: 0, y: -14, scale: 1.35, filter: "blur(8px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power3.out", stagger: 0.04 }, T.INTRO + 0.3)
+          .fromTo("#c1s", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, T.INTRO + 0.65);
+
+        const shiver = [0, -1.4, 1.2, -1, 1.3, -0.8, 0.9, -0.5, 0.3, 0];
+        [1.1, 1.75].forEach((at) =>
+          brr.forEach((l, i) => tl.to(l, { keyframes: { x: shiver.map((v) => v * (i % 2 ? -1 : 1)) }, duration: 0.5, ease: "none" }, at + i * 0.02))
+        );
+
+        /* ================= WIND-UP + SWEEP ================= */
+        tl.to(brr, { opacity: 0, y: -12, filter: "blur(6px)", duration: 0.4, ease: "power2.in", stagger: 0.03 }, T.WINDUP - 0.15)
+          .to("#c1s", { opacity: 0, y: -8, duration: 0.35, ease: "power2.in" }, T.WINDUP - 0.05)
+          .to("#minH", { rotation: -16, duration: 0.4, ease: "power2.out" }, T.WINDUP)
+          .addLabel("sweep", T.SWEEP)
+          .to("#minH", { rotation: 360, duration: T.SWEEP_DUR, ease: "power2.inOut" }, "sweep")
+          .to("#hourH", { rotation: 243, duration: T.SWEEP_DUR, ease: "power2.inOut" }, "sweep")
+          .to("#secH", { rotation: "+=720", duration: T.SWEEP_DUR, ease: "power2.inOut" }, "sweep")
+          .to("#snow", { opacity: 0, duration: 0.9, ease: "power1.in" }, "sweep+=0.4")
+          .to(["#frostG", ".frostHaze"], { opacity: 0, duration: 1.2, ease: "power1.in" }, "sweep+=0.4")
+          .to("#bgCold", { opacity: 0, duration: 1.75, ease: "power1.inOut" }, "sweep+=0.55")
+          .to("#frostEdge", { opacity: 0, scale: 1.08, duration: 1.35, ease: "power1.out" }, "sweep+=0.55");
+
+        icicles.forEach((o, i) => {
+          const at = T.SWEEP + 0.3 + i * 0.08;
+          tl.to(o.g, { scaleY: 0, duration: 0.7, ease: "power2.in" }, at)
+            .fromTo(drops[i], { opacity: 0, y: 0 }, { opacity: 0.95, duration: 0.08, immediateRender: false }, at + 0.15)
+            .to(drops[i], { y: 120, duration: 0.5, ease: "power2.in" }, at + 0.2)
+            .to(drops[i], { opacity: 0, duration: 0.15 }, at + 0.55);
+        });
+
+        /* ================= RETRACT ================= */
+        tl.addLabel("retract", T.RETRACT)
+          .set(["#clockImg", "#clockFx", "#icicles"], { opacity: 0 }, "retract")
+          .to(["#hourH", "#minH", "#secH"], { scale: 0, duration: 0.45, ease: "back.in(1.8)" }, "retract")
+          .to("#pin", { scale: 0, duration: 0.3, ease: "back.in(2)" }, "retract+=0.25")
+          .to("#bowlImg", { scale: 1.03, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, "retract+=0.1");
+
+        /* ================= BOWL: Bangla Soup Time lockup ================= */
+        ["#st1", "#st2", "#st3"].forEach((s, i) => {
+          const st = T.BOWL + i * 0.25;
+          tl.fromTo(s, { y: 0, scaleX: 0.7, opacity: 0 }, { y: -70, scaleX: 1.2, duration: 1.7, ease: "sine.out" }, st)
+            .to(s, { keyframes: [{ opacity: 0.75, duration: 0.55, ease: "sine.out" }, { opacity: 0, duration: 1.15, ease: "sine.in" }] }, st);
+        });
+        tl.fromTo("#k2", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, T.BOWL + 0.15)
+          .to("#k2 i", { scaleX: 1, duration: 0.5, ease: "power3.out" }, T.BOWL + 0.25)
+          .to("#oHand", { rotation: 360, duration: 0.95, ease: "power2.inOut" }, T.BOWL + 0.35)
+          .to("#oHand", { rotation: 390, duration: 0.25, ease: "back.out(4)" }, T.BOWL + 1.3)
+          .to("#w1", { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(2.2)" }, T.BOWL + 0.3);
+
+        /* ================= TILT -> soft natural smoke hides the crossfade ================= */
+        tl.to(["#k2", "#w1"], { opacity: 0, y: -10, duration: 0.35, ease: "power2.in", stagger: 0.05 }, T.TILT - 0.4)
+          .to("#bowlMove", { scale: 0.94, duration: 0.2, ease: "power2.in" }, T.TILT - 0.2)
+          .to("#heroShadow", { opacity: 0, duration: 0.35, ease: "power1.in" }, T.TILT + 0.1)
+          .to("#bowlImg", { rotationX: 56, duration: 0.72, ease: "power2.inOut" }, T.TILT)
+          .to("#bowlMove", { x: 85, y: 195, scale: 1.25, duration: 0.72, ease: "power2.inOut" }, T.TILT)
+          .to("#bowlAngle", { opacity: 1, duration: 0.28, ease: "power1.inOut" }, T.TILT + 0.45)
+          .to("#bowlMove", { opacity: 0, duration: 0.28, ease: "power1.inOut" }, T.TILT + 0.45)
+          .to("#table", { y: 26, duration: 0.9, ease: "power3.out" }, T.TILT - 0.1)
+          .fromTo("#bgWarm", { scale: 1.06 }, { scale: 1, duration: 1.5, ease: "power2.out", immediateRender: false }, T.TILT - 0.05);
+
+        clouds.forEach((c, i) => {
+          tl.fromTo(c, { x: 0, y: 0, scale: 0.4, opacity: 0 }, { x: cloudEnd[i][0] - 110, y: cloudEnd[i][1] - 320, scale: 1.85, opacity: 0.85, duration: 0.42, ease: "power2.out", immediateRender: false }, T.TILT + 0.22 + i * 0.03)
+            .to(c, { opacity: 0, scale: 2.35, y: "-=38", duration: 0.65, ease: "power1.in" }, T.TILT + 0.68 + i * 0.03);
+        });
+
+        tl.addLabel("packs", T.PACKS)
+          .to("#pC", { y: 0, scale: 1, opacity: 1, filter: "blur(0px) drop-shadow(0 8px 10px rgba(0,0,0,.35))", duration: 0.9, ease: "power3.out" }, "packs")
+          .to("#pL", { x: 0, rotation: -10, scale: 1, opacity: 1, duration: 0.95, ease: "back.out(1.5)" }, "packs+=0.2")
+          .to("#pR", { x: 0, rotation: 10, scale: 1, opacity: 1, duration: 0.95, ease: "back.out(1.5)" }, "packs+=0.2")
+          .to("#packGlow", { opacity: 1, scale: 1, duration: 1, ease: "power2.out" }, "packs+=0.05");
+
+        ["#fw1", "#fw2"].forEach((s, i) => {
+          const st = T.PACKS + 0.4 + i * 0.45;
+          tl.fromTo(s, { y: 0, scaleX: 0.7, opacity: 0 }, { y: -60, scaleX: 1.2, duration: 1.8, ease: "sine.out" }, st)
+            .to(s, { keyframes: [{ opacity: 0.6, duration: 0.6 }, { opacity: 0, duration: 1.2 }] }, st);
+        });
+
+        /* ================= MUFFLER: ring dropped over front pack ================= */
+        const IMPACT = T.MUF + T.FALL;
+        const MUF = ["#mufFront", "#mufBack"];
+        tl.to(MUF, { y: 0, duration: T.FALL, ease: "power2.in" }, T.MUF)
+          .to(MUF, { y: 6, scaleY: 0.92, scaleX: 1.05, duration: 0.09, ease: "power2.out" }, IMPACT)
+          .to(MUF, { y: 0, scaleY: 1, scaleX: 1, duration: 0.7, ease: "elastic.out(1,0.45)" }, IMPACT + 0.09)
+          .to("#pC", { scaleX: 0.96, duration: 0.08, ease: "power2.out" }, IMPACT)
+          .to("#pC", { scaleX: 1, duration: 0.6, ease: "elastic.out(1,0.5)" }, IMPACT + 0.08)
+          .to(MUF, { keyframes: [{ rotation: 1.6, duration: 0.25 }, { rotation: -1, duration: 0.3 }, { rotation: 0.4, duration: 0.25 }, { rotation: 0, duration: 0.2 }], ease: "sine.inOut" }, IMPACT + 0.17);
+
+        shakes.forEach((s, i) => {
+          const dir = i < 4 ? -1 : 1;
+          tl.fromTo(s, { x: 0, y: 0, opacity: 0.95, scale: 1 }, { x: dir * (16 + rnd() * 28), y: -(10 + rnd() * 14), duration: 0.25, ease: "power2.out", immediateRender: false }, IMPACT)
+            .to(s, { y: "+=44", opacity: 0, scale: 0.5, duration: 0.5, ease: "power2.in" }, IMPACT + 0.25);
+        });
+
+        /* ================= END FRAME ================= */
+        tl.to("#copyWrap", { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.4)" }, T.END)
+          .fromTo("#ctaInner", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2)" }, T.END + 0.55)
+          .fromTo("#shine", { x: 0 }, { x: 190, duration: 0.6, ease: "power2.inOut" }, T.END + 1.15);
+
+        /* ================= IDLE LOOP ================= */
+        const ctaEl = document.getElementById("cta");
+        const ctaInner = document.getElementById("ctaInner");
+        let ctaIdleTl = null;
+
+        ctaEl.addEventListener("mouseenter", () => {
+          if (ctaIdleTl) ctaIdleTl.pause();
+          gsap.fromTo("#shine", { x: 0 }, { x: 190, duration: 0.45, ease: "power2.inOut" });
+        });
+        ctaEl.addEventListener("mouseleave", () => {
+          if (ctaIdleTl) ctaIdleTl.restart(true);
+        });
+
+        function startIdle() {
+          gsap.to(["#pC", "#mufFront", "#mufBack"], { y: -4, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#pC", { scale: 1.018, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#pL", { y: -3.5, rotation: -11.5, scale: 1.015, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.35 });
+          gsap.to("#pR", { y: -3.5, rotation: 11.5, scale: 1.015, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.85 });
+          gsap.to(["#mufFront", "#mufBack"], { rotation: 0.9, duration: 1.9, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.3 });
+          gsap.to("#packGlow", { scale: 1.1, opacity: 0.8, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+          ["#fw1", "#fw2", "#fw3"].forEach((s, i) => {
+            gsap.timeline({ repeat: -1, delay: i * 0.75 })
+              .fromTo(s, { y: 0, scaleX: 0.7 }, { y: -64, scaleX: 1.25, duration: 2.3, ease: "sine.out" }, 0)
+              .fromTo(s, { opacity: 0 }, { opacity: 0.62, duration: 0.75, ease: "sine.out" }, 0)
+              .to(s, { opacity: 0, duration: 1.55, ease: "sine.in" }, 0.75);
+          });
+
+          dusts.forEach((d, i) => {
+            gsap.timeline({ repeat: -1, delay: i * 0.35 })
+              .fromTo(d, { y: 0, x: 0, scale: 0.6, opacity: 0 }, { y: -80, x: i % 2 ? 8 : -8, scale: 1.15, duration: 3.6, ease: "sine.inOut" }, 0)
+              .to(d, { opacity: 0.9, duration: 1.0, ease: "sine.out" }, 0)
+              .to(d, { opacity: 0, duration: 1.5, ease: "sine.in" }, 2.1);
+          });
+
+          ctaIdleTl = gsap.timeline({ repeat: -1, repeatDelay: 2.4, delay: 0.8 })
+            .to(ctaInner, { scale: 1.045, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 1 })
+            .fromTo("#shine", { x: 0 }, { x: 190, duration: 0.65, ease: "power2.inOut" }, 0.25);
+        }
+
+        renderMask();
+      });
+    </script>
+  </body>
+</html>
