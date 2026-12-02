@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=300,height=250" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>GPStar — Travel On Star Dial (300x250)</title>
+  
+  <!-- ClickTag Standard -->
+  <script type="text/javascript">
+    var clickTag = "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/GPStar/TravelOn/index.html";
+  </script>
+
+  <!-- Typography: Hind Siliguri for Bengali, Telenor for English/Brand -->
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'TelenorEv';
+      src: url('telenor-normal.otf') format('opentype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TelenorEv';
+      src: url('telenor-medium.otf') format('opentype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TelenorEv';
+      src: url('telenor-bold.otf') format('opentype');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --blue: #0A7CFF;
+      --blue2: #00B4FF;
+      --brand: #01ABFA;
+      --brand-dark: #007CE8;
+      --ink: #0B2545;
+      --muted: #5E6F88;
+      --t-agg: #EBF4FF;
+      --t-air: #E3F3FF;
+      --t-hotel: #E6F6EF;
+      --t-trans: #FFF2E3;
+      --t-end: #F0F7FF;
+      --bn: 'Hind Siliguri', sans-serif;
+      --en: 'TelenorEv', sans-serif;
+      --S: 230px;
+    }
+
+    /* --- Core Reset & Box Sizing --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: var(--bn);
+    }
+
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 250px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(160deg, #FFFFFF 30%, #EAF3FF);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); /* # BANNER SIZE */
+    }
+
+    /* English / Brand font helper */
+    .en {
+      font-family: var(--en) !important;
+      letter-spacing: -0.2px;
+    }
+    .en.b {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* Background Tints with Soft Photo Bleed */
+    .tint {
+      position: absolute;
+      inset: 0;
+      clip-path: circle(0px at 108px 125px);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .tint-img {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      opacity: 0.24;
+      filter: saturate(1.15) contrast(1.04);
+      transform-origin: center center;
+    }
+    .tint-scrim {
+      position: absolute;
+      inset: 0;
+    }
+    .tint.agg { background: var(--t-agg); }
+    .tint.agg .tint-scrim { background: linear-gradient(135deg, rgba(235, 244, 255, 0.92) 15%, rgba(235, 244, 255, 0.55) 65%, rgba(215, 234, 255, 0.35) 100%); }
+    .tint.air { background: var(--t-air); }
+    .tint.air .tint-scrim { background: linear-gradient(135deg, rgba(227, 243, 255, 0.92) 15%, rgba(227, 243, 255, 0.52) 65%, rgba(205, 232, 255, 0.32) 100%); }
+    .tint.hotel { background: var(--t-hotel); }
+    .tint.hotel .tint-scrim { background: linear-gradient(135deg, rgba(230, 246, 239, 0.92) 15%, rgba(230, 246, 239, 0.52) 65%, rgba(205, 238, 224, 0.32) 100%); }
+    .tint.trans { background: var(--t-trans); }
+    .tint.trans .tint-scrim { background: linear-gradient(135deg, rgba(255, 242, 227, 0.92) 15%, rgba(255, 242, 227, 0.52) 65%, rgba(255, 226, 195, 0.32) 100%); }
+    .tint.end { background: radial-gradient(circle at 50% 24%, #FFFFFF 0%, #EEF6FF 60%, #E2EFFF 100%); }
+
+    /* Ring & Mechanical Elements */
+    .ring {
+      position: absolute;
+      left: -162px;
+      top: -25px;
+      width: 300px; /* # BANNER SIZE */
+      height: 300px;
+      opacity: 0;
+      visibility: hidden; /* FOUC guard */
+      pointer-events: none;
+    }
+
+    .dial {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--S);
+      height: var(--S);
+      z-index: 3;
+      visibility: hidden; /* FOUC guard */
+      transform-origin: 50% 50%;
+    }
+    .dial img,
+    .dial .shine {
+      position: absolute;
+      left: 0;
+      top: calc(var(--S) * -0.051);
+      width: var(--S);
+      height: var(--S);
+    }
+    .dial img {
+      filter: drop-shadow(0 6px 10px rgba(0, 70, 170, 0.25));
+    }
+    .dial .shine {
+      -webkit-mask: url('star.png') 0 0/100% 100% no-repeat;
+      mask: url('star.png') 0 0/100% 100% no-repeat;
+      background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) 100% 0/300% 100% no-repeat;
+    }
+
+    .wm {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 166px;
+      text-align: center;
+      font: 700 30px/1 var(--en);
+      color: var(--ink);
+      letter-spacing: -0.5px;
+      z-index: 2;
+      visibility: hidden; /* FOUC guard */
+    }
+    .wm span { display: inline-block; }
+    .wm .b { color: var(--blue); }
+
+    .tipb {
+      position: absolute;
+      left: 88px;
+      top: 105px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2.5px solid var(--blue2);
+      opacity: 0;
+      z-index: 2;
+      visibility: hidden; /* FOUC guard */
+      pointer-events: none;
+    }
+
+    /* Ambient Star Halo at Final Frame */
+    .star-halo {
+      position: absolute;
+      left: 150px;
+      top: 58px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(1, 171, 250, 0.32) 0%, rgba(0, 180, 255, 0.14) 45%, transparent 72%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 1;
+      visibility: hidden;
+    }
+
+    /* Delicate Winter Twinkles */
+    .sparkle {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform-origin: 50% 50%;
+    }
+    .sparkle.sp1 { left: 85px; top: 22px; }
+    .sparkle.sp2 { left: 218px; top: 110px; }
+
+    /* Offer Cards with Photography & Editorial Glass Edge */
+    .card {
+      position: absolute;
+      left: 122px;
+      top: 34px;
+      width: 162px;
+      height: 102px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #0B2545;
+      opacity: 0;
+      z-index: 2;
+      box-shadow: 0 10px 24px -4px rgba(11, 37, 69, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.85) inset;
+      visibility: hidden; /* FOUC guard */
+    }
+    .card .il {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 13px;
+      display: block;
+      transform: scale(1.12);
+      transform-origin: center center;
+    }
+    .card-shine {
+      position: absolute;
+      top: -50%;
+      left: -65%;
+      width: 42%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: rotate(22deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .card .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 37, 69, 0.12) 0%, transparent 45%, rgba(10, 37, 69, 0.4) 100%);
+      pointer-events: none;
+      border-radius: 13px;
+    }
+    .card .tag {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      font: 700 9.5px/1 var(--bn);
+      color: #ffffff;
+      background: rgba(11, 37, 69, 0.82);
+      backdrop-filter: blur(6px);
+      padding: 4px 7px 3px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 20, 60, 0.25);
+      opacity: 0;
+      letter-spacing: 0.1px;
+      z-index: 3;
+    }
+    .card .tag .t-hi {
+      color: #38B6FF;
+      font-weight: 700;
+    }
+
+    .words {
+      position: absolute;
+      left: 124px;
+      top: 144px;
+      width: 168px;
+      z-index: 2;
+      visibility: hidden; /* FOUC guard */
+    }
+    .mask { overflow: hidden; }
+    .wd {
+      font: 700 23px/1.12 var(--en);
+      color: var(--ink);
+      letter-spacing: -0.4px;
+      padding-bottom: 1px;
+    }
+    .wd.sm { font-size: 16.5px; line-height: 1.18; }
+    .sub {
+      font: 500 11.5px/1.45 var(--bn);
+      color: var(--muted);
+      letter-spacing: 0.1px;
+    }
+
+    .gp-glow {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 68px;
+      height: 54px;
+      background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.65) 45%, transparent 75%);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .gp {
+      position: absolute;
+      right: 9px;
+      top: 8px;
+      width: 21px;
+      height: auto;
+      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 4px rgba(11, 37, 69, 0.22));
+      z-index: 4;
+      display: block;
+    }
+
+    /* End Frame Gradient-Bleed Photo Collage */
+    .end-collage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .end-grid {
+      position: absolute;
+      inset: -6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 4px;
+      transform: rotate(-3deg) scale(1.06);
+    }
+    .end-tile {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      opacity: 0;
+    }
+    .end-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.12);
+    }
+    .end-bleed {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 76% 68% at 50% 56%, rgba(255, 255, 255, 0.88) 20%, rgba(242, 248, 255, 0.72) 55%, rgba(215, 234, 255, 0.18) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(240, 247, 255, 0.68) 56%, rgba(240, 247, 255, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    /* End Frame Elements */
+    .hl {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 114px;
+      text-align: center;
+      z-index: 2;
+      visibility: hidden; /* FOUC guard */
+    }
+    .hl .l1 {
+      font: 500 13.5px/1.3 var(--bn);
+      color: #4A5D78;
+      letter-spacing: 0.1px;
+    }
+    .hl .l2 {
+      font: 700 20px/1.25 var(--bn);
+      color: var(--ink);
+      letter-spacing: -0.3px;
+      margin-top: 2px;
+    }
+    .hl .l2 .en {
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .hl .w { display: inline-block; }
+
+    /* Grameenphone Brand Signature Interactive CTA */
+    .cta {
+      position: absolute;
+      left: 50%;
+      top: 180px;
+      z-index: 4;
+      visibility: hidden; /* FOUC guard */
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 160px;
+      height: 35px;
+      background: linear-gradient(135deg, #01ABFA 0%, #007CE8 100%);
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(1, 171, 250, 0.42);
+      color: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+    }
+    #banner:hover .cta-btn {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 22px rgba(1, 171, 250, 0.65), 0 0 10px rgba(0, 180, 255, 0.35);
+    }
+    #banner:active .cta-btn {
+      transform: translateY(0) scale(0.97);
+    }
+    .cta-txt {
+      font-family: var(--bn);
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.1px;
+      line-height: 1;
+      padding-top: 1px;
+    }
+    .cta-arr-wrap {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.22s ease;
+    }
+    #banner:hover .cta-arr-wrap {
+      transform: translateX(3px);
+      background: rgba(255, 255, 255, 0.32);
+    }
+    .cta-arr {
+      width: 10px;
+      height: 10px;
+      display: block;
+    }
+    .cta-shine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+    .cta-sub {
+      margin-top: 5px;
+      font-family: var(--bn);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.1px;
+      line-height: 1;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Banner ClickTag Anchor Wrapper -->
+  <a href="javascript:void(window.open(clickTag))" style="text-decoration: none; color: inherit; display: block;">
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <div class="tint agg" id="tagg">
+        <img class="tint-img" src="aggregator.jpg" alt="" />
+        <div class="tint-scrim"></div>
+      </div>
+      <div class="tint air" id="tair">
+        <img class="tint-img" src="airlines.jpg" alt="" />
+        <div class="tint-scrim"></div>
+      </div>
+      <div class="tint hotel" id="thotel">
+        <img class="tint-img" src="hotels.jpg" alt="" />
+        <div class="tint-scrim"></div>
+      </div>
+      <div class="tint trans" id="ttrans">
+        <img class="tint-img" src="transport.jpg" alt="" />
+        <div class="tint-scrim"></div>
+      </div>
+      <div class="tint end" id="tend"></div>
+      
+      <svg class="ring" id="ring" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="140" fill="none" stroke="#B9D6FF" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" />
+        <circle cx="150" cy="150" r="124" fill="none" stroke="#D3E6FF" stroke-width="1" />
+      </svg>
+      
+      <div class="tipb" id="tipb"></div>
+
+      <!-- Real Photography Cards with Editorial Glass Edge -->
+      <div class="card" id="c-agg">
+        <img src="aggregator.jpg" class="il" alt="Travel Aggregator" />
+        <div class="card-shine"></div>
+        <div class="scrim"></div>
+        <div class="tag"><span class="t-hi">৮০%</span> পর্যন্ত ছাড়</div>
+      </div>
+      <div class="card" id="c-air">
+        <img src="airlines.jpg" class="il" alt="Airlines" />
+        <div class="card-shine"></div>
+        <div class="scrim"></div>
+        <div class="tag"><span class="t-hi">১৫%</span> পর্যন্ত ছাড়</div>
+      </div>
+      <div class="card" id="c-hotel">
+        <img src="hotels.jpg" class="il" alt="Hotel & Resorts" />
+        <div class="card-shine"></div>
+        <div class="scrim"></div>
+        <div class="tag"><span class="t-hi">৬০%</span> পর্যন্ত ছাড়</div>
+      </div>
+      <div class="card" id="c-trans">
+        <img src="transport.jpg" class="il" alt="Transport" />
+        <div class="card-shine"></div>
+        <div class="scrim"></div>
+        <div class="tag"><span class="t-hi">৳৫৫০</span> পর্যন্ত ছাড়</div>
+      </div>
+
+      <div class="words" id="w-agg">
+        <div class="mask"><div class="wd sm">Travel Aggregator</div></div>
+        <div class="mask"><div class="sub">ফ্লাইট ও হোটেলে <span class="en b">GPStar</span> ছাড়</div></div>
+      </div>
+      <div class="words" id="w-air">
+        <div class="mask"><div class="wd">Airlines</div></div>
+        <div class="mask"><div class="sub">বেস ফেয়ারে <span class="en b">GPStar</span> ছাড় ও ব্যাগেজ</div></div>
+      </div>
+      <div class="words" id="w-hotel">
+        <div class="mask"><div class="wd sm">Hotel &amp; Resorts</div></div>
+        <div class="mask"><div class="sub">রিসোর্ট-হোটেল রুম রেন্টে ছাড়</div></div>
+      </div>
+      <div class="words" id="w-trans">
+        <div class="mask"><div class="wd">Transport</div></div>
+        <div class="mask"><div class="sub">ইন্টারসিটি ও সিটি রাইডে ছাড়</div></div>
+      </div>
+
+      <div class="wm" id="wm"><span>G</span><span>P</span><span class="b">S</span><span class="b">t</span><span class="b">a</span><span class="b">r</span></div>
+      
+      <!-- Halo Aura behind Hero Star -->
+      <div class="star-halo" id="star-halo"></div>
+
+      <div class="dial" id="dial">
+        <img src="star.png" id="dial-star" alt="GPStar" />
+        <div class="shine" id="shine"></div>
+      </div>
+
+      <!-- Delicate Winter Twinkles -->
+      <svg class="sparkle sp1" id="sp1" viewBox="0 0 24 24">
+        <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z" fill="#01ABFA"/>
+      </svg>
+      <svg class="sparkle sp2" id="sp2" viewBox="0 0 24 24">
+        <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5Z" fill="#00C2FF"/>
+      </svg>
+
+      <!-- End KV Gradient-Bleed Collage -->
+      <div class="end-collage" id="end-collage">
+        <div class="end-grid">
+          <div class="end-tile"><img src="aggregator.jpg" alt="" /></div>
+          <div class="end-tile"><img src="airlines.jpg" alt="" /></div>
+          <div class="end-tile"><img src="hotels.jpg" alt="" /></div>
+          <div class="end-tile"><img src="transport.jpg" alt="" /></div>
+        </div>
+        <div class="end-bleed"></div>
+      </div>
+
+      <!-- Headline -->
+      <div class="hl" id="hl">
+        <div class="l1"><span class="w">ভ্রমণের</span> <span class="w">প্রতিটি</span> <span class="w">ধাপে</span></div>
+        <div class="l2"><span class="w"><span class="en">GPStar Travel On</span></span> <span class="w">ছাড়!</span></div>
+      </div>
+      
+      <!-- Grameenphone Signature CTA -->
+      <div class="cta" id="cta">
+        <div class="cta-btn">
+          <span class="cta-txt">অফার দেখুন এখনই</span>
+          <div class="cta-arr-wrap">
+            <svg class="cta-arr" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="cta-shine"></div>
+        </div>
+        <div class="cta-sub">ফ্লাইট, হোটেল, রাইড ও ওটিএ-তে সেরা ডিল</div>
+      </div>
+      
+      <div class="gp-glow"></div>
+      <img class="gp" id="gp-logo" src="gp.png" alt="Grameenphone" />
+    </div>
+  </a>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const S = 230, DIAL = { x: -12, y: 125 }, TIP = { x: 108, y: 125 }, CARD = { x: 203, y: 85 };
+      const CATS = ['agg', 'air', 'hotel', 'trans'];
+      const SHOOT = [2.4, 4.9, 7.4, 9.9], TURN_AFTER = 1.9, END = 12.1;
+      const $ = s => document.querySelector(s);
+      let tl;
+
+      function build() {
+        const pos = (cx, cy) => ({ x: cx - S / 2, y: cy - S / 2 });
+
+        // Reveal hidden elements safely avoiding FOUC
+        gsap.set(['#dial', '#wm', '.card', '.words', '#hl', '#cta', '#ring', '#tipb', '#star-halo', '.sparkle', '#end-collage'], { visibility: 'visible' });
+
+        gsap.set('#dial', { ...pos(150, 108), scale: 0, rotation: -144, transformOrigin: '50% 50%' });
+        gsap.set('#wm span', { y: 24, opacity: 0 });
+        gsap.set('.card', { opacity: 0 });
+        gsap.set('.wd, .sub', { yPercent: 110 });
+        gsap.set('.card .tag', { opacity: 0 });
+        gsap.set('#hl .w', { opacity: 0, filter: 'blur(6px)' });
+        gsap.set('.cta', { xPercent: -50, y: 55, opacity: 0 });
+        gsap.set('.cta-sub', { opacity: 0 });
+        gsap.set('.tint', { clipPath: `circle(0px at ${TIP.x}px ${TIP.y}px)` });
+        gsap.set('#shine', { backgroundPosition: '100% 0' });
+        gsap.set('#ring', { x: DIAL.x - 150 + 162, y: DIAL.y - 150 + 25, opacity: 0 });
+        gsap.set('#star-halo', { scale: 0, opacity: 0 });
+        gsap.set('.sparkle', { scale: 0, opacity: 0, rotation: -45 });
+
+        tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+
+        // ---- Intro: Logo Moment
+        tl.addLabel('pop', 0)
+          .to('#dial', { scale: 0.45, rotation: 0, duration: 0.7, ease: 'back.out(1.6)' }, 'pop')
+          .to('#shine', { backgroundPosition: '0% 0', duration: 0.8, ease: 'power2.inOut' }, 0.2)
+          .to('#wm span', { y: 0, opacity: 1, duration: 0.55, stagger: 0.035, ease: 'expo.out' }, 0.35)
+          .to('#wm span', { y: -12, opacity: 0, duration: 0.25, stagger: 0.02, ease: 'power3.in' }, 1.6)
+
+        // ---- Slide: Logo Becomes The Dial
+          .addLabel('slide', 1.7)
+          .to('#dial', { x: DIAL.x - S / 2, duration: 0.9, ease: 'power3.inOut' }, 'slide')
+          .to('#dial', { y: DIAL.y - S / 2, duration: 0.9, ease: 'power2.inOut' }, 'slide')
+          .to('#dial', { scale: 1, rotation: -126, duration: 0.9, ease: 'power3.inOut' }, 'slide')
+          .to('#ring', { opacity: 1, duration: 0.6 }, 'slide+=0.4')
+          .fromTo('#ring', { rotation: 0 }, { rotation: -60, duration: 11, ease: 'none' }, 'slide');
+
+        let rot = -126;
+        CATS.forEach((cat, i) => {
+          const t = SHOOT[i], card = '#c-' + cat, w = '#w-' + cat;
+          tl.addLabel(cat, t)
+            .fromTo('#tipb', { scale: 0.3, opacity: 1 }, { scale: 1.8, opacity: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, t)
+            .to('#t' + cat, { clipPath: `circle(340px at ${TIP.x}px ${TIP.y}px)`, duration: 0.6, ease: 'power2.inOut' }, t)
+            .fromTo(card, { x: TIP.x - CARD.x, opacity: 1, scale: 0.16, rotation: -22 }, { x: 0, scale: 1, rotation: -2.5, duration: 0.6, ease: 'back.out(1.25)', immediateRender: false }, t)
+            .fromTo(card, { y: TIP.y - CARD.y }, { y: 0, duration: 0.6, ease: 'power3.out', immediateRender: false }, t)
+            .fromTo(card + ' .il', { scale: 1.28, x: 0 }, { scale: 1.12, duration: 1.6, ease: 'power2.out', immediateRender: false }, t + 0.08)
+            .fromTo(card + ' .card-shine', { left: '-65%' }, { left: '140%', duration: 0.65, ease: 'power2.inOut', immediateRender: false }, t + 0.25)
+            .to(w + ' .wd', { yPercent: 0, duration: 0.48, ease: 'expo.out' }, t + 0.22)
+            .to(w + ' .sub', { yPercent: 0, duration: 0.48, ease: 'expo.out' }, t + 0.34)
+            .fromTo(card + ' .tag', { scale: 1.8, opacity: 0, rotation: 8 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.25, ease: 'power4.in', immediateRender: false }, t + 0.5)
+            .to(card, { scale: 0.98, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.out' }, t + 0.72);
+
+          // Subtle cinematic ambient motion on real photography (always >= 1.12 scale so edges never show)
+          if (cat === 'agg' || cat === 'hotel') {
+            tl.to(card + ' .il', { scale: 1.17, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 1 }, t + 0.85);
+          } else {
+            tl.to(card + ' .il', { x: -4, scale: 1.14, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 1 }, t + 0.85);
+          }
+
+          // Smooth whip-back into the dial on exit
+          const out = (i < CATS.length - 1) ? t + TURN_AFTER + 0.02 : END;
+          tl.to(card, { x: -42, y: 24, scale: 0.22, rotation: -18, opacity: 0, duration: 0.32, ease: 'power3.in' }, out)
+            .to([w + ' .wd', w + ' .sub'], { yPercent: -110, duration: 0.24, stagger: 0.04, ease: 'power3.in' }, out);
+
+          if (i < CATS.length - 1) {
+            rot += 72;
+            tl.to('#dial', { rotation: rot, duration: 0.8, ease: 'back.inOut(1.3)' }, t + TURN_AFTER);
+          }
+        });
+
+        // ---- End: Star Rolls Home, Halo & Offers Emerge
+        rot += 198;
+        const STAR_END_Y = 58;
+        tl.addLabel('end', END)
+          .to('#dial', { x: 150 - S / 2, duration: 0.9, ease: 'power3.inOut' }, 'end')
+          .to('#dial', { y: STAR_END_Y - S / 2, duration: 0.9, ease: 'power2.inOut' }, 'end')
+          .to('#dial', { scale: 0.45, rotation: rot, duration: 0.9, ease: 'power3.inOut' }, 'end')
+          .to('#ring', { opacity: 0, duration: 0.4 }, 'end')
+          .to('#tend', { clipPath: `circle(420px at ${TIP.x}px ${TIP.y}px)`, duration: 0.8, ease: 'power2.inOut' }, END + 0.1)
+          .to('#end-collage', { opacity: 1, duration: 0.6, ease: 'power2.out' }, END + 0.2)
+          .fromTo('.end-tile', { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 0.96, duration: 0.7, stagger: 0.08, ease: 'power2.out' }, END + 0.25)
+          
+          // Ambient Halo Aura blooms behind hero star
+          .to('#star-halo', { scale: 1.25, opacity: 1, duration: 0.8, ease: 'power2.out' }, END + 0.4)
+          
+          .set('#shine', { backgroundPosition: '100% 0' }, END + 0.9)
+          .to('#shine', { backgroundPosition: '0% 0', duration: 0.7, ease: 'power2.inOut' }, END + 0.95)
+          
+          // Winter Sparkles Twinkle
+          .to('#sp1', { scale: 1, opacity: 0.9, rotation: 0, duration: 0.45, ease: 'back.out(2)' }, END + 0.7)
+          .to('#sp2', { scale: 1, opacity: 0.85, rotation: 15, duration: 0.45, ease: 'back.out(2)' }, END + 0.85)
+
+          // Blurred typographic reveal
+          .to('#hl .w', { opacity: 1, filter: 'blur(0px)', duration: 0.16, stagger: 0.08 }, END + 0.8)
+
+          // Grameenphone Signature CTA entrance
+          .to('#cta', { y: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.5)' }, END + 1.2)
+          .to('.cta-sub', { opacity: 1, duration: 0.4 }, END + 1.45)
+          .fromTo('.cta-shine', { left: '-60%' }, { left: '160%', duration: 0.75, ease: 'power2.inOut' }, END + 1.7)
+          .addLabel('hold');
+
+        // ---- Continuous Idle Loops (Stand-Out Animations)
+        // 1. Star Levitation & Aura Breathing
+        gsap.to('#dial', {
+          y: (STAR_END_Y - S / 2) - 3.5,
+          duration: 2.2,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1,
+          delay: END + 1.5
+        });
+        gsap.to('#star-halo', {
+          scale: 1.1,
+          opacity: 0.7,
+          duration: 2.2,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1,
+          delay: END + 1.5
+        });
+
+        // 2. Periodic Star Specular Glint (Every 3.4 seconds)
+        function triggerStarGlint() {
+          gsap.fromTo('#shine',
+            { backgroundPosition: '100% 0' },
+            { 
+              backgroundPosition: '0% 0', 
+              duration: 0.85, 
+              ease: 'power2.inOut', 
+              onComplete: () => gsap.delayedCall(3.4, triggerStarGlint) 
+            }
+          );
+        }
+        gsap.delayedCall(END + 3.0, triggerStarGlint);
+
+        // 3. Gentle Sparkle Shimmer
+        gsap.to(['#sp1', '#sp2'], {
+          scale: 0.7,
+          opacity: 0.35,
+          duration: 1.4,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          delay: END + 1.4
+        });
+
+        // 4. CTA Idle Arrow Nudge & Periodic Button Shimmer (Every 2.8 seconds)
+        gsap.to('.cta-arr-wrap', {
+          x: 3,
+          duration: 0.9,
+          ease: 'sine.inOut',
+          yoyo: true,
+          repeat: -1,
+          delay: END + 1.6
+        });
+        function triggerCtaShimmer() {
+          gsap.fromTo('.cta-shine',
+            { left: '-60%' },
+            { 
+              left: '160%', 
+              duration: 0.75, 
+              ease: 'power2.inOut', 
+              onComplete: () => gsap.delayedCall(2.8, triggerCtaShimmer) 
+            }
+          );
+        }
+        gsap.delayedCall(END + 3.6, triggerCtaShimmer);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(build).catch(build);
+      } else {
+        build();
+      }
+    });
+  </script>
+</body>
+</html>
