@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Lifebuoy - Temperature Mock (300x250)</title>
+    <script>
+      var clickTag = "https://www.lifebuoy.com/";
+    </script>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f5f7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #222222;
+        /* Canvas sits in default top-left position, NOT centered */
+      }
+
+      a.click-wrap {
+        display: block;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        text-decoration: none;
+        color: inherit;
+        outline: none;
+        cursor: pointer;
+      }
+
+      #banner {
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        background-color: #000000;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* Subtle perimeter border standard */
+      #banner:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      /* --- Top-Right Location Pill (Positioned cleanly below the Lifebuoy wordmark) --- */
+      #weather-badge {
+        position: absolute;
+        top: 27px;
+        right: 8px;
+        z-index: 40;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px 3px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      #weather-badge .loc-pin {
+        flex-shrink: 0;
+        opacity: 0.95;
+      }
+
+      #weather-badge .loc-name {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        line-height: 1.1;
+        max-width: 120px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* --- Scene & Banner Image Layer --- */
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        visibility: hidden;
+      }
+
+      .scene img.creative-img {
+        position: absolute;
+        inset: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        object-fit: cover;
+        display: block;
+      }
+
+      /* --- QA / Preview Controls Bar (Under Banner) --- */
+      #qa-controls {
+        width: 300px; /* # BANNER SIZE */
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .ctrl-row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .ctrl-row button {
+        flex: 1;
+        font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        border: 1px solid #d0d4dc;
+        background: #ffffff;
+        color: #333333;
+        padding: 7px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .ctrl-row button:hover {
+        background: #f0f2f5;
+        border-color: #b0b8c4;
+      }
+
+      .ctrl-row button.active {
+        background: #d91b24;
+        color: #ffffff;
+        border-color: #d91b24;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <a href="javascript:void(window.open(clickTag))" class="click-wrap" target="_blank">
+      <div id="banner">
+        <!-- Top-Right Location Pill -->
+        <div id="weather-badge">
+          <svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+          <span class="loc-name" id="locName">Loading...</span>
+        </div>
+
+        <!-- Dynamic Temperature Scene Container -->
+        <div id="sceneMount"></div>
+      </div>
+    </a>
+
+    <!-- QA / Preview Controls (Positioned cleanly below the 300x250 banner canvas) -->
+    <div id="qa-controls">
+      <div class="ctrl-row">
+        <button id="bCurrent" class="active">🌐 Current: Loading...</button>
+      </div>
+      <div class="ctrl-row">
+        <button id="bCold">❄ 0–15°C</button>
+        <button id="bMild">🌤 15–30°C</button>
+        <button id="bHot">☀ 30°C+</button>
+      </div>
+    </div>
+
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      /* =====================================================================
+         TEMPERATURE RANGE ASSETS
+         ===================================================================== */
+      const RANGES = {
+        cold: {
+          src: "./1.png",
+          sampleTemp: 10
+        },
+        mild: {
+          src: "./2.jpeg",
+          sampleTemp: 23
+        },
+        hot: {
+          src: "./3.jpeg",
+          sampleTemp: 35
+        }
+      };
+
+      function getRangeKey(tempC) {
+        if (tempC < 15) return "cold";
+        if (tempC <= 30) return "mild";
+        return "hot";
+      }
+
+      /* =====================================================================
+         BANNER SCENE BUILDER & GSAP TIMELINE
+         ===================================================================== */
+      let currentTl = null;
+      const mount = document.getElementById("sceneMount");
+
+      function playRange(rangeKey, cityName) {
+        const cfg = RANGES[rangeKey] || RANGES.mild;
+        const displayCity = cityName || "Dhaka";
+
+        // Update Top-Right Location Pill
+        document.getElementById("locName").textContent = displayCity;
+
+        // Clear previous timeline & scene
+        if (currentTl) {
+          currentTl.kill();
+        }
+        mount.innerHTML = "";
+
+        // Build clean image scene
+        const scene = document.createElement("div");
+        scene.className = "scene";
+        scene.innerHTML = `<img src="${cfg.src}" class="creative-img" alt="Lifebuoy Creative" />`;
+        mount.appendChild(scene);
+
+        // Reveal & animate with GSAP (FOUC-safe)
+        gsap.set(scene, { visibility: "visible" });
+        gsap.set("#weather-badge", { visibility: "visible" });
+
+        currentTl = gsap.timeline();
+        currentTl
+          .from(scene.querySelector(".creative-img"), { duration: 0.55, opacity: 0, scale: 1.03, ease: "power2.out" })
+          .from("#weather-badge", { duration: 0.45, y: -10, opacity: 0, ease: "back.out(1.6)" }, 0.15);
+      }
+
+      /* =====================================================================
+         LIVE WEATHER & LOCATION ENGINE (ipify -> geojs -> OpenWeatherMap)
+         ===================================================================== */
+      var OWM_KEY = "6b0391d1e442d832e0bc27a14782bb2c";
+
+      function getJSON(url) {
+        return fetch(url).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        });
+      }
+
+      function q(param) {
+        var m = location.search.match(new RegExp("[?&]" + param + "=([^&]*)"));
+        return m ? decodeURIComponent(m[1]) : "";
+      }
+
+      function fetchUserIP() {
+        return getJSON("https://api.ipify.org?format=json")
+          .then(function (d) {
+            return d.ip;
+          })
+          .catch(function () {
+            return null;
+          });
+      }
+
+      function fetchLocationFromIP(ip) {
+        return getJSON("https://get.geojs.io/v1/ip/geo" + (ip ? "/" + ip : "") + ".json");
+      }
+
+      function fetchWeather(lat, lon) {
+        return getJSON(
+          "https://api.openweathermap.org/data/2.5/weather?lat=" +
+            lat +
+            "&lon=" +
+            lon +
+            "&appid=" +
+            OWM_KEY +
+            "&units=metric"
+        ).catch(function () {
+          return getJSON(
+            "https://api.open-meteo.com/v1/forecast?latitude=" +
+              lat +
+              "&longitude=" +
+              lon +
+              "&current=temperature_2m"
+          ).then(function (om) {
+            return {
+              main: { temp: om.current.temperature_2m },
+              name: ""
+            };
+          });
+        });
+      }
+
+      function loadLiveWeather() {
+        var geoData = null;
+        return fetchUserIP()
+          .then(fetchLocationFromIP)
+          .then(function (g) {
+            geoData = g;
+            return fetchWeather(+g.latitude, +g.longitude);
+          })
+          .then(function (w) {
+            return {
+              temp: w && w.main ? w.main.temp : 26,
+              city: (w && w.name) || (geoData && geoData.city) || "Dhaka"
+            };
+          });
+      }
+
+      /* =====================================================================
+         CONTROLS & INITIALIZATION
+         ===================================================================== */
+      const btnIds = ["bCurrent", "bCold", "bMild", "bHot"];
+      function setActiveButton(activeId) {
+        btnIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("active", id === activeId);
+        });
+      }
+
+      let liveState = null;
+
+      function runLive() {
+        setActiveButton("bCurrent");
+        if (liveState) {
+          playRange(getRangeKey(liveState.temp), liveState.city);
+          return;
+        }
+        document.getElementById("bCurrent").textContent = "🌐 Loading...";
+        loadLiveWeather()
+          .then((d) => {
+            liveState = d;
+            document.getElementById("bCurrent").textContent = `🌐 Current: ${d.city} (${Math.round(d.temp)}°C)`;
+            playRange(getRangeKey(d.temp), d.city);
+          })
+          .catch((err) => {
+            console.warn("Live weather fallback:", err);
+            liveState = { temp: 26, city: "Dhaka" };
+            document.getElementById("bCurrent").textContent = `🌐 Current: Dhaka (26°C)`;
+            playRange("mild", "Dhaka");
+          });
+      }
+
+      document.getElementById("bCurrent").addEventListener("click", (e) => {
+        e.preventDefault();
+        runLive();
+      });
+
+      document.getElementById("bCold").addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveButton("bCold");
+        playRange("cold", liveState ? liveState.city : "Dhaka");
+      });
+
+      document.getElementById("bMild").addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveButton("bMild");
+        playRange("mild", liveState ? liveState.city : "Dhaka");
+      });
+
+      document.getElementById("bHot").addEventListener("click", (e) => {
+        e.preventDefault();
+        setActiveButton("bHot");
+        playRange("hot", liveState ? liveState.city : "Dhaka");
+      });
+
+      // Boot: Check ?temp= query param or load live weather
+      const urlTemp = q("temp");
+      const urlCity = q("city");
+      if (urlTemp !== "") {
+        const t = parseFloat(urlTemp);
+        const key = getRangeKey(t);
+        setActiveButton(key === "cold" ? "bCold" : key === "mild" ? "bMild" : "bHot");
+        playRange(key, urlCity || "Dhaka");
+      } else {
+        runLive();
+      }
+    </script>
+  </body>
+</html>
