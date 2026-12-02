@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="ad.size" content="width=250,height=450" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>GPStar Travel On — Mobile Story (250x450 Floating)</title>
+
+  <!-- ClickTag Standard -->
+  <script type="text/javascript">
+    var clickTag = "https://reachableads-av.s3.ap-southeast-1.amazonaws.com/demo/GPStar/TravelOn/index.html";
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    @font-face { font-family: 'LiAdor'; src: url('li-ador-noirrit.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+    @font-face { font-family: 'TelenorEv'; src: url('telenor-normal.otf') format('opentype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'TelenorEv'; src: url('telenor-medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'TelenorEv'; src: url('telenor-bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+
+    :root {
+      --sky-top: #020B36;
+      --sky-mid: #062C8E;
+      --sky-low: #0A62D0;
+      --blue: #0A6CFF;
+      --gp: #19AAF8;
+      --cyan: #00C2FF;
+      --ice: #BFE9FF;
+      --bn: 'LiAdor', 'Hind Siliguri', sans-serif;
+      --en: 'TelenorEv', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box; margin: 0; padding: 0;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+    }
+
+    /* # BANNER SIZE: 250x450 Mobile Mockup Floating */
+    html, body {
+      width: 250px; height: 450px; overflow: hidden;
+      background: transparent !important;
+      display: flex; align-items: center; justify-content: center;
+      padding: 4px; font-family: var(--bn);
+    }
+
+    /* ============ PHONE CHASSIS (242x442, screen 230x430) ============ */
+    .phone-wrapper { position: relative; width: 242px; height: 442px; visibility: hidden; will-change: transform; }
+    .phone-chassis {
+      position: relative; width: 100%; height: 100%;
+      border-radius: 28px; padding: 6px;
+      background: linear-gradient(145deg, #2d3446 0%, #141824 45%, #232a3a 100%);
+      box-shadow: 0 10px 24px rgba(3, 12, 42, 0.48), inset 0 0 0 1.5px rgba(255, 255, 255, 0.18), inset 0 0 0 3px rgba(0, 0, 0, 0.65);
+    }
+    .pbtn { position: absolute; width: 2.5px; border-radius: 2px; background: linear-gradient(180deg, #3c455c, #1b202e); }
+    .pbtn.pw { right: -2.5px; top: 96px; height: 42px; }
+    .pbtn.v1 { left: -2.5px; top: 82px; height: 26px; }
+    .pbtn.v2 { left: -2.5px; top: 116px; height: 26px; }
+
+    .screen { position: relative; width: 230px; height: 430px; border-radius: 22px; overflow: hidden; background: var(--sky-top); isolation: isolate; }
+    .click-wrap { display: block; width: 100%; height: 100%; text-decoration: none; color: inherit; }
+    .container { position: relative; width: 100%; height: 100%; overflow: hidden; cursor: pointer; color: #fff; }
+
+    .status {
+      position: absolute; top: 0; left: 0; right: 0; height: 24px; padding: 7px 16px 0;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--en); font-size: 10px; font-weight: 700; color: #fff;
+      z-index: 40; pointer-events: none; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+    .status svg { height: 8px; width: auto; fill: #fff; margin-left: 3px; }
+    .island { position: absolute; top: 6px; left: 50%; width: 58px; height: 16px; margin-left: -29px; border-radius: 10px; background: #06080f; z-index: 42; pointer-events: none; }
+    .glare { position: absolute; inset: 0; z-index: 45; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.025) 100%); }
+    .home-bar { position: absolute; bottom: 5px; left: 50%; width: 78px; height: 3.5px; margin-left: -39px; border-radius: 3px; background: rgba(255, 255, 255, 0.72); z-index: 46; pointer-events: none; }
+
+    .scene { position: absolute; inset: 0; overflow: hidden; }
+    .scene img, .layer { position: absolute; display: block; pointer-events: none; will-change: transform; }
+    .topshade { position: absolute; left: 0; right: 0; top: 0; height: 200px; pointer-events: none; background: linear-gradient(180deg, rgba(2, 11, 54, 0.72) 0%, rgba(2, 11, 54, 0) 100%); }
+
+    /* ---- ACT 1 · Sky Wallpaper ---- */
+    #s1 { z-index: 1; }
+    #wall { left: 0; top: 0; width: 230px; height: 430px; object-fit: cover; transform-origin: 50% 60%; }
+
+    /* ---- ACT 2/3 · Highway → Resort → Sea ---- */
+    #s2 { z-index: 2; visibility: hidden; }
+    #vista { left: 0; top: -80px; width: 230px; height: 600px; object-fit: cover; }
+    #street { position: absolute; inset: 0; will-change: transform; }
+    #far { left: 0; top: 0; width: 573px; height: 430px; object-fit: cover; }
+    #ground { position: absolute; left: 0; top: 0; width: 1195px; height: 430px; will-change: transform; }
+    #strip { left: 0; top: 305.6px; width: 1195px; height: 145.2px; }
+    #facade { left: 700px; top: -107px; width: 430px; height: 450px; object-fit: cover; }
+
+    /* Whole car planted cleanly on the asphalt lane (zero shake, natural contact shadow) */
+    #car {
+      position: absolute; left: 0; top: 344px; width: 156px; height: 56px;
+      will-change: transform; transform-origin: 70% 100%;
+    }
+    #car .shadow {
+      position: absolute; left: 8px; right: 8px; bottom: -2px; height: 7px;
+      border-radius: 50%; background: rgba(0, 0, 0, 0.58); filter: blur(2.5px);
+    }
+    #car img { position: absolute; left: 0; top: 0; width: 156px; height: auto; }
+    #car .brake {
+      position: absolute; left: -1px; top: 17px; width: 9px; height: 7px;
+      border-radius: 50%; background: #FF3B30;
+      box-shadow: 0 0 10px 4px rgba(255, 50, 40, 0.85); opacity: 0;
+    }
+
+    /* ---- Plane layer (enters from out-of-bounds, sweeps wing wipe) ---- */
+    #planeLayer { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+    #plane { position: absolute; left: 0; top: 0; width: 1254px; height: 1254px; transform-origin: 628px 16px; will-change: transform; }
+
+    /* ---- Lock-screen shade ---- */
+    #shade { position: absolute; inset: 0; z-index: 10; overflow: hidden; will-change: transform; }
+    #shadeBg { position: absolute; inset: 0; will-change: transform; }
+    #shadeBg .blurred { position: absolute; inset: -16px; filter: blur(14px) brightness(0.8) saturate(1.15); }
+    #shadeBg .blurred img { position: absolute; }
+    #shadeBg .tint { position: absolute; inset: 0; background: rgba(2, 11, 54, 0.28); }
+    #shade .grab { position: absolute; left: 50%; bottom: 14px; width: 40px; height: 4px; margin-left: -20px; border-radius: 3px; background: rgba(255, 255, 255, 0.5); }
+    .clock { position: absolute; top: 38px; left: 0; right: 0; text-align: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+    .clock .t { font-family: var(--en); font-size: 44px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; }
+    .clock .d { margin-top: 3px; font-size: 11px; font-weight: 600; opacity: 0.9; }
+    .notifs { position: absolute; left: 9px; right: 9px; top: 118px; display: flex; flex-direction: column; gap: 7px; }
+    .notif {
+      display: flex; gap: 9px; align-items: center; padding: 9px 10px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22); will-change: transform, opacity;
+    }
+    .n-ic { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .n-ic.fl { background: linear-gradient(135deg, #0A6CFF, #00C2FF); }
+    .n-ic.fl svg { width: 16px; height: 16px; fill: #fff; }
+    .n-ic.my { background: linear-gradient(135deg, #04154A, #0A6CFF); padding: 4px; }
+    .n-ic.my img { width: 100%; height: 100%; object-fit: contain; }
+    .n-b { flex: 1; min-width: 0; }
+    .n-top { display: flex; justify-content: space-between; font-family: var(--en); font-size: 8.5px; font-weight: 700; color: rgba(255, 255, 255, 0.72); letter-spacing: 0.3px; }
+    .n-t { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .n-t b { color: #7EE3FF; }
+    .n-s { font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.88); line-height: 1.25; }
+    .n-s .en { font-family: var(--en); font-weight: 700; }
+
+    /* ---- Editorial Offer Callouts (v3 Aesthetic: Cyan Hairlines + Clean Type) ---- */
+    .offer { position: absolute; left: 0; right: 0; top: 70px; text-align: center; z-index: 6; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+    .o-tag {
+      display: flex; align-items: center; justify-content: center; gap: 7px; height: 16px;
+    }
+    .o-tag i { display: block; width: 24px; height: 1px; }
+    .o-tag i.l { background: linear-gradient(90deg, transparent, var(--cyan)); }
+    .o-tag i.r { background: linear-gradient(90deg, var(--cyan), transparent); }
+    .o-tag span {
+      font-family: var(--en); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); white-space: nowrap;
+    }
+    .mask { display: block; overflow: hidden; }
+    .mask > * { display: inline-block; will-change: transform; }
+    .o-numw { height: 54px; margin-top: 2px; }
+    .o-num {
+      font-family: var(--bn); font-weight: 700; font-size: 46px; line-height: 1.18;
+      color: #ffffff; text-shadow: 0 3px 14px rgba(2, 11, 54, 0.65);
+    }
+    .o-sub { font-size: 14px; font-weight: 600; color: var(--ice); text-shadow: 0 2px 10px rgba(2, 11, 54, 0.75); line-height: 1.35; }
+
+    /* ---- Global text layer (above plane, so offers never get covered) ---- */
+    .txt { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+    .vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      background: radial-gradient(130% 85% at 50% 42%, rgba(2, 11, 54, 0) 55%, rgba(2, 11, 54, 0.5) 100%); }
+
+    #flash { position: absolute; left: 52px; top: 104px; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%;
+      z-index: 23; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle, rgba(220, 246, 255, 0.95) 0%, rgba(0, 194, 255, 0.35) 35%, rgba(0, 194, 255, 0) 70%); }
+
+    /* ============ GPSTAR HERO CHARACTER + TRAIL ============ */
+    #trail { position: absolute; inset: 0; width: 230px; height: 430px; z-index: 21; pointer-events: none; }
+    #starChar {
+      position: absolute; left: 0; top: 0; width: 38px; height: 38px;
+      z-index: 22; pointer-events: none; opacity: 0; will-change: transform, opacity;
+    }
+    #starChar .sglow {
+      position: absolute; left: -28px; top: -28px; width: 94px; height: 94px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(150, 225, 255, 0.8) 0%, rgba(0, 194, 255, 0.28) 38%, rgba(0, 194, 255, 0) 68%);
+    }
+    #starChar img {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      filter: drop-shadow(0 0 12px rgba(120, 210, 255, 0.8));
+    }
+
+    /* ============ FINAL KV (Matches 1_star_constellation/v3) ============ */
+    .kv { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .kv > * { position: absolute; }
+
+    .end-collage {
+      position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; overflow: hidden;
+    }
+    .end-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center center;
+      filter: saturate(1.06) contrast(1.04);
+      transform-origin: 65% 40%;
+    }
+    .end-bleed {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(95deg, rgba(2, 11, 54, 0.94) 0%, rgba(4, 24, 92, 0.78) 46%, rgba(6, 44, 142, 0.16) 100%),
+        linear-gradient(180deg, rgba(2, 11, 54, 0.52) 0%, rgba(2, 11, 54, 0.0) 35%, rgba(2, 11, 54, 0.25) 70%, rgba(2, 11, 54, 0.9) 100%);
+      pointer-events: none;
+    }
+
+    #kStar {
+      left: 16px; top: 68px; width: 72px; height: 72px;
+      opacity: 0; z-index: 2; transform-origin: 50% 50%;
+      filter: drop-shadow(0 0 16px rgba(120, 210, 255, 0.85));
+      will-change: transform;
+    }
+    .kring {
+      left: 52px; top: 104px; width: 100px; height: 100px; margin: -50px 0 0 -50px;
+      border-radius: 50%; border: 1.5px solid var(--ice); opacity: 0;
+      box-shadow: 0 0 16px rgba(0, 194, 255, 0.55); z-index: 2;
+    }
+    .k-brand {
+      left: 16px; right: 16px; top: 150px; z-index: 2; text-align: left; opacity: 0;
+    }
+    .k-brand span {
+      font-family: var(--en); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 1.6px; text-transform: uppercase; color: #7EE3FF;
+    }
+    .k-head {
+      left: 16px; right: 16px; top: 172px; z-index: 2;
+      text-align: left; font-family: var(--bn); font-size: 23px; font-weight: 700;
+      line-height: 1.18; color: #ffffff; opacity: 0;
+      text-shadow: 0 2px 14px rgba(2, 11, 54, 0.75);
+    }
+    .k-head span { display: block; }
+    .k-head b { color: #7EE3FF; font-weight: 700; }
+
+    .k-offer {
+      left: 16px; right: 16px; top: 240px; z-index: 2;
+      padding-left: 10px; border-left: 2px solid #00C2FF;
+      text-align: left; font-family: var(--bn); font-size: 14.5px; font-weight: 700;
+      line-height: 1.3; color: #ffffff; opacity: 0;
+      text-shadow: 0 2px 10px rgba(2, 11, 54, 0.8);
+    }
+    .k-offer b { color: #7EE3FF; font-size: 17.5px; font-weight: 700; }
+
+    .k-sub {
+      left: 16px; right: 16px; top: 288px; z-index: 2;
+      text-align: left; font-family: var(--bn); font-size: 11.5px; font-weight: 500;
+      line-height: 1.4; color: var(--ice); opacity: 0;
+      text-shadow: 0 2px 10px rgba(2, 11, 54, 0.8);
+    }
+
+    .cta {
+      left: 16px; right: 16px; top: 350px; height: 40px; border-radius: 10px;
+      background: #fff; color: var(--blue); z-index: 2;
+      font-family: var(--bn); font-size: 14.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      overflow: hidden; opacity: 0; pointer-events: auto; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 15, 60, 0.45);
+      will-change: transform;
+    }
+    .cta .shine {
+      position: absolute; top: 0; left: -60px; width: 44px; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(25, 170, 248, 0.4), transparent);
+      transform: skewX(-18deg);
+    }
+    .cta svg { width: 13px; height: 13px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="phone-wrapper" id="phone">
+    <div class="pbtn pw"></div><div class="pbtn v1"></div><div class="pbtn v2"></div>
+
+    <div class="phone-chassis">
+      <div class="screen">
+        <div class="status">
+          <span>12:45</span>
+          <span>
+            <svg viewBox="0 0 16 10"><rect x="0" y="7" width="3" height="3" rx=".6"/><rect x="4.3" y="5" width="3" height="5" rx=".6"/><rect x="8.6" y="2.6" width="3" height="7.4" rx=".6"/><rect x="12.9" y="0" width="3" height="10" rx=".6"/></svg>
+            <svg viewBox="0 0 14 10"><path d="M7 2.2c2 0 3.8.8 5.1 2L13.5 2.8C11.8 1.1 9.5 0 7 0S2.2 1.1.5 2.8L1.9 4.2C3.2 3 5 2.2 7 2.2zm0 3c1.2 0 2.2.4 3 1.1l1.4-1.4C10.3 3.8 8.7 3.1 7 3.1S3.7 3.8 2.6 4.9L4 6.3c.8-.7 1.8-1.1 3-1.1zM7 8l1.6 1.6L7 10 5.4 9.6z"/></svg>
+            <svg viewBox="0 0 22 10"><rect x=".5" y=".5" width="18" height="9" rx="2.2" fill="none" stroke="#fff" stroke-opacity=".6"/><rect x="2" y="2" width="15" height="6" rx="1.2"/><rect x="19.6" y="3.2" width="1.6" height="3.6" rx=".6" fill-opacity=".6"/></svg>
+          </span>
+        </div>
+        <div class="island"></div>
+
+        <a class="click-wrap" href="javascript:void(window.open(clickTag))">
+          <div class="container">
+
+            <!-- ACT 1 · Sky Wallpaper -->
+            <div class="scene" id="s1">
+              <img id="wall" src="assets/wallpaper_sky.jpg" alt="" />
+              <div class="topshade"></div>
+            </div>
+
+            <!-- ACT 2/3 · Street → Resort → Sea -->
+            <div class="scene" id="s2">
+              <img id="vista" src="assets/sea_vista.jpg" alt="" />
+              <div id="street">
+                <img id="far" src="assets/road_far.jpg" alt="" />
+                <div id="ground">
+                  <img id="strip" src="assets/road_strip.webp" alt="" />
+                  <img id="facade" src="assets/resort_facade.webp" alt="" />
+                </div>
+                <div id="car">
+                  <div class="shadow"></div>
+                  <img id="carImg" src="car_side.png" alt="" />
+                  <div class="brake" id="brake"></div>
+                </div>
+              </div>
+              <div class="topshade"></div>
+            </div>
+
+            <!-- Plane (flies smoothly from out-of-bounds, wing wipes in Act 2) -->
+            <div id="planeLayer"><img id="plane" src="assets/plane_below.webp" alt="" /></div>
+            <div class="vignette"></div>
+
+            <!-- Offer copy lives above the plane so it is never covered -->
+            <div class="txt">
+              <div class="offer" id="o1">
+                <div class="o-tag"><i class="l"></i><span>AIRLINES</span><i class="r"></i></div>
+                <span class="mask o-numw"><b class="o-num">১৫%</b></span>
+                <span class="mask"><span class="o-sub">পর্যন্ত ছাড় বিমান টিকিটে</span></span>
+              </div>
+              <div class="offer" id="o2">
+                <div class="o-tag"><i class="l"></i><span>TRANSPORT</span><i class="r"></i></div>
+                <span class="mask o-numw"><b class="o-num">৳৫৫০</b></span>
+                <span class="mask"><span class="o-sub">পর্যন্ত ছাড় যাতায়াতে</span></span>
+              </div>
+              <div class="offer" id="o3">
+                <div class="o-tag"><i class="l"></i><span>HOTEL &amp; RESORTS</span><i class="r"></i></div>
+                <span class="mask o-numw"><b class="o-num">৬০%</b></span>
+                <span class="mask"><span class="o-sub">পর্যন্ত ছাড় হোটেল ও রিসোর্টে</span></span>
+              </div>
+            </div>
+
+            <!-- Lock-screen shade -->
+            <div id="shade">
+              <div id="shadeBg">
+                <div class="blurred">
+                  <img src="assets/wallpaper_sky.jpg" alt="" style="left:16px;top:16px;width:230px;height:430px;object-fit:cover" />
+                </div>
+                <div class="tint"></div>
+              </div>
+              <div class="clock"><div class="t">12:45</div><div class="d">বুধবার, ২ ডিসেম্বর</div></div>
+              <div class="notifs">
+                <div class="notif" id="n1">
+                  <div class="n-ic fl"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+                  <div class="n-b">
+                    <div class="n-top"><span>FLIGHT</span><span>now</span></div>
+                    <div class="n-t">আপনার ফ্লাইট সময়মতো ✓</div>
+                    <div class="n-s">ঢাকা → কক্সবাজার, বোর্ডিং ১২:৫৫</div>
+                  </div>
+                </div>
+                <div class="notif" id="n2">
+                  <div class="n-ic my"><img src="star.png" alt="GPStar" /></div>
+                  <div class="n-b">
+                    <div class="n-top"><span>GPStar</span><span>now</span></div>
+                    <div class="n-t">টিকিটে <b>১৫%</b> সাশ্রয় হয়েছে!</div>
+                    <div class="n-s"><span class="en">GPStar Travel On</span> অফারে</div>
+                  </div>
+                </div>
+              </div>
+              <div class="grab"></div>
+            </div>
+
+            <!-- GPStar Hero Character + Trail (pops from notification, guides every scene, lands in KV) -->
+            <canvas id="trail" width="460" height="860"></canvas>
+            <div id="flash"></div>
+            <div id="starChar">
+              <div class="sglow"></div>
+              <img src="star.png" alt="GPStar" />
+            </div>
+
+            <!-- FINAL KV (Matches 1_star_constellation/v3) -->
+            <div class="kv" id="kv">
+              <div class="end-collage" id="endCollage">
+                <img class="end-photo" id="endPhoto" src="travel_bg.jpg" alt="" />
+                <div class="end-bleed"></div>
+              </div>
+              <div class="kring" id="kr1"></div>
+              <div class="kring" id="kr2"></div>
+              <div class="k-brand" id="kBrand"><span>GPStar Travel On</span></div>
+              <div class="k-head" id="kHead">
+                <span>ভ্রমণের সব অফার</span>
+                <span>এখন <b>একসাথে!</b></span>
+              </div>
+              <div class="k-offer" id="kOffer">সর্বোচ্চ <b>৮০%</b> পর্যন্ত ছাড়</div>
+              <div class="k-sub" id="kSub">ফ্লাইট, হোটেল ও ট্রান্সপোর্টে</div>
+              <div class="cta" id="cta">
+                <span class="shine"></span>অফার দেখুন এখনই
+                <svg class="cta-arr" viewBox="0 0 14 14"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="#0A6CFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </div>
+            </div>
+
+          </div>
+        </a>
+
+        <div class="glare"></div>
+        <div class="home-bar" id="homeBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+      const $ = (s) => document.querySelector(s);
+      gsap.config({ force3D: true });
+
+      /* ---------- Plane: nose-tip anchored transform, enters from out-of-bounds ---------- */
+      const P = { x: -130, y: 470, s: 0.36, r: 34 };
+      const NX = 628, NY = 16, PK = 600 / 674;
+      const TE = [[-4722, 1790], [558, 690], [696, 690], [5976, 1790], [5976, 9790], [-4722, 9790]];
+      const REV = { done: false, armed: false };
+
+      /* ---------- Street state (silky smooth, zero shake) ---------- */
+      const S = { gx: 0, fx: 0, cx: 22, street: 0, vista: 0, dip: 0 };
+
+      const planeEl = $("#plane"), s2 = $("#s2");
+      const farEl = $("#far"), groundEl = $("#ground"), carEl = $("#car"), streetEl = $("#street"), vistaEl = $("#vista");
+
+      /* ---------- GPStar character & silky comet trail ---------- */
+      const starEl = $("#starChar"), tc = $("#trail"), tx = tc.getContext("2d");
+      tx.scale(2, 2);
+      const ST = { x: 34, y: 198, s: 0, o: 0, r: 0, trail: 0 };
+
+      const inPoly = ([x, y], poly) => {
+        let c = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const [xi, yi] = poly[i], [xj, yj] = poly[j];
+          if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+        }
+        return c;
+      };
+
+      function frame() {
+        planeEl.style.transform = `translate3d(${(P.x - NX).toFixed(2)}px, ${(P.y - NY).toFixed(2)}px, 0) rotate(${P.r.toFixed(3)}deg) scale(${(P.s * PK).toFixed(4)})`;
+
+        if (REV.armed && !REV.done) {
+          const a = (P.r * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+          const pts = TE.map(([px, py]) => {
+            const k = P.s * PK;
+            return [P.x + k * (cs * (px - NX) - sn * (py - NY)), P.y + k * (sn * (px - NX) + cs * (py - NY))];
+          });
+          if ([[0, 0], [230, 0], [0, 430], [230, 430]].every((c) => inPoly(c, pts))) {
+            REV.done = true; s2.style.clipPath = "none";
+          } else {
+            s2.style.clipPath = `polygon(${pts.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",")})`;
+            if (s2.style.visibility !== "visible") s2.style.visibility = "visible";
+          }
+        }
+
+        farEl.style.transform = `translate3d(${S.fx.toFixed(2)}px,0,0)`;
+        groundEl.style.transform = `translate3d(${S.gx.toFixed(2)}px,0,0)`;
+        carEl.style.transform = `translate3d(${S.cx.toFixed(2)}px, 0, 0) rotate(${S.dip.toFixed(3)}deg)`;
+        streetEl.style.transform = `translate3d(0, ${S.street.toFixed(2)}px, 0)`;
+        vistaEl.style.transform = `translate3d(0, ${S.vista.toFixed(2)}px, 0)`;
+
+        // GPStar character
+        starEl.style.opacity = ST.o.toFixed(3);
+        starEl.style.transform = `translate3d(${(ST.x - 19).toFixed(2)}px, ${(ST.y - 19).toFixed(2)}px, 0) scale(${ST.s.toFixed(3)}) rotate(${ST.r.toFixed(2)}deg)`;
+        drawTrail();
+      }
+
+      /* Age-based comet ribbon + sparkle dust (frame-rate independent, curves instead of stiff laser lines) */
+      const TR = [], SP = [], LIFE = 0.34;
+      function drawTrail() {
+        const now = gsap.ticker.time;
+        const last = TR[TR.length - 1];
+        if (ST.trail > 0.02 && ST.o > 0.1) {
+          const d = last ? Math.hypot(ST.x - last.x, ST.y - last.y) : 0;
+          if (!last || d > 0.5) TR.push({ x: ST.x, y: ST.y, t: now });
+          if (d > 0.8 && Math.random() < Math.min(0.85, d * 0.18) * ST.trail) {
+            const a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 14;
+            SP.push({ x: ST.x + Math.cos(a) * 5, y: ST.y + Math.sin(a) * 5, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 8,
+              t: now, life: 0.45 + Math.random() * 0.45, r: 0.6 + Math.random() * 1.1 });
+          }
+        }
+        while (TR.length && now - TR[0].t > LIFE) TR.shift();
+        for (let i = SP.length - 1; i >= 0; i--) if (now - SP[i].t > SP[i].life) SP.splice(i, 1);
+
+        tx.clearRect(0, 0, 230, 430);
+        if (!TR.length && !SP.length) return;
+        tx.globalCompositeOperation = "lighter";
+        tx.lineCap = "round"; tx.lineJoin = "round";
+        const n = TR.length;
+        if (n > 2) {
+          for (let pass = 0; pass < 2; pass++) {
+            for (let i = 1; i < n - 1; i++) {
+              const k = Math.max(0, 1 - (now - TR[i].t) / LIFE), e = k * k;
+              const p0 = TR[i - 1], p1 = TR[i], p2 = TR[i + 1];
+              tx.beginPath();
+              tx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+              tx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+              if (pass === 0) { tx.strokeStyle = `rgba(0, 170, 255, ${(e * 0.3 * ST.trail).toFixed(3)})`; tx.lineWidth = 2 + e * 11 * ST.s; }
+              else { tx.strokeStyle = `rgba(225, 248, 255, ${(e * 0.85 * ST.trail).toFixed(3)})`; tx.lineWidth = 0.5 + e * 3.6 * ST.s; }
+              tx.stroke();
+            }
+          }
+        }
+        for (const p of SP) {
+          const age = now - p.t, k = 1 - age / p.life;
+          tx.fillStyle = `rgba(200, 240, 255, ${(k * 0.9).toFixed(3)})`;
+          tx.beginPath(); tx.arc(p.x + p.vx * age, p.y + p.vy * age, p.r * (0.4 + k * 0.6), 0, Math.PI * 2); tx.fill();
+        }
+        tx.globalCompositeOperation = "source-over";
+      }
+      gsap.ticker.add(frame);
+
+      function build() {
+        // Where the GPStar icon sits inside the notification (star pops out of exactly this spot)
+        const cR = $(".container").getBoundingClientRect(), iR = $("#n2 .n-ic").getBoundingClientRect();
+        const IX = iR.left - cR.left + iR.width / 2, IY = iR.top - cR.top + iR.height / 2;
+
+        gsap.set("#phone", { autoAlpha: 1, x: 250 });
+        Object.assign(ST, { x: IX, y: IY });
+
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        window.__tl = tl;
+
+        const offerIn = (id, t, to, pre, suf, step) => {
+          const num = $(id + " .o-num"), o = { v: 0 };
+          tl.set(id, { opacity: 1, y: 0, filter: "blur(0px)" }, t)
+            .fromTo(id + " .o-tag i.l", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, t)
+            .fromTo(id + " .o-tag i.r", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, t)
+            .fromTo(id + " .o-tag span", { opacity: 0, letterSpacing: "5px" }, { opacity: 1, letterSpacing: "2px", duration: 0.6, ease: "expo.out" }, t)
+            .fromTo(num, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "expo.out" }, t + 0.08)
+            .fromTo(o, { v: 0 }, { v: to, duration: 0.85, ease: "expo.out", immediateRender: false,
+              onUpdate: () => (num.textContent = pre + bn(Math.round(o.v / step) * step) + suf) }, t + 0.08)
+            .fromTo(num, { scale: 1 }, { scale: 1.08, duration: 0.14, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, t + 0.85)
+            .fromTo(id + " .o-sub", { yPercent: 110 }, { yPercent: 0, duration: 0.65, ease: "expo.out" }, t + 0.2);
+        };
+        const offerOut = (id, t) => tl.to(id, { opacity: 0, y: -10, filter: "blur(4px)", duration: 0.4, ease: "power2.in" }, t);
+
+        /* ---------- 0 · Phone enters, lock screen gets time to be read ---------- */
+        tl.to("#phone", { x: 0, duration: 0.7, ease: "expo.out" }, 0)
+          .fromTo(".clock", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.2)
+          .fromTo("#n1", { opacity: 0, y: -22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, 0.4)
+          .fromTo("#n2", { opacity: 0, y: -22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, 0.9)
+          .to("#n2", { keyframes: { x: [0, -2.5, 2.5, -1.5, 1.5, 0], ease: "none" }, duration: 0.36 }, 1.4);
+
+        /* ---------- 1 · GPStar pops out of its own notification icon -> shade swipes up ---------- */
+        const POP = 1.8, SH = 2.4;
+        tl.to("#n2 .n-ic img", { opacity: 0.15, scale: 0.6, duration: 0.3, ease: "power2.out" }, POP)
+          .fromTo(ST, { o: 0, s: 0.3 }, { o: 1, s: 1.2, duration: 0.45, ease: "back.out(2.2)" }, POP)
+          .to(ST, { x: IX + 46, y: IY + 58, r: -18, duration: 0.5, ease: "power2.out" }, POP + 0.05)
+          .to(ST, { s: 0.9, trail: 1, duration: 0.3 }, POP + 0.4)
+          .to("#homeBar", { y: -5, duration: 0.22, yoyo: true, repeat: 1, ease: "sine.inOut" }, POP + 0.2)
+          .to("#shade", { yPercent: -100, duration: 0.75, ease: "expo.inOut" }, SH)
+          .to("#shadeBg", { yPercent: 100, duration: 0.75, ease: "expo.inOut" }, SH)
+          .fromTo("#wall", { scale: 1.14 }, { scale: 1, duration: 3, ease: "power2.out" }, SH);
+
+        /* ---------- Airlines · plane glides in, holds a beat, then climbs and wing-wipes ---------- */
+        const HEAD = (34 * Math.PI) / 180, DIST = 1080, CLIMB = SH + 1.35;
+        tl.set(REV, { armed: true }, CLIMB - 0.4)
+          .to(P, { x: 100, y: 175, s: 0.46, duration: 1.2, ease: "power2.out" }, SH + 0.15)
+          .to(P, { x: 100 + Math.sin(HEAD) * DIST, y: 175 - Math.cos(HEAD) * DIST, s: 0.62, r: 30, duration: 1.25, ease: "power2.in" }, CLIMB)
+          .to(ST, { x: 186, y: 204, r: "+=50", duration: 1.1, ease: "power2.inOut" }, SH + 0.1)
+          .to(ST, { x: 192, y: 250, r: "+=40", duration: 1.1, ease: "sine.inOut" }, CLIMB - 0.1);
+        offerIn("#o1", SH + 0.45, 15, "", "%", 1);
+        offerOut("#o1", CLIMB + 0.5);
+
+        /* ---------- Transport · steady cruise, GPStar rides along ---------- */
+        const R = CLIMB + 0.05;
+        const LIN = 2.2, V = 500 / LIN, STOP = 185, DEC = (2 * STOP) / V;
+        tl.fromTo(S, { gx: 0 }, { gx: -V * LIN, duration: LIN, ease: "none", immediateRender: false }, R)
+          .to(S, { gx: -V * LIN - STOP, duration: DEC, ease: "power2.out" }, R + LIN)
+          .fromTo(S, { fx: 0 }, { fx: -230, duration: LIN + DEC, ease: "sine.out", immediateRender: false }, R)
+          .fromTo(S, { cx: 20 }, { cx: 38, duration: 2.4, ease: "sine.inOut", immediateRender: false }, R)
+          .to(ST, { x: 34, y: 318, s: 0.85, r: "+=60", duration: 0.9, ease: "power2.inOut" }, R + 0.1)
+          .to(ST, { x: 48, y: 312, r: "+=30", duration: 1.4, ease: "sine.inOut" }, R + 1.0);
+        offerIn("#o2", R + 0.85, 550, "৳", "", 10);
+        offerOut("#o2", R + 2.05);
+
+        /* ---------- Hotel · offer lands WITH the resort, car brakes at the door ---------- */
+        const STOPT = R + LIN + DEC;
+        tl.to("#brake", { opacity: 0.9, duration: 0.25 }, R + LIN + 0.4)
+          .to(S, { dip: 0.65, duration: 0.28, ease: "sine.out" }, STOPT - 0.14)
+          .to(S, { dip: 0, duration: 0.55, ease: "sine.inOut" }, STOPT + 0.14)
+          .to("#brake", { opacity: 0.25, duration: 0.45 }, STOPT + 0.2)
+          .to(farEl, { opacity: 0, duration: 0.35 }, STOPT - 0.2)
+          .to(ST, { x: 150, y: 256, s: 0.95, r: "+=50", duration: 0.9, ease: "power2.inOut" }, STOPT - 0.7);
+        offerIn("#o3", R + 2.5, 60, "", "%", 1);
+
+        /* ---------- Crane up to the sea, straight into the KV ---------- */
+        const C = STOPT + 0.35;
+        tl.to(S, { street: 560, duration: 1.7, ease: "power2.inOut" }, C)
+          .to(S, { vista: 45, duration: 1.7, ease: "power2.inOut" }, C)
+          .to(ST, { x: 115, y: 205, s: 1.05, r: "+=60", duration: 1.5, ease: "power2.inOut" }, C);
+        offerOut("#o3", C + 0.75);
+
+        /* ---------- KV · GPStar lands with a flash, copy builds, CTA ---------- */
+        const K = C + 1.25;
+        tl.to("#endCollage", { opacity: 1, duration: 0.85, ease: "power2.inOut" }, K)
+          .fromTo("#endPhoto", { scale: 1.12 }, { scale: 1.0, duration: 2.8, ease: "power2.out" }, K)
+          .to(ST, { x: 52, y: 104, s: 1.89, r: () => Math.ceil((ST.r + 200) / 360) * 360, trail: 0, duration: 0.9, ease: "expo.out" }, K + 0.1)
+          .fromTo("#flash", { opacity: 0, scale: 0.4 }, { opacity: 0.6, scale: 1, duration: 0.22, ease: "power2.out" }, K + 0.35)
+          .to("#flash", { opacity: 0, scale: 1.2, duration: 0.7, ease: "power2.out" }, K + 0.57)
+          .fromTo("#kr1", { scale: 0.4, opacity: 0.75 }, { scale: 1.65, opacity: 0, duration: 0.95, ease: "expo.out", immediateRender: false }, K + 0.4)
+          .fromTo("#kr2", { scale: 0.4, opacity: 0.45 }, { scale: 2.05, opacity: 0, duration: 1.25, ease: "expo.out", immediateRender: false }, K + 0.55)
+          .fromTo("#kBrand", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, K + 0.5)
+          .fromTo("#kHead span", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: "expo.out" }, K + 0.6)
+          .set("#kHead", { opacity: 1 }, K + 0.6)
+          .fromTo("#kOffer", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, K + 0.85)
+          .fromTo("#kSub", { opacity: 0, y: 8 }, { opacity: 0.92, y: 0, duration: 0.55, ease: "expo.out" }, K + 0.97)
+          .fromTo("#cta", { opacity: 0, y: 12, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)" }, K + 1.1)
+          .fromTo("#cta .shine", { x: 0 }, { x: 260, duration: 0.75, ease: "power2.inOut" }, K + 1.6)
+          .addLabel("end", K + 2.2);
+
+        /* ---------- Living Idle ---------- */
+        const IDLE = K + 2.2;
+        gsap.to(ST, { y: 100.5, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay: IDLE });
+        gsap.to(".cta-arr", { x: 2.5, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1, delay: IDLE });
+        gsap.to("#cta", { scale: 1.03, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1, repeatDelay: 0, delay: IDLE + 0.6 });
+        gsap.to("#cta .shine", { x: 260, duration: 0.75, ease: "power2.inOut", repeat: -1, repeatDelay: 3, delay: IDLE + 1.4 });
+      }
+
+      const imgsReady = Promise.all([...document.images].map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve())));
+      const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      let started = false;
+      const go = () => { if (!started) { started = true; build(); } };
+      Promise.all([imgsReady, fontsReady]).then(go, go);
+      setTimeout(go, 4000);
+    });
+  </script>
+</body>
+</html>

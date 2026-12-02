@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=250,height=450">
+<title>GPStar Travel On — Star's Journey (250x450 floating)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0A6CFF; --gp:#19AAF8; --cyan:#00C2FF; --ice:#CFEFFF; --ink:#0A2259; --warm:#FFD27A;
+    --font:"Anek Bangla","Hind Siliguri",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#d9e2ec;font-family:var(--font)}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  #ad{position:relative;width:250px;height:450px;overflow:hidden;border-radius:14px;cursor:pointer;background:#050E45;color:#fff;box-shadow:0 10px 30px rgba(5,14,69,.35)}
+  .layer{position:absolute;left:0;top:0}
+  #s1{width:250px;height:700px;z-index:2}
+  #strip{width:500px;height:450px;z-index:1;visibility:hidden}
+  #s1 svg,#strip svg{display:block}
+  .head{position:absolute;left:0;right:0;top:158px;text-align:center}
+  .head .l1{display:block;font-size:24px;font-weight:800;font-stretch:92%;line-height:1.25}
+  .head .l2{display:block;font-size:15px;font-weight:600;color:var(--cyan);line-height:1.45}
+  .w{display:inline-block}
+
+  #plane{position:absolute;left:0;top:190px;width:210px;z-index:4;overflow:visible}
+  #car{position:absolute;left:0;top:352px;width:120px;z-index:4;overflow:visible}
+  .streak{position:absolute;height:2px;border-radius:2px;z-index:4;background:linear-gradient(90deg,rgba(255,226,150,0),rgba(255,235,190,.9));opacity:0}
+  #cw{position:absolute;inset:0;z-index:7;pointer-events:none}
+  #cwL,#cwR{position:absolute;top:0;width:300px;height:700px;overflow:visible}
+  #cwL{left:-120px}#cwR{left:70px}
+  #night{position:absolute;inset:0;z-index:3;opacity:0;
+         background:radial-gradient(1.2px 1.2px at 30px 60px,#fff,transparent),radial-gradient(1px 1px at 200px 40px,#fff,transparent),radial-gradient(1px 1px at 160px 150px,#dff,transparent),radial-gradient(1.3px 1.3px at 70px 200px,#fff,transparent),radial-gradient(1px 1px at 225px 230px,#fff,transparent),
+                    linear-gradient(180deg,#040B3A 0%,#0A1F6E 58%,rgba(10,31,110,0) 86%)}
+
+  #trail{position:absolute;inset:0;width:250px;height:450px;z-index:5;pointer-events:none}
+  #starW{position:absolute;left:0;top:0;width:40px;height:40px;z-index:6}
+  #starW .glow{position:absolute;left:-30px;top:-30px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(150,225,255,.75) 0%,rgba(80,190,255,.25) 35%,rgba(80,190,255,0) 68%)}
+  #starW .glint{position:absolute;left:-20px;top:-20px;width:80px;height:80px}
+  #starW img{position:absolute;left:0;top:0;width:40px;height:40px}
+
+  .tagw{position:absolute;top:0;width:0;height:0;z-index:8;filter:drop-shadow(0 6px 10px rgba(5,14,69,.35))}
+  .tagw .str{position:absolute;left:-.75px;top:0;width:1.5px;height:50px;background:rgba(255,255,255,.85)}
+  .tagw .card{position:absolute;left:-54px;top:48px;width:108px;height:92px;background:#fff;color:var(--blue);
+              clip-path:polygon(20% 0,80% 0,100% 18%,100% 100%,0 100%,0 18%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9px}
+  .tagw .hole{position:absolute;left:50%;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#C9D9F2}
+  .tagw .cat{font-size:11px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:3px;line-height:1.2}
+  .tagw .cat img{width:11px;height:11px}
+  .tagw .num{font-size:31px;font-weight:800;font-stretch:88%;line-height:1.08}
+  .tagw .off{font-size:12px;font-weight:600;color:var(--ink);line-height:1.25}
+
+  .gplogo{position:absolute;left:12px;top:12px;width:24px;z-index:20;filter:drop-shadow(0 0 5px rgba(0,0,0,.25))}
+  .fin{position:absolute;inset:0;z-index:9;pointer-events:none}
+  .ring{position:absolute;left:125px;top:100px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:2px solid var(--ice);opacity:0}
+  .fl{position:absolute;left:0;right:0;text-align:center}
+  .f-label{top:170px;font-size:14px;font-weight:700;color:var(--cyan)}
+  .f-num{top:182px;height:76px;overflow:hidden}
+  .f-num span{display:inline-block;font-size:72px;font-weight:800;font-stretch:88%;line-height:1.05}
+  .f-off{top:256px;font-size:22px;font-weight:700}
+  .f-sub{top:289px;font-size:16px;font-weight:600;color:var(--ice)}
+  .f-lock{top:318px;font-size:17px;font-weight:800;font-stretch:95%}
+  .f-lock .c{display:inline-block}
+  .cta{position:absolute;left:30px;top:362px;width:190px;height:44px;border-radius:24px;background:#fff;color:var(--blue);font-size:16px;font-weight:800;
+       display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,20,70,.5)}
+  .cta .shine{position:absolute;top:0;left:-60px;width:40px;height:100%;background:linear-gradient(100deg,transparent,rgba(25,170,248,.35),transparent);transform:skewX(-18deg)}
+  .cta svg{width:14px;height:14px}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;z-index:30}
+  #replay{font:600 13px/1 system-ui;padding:8px 16px;border-radius:20px;border:0;background:#0A2259;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ad">
+
+  <!-- ============ SCENE 1 : night → dawn sky, plane above the clouds (camera pans down) ============ -->
+  <div class="layer" id="s1">
+    <svg width="250" height="700" viewBox="0 0 250 700">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050E45"/><stop offset=".3" stop-color="#0B2A87"/><stop offset=".6" stop-color="#2E7FE0"/>
+          <stop offset=".8" stop-color="#8FD0FF"/><stop offset="1" stop-color="#E3F4FF"/>
+        </linearGradient>
+      </defs>
+      <rect width="250" height="700" fill="url(#g1)"/>
+      <g id="tw"></g>
+      <g id="cloudSea"></g>
+    </svg>
+    <div class="head">
+      <span class="l1 words">ভ্রমণের প্রতিটি ধাপে</span>
+      <span class="l2 words">GPStar Travel On ছাড়!</span>
+    </div>
+  </div>
+
+  <svg id="plane" viewBox="0 0 220 80">
+    <path d="M118,36 L92,10 L104,10 L138,34Z" fill="#C9D9F2"/>
+    <path d="M20,38 L4,30 L14,30 L34,37Z" fill="#0A6CFF" opacity=".85"/>
+    <path d="M10,40 C10,32 24,29 40,29 L170,29 C192,29 208,34 214,40 C208,46 192,51 170,51 L40,51 C24,51 10,48 10,40Z" fill="#fff"/>
+    <path d="M14,44 C30,50 50,51 60,51 L170,51 C190,51 205,47 212,43 C200,45 185,46 170,46 L40,46 C28,46 20,45 14,44Z" fill="#DCE7F6"/>
+    <path d="M26,31 L8,3 L22,3 L52,30Z" fill="#0A6CFF"/>
+    <image href="assets/star.png" x="14" y="9" width="13" height="13"/>
+    <rect x="30" y="42" width="160" height="2.6" rx="1.3" fill="#19AAF8"/>
+    <path d="M196,33 C203,34 208,37 210,39 L196,39Z" fill="#0A2259"/>
+    <g id="wins"></g>
+    <rect x="88" y="51" width="26" height="9" rx="4.5" fill="#D3DFF0"/>
+    <path d="M110,46 L78,75 L93,75 L137,47Z" fill="#EEF4FD"/>
+  </svg>
+
+  <!-- ============ SCENE 2+3 : beach at sunset → city road (camera pans right) ============ -->
+  <div class="layer" id="strip">
+    <svg width="500" height="450" viewBox="0 0 500 450">
+      <defs>
+        <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#22247A"/><stop offset=".24" stop-color="#6A3F9C"/><stop offset=".38" stop-color="#D2648F"/>
+          <stop offset=".46" stop-color="#F68A6A"/><stop offset=".52" stop-color="#FFC56E"/>
+        </linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F49A70"/><stop offset=".25" stop-color="#7A5FA8"/><stop offset=".55" stop-color="#25428F"/><stop offset="1" stop-color="#0F2463"/>
+        </linearGradient>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#FFE1A0" stop-opacity=".7"/><stop offset="1" stop-color="#FFB86E" stop-opacity="0"/></radialGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF1B8" stop-opacity=".55"/><stop offset="1" stop-color="#FFF1B8" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="500" height="450" fill="url(#sky2)"/>
+      <!-- beach -->
+      <g id="sun"><circle cx="125" cy="228" r="62" fill="url(#sunG)"/><circle cx="125" cy="228" r="30" fill="#FFD983"/></g>
+      <rect y="232" width="262" height="218" fill="url(#sea)"/>
+      <g fill="#FFD9A0" opacity=".75" id="refl">
+        <rect x="103" y="236" width="44" height="2.4" rx="1.2"/><rect x="108" y="244" width="34" height="2" rx="1"/><rect x="112" y="253" width="26" height="2" rx="1"/>
+        <rect x="115" y="263" width="20" height="1.8" rx=".9"/><rect x="117" y="274" width="16" height="1.6" rx=".8"/><rect x="119" y="287" width="12" height="1.4" rx=".7"/>
+      </g>
+      <g id="waves" fill="none" stroke="#FFC9A0" stroke-opacity=".3" stroke-width="1.2">
+        <path d="M-20,262 q10,-3 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0"/>
+        <path d="M-10,322 q12,-4 24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0 t24,0"/>
+        <path d="M-30,366 q14,-4 28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0 t28,0"/>
+      </g>
+      <path d="M150,233 C166,216 196,210 262,212 L262,233Z" fill="#3A1F5C"/>
+      <g fill="#2A1548">
+        <path d="M168,226 L178,216 L188,226 L188,233 L168,233Z"/><path d="M192,224 L204,212 L216,224 L216,233 L192,233Z"/><path d="M220,225 L231,215 L242,225 L242,233 L220,233Z"/>
+      </g>
+      <g id="rw" fill="#4E3274">
+        <rect x="175" y="227" width="6" height="4"/><rect x="200" y="225" width="4" height="5"/><rect x="207" y="225" width="4" height="5"/><rect x="226" y="227" width="4" height="4"/><rect x="233" y="227" width="4" height="4"/>
+      </g>
+      <g id="spark" fill="#FFF3D1"></g>
+      <path d="M0,404 C60,390 150,394 262,408 L262,450 L0,450Z" fill="#33183F"/>
+      <g id="palmL" fill="#1C0F31">
+        <path d="M24,450 C22,400 28,340 46,300 L50,302 C34,342 30,400 32,450Z"/>
+        <path d="M48,300 C30,284 8,286 -6,300 C14,292 32,294 48,300Z"/><path d="M48,300 C40,276 22,266 6,268 C24,274 38,286 48,300Z"/>
+        <path d="M48,300 C60,280 80,276 96,284 C78,284 62,290 48,300Z"/><path d="M48,300 C68,296 84,306 90,322 C76,310 62,304 48,300Z"/>
+        <path d="M48,300 C50,284 46,270 36,260 C50,270 54,286 48,300Z"/>
+      </g>
+      <!-- shoreline into city -->
+      <path d="M262,232 L500,232 L500,450 L246,450 C256,380 238,300 262,232Z" fill="#1E1A4C"/>
+      <g fill="#3B2F7E" opacity=".9">
+        <rect x="262" y="150" width="30" height="85"/><rect x="300" y="120" width="24" height="115"/><rect x="345" y="138" width="34" height="97"/><rect x="398" y="108" width="22" height="127"/><rect x="440" y="142" width="36" height="93"/>
+      </g>
+      <g fill="#241D5C">
+        <rect x="276" y="186" width="34" height="150"/><rect x="318" y="162" width="28" height="174"/><rect x="352" y="196" width="40" height="140"/><rect x="398" y="172" width="26" height="164"/><rect x="430" y="190" width="42" height="146"/><rect x="476" y="168" width="30" height="168"/>
+      </g>
+      <g id="cwins" fill="#3C3478"></g>
+      <rect x="250" y="330" width="250" height="8" fill="#3A3470"/>
+      <rect x="250" y="338" width="250" height="112" fill="#1A1838"/>
+      <g id="lane" fill="#E8E4FF" opacity=".75"></g>
+      <rect x="250" y="438" width="250" height="1.6" fill="#E8E4FF" opacity=".4"/>
+      <g fill="#120F2A">
+        <rect x="290" y="268" width="2.4" height="64"/><rect x="398" y="268" width="2.4" height="64"/><rect x="486" y="268" width="2.4" height="64"/>
+      </g>
+      <g fill="#FFE29A"><circle cx="291" cy="268" r="3"/><circle cx="399" cy="268" r="3"/><circle cx="487" cy="268" r="3"/></g>
+      <g fill="#FFE29A" opacity=".18"><circle cx="291" cy="268" r="14"/><circle cx="399" cy="268" r="14"/><circle cx="487" cy="268" r="14"/></g>
+    </svg>
+  </div>
+
+  <svg id="car" viewBox="0 0 120 50">
+    <defs><linearGradient id="beam2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF1B8" stop-opacity=".5"/><stop offset="1" stop-color="#FFF1B8" stop-opacity="0"/></linearGradient></defs>
+    <path d="M113,26 L200,8 L200,46Z" fill="url(#beam2)"/>
+    <ellipse cx="60" cy="47" rx="54" ry="3" fill="#000" opacity=".35"/>
+    <path d="M6,38 L6,28 C6,24 9,22 13,21.5 L28,20 L40,8 C42,6 45,5 48,5 L74,5 C77,5 80,6.5 82,9 L93,20 L104,21.5 C110,22.5 114,25 114,30 L114,38Z" fill="#0A6CFF"/>
+    <path d="M44,9 L57,9 L57,20 L32,20Z" fill="#9FD3FF" opacity=".9"/>
+    <path d="M61,9 L74,9 C76,9 77.5,10 79,11.5 L88,20 L61,20Z" fill="#9FD3FF" opacity=".9"/>
+    <rect x="6" y="29" width="108" height="2.4" fill="#19AAF8"/>
+    <rect x="109" y="24.5" width="5" height="4" rx="1.5" fill="#FFE98F"/>
+    <rect x="6" y="24" width="3" height="5" rx="1" fill="#FF5A5A"/>
+    <g class="wh"><circle cx="30" cy="38" r="9" fill="#0B1233"/><circle cx="30" cy="38" r="3.6" fill="#C7D6EA"/><rect x="29.2" y="30" width="1.6" height="16" fill="#0B1233"/></g>
+    <g class="wh"><circle cx="92" cy="38" r="9" fill="#0B1233"/><circle cx="92" cy="38" r="3.6" fill="#C7D6EA"/><rect x="91.2" y="30" width="1.6" height="16" fill="#0B1233"/></g>
+  </svg>
+  <div class="streak" style="top:322px;width:90px"></div>
+  <div class="streak" style="top:340px;width:130px"></div>
+  <div class="streak" style="top:362px;width:70px"></div>
+  <div class="streak" style="top:384px;width:110px"></div>
+  <div class="streak" style="top:410px;width:80px"></div>
+
+  <div id="night"></div>
+  <canvas id="trail" width="500" height="900"></canvas>
+
+  <div id="starW">
+    <div class="glow"></div>
+    <svg class="glint" viewBox="-40 -40 80 80"><path d="M0,-38 L3,-3 L38,0 L3,3 L0,38 L-3,3 L-38,0 L-3,-3Z" fill="#E6F7FF" opacity=".9"/></svg>
+    <img src="assets/star.png" alt="">
+  </div>
+
+  <!-- luggage-tag offers -->
+  <div class="tagw" id="t1" style="left:70px"><div class="str"></div><div class="card"><i class="hole"></i><span class="cat"><img src="assets/star.png" alt="">Airlines</span><b class="num">১৫%</b><span class="off">পর্যন্ত ছাড়</span></div></div>
+  <div class="tagw" id="t2" style="left:182px"><div class="str"></div><div class="card"><i class="hole"></i><span class="cat"><img src="assets/star.png" alt="">Hotel &amp; Resorts</span><b class="num">৬০%</b><span class="off">পর্যন্ত ছাড়</span></div></div>
+  <div class="tagw" id="t3" style="left:70px"><div class="str"></div><div class="card"><i class="hole"></i><span class="cat"><img src="assets/star.png" alt="">Transport</span><b class="num">৳৫৫০</b><span class="off">পর্যন্ত ছাড়</span></div></div>
+
+  <!-- cloud wipe -->
+  <div id="cw"><svg id="cwL" viewBox="0 0 300 700"></svg><svg id="cwR" viewBox="0 0 300 700"></svg></div>
+
+  <img class="gplogo" src="assets/gp.png" alt="Grameenphone">
+
+  <div class="fin">
+    <div class="ring" id="ring"></div><div class="ring" id="ring2"></div>
+    <div class="fl f-label words">Travel Aggregator-এ ফ্লাইট-হোটেলে</div>
+    <div class="fl f-num"><span id="fnum">৮০%</span></div>
+    <div class="fl f-off" id="foff">পর্যন্ত ছাড়</div>
+    <div class="fl f-sub words">ভ্রমণের সব অফার একসাথে</div>
+    <div class="fl f-lock" id="flock">GPStar Travel On!</div>
+    <div class="cta" id="cta"><span class="shine"></span>অফার দেখুন এখনই
+      <svg viewBox="0 0 14 14"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="#0A6CFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <canvas class="grain" id="grain" width="250" height="450"></canvas>
+</div>
+<button id="replay">↻ Replay</button>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/MotionPathPlugin.min.js"></script>
+<script>
+/* =====================================================================
+MOTION SPEC — GPStar Travel On · "তারার সফর" (Star's Journey) · 250x450 floating · 9.85s, plays once, holds
+LOOK: full-frame flat-vector scenes, one continuous camera following the star:
+      S1 night→dawn sky (#050E45 → #2E7FE0 → #E3F4FF) with a cloud sea · S2 Cox's Bazar sunset
+      (#22247A → #D2648F → #FFC56E, sea #F49A70 → #0F2463, purple silhouettes) · S3 dusk city road
+      (#241D5C blocks, warm windows #FFD27A) · finale night sky #040B3A with city glow below.
+      Star = supplied star.png + soft cyan glow (100px) + glowing canvas trail. Offers = white luggage tags
+      on strings that drop and swing in. Grain 6% overlay.
+TYPE: Anek Bangla (stand-in for GP's Li Ador Noirrit Unicode / Telenor Evolution):
+      headline 24/800 wdth92 · tag number 31/800 wdth88 · finale number 72/800 · CTA 16/800 on white pill.
+PERSONALITY: Premium-cinematic — long-tailed camera moves, springs only on physical things (tags, star bloom).
+EASES: arrive expo.out/power3.out · camera power2.inOut · dives/exits power3.in · pass-bys power1.inOut ·
+       tag pendulum elastic.out(1,.32) · bloom back.out(1.4).
+SIGNATURE MOVE: the star plunges into the cloud sea, the clouds rush up over the frame and part
+       onto the sunset beach (3.3–4.35s).
+BEATS (s): wake 0–1.0 | dive + plane 1.0–3.3 (windows light as the star passes, tag 1) |
+           cloud dive 3.3–4.35 | sunset skim 3.8–5.9 (water sparkles, resort lights, tag 2) |
+           shoreline pan 5.9–6.7 | city race 6.2–7.85 (car, light streaks, tag 3) |
+           star shoots up, sky turns to night 7.85–8.4 | bloom 8.25 | 80% 8.6 | CTA 9.2 | hold 9.85
+===================================================================== */
+gsap.registerPlugin(MotionPathPlugin);
+const T = {dive:1.0, pass:2.0, tag1:1.75, plunge:3.3, swap:3.77, skim:4.5, tag2:4.2, pan:5.9, car:6.2, tag3:6.35, fin:7.85};
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+/* ---- generated scenery ---- */
+const tw=document.getElementById('tw');
+for(let i=0;i<34;i++) el('circle',{cx:rnd()*250,cy:rnd()*300,r:(.4+rnd()*.9).toFixed(2),fill:'#E6F5FF',opacity:(.3+rnd()*.6).toFixed(2),class:'tws'},tw);
+const cs=document.getElementById('cloudSea');
+[[575,'#B7DDFB',34],[600,'#D7ECFF',30],[628,'#FFFFFF',32]].forEach(([y,c,r])=>{
+  for(let x=-10;x<270;x+=r*.9) el('circle',{cx:x+rnd()*8,cy:y+rnd()*12,r:r*(.8+rnd()*.4),fill:c},cs);
+  el('rect',{x:0,y:y,width:250,height:700-y,fill:c},cs);
+});
+['cwL','cwR'].forEach((id,k)=>{
+  const s=document.getElementById(id);
+  el('rect',{x:0,y:70,width:300,height:630,fill:'#F4FAFF'},s);
+  for(let x=0;x<320;x+=26) el('circle',{cx:x,cy:70+rnd()*20,r:30+rnd()*16,fill:'#F4FAFF'},s);
+  const ex=k?0:300; for(let y=60;y<720;y+=34) el('circle',{cx:ex+(k?-1:1)*(4+rnd()*10),cy:y,r:24+rnd()*16,fill:'#F4FAFF'},s);
+  for(let i=0;i<26;i++) el('circle',{cx:rnd()*300,cy:110+rnd()*560,r:18+rnd()*30,fill:i%2?'#FFFFFF':'#DCEEFF',opacity:.9},s);
+});
+const wins=document.getElementById('wins');
+for(let i=0;i<12;i++) el('rect',{x:60+i*11,y:33.5,width:5,height:6.5,rx:2,fill:'#A9BEDD',class:'win'},wins);
+const cw=document.getElementById('cwins');
+[[276,186,34],[318,162,28],[352,196,40],[398,172,26],[430,190,42],[476,168,30]].forEach(([x,y,w])=>{
+  for(let yy=y+10;yy<326;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) if(rnd()>.35) el('rect',{x:xx,y:yy,width:4,height:6,class:'cwin'},cw);
+});
+const lane=document.getElementById('lane');
+for(let x=230;x<560;x+=48) el('rect',{x:x,y:391,width:24,height:3,rx:1.5},lane);
+const sp=document.getElementById('spark');
+for(let i=0;i<13;i++){const x=40+i*15,y=300+rnd()*10;el('path',{d:`M${x},${y-4} L${x+1},${y-1} L${x+4},${y} L${x+1},${y+1} L${x},${y+4} L${x-1},${y+1} L${x-4},${y} L${x-1},${y-1}Z`,class:'sp',opacity:0},sp);}
+
+/* ---- text prep ---- */
+document.querySelectorAll('.words').forEach(e=>{e.innerHTML=e.textContent.trim().split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');});
+const lock=document.getElementById('flock');lock.innerHTML=[...lock.textContent].map(c=>c===' '?' ':`<span class="c">${c}</span>`).join('');
+(()=>{const c=document.getElementById('grain'),x=c.getContext('2d'),d=x.createImageData(250,450);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);})();
+
+/* ---- star trail (canvas, follows the star every tick) ---- */
+const tc=document.getElementById('trail'),tx=tc.getContext('2d');tx.scale(2,2);
+const starW=document.getElementById('starW');const TR={len:14};let pts=[];
+gsap.ticker.add(()=>{
+  const x=gsap.getProperty(starW,'x'),y=gsap.getProperty(starW,'y'),o=+gsap.getProperty(starW,'opacity');
+  const last=pts[pts.length-1];
+  if(o<.05 || (last && Math.hypot(x-last.x,y-last.y)>90)) pts=[];
+  if(o>=.05 && (!last || Math.hypot(x-last.x,y-last.y)>.4)) pts.push({x,y});
+  else if(pts.length) pts.shift();
+  while(pts.length>TR.len) pts.shift();
+  tx.clearRect(0,0,250,450);
+  tx.lineCap='round';tx.shadowColor='rgba(120,215,255,.9)';tx.shadowBlur=8;
+  for(let i=1;i<pts.length;i++){const k=i/pts.length;
+    tx.strokeStyle=`rgba(215,242,255,${(k*.85).toFixed(3)})`;tx.lineWidth=1+k*6;
+    tx.beginPath();tx.moveTo(pts[i-1].x,pts[i-1].y);tx.lineTo(pts[i].x,pts[i].y);tx.stroke();}
+});
+
+let tl;
+function tagIn(id,t){
+  tl.fromTo(id,{y:-190},{y:0,duration:.38,ease:'power2.in'},t)
+    .fromTo(id,{rotation:15},{rotation:0,duration:1.25,ease:'elastic.out(1,.32)',transformOrigin:'0px 0px',immediateRender:false},t+.36)
+    .fromTo(id+' .card',{scaleY:1},{scaleY:.92,duration:.06,yoyo:true,repeat:1,transformOrigin:'50% 0%',ease:'power1.out',immediateRender:false},t+.36);
+}
+const tagOut=(id,t)=>tl.to(id,{y:-200,duration:.32,ease:'power3.in'},t);
+const fly=(pts,t,d,ease)=>tl.to(starW,{motionPath:{path:pts,curviness:1.25},duration:d,ease},t);
+
+function build(){
+  gsap.set(starW,{xPercent:-50,yPercent:-50,x:125,y:105,scale:0});
+  gsap.set('#plane',{x:-240});gsap.set('#car',{x:-150,autoAlpha:0});
+  gsap.set('.tagw',{y:-190});
+  gsap.set('.fin > *:not(.ring)',{opacity:0});
+  gsap.set('#cwL,#cwR',{y:470});
+
+  tl=gsap.timeline({defaults:{ease:'power3.out'}});
+
+  /* ---------- 0 · WAKE ---------- */
+  tl.addLabel('wake',0)
+    .to(starW,{scale:1,duration:.7,ease:'expo.out'},0)
+    .fromTo('#starW .glint',{scale:0,rotation:-45},{scale:1.4,rotation:45,duration:.55,ease:'power2.out'},.05)
+    .to('#starW .glint',{scale:.55,opacity:.6,duration:.6,ease:'power2.inOut'},.6)
+    .fromTo('#starW img',{rotation:-144},{rotation:0,duration:.9,ease:'expo.out'},0)
+    .fromTo('.gplogo',{scale:.5,opacity:0},{scale:1,opacity:1,duration:.5,ease:'back.out(1.8)'},.05)
+    .fromTo('.head .l1 .w',{opacity:0,filter:'blur(6px)',y:6},{opacity:1,filter:'blur(0px)',y:0,duration:.4,stagger:.09},.22)
+    .fromTo('.head .l2 .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.35,stagger:.07},.5)
+    .to('.tws',{opacity:'random(.15,.9)',duration:.6,repeat:3,yoyo:true,stagger:{each:.03,from:'random'},ease:'sine.inOut'},0);
+
+  /* ---------- 1 · DIVE + PLANE ---------- */
+  tl.addLabel('dive',T.dive)
+    .to('#starW .glint',{scale:0,duration:.3,ease:'power2.in'},T.dive)
+    .to('#s1',{y:-250,duration:.95,ease:'power2.inOut'},T.dive);
+  fly([{x:125,y:105},{x:178,y:172},{x:62,y:212}],T.dive,.95,'power2.inOut');
+  tl.to('#starW img',{rotation:'+=216',duration:.95,ease:'power2.inOut'},T.dive)
+    .to('#plane',{x:20,duration:.9,ease:'power3.out'},1.22)
+    .fromTo('#plane',{rotation:-5},{rotation:0,duration:1.1,ease:'power2.out'},1.22)
+    .to('#plane',{x:30,y:-3,duration:1.2,ease:'sine.inOut'},2.12);
+  // the star glides along the fuselage, lighting each window as it passes
+  fly([{x:62,y:212},{x:135,y:208},{x:206,y:212}],T.pass,.75,'power1.inOut');
+  tl.to('.win',{fill:'#FFE48A',duration:.12,stagger:{amount:.62,ease:'power1.inOut'},ease:'power1.out'},T.pass+.06);
+  tagIn('#t1',T.tag1);
+
+  /* ---------- 2 · PLUNGE THROUGH THE CLOUDS ---------- */
+  tl.addLabel('plunge',T.plunge);
+  tagOut('#t1',T.plunge-.05);
+  fly([{x:206,y:212},{x:175,y:330},{x:128,y:480}],T.plunge,.38,'power3.in');
+  tl.to('#plane',{x:330,duration:.5,ease:'power3.in'},T.plunge)
+    .to('#cwL,#cwR',{y:-70,duration:.4,ease:'power3.in',stagger:.03},T.plunge+.06)
+    .set('#s1,#plane',{autoAlpha:0},T.swap)
+    .set('#strip',{autoAlpha:1},T.swap)
+    .set(starW,{x:125,y:-40},T.swap)
+    .set('#car',{autoAlpha:1},T.swap)
+    .to('#cwL',{x:-280,y:-110,duration:.6,ease:'power3.out'},T.swap+.05)
+    .to('#cwR',{x:280,y:-90,duration:.6,ease:'power3.out'},T.swap+.05);
+
+  /* ---------- 3 · SUNSET SKIM ---------- */
+  tl.addLabel('beach',T.swap);
+  fly([{x:125,y:-40},{x:108,y:150},{x:38,y:297}],T.swap+.08,.66,'power2.out');
+  tl.to('#sun',{y:9,duration:2.2,ease:'sine.inOut'},T.swap)
+    .fromTo('#refl',{scaleX:.7,svgOrigin:'125 260'},{scaleX:1,duration:1.2,ease:'sine.inOut',yoyo:true,repeat:1},T.swap)
+    .fromTo('#waves',{x:0},{x:-20,duration:2.2,ease:'none'},T.swap)
+    .fromTo('#palmL',{rotation:-2.5,svgOrigin:'28 450'},{rotation:1.5,duration:1.1,ease:'sine.inOut',yoyo:true,repeat:1},T.swap);
+  fly([{x:38,y:297},{x:130,y:302},{x:226,y:298}],T.skim,.8,'power1.inOut');
+  tl.to(TR,{len:22,duration:.3},T.skim)
+    .to('.sp',{opacity:1,scale:1.4,transformOrigin:'50% 50%',duration:.12,stagger:{amount:.74,ease:'power1.inOut'},ease:'power2.out'},T.skim+.02)
+    .to('.sp',{opacity:.35,scale:.8,duration:.5,stagger:{amount:.74,ease:'power1.inOut'},ease:'power2.inOut'},T.skim+.16)
+    .to('#rw rect',{fill:'#FFD27A',duration:.15,stagger:.06},T.skim+.5);
+  tagIn('#t2',T.tag2);
+
+  /* ---------- 4 · SHORELINE PAN → CITY RACE ---------- */
+  tl.addLabel('city',T.pan);
+  tagOut('#t2',T.pan-.08);
+  tl.to('#strip',{x:-250,duration:.82,ease:'power2.inOut'},T.pan)
+    .to('.cwin',{fill:'#FFD27A',duration:.1,stagger:{amount:.55,from:'random'}},T.pan+.25);
+  fly([{x:226,y:298},{x:240,y:262},{x:168,y:338}],T.pan,.82,'power2.inOut');
+  tl.to('#car',{x:30,duration:.62,ease:'power3.out'},T.car)
+    .to('.wh',{rotation:'+=1440',transformOrigin:'50% 50%',duration:1.7,ease:'power1.out'},T.car)
+    .to('#lane',{x:-48,duration:.2,ease:'none',repeat:7},T.car+.15)
+    .to('#car',{y:-1.5,duration:.12,yoyo:true,repeat:5,ease:'sine.inOut'},T.car+.62)
+    .to(starW,{y:333,duration:.35,yoyo:true,repeat:1,ease:'sine.inOut'},T.car+.62)
+    .to(TR,{len:26,duration:.3},T.car);
+  document.querySelectorAll('.streak').forEach((s,i)=>{
+    tl.fromTo(s,{x:270,opacity:.85},{x:-160,opacity:.85,duration:.42,ease:'none',repeat:2,immediateRender:false},T.car+.28+i*.09)
+      .set(s,{opacity:0},T.fin);
+  });
+  tagIn('#t3',T.tag3);
+
+  /* ---------- 5 · STAR SHOOTS UP → GPStar ---------- */
+  tl.addLabel('finale',T.fin);
+  tagOut('#t3',T.fin-.08);
+  tl.to('#car',{x:340,duration:.45,ease:'power3.in'},T.fin)
+    .to('#strip',{y:170,duration:.65,ease:'power2.inOut'},T.fin)
+    .to('#night',{opacity:1,duration:.45,ease:'power2.out'},T.fin)
+    .to(TR,{len:34,duration:.2},T.fin);
+  fly([{x:168,y:338},{x:150,y:220},{x:125,y:100}],T.fin,.5,'power3.inOut');
+  tl.to('#starW img',{rotation:'+=360',duration:.9,ease:'power3.out'},T.fin+.3)
+    .to(starW,{scale:2.9,duration:.6,ease:'back.out(1.4)'},T.fin+.42)
+    .to('#starW .glow',{opacity:.32,duration:.6},T.fin+.42)
+    .fromTo('#ring',{scale:.45,opacity:.75},{scale:1.5,opacity:0,duration:.7,ease:'power2.out',immediateRender:false},T.fin+.8)
+    .fromTo('#ring2',{scale:.45,opacity:.45},{scale:1.9,opacity:0,duration:.9,ease:'power2.out',immediateRender:false},T.fin+.9)
+    .set(['.f-label','.f-num','.f-sub','.f-lock'],{opacity:1},T.fin+.72)
+    .fromTo('.f-label .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.35,stagger:.07},T.fin+.74)
+    .fromTo('#fnum',{yPercent:105},{yPercent:0,duration:.6,ease:'expo.out'},T.fin+.82)
+    .fromTo('#foff',{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0% 0 0)',duration:.45,ease:'power2.inOut'},T.fin+1.05)
+    .fromTo('.f-sub .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.35,stagger:.08},T.fin+1.18)
+    .fromTo('.f-lock .c',{opacity:0,y:8},{opacity:1,y:0,duration:.3,stagger:.025,ease:'back.out(2)'},T.fin+1.28)
+    .fromTo('#cta',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.55,ease:'back.out(1.7)'},T.fin+1.35)
+    .fromTo('#cta .shine',{x:0},{x:300,duration:.55,ease:'power2.inOut'},T.fin+1.45)
+    .addLabel('end',T.fin+2.0);
+}
+document.getElementById('replay').onclick=()=>{pts=[];tl.restart();};
+document.fonts.ready.then(build);
+</script>
+</body>
+</html>

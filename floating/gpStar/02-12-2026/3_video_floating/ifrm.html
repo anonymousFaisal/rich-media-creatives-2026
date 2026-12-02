@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=250,height=450" />
+    <title>GPStar Video Floating - Mobile Mockup (250x450)</title>
+
+    <script type="text/javascript">
+      var clickTag = "https://creative.reachableads.com/gp/GPStar/24-11-26/microsite/";
+    </script>
+
+    <!-- Google Fonts & Font Awesome (Status bar icons) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- GSAP Animation Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      :root {
+        --font-status: 'Plus Jakarta Sans', sans-serif;
+      }
+
+      /* # BANNER SIZE: 250x450 */
+      html, body {
+        width: 250px;   /* # BANNER SIZE */
+        height: 450px;  /* # BANNER SIZE */
+        overflow: hidden;
+        background: transparent !important;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+      }
+
+      /* ================= 3D MOBILE DEVICE CONTAINER (250x450) ================= */
+      .phone-wrapper {
+        position: relative;
+        width: 242px;
+        height: 442px;
+        visibility: hidden; /* FOUC prevention */
+        will-change: transform, opacity;
+      }
+
+      /* Metallic Chassis with Multi-Layered Borders */
+      .phone-chassis {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 28px;
+        background: linear-gradient(145deg, #2c3038 0%, #16181f 50%, #0a0c10 100%);
+        padding: 4px;
+        box-shadow:
+          0 12px 28px rgba(0, 0, 0, 0.65),
+          0 4px 10px rgba(0, 0, 0, 0.45),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+          inset 0 1.5px 2px rgba(255, 255, 255, 0.4);
+      }
+
+      /* Hardware Buttons */
+      .phone-btn-power {
+        position: absolute;
+        right: -3px;
+        top: 85px;
+        width: 3px;
+        height: 38px;
+        background: linear-gradient(to right, #1a1c22, #3c404a);
+        border-radius: 0 2px 2px 0;
+      }
+
+      .phone-btn-vol-up {
+        position: absolute;
+        left: -3px;
+        top: 75px;
+        width: 3px;
+        height: 30px;
+        background: linear-gradient(to left, #1a1c22, #3c404a);
+        border-radius: 2px 0 0 2px;
+      }
+
+      .phone-btn-vol-down {
+        position: absolute;
+        left: -3px;
+        top: 112px;
+        width: 3px;
+        height: 30px;
+        background: linear-gradient(to left, #1a1c22, #3c404a);
+        border-radius: 2px 0 0 2px;
+      }
+
+      /* Screen Viewport */
+      .screen-viewport {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 24px;
+        background: #0b0d10;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.95);
+        cursor: pointer;
+      }
+
+      /* Top Hardware Status Bar */
+      .phone-status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 22px;
+        z-index: 80;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        pointer-events: none;
+        font-family: var(--font-status);
+        font-size: 8.5px;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+
+      .status-time { letter-spacing: -0.2px; }
+      .status-icons { display: flex; align-items: center; gap: 4px; font-size: 8px; }
+
+      /* Dynamic Island */
+      .dynamic-island {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 12px;
+        background: #000000;
+        border-radius: 12px;
+        z-index: 85;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 6px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      }
+
+      .island-camera-dot {
+        width: 3.5px;
+        height: 3.5px;
+        border-radius: 50%;
+        background: #081524;
+        border: 0.5px solid rgba(255, 255, 255, 0.2);
+      }
+
+      /* Screen Glass Glare */
+      .screen-glare {
+        position: absolute;
+        top: -20%;
+        left: -40%;
+        width: 80%;
+        height: 140%;
+        background: linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(255, 255, 255, 0.02) 35%,
+          transparent 60%
+        );
+        transform: rotate(15deg);
+        pointer-events: none;
+        z-index: 78;
+      }
+
+      /* Home Indicator Bar */
+      .home-bar {
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 55px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.55);
+        border-radius: 2px;
+        z-index: 80;
+        pointer-events: none;
+      }
+
+      /* Creative Content Container (inside screen viewport) */
+      .banner-link {
+        display: block;
+        width: 100%;
+        height: 100%;
+        text-decoration: none;
+      }
+
+      .container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 10;
+      }
+
+      .main-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 3D Mobile Mockup Wrapper -->
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-chassis">
+        <!-- Hardware Buttons -->
+        <div class="phone-btn-power"></div>
+        <div class="phone-btn-vol-up"></div>
+        <div class="phone-btn-vol-down"></div>
+
+        <!-- Screen Viewport -->
+        <div class="screen-viewport" id="screenViewport">
+          <!-- Top Hardware Status Bar -->
+          <div class="phone-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <i class="fa-solid fa-signal"></i>
+              <i class="fa-solid fa-wifi"></i>
+              <i class="fa-solid fa-battery-full"></i>
+            </div>
+          </div>
+
+          <!-- Dynamic Island -->
+          <div class="dynamic-island">
+            <div class="island-camera-dot"></div>
+          </div>
+
+          <!-- Screen Glass Glare -->
+          <div class="screen-glare"></div>
+
+          <!-- Home Indicator Bar -->
+          <div class="home-bar"></div>
+
+          <!-- Creative Canvas -->
+          <a class="banner-link" href="javascript:void(window.open(clickTag))">
+            <div class="container" id="container">
+              <video
+                id="mainVideo"
+                class="main-video"
+                src="./video.mp4"
+                autoplay
+                muted
+                playsinline
+                webkit-playsinline
+                preload="auto"
+              ></video>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const phoneWrapper = document.getElementById("phoneWrapper");
+        const mainVideo = document.getElementById("mainVideo");
+
+        gsap.set(phoneWrapper, { visibility: "visible" });
+        gsap.from(phoneWrapper, {
+          x: 280,
+          opacity: 0,
+          duration: 0.85,
+          ease: "power3.out",
+          delay: 0.15,
+          onComplete: () => {
+            if (mainVideo && mainVideo.paused && !mainVideo.ended) {
+              mainVideo.play().catch(() => {});
+            }
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

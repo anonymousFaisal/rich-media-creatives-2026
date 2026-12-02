@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=250,height=450">
+<title>GPStar Travel On — Star Constellation (250x450 floating)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#03124A; --sky-mid:#0838A8; --sky-low:#0C74E0;
+    --blue:#0A6CFF; --gp:#19AAF8; --cyan:#00C2FF; --ice:#BFE9FF;
+    --font:"Anek Bangla","Hind Siliguri",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#d9e2ec;font-family:var(--font)}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  #ad{position:relative;width:250px;height:450px;overflow:hidden;border-radius:14px;cursor:pointer;color:#fff;
+      background:radial-gradient(120% 40% at 50% 108%,rgba(0,194,255,.45),transparent 70%),linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 58%,var(--sky-low) 100%);
+      box-shadow:0 10px 30px rgba(3,18,74,.35)}
+  #sky{position:absolute;inset:0;width:250px;height:450px}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;z-index:30}
+  .gplogo{position:absolute;left:12px;top:12px;width:24px;z-index:20;filter:drop-shadow(0 0 6px rgba(0,0,0,.25))}
+
+  .head{position:absolute;left:0;right:0;top:40px;text-align:center;z-index:5}
+  .head .l1{display:block;font-size:22px;font-weight:800;font-stretch:92%;line-height:1.25}
+  .head .l2{display:block;font-size:14px;font-weight:600;color:var(--cyan);line-height:1.4}
+  .w{display:inline-block}
+
+  #cStar{position:absolute;left:0;top:0;width:40px;height:40px;z-index:6;filter:drop-shadow(0 0 8px rgba(150,220,255,.9))}
+
+  .cat-box{position:absolute;left:0;right:0;top:246px;text-align:center;z-index:5}
+  .cat-box .cat{display:block;font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--cyan);text-transform:uppercase;line-height:1.3}
+  .cat-box .numw{display:block;height:58px;overflow:hidden}
+  .cat-box .num{display:inline-block;font-size:52px;font-weight:800;font-stretch:88%;line-height:1.1}
+  .cat-box .off{display:block;font-size:17px;font-weight:600;color:var(--ice);line-height:1.3}
+
+  .pips{position:absolute;left:0;right:0;top:400px;display:flex;justify-content:center;gap:12px;z-index:5}
+  .pip{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .pip img{width:16px;height:16px;opacity:.28;filter:grayscale(1) brightness(1.8)}
+  .pip span{font-size:9px;font-weight:600;color:rgba(255,255,255,.45);letter-spacing:.2px}
+
+  .fin{position:absolute;inset:0;z-index:8;pointer-events:none}
+  #finStar{position:absolute;left:65px;top:52px;width:120px;height:120px;filter:drop-shadow(0 0 14px rgba(120,210,255,.75))}
+  .ring{position:absolute;left:125px;top:112px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:2px solid var(--ice);opacity:0}
+  .fl{position:absolute;left:0;right:0;text-align:center}
+  .f-label{top:184px;font-size:14px;font-weight:700;color:var(--cyan)}
+  .f-num{top:196px;height:76px;overflow:hidden}
+  .f-num span{display:inline-block;font-size:72px;font-weight:800;font-stretch:88%;line-height:1.05}
+  .f-off{top:268px;font-size:22px;font-weight:700}
+  .f-sub{top:302px;font-size:16px;font-weight:600;color:var(--ice)}
+  .f-lock{top:331px;font-size:17px;font-weight:800;font-stretch:95%}
+  .f-lock .c{display:inline-block}
+  .cta{position:absolute;left:30px;top:372px;width:190px;height:44px;border-radius:24px;background:#fff;color:var(--blue);font-size:16px;font-weight:800;
+       display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;box-shadow:0 8px 22px rgba(0,30,90,.45)}
+  .cta .shine{position:absolute;top:0;left:-60px;width:40px;height:100%;background:linear-gradient(100deg,transparent,rgba(25,170,248,.35),transparent);transform:skewX(-18deg)}
+  .cta svg{width:14px;height:14px}
+  #replay{font:600 13px/1 system-ui;padding:8px 16px;border-radius:20px;border:0;background:#0A2259;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ad">
+  <canvas id="sky" width="500" height="900"></canvas>
+  <img class="gplogo" src="assets/gp.png" alt="Grameenphone">
+
+  <div class="head">
+    <span class="l1 words">ভ্রমণের প্রতিটি ধাপে</span>
+    <span class="l2 words">GPStar Travel On ছাড়!</span>
+  </div>
+
+  <img id="cStar" src="assets/star.png" alt="">
+
+  <div class="cat-box" id="c0"><span class="cat">Airlines</span><span class="numw"><b class="num">১৫%</b></span><span class="off">পর্যন্ত ছাড়</span></div>
+  <div class="cat-box" id="c1"><span class="cat">Hotel &amp; Resorts</span><span class="numw"><b class="num">৬০%</b></span><span class="off">পর্যন্ত ছাড়</span></div>
+  <div class="cat-box" id="c2"><span class="cat">Transport</span><span class="numw"><b class="num">৳৫৫০</b></span><span class="off">পর্যন্ত ছাড়</span></div>
+
+  <div class="pips">
+    <div class="pip"><img src="assets/star.png" alt=""><span>ফ্লাইট</span></div>
+    <div class="pip"><img src="assets/star.png" alt=""><span>হোটেল</span></div>
+    <div class="pip"><img src="assets/star.png" alt=""><span>রাইড</span></div>
+    <div class="pip"><img src="assets/star.png" alt=""><span>সব অফার</span></div>
+  </div>
+
+  <div class="fin">
+    <div class="ring" id="ring"></div>
+    <div class="ring" id="ring2"></div>
+    <img id="finStar" src="assets/star.png" alt="GPStar">
+    <div class="fl f-label words">Travel Aggregator-এ ফ্লাইট-হোটেলে</div>
+    <div class="fl f-num"><span id="fnum">৮০%</span></div>
+    <div class="fl f-off" id="foff">পর্যন্ত ছাড়</div>
+    <div class="fl f-sub words">ভ্রমণের সব অফার একসাথে</div>
+    <div class="fl f-lock" id="flock">GPStar Travel On!</div>
+    <div class="cta" id="cta"><span class="shine"></span>অফার দেখুন এখনই
+      <svg viewBox="0 0 14 14"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="#0A6CFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <canvas class="grain" id="grain" width="250" height="450"></canvas>
+</div>
+<button id="replay">↻ Replay</button>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+/* =====================================================================
+MOTION SPEC — GPStar Travel On · "তারার নকশা" (Star Constellation) · 250x450 floating
+LOOK: dusk sky gradient #03124A → #0838A8 → #0C74E0 with cyan horizon glow (GP blues, not a black void);
+      46 faint ambient stars; constellation nodes = white cores + soft cyan glow (r 2.4px, glow 5x);
+      lines rgba(170,225,255,.8) 1.1px; 7% overlay grain.
+TYPE: Anek Bangla (stand-in for GP's Li Ador Noirrit Unicode / Telenor Evolution):
+      headline 22/800 wdth92 · category number 52/800 wdth88 · finale number 72/800 ·
+      category label 13/700 tracked caps (Latin) · CTA 16/800 on white pill.
+PERSONALITY: Premium — slow long-tailed morphs, no bounce on shapes; springs only on the final star.
+EASES: arrive expo.out · morph power3.inOut (stagger 15ms random) · line draw power2.out ·
+       exit power2.in · final star back.out(1.5).
+SIGNATURE MOVE: GPStar shoots in and bursts into 16 stars (0.7s); the same stars redraw as
+       plane → beach resort → car, then rush back together into the GPStar mark (7.5s).
+BEATS (s): intro 0–1.0 | airlines 1.0 | hotel 2.9 | transport 4.8 | converge 6.7 |
+           star blooms 7.7 | 80% ~7.95 | CTA 8.45 | end hold → 9.75
+===================================================================== */
+const T_PLANE=1.0, SHAPE=1.9, T_FIN=T_PLANE+SHAPE*3;   // 6.7
+const N=16, OX=25, OY=78, BURST={x:125,y:150};
+
+/* ---------- constellation shapes (local 200x160 box) ---------- */
+function rot(pts,deg,cx,cy){const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return pts.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s, cy+(x-cx)*s+(y-cy)*c]);}
+const SH = {
+  plane:{ v:rot([[195,72],[165,60],[55,62],[30,28],[22,64],[40,80],[165,84],[120,72],[85,130],[95,74],[100,35]],-9,110,75),
+          e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[7,8],[8,9],[7,10],[10,9]], big:[] },
+  resort:{ v:[[72,150],[79,110],[92,72],[48,86],[56,48],[130,50],[142,86],[166,36],[8,160],[52,148],[96,160],[140,148],[192,160]],
+          e:[[0,1],[1,2],[2,3],[2,4],[2,5],[2,6],[8,9],[9,10],[10,11],[11,12]], big:[7] },
+  car:{ v:[[18,124],[18,100],[55,94],[78,64],[136,64],[162,94],[192,100],[194,124],[60,128],[156,128]],
+          e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,9],[9,8],[8,0],[2,5]], big:[8,9] },
+};
+Object.values(SH).forEach(s=>s.v=s.v.map(([x,y])=>[x+OX,y+OY]));
+// GPStar outline (absolute), sits exactly under the finale star image
+SH.star={v:[],e:[],big:[]};
+for(let i=0;i<10;i++){const R=i%2?31:57,a=-Math.PI/2+i*Math.PI/5;SH.star.v.push([125+R*Math.cos(a),116+R*Math.sin(a)]);SH.star.e.push([i,(i+1)%10]);}
+
+/* seeded random so every replay is identical */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const FREE=[...Array(N)].map(()=>[16+rnd()*218, 100+rnd()*270]);
+const AMB=[...Array(46)].map(()=>({x:rnd()*250,y:rnd()*440,r:.4+rnd()*.9,a:.15+rnd()*.45,p:rnd()*6.28,s:.8+rnd()*2}));
+
+/* ---------- state ---------- */
+const nodes=[...Array(N)].map(()=>({x:BURST.x,y:BURST.y,r:1,a:0}));
+const L={plane:0,resort:0,car:0,star:0};      // line draw progress
+const LA={plane:1,resort:1,car:1,star:1};      // line alpha
+const shoot={trail:0};
+
+function targets(name){
+  const s=SH[name];
+  return nodes.map((_,i)=> i<s.v.length ? {x:s.v[i][0],y:s.v[i][1],r:s.big.includes(i)?2.1:1,a:1}
+                                         : {x:FREE[i][0],y:FREE[i][1],r:.55,a:.35});
+}
+
+/* ---------- canvas render (runs every tick, so seek-safe) ---------- */
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');cx.scale(2,2);
+const cStar=document.getElementById('cStar');
+function render(){
+  const t=performance.now()/1000;
+  cx.clearRect(0,0,250,450);
+  // ambient sky
+  for(const s of AMB){cx.globalAlpha=s.a*(.6+.4*Math.sin(t*s.s+s.p));cx.fillStyle='#DDF3FF';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill();}
+  // shooting-star trail
+  if(shoot.trail>0){
+    const x=gsap.getProperty(cStar,'x')+20,y=gsap.getProperty(cStar,'y')+20,dx=175,dy=-170,len=Math.hypot(dx,dy),k=110*shoot.trail/len;
+    const g=cx.createLinearGradient(x,y,x+dx*k,y+dy*k);g.addColorStop(0,'rgba(190,235,255,.9)');g.addColorStop(1,'rgba(190,235,255,0)');
+    cx.globalAlpha=1;cx.strokeStyle=g;cx.lineWidth=2.2;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx*k,y+dy*k);cx.stroke();
+  }
+  // lines
+  cx.lineWidth=1.1;cx.lineCap='round';
+  for(const name in SH){
+    const p=L[name]; if(p<=0) continue;
+    const E=SH[name].e;
+    cx.globalAlpha=.8*LA[name];cx.strokeStyle='rgb(170,225,255)';
+    E.forEach(([a,b],i)=>{
+      const q=Math.min(1,Math.max(0,p*1.7-(i/E.length)*.7)); if(q<=0) return;
+      const A=nodes[a],B=nodes[b];
+      cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(A.x+(B.x-A.x)*q,A.y+(B.y-A.y)*q);cx.stroke();
+    });
+  }
+  // nodes
+  for(const n of nodes){
+    if(n.a<=0.01) continue;
+    const R=2.4*n.r;
+    const g=cx.createRadialGradient(n.x,n.y,0,n.x,n.y,R*5);
+    g.addColorStop(0,'rgba(120,215,255,.55)');g.addColorStop(1,'rgba(120,215,255,0)');
+    cx.globalAlpha=n.a;cx.fillStyle=g;cx.beginPath();cx.arc(n.x,n.y,R*5,0,6.283);cx.fill();
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(n.x,n.y,R,0,6.283);cx.fill();
+  }
+  cx.globalAlpha=1;
+}
+gsap.ticker.add(render);
+
+/* ---------- text prep ---------- */
+document.querySelectorAll('.words').forEach(el=>{el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');});
+const lock=document.getElementById('flock');lock.innerHTML=[...lock.textContent].map(c=>c===' '?' ':`<span class="c">${c}</span>`).join('');
+(()=>{const c=document.getElementById('grain'),x=c.getContext('2d'),d=x.createImageData(250,450);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);})();
+
+let tl;
+function build(){
+  gsap.set('.cat-box',{opacity:0});
+  gsap.set('.fin > *:not(.ring)',{opacity:0});
+  gsap.set('#cStar',{x:290,y:-60,scale:.8,rotation:-120});
+
+  tl=gsap.timeline({defaults:{ease:'power3.out'}});
+  const morph=(name,t,dur=.85)=>tl.to(nodes,{
+      x:i=>targets(name)[i].x, y:i=>targets(name)[i].y, r:i=>targets(name)[i].r, a:i=>targets(name)[i].a,
+      duration:dur, ease:'power3.inOut', stagger:{each:.015,from:'random'}},t);
+
+  /* ---------- INTRO: GPStar shoots in, bursts into stars ---------- */
+  tl.addLabel('intro',0)
+    .fromTo('.gplogo',{scale:.5,opacity:0},{scale:1,opacity:1,duration:.5,ease:'back.out(1.8)'},.05)
+    .to('#cStar',{x:BURST.x-20,y:BURST.y-20,scale:1,rotation:0,duration:.62,ease:'expo.out'},0)
+    .fromTo(shoot,{trail:1},{trail:0,duration:.6,ease:'power2.in'},.05)
+    .fromTo('.head .l1 .w',{opacity:0,filter:'blur(6px)',y:6},{opacity:1,filter:'blur(0px)',y:0,duration:.4,stagger:.09},.18)
+    .fromTo('.head .l2 .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.35,stagger:.07},.45)
+    .to('#cStar',{scale:1.3,duration:.12,ease:'power2.out'},.62)
+    .to('#cStar',{scale:0,opacity:0,rotation:90,duration:.22,ease:'power3.in'},.74)
+    .fromTo('#ring',{scale:.15,opacity:.8,top:150},{scale:1.3,opacity:0,duration:.6,ease:'power2.out',immediateRender:false},.8)
+    .to(nodes,{x:i=>FREE[i][0],y:i=>FREE[i][1],a:.9,r:1,duration:.6,ease:'expo.out',stagger:{each:.01,from:'random'}},.8)
+    .fromTo('.pip',{opacity:0,y:6},{opacity:1,y:0,duration:.4,stagger:.05,ease:'power2.out'},.7);
+
+  /* ---------- 3 CONSTELLATIONS ---------- */
+  const names=['plane','resort','car'];
+  names.forEach((name,k)=>{
+    const t=T_PLANE+SHAPE*k;
+    tl.addLabel(name,t);
+    if(k>0){
+      tl.to(L,{[names[k-1]]:0,duration:.28,ease:'power2.in'},t)
+        .to('#c'+(k-1),{opacity:0,filter:'blur(8px)',duration:.18,ease:'power2.in'},t);
+    }
+    morph(name,t+(k?.06:0));
+    tl.fromTo(L,{[name]:0},{[name]:1,duration:.55,ease:'power2.out',immediateRender:false},t+.72)
+      .set('#c'+k,{opacity:1,filter:'blur(0px)'},t+.74)
+      .fromTo('#c'+k+' .cat',{opacity:0,letterSpacing:'5px'},{opacity:1,letterSpacing:'1.2px',duration:.45,ease:'expo.out'},t+.74)
+      .fromTo('#c'+k+' .num',{yPercent:105},{yPercent:0,duration:.55,ease:'expo.out'},t+.82)
+      .fromTo('#c'+k+' .off',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.3},t+.98)
+      .to(`.pip:nth-child(${k+1}) img`,{opacity:1,filter:'grayscale(0) brightness(1)',scale:1.35,duration:.2,ease:'power2.out'},t+.8)
+      .to(`.pip:nth-child(${k+1}) img`,{scale:1,duration:.4,ease:'back.out(3)'},t+1.0)
+      .to(`.pip:nth-child(${k+1}) span`,{color:'#fff',duration:.3},t+.8);
+  });
+  // gentle "alive" drift while each shape holds (shape only, text stays still)
+  tl.to(nodes.slice(0,11),{x:'+=6',y:'-=4',duration:1.0,ease:'sine.inOut'},T_PLANE+.9)
+    .to(nodes[7],{r:2.6,duration:.5,yoyo:true,repeat:1,ease:'sine.inOut'},T_PLANE+SHAPE+.9)
+    .to(nodes.slice(0,10),{x:'+=8',duration:1.0,ease:'sine.inOut'},T_PLANE+SHAPE*2+.9);
+
+  /* ---------- CONVERGE → GPStar ---------- */
+  tl.addLabel('finale',T_FIN)
+    .to(L,{car:0,duration:.28,ease:'power2.in'},T_FIN)
+    .to('#c2',{opacity:0,filter:'blur(8px)',duration:.18,ease:'power2.in'},T_FIN)
+    .to('.head',{opacity:0,y:-8,duration:.35,ease:'power2.in'},T_FIN)
+    .to(nodes,{x:i=>i<10?SH.star.v[i][0]:125, y:i=>i<10?SH.star.v[i][1]:116, r:i=>i<10?1.1:.6, a:i=>i<10?1:0,
+               duration:.75,ease:'power3.inOut',stagger:{each:.012,from:'edges'}},T_FIN+.06)
+    .fromTo(L,{star:0},{star:1,duration:.32,ease:'power2.out',immediateRender:false},T_FIN+.72)
+    .to(`.pip:nth-child(4) img`,{opacity:1,filter:'grayscale(0) brightness(1)',scale:1.35,duration:.2},T_FIN+.8)
+    .to(`.pip:nth-child(4) span`,{color:'#fff',duration:.3},T_FIN+.8)
+    .to('.pips',{opacity:0,y:10,duration:.35,ease:'power2.in'},T_FIN+1.1)
+    .fromTo('#finStar',{opacity:0,scale:.55,rotation:-30},{opacity:1,scale:1,rotation:0,duration:.6,ease:'back.out(1.5)'},T_FIN+1.0)
+    .to(nodes,{a:0,duration:.35,ease:'power2.out'},T_FIN+1.05)
+    .to(LA,{star:0,duration:.35,ease:'power2.out'},T_FIN+1.05)
+    .fromTo('#ring',{top:112,scale:.45,opacity:.75},{scale:1.5,opacity:0,duration:.7,ease:'power2.out',immediateRender:false},T_FIN+1.1)
+    .fromTo('#ring2',{scale:.45,opacity:.45},{scale:1.9,opacity:0,duration:.9,ease:'power2.out',immediateRender:false},T_FIN+1.2)
+    .set(['.f-label','.f-num','.f-sub','.f-lock'],{opacity:1},T_FIN+1.15)
+    .fromTo('.f-label .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.35,stagger:.07},T_FIN+1.18)
+    .fromTo('#fnum',{yPercent:105},{yPercent:0,duration:.6,ease:'expo.out'},T_FIN+1.28)
+    .fromTo('#foff',{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0% 0 0)',duration:.45,ease:'power2.inOut'},T_FIN+1.5)
+    .fromTo('.f-sub .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.35,stagger:.08},T_FIN+1.62)
+    .fromTo('.f-lock .c',{opacity:0,y:8},{opacity:1,y:0,duration:.3,stagger:.025,ease:'back.out(2)'},T_FIN+1.72)
+    .fromTo('#cta',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.55,ease:'back.out(1.7)'},T_FIN+1.75)
+    .fromTo('#cta .shine',{x:0},{x:300,duration:.7,ease:'power2.inOut'},T_FIN+2.3)
+    .to('#cta',{scale:.95,duration:.1,ease:'power2.out'},T_FIN+2.62)
+    .to('#cta',{scale:1,duration:.35,ease:'back.out(2.5)'},T_FIN+2.72)
+    .addLabel('end',T_FIN+3.05);
+}
+document.getElementById('replay').onclick=()=>tl.restart();
+document.fonts.ready.then(build);
+</script>
+</body>
+</html>
