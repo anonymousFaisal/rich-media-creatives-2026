@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <meta name="ad.size" content="width=300,height=100" />
+  <title>Vaseline Winter Glass 300x100 Banner</title>
+  <script type="text/javascript">
+    var clickTag = "https://www.vaseline.com";
+  </script>
+  <!-- Google Luxury Editorial Fonts: Montserrat & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- GSAP 3 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    /* --- Strict Core Layout Styles --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Main Banner Frame */
+    #banner {
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #0c1829;
+      visibility: hidden; /* FOUC Prevention */
+    }
+
+    /* Full-bleed base layer */
+    .banner-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+    }
+
+    /* -------------------------------------------
+       LAYER 1: PERSISTENT KEY VISUAL BACKGROUND
+       (Always visible across the entire banner)
+       ------------------------------------------- */
+    #kv-background-layer {
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #kv-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      transform: scale(1.02);
+    }
+
+    #kv-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to right,
+        rgba(6, 14, 30, 0.80) 0%,
+        rgba(6, 14, 30, 0.45) 52%,
+        rgba(6, 14, 30, 0.08) 100%
+      );
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    /* SVG Definitions Host */
+    #svg-definitions {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* -------------------------------------------
+       LAYER 2: FROSTY GLASS OVERLAY (SPECIFIC PATH WIPE)
+       ------------------------------------------- */
+    #frost-layer {
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Foggy blur: covers entire banner EXCEPT wiped smiley & ribbon */
+    #foggy-window-blur {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      backdrop-filter: blur(6px) brightness(0.96) saturate(0.85);
+      -webkit-backdrop-filter: blur(6px) brightness(0.96) saturate(0.85);
+      clip-path: url(#unwiped-fog-clip);
+      -webkit-clip-path: url(#unwiped-fog-clip);
+      transform: translateZ(0);
+    }
+
+    #glass-ambient {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(200, 230, 255, 0.12) 55%,
+        rgba(10, 22, 38, 0.36) 100%
+      );
+      box-shadow: inset 0 0 28px rgba(6, 16, 28, 0.45);
+      clip-path: url(#unwiped-fog-clip);
+      -webkit-clip-path: url(#unwiped-fog-clip);
+    }
+
+    #fogCanvas {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      display: block;
+    }
+
+    #rainCanvas {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      display: block;
+    }
+
+    /* Ribbon Boundary Strokes & Organic Water Smudges */
+    #ribbon-edges-svg {
+      position: absolute;
+      inset: 0;
+      width: 300px; /* # BANNER SIZE */
+      height: 100px; /* # BANNER SIZE */
+      z-index: 20;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .ribbon-boundary-stroke {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95));
+    }
+
+    .ribbon-smudge-stroke {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.26);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: url(#ribbon-edge-filter);
+    }
+
+    /* -------------------------------------------
+       LAYER 3: HAND DRAWING SMILEY
+       ------------------------------------------- */
+    #hand-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      will-change: transform, left, top, opacity;
+    }
+
+    #female-hand {
+      position: absolute;
+      width: 64px;
+      height: auto;
+      transform-origin: 96.5% 0%;
+      transform: translate(-96.5%, 0%) rotate(-12deg);
+      filter: drop-shadow(-3px 5px 10px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* -------------------------------------------
+       LAYER 4: EDITORIAL TYPOGRAPHY & CTA (BANNER WORTHY)
+       ------------------------------------------- */
+    #copy-container {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      width: 175px;
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #copy-kicker {
+      font-family: "Outfit", sans-serif;
+      font-size: 6.5px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: #93c5fd;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    }
+
+    #copy-headline {
+      font-family: "Montserrat", sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+      text-transform: uppercase;
+      filter: drop-shadow(0 2px 5px rgba(0, 10, 30, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.90));
+      margin-bottom: 3px;
+    }
+
+    #copy-subline {
+      font-family: "Outfit", sans-serif;
+      font-size: 7.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: #e2e8f0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+      margin-bottom: 4px;
+    }
+
+    #cta-wrapper {
+      pointer-events: auto;
+      display: inline-block;
+    }
+
+    #cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+      color: #0b1e42;
+      font-family: "Montserrat", sans-serif;
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(0, 18, 45, 0.50), 0 0 8px rgba(255, 255, 255, 0.50);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    #cta-button:hover {
+      transform: scale(1.06);
+      background: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 18, 45, 0.65), 0 0 14px rgba(255, 255, 255, 0.85);
+      color: #004ba0;
+    }
+
+    #cta-arrow {
+      transition: transform 0.25s ease;
+    }
+
+    #cta-button:hover #cta-arrow {
+      transform: translateX(2px);
+    }
+
+    /* -------------------------------------------
+       LAYER 5: VASELINE HERO PRODUCT TUB
+       ------------------------------------------- */
+    #product-slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 72px;
+      height: 67px;
+      pointer-events: none;
+      z-index: 35;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      will-change: transform, left, top;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    #product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.70)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+  </style>
+</head>
+<body>
+  <!-- Validator anchor for DSP/GDN compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <!-- # BANNER SIZE: 300x100 -->
+  <div id="banner">
+
+    <!-- LAYER 1: Persistent Key Visual Background (Always Visible) -->
+    <div id="kv-background-layer" class="banner-layer">
+      <img id="kv-bg-img" src="kv_desktop.jpg" alt="Vaseline Winter Protection" />
+      <div id="kv-bg-overlay"></div>
+    </div>
+
+    <!-- SVG Definitions Host -->
+    <svg id="svg-definitions">
+      <defs>
+        <!-- Unwiped Fog Clip Path: 300x100 minus wiped smiley & ribbon via evenodd -->
+        <clipPath id="unwiped-fog-clip" clipPathUnits="userSpaceOnUse">
+          <path id="unwiped-fog-clip-path" clip-rule="evenodd" d="" />
+        </clipPath>
+
+        <!-- Organic Edge Smudge Filter for Realistic Squeegee / Wipe Ridge -->
+        <filter id="ribbon-edge-filter" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+          <feGaussianBlur in="displaced" stdDeviation="2" />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- LAYER 2: Frosty Glass Layer (Cut along the specific ribbon wipe path) -->
+    <div id="frost-layer" class="banner-layer">
+      <div id="foggy-window-blur"></div>
+      <div id="glass-ambient"></div>
+      <canvas id="fogCanvas"></canvas>
+      <canvas id="rainCanvas"></canvas>
+    </div>
+
+    <!-- Ribbon Boundary Strokes & Smudges -->
+    <svg id="ribbon-edges-svg">
+      <path id="ribbon-edge-upper" class="ribbon-boundary-stroke" stroke-width="1.5" d="" />
+      <path id="ribbon-smudge-upper" class="ribbon-smudge-stroke" stroke-width="6" d="" />
+      <path id="ribbon-edge-lower" class="ribbon-boundary-stroke" stroke-width="1.5" d="" />
+      <path id="ribbon-smudge-lower" class="ribbon-smudge-stroke" stroke-width="6" d="" />
+    </svg>
+
+    <!-- LAYER 3: Realistic Hand Drawing Smiley Face -->
+    <div id="hand-container">
+      <img id="female-hand" src="female_hand.png" alt="Drawing Hand" />
+    </div>
+
+    <!-- LAYER 4: Editorial Typography & CTA (Banner Worthy Presentation inside swept area) -->
+    <div id="copy-container">
+      <div id="copy-kicker">VASELINE® JELLY</div>
+      <h1 id="copy-headline">HEAL DRY<br />WINTER SKIN</h1>
+      <div id="copy-subline">48h Deep Moisture Lock</div>
+      <div id="cta-wrapper">
+        <a id="cta-button" href="javascript:void(0);">
+          <span>EXPLORE NOW</span>
+          <svg id="cta-arrow" width="8" height="8" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- LAYER 5: Sliding Vaseline Product Assembly -->
+    <div id="product-slider">
+      <img id="product-img" src="product.png" alt="Vaseline Petroleum Jelly" />
+    </div>
+  </div>
+
+  <!-- Rain Engine Library (Codrops WebGL Rain) -->
+  <script>
+/**
+ * Codrops RainEffect WebGL Engine
+ * Author: Lucas Bebber for Codrops (tympanus.net)
+ * Bundled and optimized for standalone takeover execution
+ * Supports both Textured and Transparent Water Modes
+ */
+
+(function (root) {
+  "use strict";
+
+  // --- Utility functions ---
+  function createCanvas(width, height) {
+    var c = document.createElement("canvas");
+    c.width = width;
+    c.height = height;
+    return c;
+  }
+
+  function random(from, to, interpolation) {
+    if (from == null) {
+      from = 0;
+      to = 1;
+    } else if (from != null && to == null) {
+      to = from;
+      from = 0;
+    }
+    var delta = to - from;
+    if (interpolation == null) {
+      interpolation = function (n) {
+        return n;
+      };
+    }
+    return from + interpolation(Math.random()) * delta;
+  }
+
+  function chance(c) {
+    return random() <= c;
+  }
+
+  function times(n, f) {
+    for (var i = 0; i < n; i++) {
+      f.call(this, i);
+    }
+  }
+
+  // --- WebGL Helper Layer ---
+  var WebGL = {
+    getContext: function (canvas, options) {
+      options = options || {};
+      var contexts = ["webgl", "experimental-webgl"];
+      var context = null;
+      for (var i = 0; i < contexts.length; i++) {
+        try {
+          context = canvas.getContext(contexts[i], options);
+        } catch (e) {}
+        if (context != null) break;
+      }
+      return context;
+    },
+
+    createShader: function (gl, script, type) {
+      var shader = gl.createShader(type);
+      gl.shaderSource(shader, script);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error("Shader compile error: " + gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    },
+
+    createProgram: function (gl, vertexScript, fragScript) {
+      var vertexShader = this.createShader(gl, vertexScript, gl.VERTEX_SHADER);
+      var fragShader = this.createShader(gl, fragScript, gl.FRAGMENT_SHADER);
+      var program = gl.createProgram();
+      gl.attachShader(program, vertexShader);
+      gl.attachShader(program, fragShader);
+      gl.linkProgram(program);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error("Program link error: " + gl.getProgramInfoLog(program));
+        gl.deleteProgram(program);
+        return null;
+      }
+
+      var positionLocation = gl.getAttribLocation(program, "a_position");
+      var texCoordLocation = gl.getAttribLocation(program, "a_texCoord");
+
+      var texCoordBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, texCoordBuffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([
+          -1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0, 1.0, 1.0,
+        ]),
+        gl.STATIC_DRAW
+      );
+      gl.enableVertexAttribArray(texCoordLocation);
+      gl.vertexAttribPointer(texCoordLocation, 2, gl.FLOAT, false, 0, 0);
+
+      var buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(positionLocation);
+      gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+      return program;
+    },
+
+    createTexture: function (gl, source, i) {
+      var texture = gl.createTexture();
+      this.activeTexture(gl, i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      if (source != null) {
+        this.updateTexture(gl, source);
+      }
+      return texture;
+    },
+
+    activeTexture: function (gl, i) {
+      gl.activeTexture(gl["TEXTURE" + i]);
+    },
+
+    updateTexture: function (gl, source) {
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        source
+      );
+    },
+
+    setRectangle: function (gl, x, y, width, height) {
+      var x1 = x;
+      var x2 = x + width;
+      var y1 = y;
+      var y2 = y + height;
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([x1, y1, x2, y1, x1, y2, x1, y2, x2, y1, x2, y2]),
+        gl.STATIC_DRAW
+      );
+    },
+
+    createUniform: function (gl, program, type, name) {
+      var location = gl.getUniformLocation(program, "u_" + name);
+      var args = Array.prototype.slice.call(arguments, 4);
+      gl["uniform" + type].apply(gl, [location].concat(args));
+    },
+  };
+
+  // --- GL Object Wrapper ---
+  function GL(canvas, options, vert, frag) {
+    this.canvas = canvas;
+    this.width = canvas.width;
+    this.height = canvas.height;
+    this.gl = WebGL.getContext(canvas, options);
+    if (!this.gl) return;
+    this.program = WebGL.createProgram(this.gl, vert, frag);
+    this.gl.useProgram(this.program);
+  }
+
+  GL.prototype = {
+    createUniform: function (type, name) {
+      var args = Array.prototype.slice.call(arguments, 2);
+      WebGL.createUniform.apply(
+        WebGL,
+        [this.gl, this.program, type, name].concat(args)
+      );
+    },
+    createTexture: function (source, i) {
+      return WebGL.createTexture(this.gl, source, i);
+    },
+    activeTexture: function (i) {
+      WebGL.activeTexture(this.gl, i);
+    },
+    updateTexture: function (source) {
+      WebGL.updateTexture(this.gl, source);
+    },
+    draw: function () {
+      WebGL.setRectangle(this.gl, -1, -1, 2, 2);
+      this.gl.drawArrays(this.gl.TRIANGLES, 0, 6);
+    },
+  };
+
+  // --- GLSL Shaders ---
+  var vertShader = [
+    "precision mediump float;",
+    "attribute vec2 a_position;",
+    "void main() {",
+    "   gl_Position = vec4(a_position, 0.0, 1.0);",
+    "}",
+  ].join("\n");
+
+  // Transparent Water Fragment Shader (Renders over transparent background)
+  var fragShaderTransparent = [
+    "precision mediump float;",
+    "uniform sampler2D u_waterMap;",
+    "uniform sampler2D u_textureShine;",
+    "uniform vec2 u_resolution;",
+    "uniform bool u_renderShine;",
+    "uniform bool u_renderShadow;",
+    "uniform float u_brightness;",
+    "uniform float u_alphaMultiply;",
+    "uniform float u_alphaSubtract;",
+    "vec2 pixel(){",
+    "  return vec2(1.0, 1.0) / u_resolution;",
+    "}",
+    "vec2 texCoord(){",
+    "  return vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_resolution;",
+    "}",
+    "vec4 fgColor(float x, float y){",
+    "  return texture2D(u_waterMap, texCoord() + pixel() * vec2(x, y));",
+    "}",
+    "void main() {",
+    "  vec4 cur = fgColor(0.0, 0.0);",
+    "  float a = clamp(cur.a * u_alphaMultiply - u_alphaSubtract, 0.0, 1.0);",
+    "  if (a <= 0.002) {",
+    "    gl_FragColor = vec4(0.0);",
+    "    return;",
+    "  }",
+    "  float d = cur.b;", // thickness / depth
+    "  float x = cur.g;", // normal x
+    "  float y = cur.r;", // normal y
+    "  vec2 refraction = (vec2(x, y) - 0.5) * 2.0;",
+    "  float spec = 0.0;",
+    "  if (u_renderShine) {",
+    "    float maxShine = 490.0;",
+    "    float minShine = maxShine * 0.18;",
+    "    vec2 shinePos = vec2(0.5, 0.5) + ((1.0 / 512.0) * refraction) * -(minShine + ((maxShine - minShine) * d));",
+    "    if (shinePos.x >= 0.0 && shinePos.x <= 1.0 && shinePos.y >= 0.0 && shinePos.y <= 1.0) {",
+    "      vec4 shineSample = texture2D(u_textureShine, shinePos);",
+    "      spec = smoothstep(0.55, 0.98, shineSample.a);",
+    "    }",
+    "  }",
+    "  float borderAlpha = 0.0;",
+    "  if (u_renderShadow) {",
+    "    float bA = fgColor(0.0, 0.0 - (d * 5.0)).a;",
+    "    bA = bA * u_alphaMultiply - (u_alphaSubtract + 0.5);",
+    "    borderAlpha = clamp(bA, 0.0, 1.0) * 0.45;",
+    "  }",
+    "  float rim = length(refraction);",
+    "  float meniscus = smoothstep(0.35, 0.92, rim) * 0.85;",
+    "  vec3 waterColor = vec3(0.04, 0.08, 0.14);",
+    "  float baseAlpha = (meniscus * 0.80 + borderAlpha * 0.65 + d * 0.04) * a;",
+    "  vec4 result = vec4(waterColor, baseAlpha);",
+    "  if (spec > 0.0) {",
+    "    result.rgb = mix(result.rgb, vec3(1.0), spec);",
+    "    result.a = max(result.a, spec * 0.95);",
+    "  }",
+    "  gl_FragColor = result;",
+    "}",
+  ].join("\n");
+
+  // --- Raindrops Physics Engine (Lucas Bebber's Exact Physics) ---
+  var dropSize = 64;
+  var Drop = {
+    x: 0,
+    y: 0,
+    r: 0,
+    spreadX: 0,
+    spreadY: 0,
+    momentum: 0,
+    momentumX: 0,
+    lastSpawn: 0,
+    nextSpawn: 0,
+    parent: null,
+    isNew: true,
+    killed: false,
+    shrink: 0,
+  };
+
+  var defaultDropOptions = {
+    minR: 15,
+    maxR: 45,
+    maxDrops: 900,
+    rainChance: 0.35,
+    rainLimit: 6,
+    dropletsRate: 40,
+    dropletsSize: [2.5, 5],
+    dropletsCleaningRadiusMultiplier: 0.38,
+    raining: true,
+    globalTimeScale: 0.85,
+    trailRate: 1.1,
+    autoShrink: true,
+    spawnArea: [-0.1, 0.95],
+    trailScaleRange: [0.2, 0.35],
+    collisionRadius: 0.5,
+    collisionRadiusIncrease: 0.005,
+    dropFallMultiplier: 0.3,
+    collisionBoostMultiplier: 0.03,
+    collisionBoost: 0.5,
+  };
+
+  function Raindrops(width, height, scale, dropAlpha, dropColor, options) {
+    this.width = width;
+    this.height = height;
+    this.scale = scale;
+    this.dropAlpha = dropAlpha;
+    this.dropColor = dropColor;
+    this.options = Object.assign({}, defaultDropOptions, options || {});
+    this.init();
+  }
+
+  Raindrops.prototype = {
+    dropletsPixelDensity: 1,
+    init: function () {
+      this.canvas = createCanvas(this.width, this.height);
+      this.ctx = this.canvas.getContext("2d");
+
+      this.droplets = createCanvas(
+        this.width * this.dropletsPixelDensity,
+        this.height * this.dropletsPixelDensity
+      );
+      this.dropletsCtx = this.droplets.getContext("2d");
+
+      this.drops = [];
+      this.dropsGfx = [];
+      this.renderDropsGfx();
+      this.update();
+    },
+
+    get deltaR() {
+      return this.options.maxR - this.options.minR;
+    },
+    get area() {
+      return (this.width * this.height) / this.scale;
+    },
+    get areaMultiplier() {
+      return Math.sqrt(this.area / (1024 * 768));
+    },
+
+    drawDroplet: function (x, y, r) {
+      this.drawDrop(
+        this.dropletsCtx,
+        Object.assign(Object.create(Drop), {
+          x: x * this.dropletsPixelDensity,
+          y: y * this.dropletsPixelDensity,
+          r: r * this.dropletsPixelDensity,
+        })
+      );
+    },
+
+    renderDropsGfx: function () {
+      var dropBuffer = createCanvas(dropSize, dropSize);
+      var dropBufferCtx = dropBuffer.getContext("2d");
+      var self = this;
+      this.dropsGfx = [];
+      for (var i = 0; i < 255; i++) {
+        var drop = createCanvas(dropSize, dropSize);
+        var dropCtx = drop.getContext("2d");
+
+        dropBufferCtx.clearRect(0, 0, dropSize, dropSize);
+        dropBufferCtx.globalCompositeOperation = "source-over";
+        dropBufferCtx.drawImage(self.dropColor, 0, 0, dropSize, dropSize);
+
+        dropBufferCtx.globalCompositeOperation = "screen";
+        dropBufferCtx.fillStyle = "rgba(0,0," + i + ",1)";
+        dropBufferCtx.fillRect(0, 0, dropSize, dropSize);
+
+        dropCtx.globalCompositeOperation = "source-over";
+        dropCtx.drawImage(self.dropAlpha, 0, 0, dropSize, dropSize);
+
+        dropCtx.globalCompositeOperation = "source-in";
+        dropCtx.drawImage(dropBuffer, 0, 0, dropSize, dropSize);
+        self.dropsGfx.push(drop);
+      }
+
+      this.clearDropletsGfx = createCanvas(128, 128);
+      var clearDropletsCtx = this.clearDropletsGfx.getContext("2d");
+      clearDropletsCtx.fillStyle = "#000";
+      clearDropletsCtx.beginPath();
+      clearDropletsCtx.arc(64, 64, 64, 0, Math.PI * 2);
+      clearDropletsCtx.fill();
+    },
+
+    drawDrop: function (ctx, drop) {
+      if (this.dropsGfx.length > 0) {
+        var x = drop.x;
+        var y = drop.y;
+        var r = drop.r;
+        var spreadX = drop.spreadX;
+        var spreadY = drop.spreadY;
+        var scaleX = 1;
+        var scaleY = 1.5;
+
+        var d = Math.max(
+          0,
+          Math.min(1, ((r - this.options.minR) / this.deltaR) * 0.9)
+        );
+        d *= 1 / ((drop.spreadX + drop.spreadY) * 0.5 + 1);
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+
+        d = Math.floor(d * (this.dropsGfx.length - 1));
+        ctx.drawImage(
+          this.dropsGfx[d],
+          (x - r * scaleX * (spreadX + 1)) * this.scale,
+          (y - r * scaleY * (spreadY + 1)) * this.scale,
+          r * 2 * scaleX * (spreadX + 1) * this.scale,
+          r * 2 * scaleY * (spreadY + 1) * this.scale
+        );
+      }
+    },
+
+    clearDroplets: function (x, y, r) {
+      r = r || 30;
+      var ctx = this.dropletsCtx;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.drawImage(
+        this.clearDropletsGfx,
+        (x - r) * this.dropletsPixelDensity * this.scale,
+        (y - r) * this.dropletsPixelDensity * this.scale,
+        r * 2 * this.dropletsPixelDensity * this.scale,
+        r * 2 * this.dropletsPixelDensity * this.scale * 1.5
+      );
+      if (this.options.onClear) {
+        this.options.onClear(x, y, r);
+      }
+    },
+
+    clearCanvas: function () {
+      this.ctx.clearRect(0, 0, this.width, this.height);
+    },
+
+    createDrop: function (options) {
+      if (this.drops.length >= this.options.maxDrops * this.areaMultiplier)
+        return null;
+      return Object.assign(Object.create(Drop), options);
+    },
+
+    addDrop: function (drop) {
+      if (
+        this.drops.length >= this.options.maxDrops * this.areaMultiplier ||
+        drop == null
+      )
+        return false;
+      this.drops.push(drop);
+      return true;
+    },
+
+    updateRain: function (timeScale) {
+      var rainDrops = [];
+      if (this.options.raining) {
+        var limit = this.options.rainLimit * timeScale * this.areaMultiplier;
+        var count = 0;
+        while (
+          chance(this.options.rainChance * timeScale * this.areaMultiplier) &&
+          count < limit
+        ) {
+          count++;
+          var r = random(this.options.minR, this.options.maxR, function (n) {
+            return Math.pow(n, 3);
+          });
+          var rainDrop = this.createDrop({
+            x: random(this.width / this.scale),
+            y: random(
+              (this.height / this.scale) * this.options.spawnArea[0],
+              (this.height / this.scale) * this.options.spawnArea[1]
+            ),
+            r: r,
+            momentum: 1 + (r - this.options.minR) * 0.1 + random(2),
+            spreadX: 1.5,
+            spreadY: 1.5,
+          });
+          if (rainDrop != null) {
+            rainDrops.push(rainDrop);
+          }
+        }
+      }
+      return rainDrops;
+    },
+
+    clearDrops: function () {
+      this.drops.forEach(function (drop) {
+        setTimeout(function () {
+          drop.shrink = 0.1 + random(0.5);
+        }, random(1200));
+      });
+      this.textureCleaningIterations = 50;
+    },
+
+    updateDroplets: function (timeScale) {
+      if (this.textureCleaningIterations > 0) {
+        this.textureCleaningIterations -= 1 * timeScale;
+        this.dropletsCtx.globalCompositeOperation = "destination-out";
+        this.dropletsCtx.fillStyle =
+          "rgba(0,0,0," + 0.05 * timeScale + ")";
+        this.dropletsCtx.fillRect(
+          0,
+          0,
+          this.width * this.dropletsPixelDensity,
+          this.height * this.dropletsPixelDensity
+        );
+      }
+      if (this.options.raining) {
+        this.dropletsCounter +=
+          this.options.dropletsRate * timeScale * this.areaMultiplier;
+        var self = this;
+        times(this.dropletsCounter, function (i) {
+          self.dropletsCounter--;
+          self.drawDroplet(
+            random(self.width / self.scale),
+            random(self.height / self.scale),
+            random(
+              self.options.dropletsSize[0],
+              self.options.dropletsSize[1],
+              function (n) {
+                return n * n;
+              }
+            )
+          );
+        });
+      }
+      this.ctx.drawImage(this.droplets, 0, 0, this.width, this.height);
+    },
+
+    updateDrops: function (timeScale) {
+      var newDrops = [];
+      this.updateDroplets(timeScale);
+      var rainDrops = this.updateRain(timeScale);
+      newDrops = newDrops.concat(rainDrops);
+
+      var self = this;
+      this.drops.sort(function (a, b) {
+        var va = a.y * (self.width / self.scale) + a.x;
+        var vb = b.y * (self.width / self.scale) + b.x;
+        return va > vb ? 1 : va == vb ? 0 : -1;
+      });
+
+      this.drops.forEach(function (drop, i) {
+        if (!drop.killed) {
+          if (
+            chance(
+              (drop.r -
+                self.options.minR * self.options.dropFallMultiplier) *
+                (0.1 / self.deltaR) *
+                timeScale
+            )
+          ) {
+            drop.momentum += random((drop.r / self.options.maxR) * 4);
+          }
+          if (
+            self.options.autoShrink &&
+            drop.r <= self.options.minR &&
+            chance(0.05 * timeScale)
+          ) {
+            drop.shrink += 0.01;
+          }
+          drop.r -= drop.shrink * timeScale;
+          if (drop.r <= 0) drop.killed = true;
+
+          if (self.options.raining) {
+            drop.lastSpawn += drop.momentum * timeScale * self.options.trailRate;
+            if (drop.lastSpawn > drop.nextSpawn) {
+              var trailDrop = self.createDrop({
+                x: drop.x + random(-drop.r, drop.r) * 0.1,
+                y: drop.y - drop.r * 0.01,
+                r:
+                  drop.r *
+                  random(
+                    self.options.trailScaleRange[0],
+                    self.options.trailScaleRange[1]
+                  ),
+                spreadY: drop.momentum * 0.1,
+                parent: drop,
+              });
+
+              if (trailDrop != null) {
+                newDrops.push(trailDrop);
+                drop.r *= Math.pow(0.97, timeScale);
+                drop.lastSpawn = 0;
+                drop.nextSpawn =
+                  random(self.options.minR, self.options.maxR) -
+                  drop.momentum * 2 * self.options.trailRate +
+                  (self.options.maxR - drop.r);
+              }
+            }
+          }
+
+          drop.spreadX *= Math.pow(0.4, timeScale);
+          drop.spreadY *= Math.pow(0.7, timeScale);
+
+          var moved = drop.momentum > 0;
+          if (moved && !drop.killed) {
+            drop.y += drop.momentum * self.options.globalTimeScale;
+            drop.x += drop.momentumX * self.options.globalTimeScale;
+            if (drop.y > self.height / self.scale + drop.r) {
+              drop.killed = true;
+            }
+          }
+
+          var checkCollision = (moved || drop.isNew) && !drop.killed;
+          drop.isNew = false;
+
+          if (checkCollision) {
+            self.drops.slice(i + 1, i + 70).forEach(function (drop2) {
+              if (
+                drop != drop2 &&
+                drop.r > drop2.r &&
+                drop.parent != drop2 &&
+                drop2.parent != drop &&
+                !drop2.killed
+              ) {
+                var dx = drop2.x - drop.x;
+                var dy = drop2.y - drop.y;
+                var d = Math.sqrt(dx * dx + dy * dy);
+                if (
+                  d <
+                  (drop.r + drop2.r) *
+                    (self.options.collisionRadius +
+                      drop.momentum *
+                        self.options.collisionRadiusIncrease *
+                        timeScale)
+                ) {
+                  var pi = Math.PI;
+                  var r1 = drop.r;
+                  var r2 = drop2.r;
+                  var a1 = pi * (r1 * r1);
+                  var a2 = pi * (r2 * r2);
+                  var targetR = Math.sqrt((a1 + a2 * 0.8) / pi);
+                  if (targetR > self.options.maxR) {
+                    targetR = self.options.maxR;
+                  }
+                  drop.r = targetR;
+                  drop.momentumX += dx * 0.1;
+                  drop.spreadX = 0;
+                  drop.spreadY = 0;
+                  drop2.killed = true;
+                  drop.momentum = Math.max(
+                    drop2.momentum,
+                    Math.min(
+                      40,
+                      drop.momentum +
+                        targetR * self.options.collisionBoostMultiplier +
+                        self.options.collisionBoost
+                    )
+                  );
+                }
+              }
+            });
+          }
+
+          drop.momentum -=
+            Math.max(1, self.options.minR * 0.5 - drop.momentum) *
+            0.1 *
+            timeScale;
+          if (drop.momentum < 0) drop.momentum = 0;
+          drop.momentumX *= Math.pow(0.7, timeScale);
+
+          if (!drop.killed) {
+            newDrops.push(drop);
+            if (moved)
+              self.clearDroplets(
+                drop.x,
+                drop.y,
+                drop.r * self.options.dropletsCleaningRadiusMultiplier
+              );
+            self.drawDrop(self.ctx, drop);
+          }
+        }
+      });
+
+      this.drops = newDrops;
+    },
+
+    update: function () {
+      this.clearCanvas();
+      var now = Date.now();
+      if (this.lastRender == null) this.lastRender = now;
+      var deltaT = now - this.lastRender;
+      var timeScale = deltaT / ((1 / 60) * 1000);
+      if (timeScale > 1.1) timeScale = 1.1;
+      timeScale *= this.options.globalTimeScale;
+      this.lastRender = now;
+
+      this.updateDrops(timeScale);
+      requestAnimationFrame(this.update.bind(this));
+    },
+  };
+
+  // --- Transparent RainRenderer (Zero background, 100% transparent glass over newspaper) ---
+  var defaultTransparentOptions = {
+    renderShadow: true,
+    renderShine: true,
+    brightness: 1.0,
+    alphaMultiply: 6.0,
+    alphaSubtract: 0.6,
+  };
+
+  function TransparentRainRenderer(
+    canvas,
+    canvasLiquid,
+    imageShine,
+    options
+  ) {
+    this.canvas = canvas;
+    this.canvasLiquid = canvasLiquid;
+    this.imageShine = imageShine;
+    this.options = Object.assign({}, defaultTransparentOptions, options || {});
+    this.init();
+  }
+
+  TransparentRainRenderer.prototype = {
+    init: function () {
+      this.width = this.canvas.width;
+      this.height = this.canvas.height;
+      this.gl = new GL(
+        this.canvas,
+        { alpha: true, premultipliedAlpha: false },
+        vertShader,
+        fragShaderTransparent
+      );
+      var gl = this.gl;
+      if (!gl || !gl.gl) return;
+
+      this.program = gl.program;
+      gl.createUniform("2f", "resolution", this.width, this.height);
+      gl.createUniform("1i", "renderShine", this.imageShine != null);
+      gl.createUniform("1i", "renderShadow", this.options.renderShadow ? 1 : 0);
+      gl.createUniform("1f", "brightness", this.options.brightness);
+      gl.createUniform("1f", "alphaMultiply", this.options.alphaMultiply);
+      gl.createUniform("1f", "alphaSubtract", this.options.alphaSubtract);
+
+      gl.createTexture(null, 0); // slot 0 for u_waterMap
+      gl.createUniform("1i", "waterMap", 0);
+
+      var shineImg =
+        this.imageShine == null ? createCanvas(2, 2) : this.imageShine;
+      gl.createTexture(shineImg, 1); // slot 1 for u_textureShine
+      gl.createUniform("1i", "textureShine", 1);
+
+      this.draw();
+    },
+
+    draw: function () {
+      this.gl.gl.clearColor(0.0, 0.0, 0.0, 0.0);
+      this.gl.gl.clear(this.gl.gl.COLOR_BUFFER_BIT);
+      this.updateTexture();
+      this.gl.draw();
+      requestAnimationFrame(this.draw.bind(this));
+    },
+
+    updateTexture: function () {
+      this.gl.activeTexture(0);
+      this.gl.updateTexture(this.canvasLiquid);
+    },
+  };
+
+  // Export
+  root.CodropsRain = {
+    createCanvas: createCanvas,
+    random: random,
+    chance: chance,
+    times: times,
+    Raindrops: Raindrops,
+    TransparentRainRenderer: TransparentRainRenderer,
+  };
+})(window);
+
+  </script>
+
+  <!-- Interactive Experience Script -->
+  <script>
+    // Authentic textures for WebGL Rain Engine
+    var TEXTURE_ALPHA = "data:image/png;base64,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";
+    var TEXTURE_COLOR = "data:image/png;base64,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";
+    var TEXTURE_SHINE = "data:image/png;base64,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";
+
+    (function () {
+      "use strict";
+
+      // Core banner elements
+      var banner = document.getElementById("banner");
+      var frostLayer = document.getElementById("frost-layer");
+      var foggyWindowBlur = document.getElementById("foggy-window-blur");
+      var glassAmbient = document.getElementById("glass-ambient");
+      var fogCanvas = document.getElementById("fogCanvas");
+      var fogCtx = fogCanvas.getContext("2d");
+      var rainCanvas = document.getElementById("rainCanvas");
+
+      var unwipedFogClipPath = document.getElementById("unwiped-fog-clip-path");
+      var edgeUpper = document.getElementById("ribbon-edge-upper");
+      var edgeLower = document.getElementById("ribbon-edge-lower");
+      var smudgeUpper = document.getElementById("ribbon-smudge-upper");
+      var smudgeLower = document.getElementById("ribbon-smudge-lower");
+
+      var copyContainer = document.getElementById("copy-container");
+      var copyKicker = document.getElementById("copy-kicker");
+      var copyHeadline = document.getElementById("copy-headline");
+      var copySubline = document.getElementById("copy-subline");
+      var ctaWrapper = document.getElementById("cta-wrapper");
+      var ctaButton = document.getElementById("cta-button");
+      var productSlider = document.getElementById("product-slider");
+      var handContainer = document.getElementById("hand-container");
+      var femaleHandImg = document.getElementById("female-hand");
+
+      // Dimensions & DPI
+      var width = 300; /* # BANNER SIZE */
+      var height = 100; /* # BANNER SIZE */
+      var dpi = window.devicePixelRatio || 1;
+
+      // Ribbon wipe width & curve trajectory (calibrated for 300x100)
+      var ribbonWidth = 82;
+      var curveP0 = { x: -35, y: 55 };
+      var curveP1 = { x: 60, y: 46 };
+      var curveP2 = { x: 145, y: 45 };
+      var curveP3 = { x: 232, y: 52 }; // Heroic resting target on right, clear of replay button
+
+      // Smiley coordinates in center (calibrated for 300x100)
+      var smileyCenter = { x: 150, y: 48 };
+      var smileyEyeLeft = { x: 132, y: 34 };
+      var smileyEyeRight = { x: 168, y: 34 };
+      var smileyMouth = [
+        { x: 122, y: 52 },
+        { x: 150, y: 72 },
+        { x: 178, y: 52 }
+      ];
+
+      var raindrops, renderer;
+      var images = {};
+      var mainTimeline = null;
+      var isRunning = false;
+      var slidePhaseCompleted = false;
+      var prevTrackPt = null;
+      var activeSmileyD = "";
+
+      // Soft squeegee brush for smooth fog erasing
+      var wipeBrush = document.createElement("canvas");
+      wipeBrush.width = 64;
+      wipeBrush.height = 64;
+      var wbCtx = wipeBrush.getContext("2d");
+      var wbGrad = wbCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      wbGrad.addColorStop(0, "rgba(0, 0, 0, 0.95)");
+      wbGrad.addColorStop(0.5, "rgba(0, 0, 0, 0.70)");
+      wbGrad.addColorStop(0.85, "rgba(0, 0, 0, 0.22)");
+      wbGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      wbCtx.fillStyle = wbGrad;
+      wbCtx.fillRect(0, 0, 64, 64);
+
+      var imageList = [
+        { name: "dropAlpha", src: TEXTURE_ALPHA },
+        { name: "dropColor", src: TEXTURE_COLOR },
+        { name: "dropShine", src: TEXTURE_SHINE }
+      ];
+
+      function loadImages(list, callback) {
+        var loaded = 0;
+        list.forEach(function (item) {
+          var img = new Image();
+          img.onload = function () {
+            images[item.name] = img;
+            loaded++;
+            if (loaded === list.length) callback();
+          };
+          img.onerror = function () {
+            console.warn("Texture load error, proceeding...");
+            loaded++;
+            if (loaded === list.length) callback();
+          };
+          img.src = item.src;
+        });
+      }
+
+      function updateDimensions() {
+        width = 300; /* # BANNER SIZE */
+        height = 100; /* # BANNER SIZE */
+        dpi = window.devicePixelRatio || 1;
+
+        fogCanvas.width = Math.floor(width * dpi);
+        fogCanvas.height = Math.floor(height * dpi);
+        fogCanvas.style.width = width + "px";
+        fogCanvas.style.height = height + "px";
+
+        rainCanvas.width = Math.floor(width * dpi);
+        rainCanvas.height = Math.floor(height * dpi);
+        rainCanvas.style.width = width + "px";
+        rainCanvas.style.height = height + "px";
+      }
+
+      // Cubic Bezier interpolation
+      function getBezierPoint(p0, p1, p2, p3, t) {
+        var it = 1 - t;
+        var it2 = it * it;
+        var it3 = it2 * it;
+        var t2 = t * t;
+        var t3 = t2 * t;
+        return {
+          x: it3 * p0.x + 3 * it2 * t * p1.x + 3 * it * t2 * p2.x + t3 * p3.x,
+          y: it3 * p0.y + 3 * it2 * t * p1.y + 3 * it * t2 * p2.y + t3 * p3.y
+        };
+      }
+
+      function getBezierTangent(p0, p1, p2, p3, t) {
+        var it = 1 - t;
+        var dx = 3 * it * it * (p1.x - p0.x) + 6 * it * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x);
+        var dy = 3 * it * it * (p1.y - p0.y) + 6 * it * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y);
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        return { x: dx / len, y: dy / len, angle: angle };
+      }
+
+      // Ribbon Geometry Builder (Generates exact sweep polygons and boundary strokes)
+      function buildRibbonGeometry(progress) {
+        if (progress <= 0.001) {
+          return { polygonPath: "", upperEdgePath: "", lowerEdgePath: "", center: curveP0, angle: 0 };
+        }
+
+        var samples = Math.max(16, Math.floor(progress * 60));
+        var upper = [];
+        var lower = [];
+        var halfW = ribbonWidth * 0.5;
+
+        for (var i = 0; i <= samples; i++) {
+          var t = (i / samples) * progress;
+          var pt = getBezierPoint(curveP0, curveP1, curveP2, curveP3, t);
+          var tang = getBezierTangent(curveP0, curveP1, curveP2, curveP3, t);
+          var nx = -tang.y;
+          var ny = tang.x;
+
+          // Organic edge micro-perturbation for realistic water sheen
+          var perturbUpper = Math.sin(t * Math.PI * 10) * 1.1 + Math.cos(t * Math.PI * 18) * 0.5;
+          var perturbLower = Math.cos(t * Math.PI * 9) * 1.1 + Math.sin(t * Math.PI * 17) * 0.5;
+
+          var wUp = halfW + perturbUpper;
+          var wDn = halfW + perturbLower;
+
+          upper.push({ x: pt.x + nx * wUp, y: pt.y + ny * wUp });
+          lower.push({ x: pt.x - nx * wDn, y: pt.y - ny * wDn });
+        }
+
+        var upPath = "M " + upper[0].x.toFixed(1) + " " + upper[0].y.toFixed(1);
+        for (var j = 1; j < upper.length; j++) {
+          upPath += " L " + upper[j].x.toFixed(1) + " " + upper[j].y.toFixed(1);
+        }
+
+        var dnPath = "M " + lower[0].x.toFixed(1) + " " + lower[0].y.toFixed(1);
+        for (var k = 1; k < lower.length; k++) {
+          dnPath += " L " + lower[k].x.toFixed(1) + " " + lower[k].y.toFixed(1);
+        }
+
+        var poly = "M " + upper[0].x.toFixed(1) + " " + upper[0].y.toFixed(1);
+        for (var u = 1; u < upper.length; u++) {
+          poly += " L " + upper[u].x.toFixed(1) + " " + upper[u].y.toFixed(1);
+        }
+
+        var lastUp = upper[upper.length - 1];
+        var lastDn = lower[lower.length - 1];
+        poly += " A " + halfW.toFixed(1) + " " + halfW.toFixed(1) + " 0 0 1 " + lastDn.x.toFixed(1) + " " + lastDn.y.toFixed(1);
+
+        for (var d = lower.length - 2; d >= 0; d--) {
+          poly += " L " + lower[d].x.toFixed(1) + " " + lower[d].y.toFixed(1);
+        }
+
+        poly += " A " + halfW.toFixed(1) + " " + halfW.toFixed(1) + " 0 0 1 " + upper[0].x.toFixed(1) + " " + upper[0].y.toFixed(1) + " Z";
+
+        var curCenter = getBezierPoint(curveP0, curveP1, curveP2, curveP3, progress);
+        var curTang = getBezierTangent(curveP0, curveP1, curveP2, curveP3, progress);
+
+        return {
+          polygonPath: poly,
+          upperEdgePath: upPath,
+          lowerEdgePath: dnPath,
+          center: curCenter,
+          angle: curTang.angle
+        };
+      }
+
+      // Master EvenOdd Fog Mask Cutter (Cuts smiley & ribbon out of the frosted blur)
+      function updateUnwipedFogClip(ribbonPolygon, smileyPathStr) {
+        var w = Math.ceil(width);
+        var h = Math.ceil(height);
+        var combined = "M 0 0 L " + w + " 0 L " + w + " " + h + " L 0 " + h + " Z ";
+        if (smileyPathStr) combined += smileyPathStr + " ";
+        if (ribbonPolygon) combined += ribbonPolygon + " ";
+        unwipedFogClipPath.setAttribute("d", combined);
+      }
+
+      // Canvas Fog Operations
+      function drawInitialFog() {
+        fogCtx.save();
+        fogCtx.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
+        fogCtx.fillStyle = "rgba(225, 238, 255, 0.28)";
+        fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
+        fogCtx.restore();
+      }
+
+      function eraseFogStroke(x, y, radius) {
+        fogCtx.save();
+        fogCtx.globalCompositeOperation = "destination-out";
+        fogCtx.beginPath();
+        fogCtx.arc(x * dpi, y * dpi, radius * dpi, 0, Math.PI * 2);
+        fogCtx.fillStyle = "rgba(0, 0, 0, 1)";
+        fogCtx.fill();
+        fogCtx.restore();
+      }
+
+      function eraseFogSegment(x1, y1, x2, y2, radius) {
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var steps = Math.max(1, Math.ceil(dist / (radius * 0.35)));
+        for (var i = 0; i <= steps; i++) {
+          var t = i / steps;
+          eraseFogStroke(x1 + dx * t, y1 + dy * t, radius);
+        }
+      }
+
+      function clearDropsAlongSegment(x1, y1, x2, y2, radius) {
+        if (!raindrops) return;
+        var rSq = radius * radius;
+        for (var i = 0; i < raindrops.drops.length; i++) {
+          var d = raindrops.drops[i];
+          if (d.killed) continue;
+          var px = d.x;
+          var py = d.y;
+          var dx = x2 - x1;
+          var dy = y2 - y1;
+          var lenSq = dx * dx + dy * dy;
+          var u = lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+          var nx = x1 + u * dx;
+          var ny = y1 + u * dy;
+          var distSq = (px - nx) * (px - nx) + (py - ny) * (py - ny);
+          if (distSq <= rSq) {
+            d.killed = true;
+          }
+        }
+      }
+
+      // Continuous Smiley Geometry Generators
+      function buildCirclePath(x, y, r) {
+        return "M " + (x - r).toFixed(1) + " " + y.toFixed(1) +
+               " A " + r + " " + r + " 0 1 0 " + (x + r).toFixed(1) + " " + y.toFixed(1) +
+               " A " + r + " " + r + " 0 1 0 " + (x - r).toFixed(1) + " " + y.toFixed(1) + " Z";
+      }
+
+      function buildMouthPathProgress(progress, r) {
+        if (progress <= 0.01) return "";
+        var steps = Math.max(12, Math.floor(progress * 36));
+        var upper = [];
+        var lower = [];
+
+        for (var i = 0; i <= steps; i++) {
+          var t = (i / steps) * progress;
+          var it = 1 - t;
+          var mx = it * it * smileyMouth[0].x + 2 * it * t * smileyMouth[1].x + t * t * smileyMouth[2].x;
+          var my = it * it * smileyMouth[0].y + 2 * it * t * smileyMouth[1].y + t * t * smileyMouth[2].y;
+
+          var tdx = 2 * it * (smileyMouth[1].x - smileyMouth[0].x) + 2 * t * (smileyMouth[2].x - smileyMouth[1].x);
+          var tdy = 2 * it * (smileyMouth[1].y - smileyMouth[0].y) + 2 * t * (smileyMouth[2].y - smileyMouth[1].y);
+          var tlen = Math.sqrt(tdx * tdx + tdy * tdy) || 1;
+          var nx = -tdy / tlen;
+          var ny = tdx / tlen;
+
+          upper.push({ x: mx + nx * r, y: my + ny * r });
+          lower.push({ x: mx - nx * r, y: my - ny * r });
+        }
+
+        var poly = "M " + upper[0].x.toFixed(1) + " " + upper[0].y.toFixed(1);
+        for (var u = 1; u < upper.length; u++) {
+          poly += " L " + upper[u].x.toFixed(1) + " " + upper[u].y.toFixed(1);
+        }
+        var lastUp = upper[upper.length - 1];
+        var lastDn = lower[lower.length - 1];
+        poly += " A " + r + " " + r + " 0 0 1 " + lastDn.x.toFixed(1) + " " + lastDn.y.toFixed(1);
+        for (var d = lower.length - 2; d >= 0; d--) {
+          poly += " L " + lower[d].x.toFixed(1) + " " + lower[d].y.toFixed(1);
+        }
+        poly += " A " + r + " " + r + " 0 0 1 " + upper[0].x.toFixed(1) + " " + upper[0].y.toFixed(1) + " Z";
+        return poly;
+      }
+
+      // ============================================
+      // SPECIFIC RIBBON SLIDE FRAME UPDATER
+      // ============================================
+      function updateSlideFrame(p) {
+        var ribbonGeo = buildRibbonGeometry(p);
+
+        // Update boundary strokes & smudges along the sweep path
+        edgeUpper.setAttribute("d", ribbonGeo.upperEdgePath);
+        edgeLower.setAttribute("d", ribbonGeo.lowerEdgePath);
+        smudgeUpper.setAttribute("d", ribbonGeo.upperEdgePath);
+        smudgeLower.setAttribute("d", ribbonGeo.lowerEdgePath);
+
+        // Position & rotate product tub along tangent
+        var curPt = ribbonGeo.center;
+        gsap.set(productSlider, {
+          left: curPt.x,
+          top: curPt.y,
+          rotation: ribbonGeo.angle * 0.40
+        });
+
+        // Erase fog and clear rain canvas under the tub along the ribbon track
+        if (prevTrackPt) {
+          eraseFogSegment(prevTrackPt.x, prevTrackPt.y, curPt.x, curPt.y, ribbonWidth * 0.48);
+          clearDropsAlongSegment(prevTrackPt.x, prevTrackPt.y, curPt.x, curPt.y, ribbonWidth * 0.52);
+        }
+        prevTrackPt = curPt;
+
+        // Cut unwiped fog clip so the frosted blur is removed inside the ribbon track
+        updateUnwipedFogClip(ribbonGeo.polygonPath, activeSmileyD);
+
+        // Falling droplets trickling down during the slide
+        if (Math.abs(p - 0.35) < 0.02 || Math.abs(p - 0.70) < 0.02) {
+          spawnTrickleDrop(curPt.x, curPt.y + ribbonWidth * 0.45);
+        }
+      }
+      window.updateSlideFrame = updateSlideFrame;
+
+      // ============================================
+      // 2. CODROPS WEBGL RAIN ENGINE INITIALIZATION
+      // ============================================
+      function initSimulation() {
+        updateDimensions();
+        drawInitialFog();
+
+        raindrops = new CodropsRain.Raindrops(
+          rainCanvas.width,
+          rainCanvas.height,
+          dpi,
+          images.dropAlpha,
+          images.dropColor,
+          {
+            minR: 5,
+            maxR: 12,
+            rainChance: 0.12,
+            rainLimit: 2,
+            dropletsRate: 0,
+            trailRate: 1.15,
+            trailScaleRange: [0.20, 0.32],
+            collisionRadius: 0.55,
+            collisionBoost: 1.15,
+            collisionBoostMultiplier: 0.04,
+            raining: true,
+            globalTimeScale: 1.25,
+            maxDrops: 14,
+            dropFallMultiplier: 0.05,
+            onClear: function (x, y, r) {
+              if (slidePhaseCompleted) return;
+              var size = r * 2.8 * dpi;
+              fogCtx.save();
+              fogCtx.globalCompositeOperation = "destination-out";
+              fogCtx.drawImage(
+                wipeBrush,
+                x * dpi - size / 2,
+                y * dpi - size / 2,
+                size,
+                size * 1.35
+              );
+              fogCtx.restore();
+            },
+          }
+        );
+
+        renderer = new CodropsRain.TransparentRainRenderer(
+          rainCanvas,
+          raindrops.canvas,
+          images.dropShine,
+          {
+            renderShadow: true,
+            renderShine: true,
+            brightness: 1.0,
+            alphaMultiply: 6.0,
+            alphaSubtract: 0.5,
+          }
+        );
+
+        window.raindrops = raindrops;
+        window.renderer = renderer;
+
+        startBuildup();
+      }
+
+      // Controlled bead spawning (tasteful small condensation count)
+      function spawnBeads(count, minR, maxR, canSlip) {
+        if (!raindrops) return;
+        CodropsRain.times(count, function () {
+          var r = CodropsRain.random(minR, maxR);
+          var momentum = canSlip && r > 8 && Math.random() < 0.40 ? CodropsRain.random(1.0, 2.0) : 0;
+          raindrops.addDrop(
+            raindrops.createDrop({
+              x: CodropsRain.random((rainCanvas.width / dpi) * 0.08, (rainCanvas.width / dpi) * 0.92),
+              y: CodropsRain.random((rainCanvas.height / dpi) * 0.08, (rainCanvas.height / dpi) * 0.92),
+              r: r,
+              momentum: momentum
+            })
+          );
+        });
+      }
+
+      function spawnTrickleDrop(x, y) {
+        if (!raindrops) return;
+        raindrops.addDrop(
+          raindrops.createDrop({
+            x: x,
+            y: y,
+            r: CodropsRain.random(6, 10),
+            momentum: CodropsRain.random(1.5, 2.5)
+          })
+        );
+      }
+
+      // ============================================
+      // 3. MASTER GSAP STORYTELLING TIMELINE
+      // ============================================
+      function startBuildup() {
+        if (isRunning) return;
+        isRunning = true;
+        slidePhaseCompleted = false;
+
+        updateDimensions();
+        drawInitialFog();
+        raindrops.drops = [];
+
+        // Reset DOM & display states
+        gsap.set(banner, { visibility: "visible" });
+        updateUnwipedFogClip("", "");
+        edgeUpper.setAttribute("d", "");
+        edgeLower.setAttribute("d", "");
+        smudgeUpper.setAttribute("d", "");
+        smudgeLower.setAttribute("d", "");
+
+        gsap.set(frostLayer, { opacity: 0 });
+        gsap.set(productSlider, { visibility: "hidden", opacity: 0, scale: 0.95 });
+        gsap.set(copyContainer, { visibility: "hidden", opacity: 0 });
+        gsap.set([copyKicker, copyHeadline, copySubline, ctaWrapper], { opacity: 0, x: -12 });
+        gsap.set(ctaWrapper, { scale: 0.85, x: 0 });
+        gsap.set(handContainer, { opacity: 0, left: 0, top: 0 });
+        gsap.set(femaleHandImg, { rotation: -12 });
+
+        if (mainTimeline) mainTimeline.kill();
+        window.mainTimeline = mainTimeline = gsap.timeline({
+          onComplete: function () {
+            isRunning = false;
+          }
+        });
+
+        // --------------------------------------------
+        // PHASE 1: Fog & Tasteful Condensation Droplets
+        // (Background is visible underneath, frosted!)
+        // --------------------------------------------
+        mainTimeline.to(frostLayer, {
+          opacity: 1,
+          duration: 1.2,
+          ease: "power2.inOut"
+        });
+
+        // Spawn a tasteful, realistic amount of winter condensation beads
+        mainTimeline.call(function () { spawnBeads(3, 5, 9, false); }, null, 0.4);
+        mainTimeline.call(function () { spawnBeads(3, 6, 11, false); }, null, 0.9);
+        mainTimeline.call(function () { spawnBeads(2, 7, 13, true); }, null, 1.4);
+
+        // --------------------------------------------
+        // PHASE 2: REALISTIC FEMALE HAND DRAWING BIG SMILEY
+        // (Clean fingertip dots & smooth smile arc on glass)
+        // --------------------------------------------
+        var fingerBrush = 5;
+        var eyeRadius = 4.5;
+        var currentSmileyD = "";
+        var leftEyeCompletedD = "";
+        var rightEyeCompletedD = "";
+        var mouthAnim = { progress: 0 };
+
+        // Hand glides in from bottom towards Left Eye
+        mainTimeline.set(handContainer, {
+          left: smileyEyeLeft.x,
+          top: smileyEyeLeft.y + 40,
+          opacity: 0
+        }, 1.9);
+
+        mainTimeline.to(handContainer, {
+          left: smileyEyeLeft.x,
+          top: smileyEyeLeft.y,
+          opacity: 1,
+          duration: 0.60,
+          ease: "power2.out"
+        });
+
+        // FINGERTIP TOUCH LEFT EYE
+        mainTimeline.to(femaleHandImg, {
+          scale: 0.96,
+          duration: 0.12,
+          yoyo: true,
+          repeat: 1,
+          ease: "power1.inOut"
+        });
+
+        mainTimeline.call(function () {
+          eraseFogStroke(smileyEyeLeft.x, smileyEyeLeft.y, eyeRadius);
+          clearDropsAlongSegment(smileyEyeLeft.x - eyeRadius, smileyEyeLeft.y, smileyEyeLeft.x + eyeRadius, smileyEyeLeft.y, eyeRadius * 1.2);
+          leftEyeCompletedD = buildCirclePath(smileyEyeLeft.x, smileyEyeLeft.y, eyeRadius);
+          activeSmileyD = leftEyeCompletedD;
+          updateUnwipedFogClip("", activeSmileyD);
+        }, null, "-=0.12");
+
+        // Hand glides over to Right Eye
+        mainTimeline.to(handContainer, {
+          left: smileyEyeRight.x,
+          top: smileyEyeRight.y,
+          duration: 0.40,
+          ease: "power2.inOut"
+        });
+
+        // FINGERTIP TOUCH RIGHT EYE
+        mainTimeline.to(femaleHandImg, {
+          scale: 0.96,
+          duration: 0.12,
+          yoyo: true,
+          repeat: 1,
+          ease: "power1.inOut"
+        });
+
+        mainTimeline.call(function () {
+          eraseFogStroke(smileyEyeRight.x, smileyEyeRight.y, eyeRadius);
+          clearDropsAlongSegment(smileyEyeRight.x - eyeRadius, smileyEyeRight.y, smileyEyeRight.x + eyeRadius, smileyEyeRight.y, eyeRadius * 1.2);
+          rightEyeCompletedD = buildCirclePath(smileyEyeRight.x, smileyEyeRight.y, eyeRadius);
+          currentSmileyD = leftEyeCompletedD + " " + rightEyeCompletedD;
+          activeSmileyD = currentSmileyD;
+          updateUnwipedFogClip("", activeSmileyD);
+        }, null, "-=0.12");
+
+        // Subtle fingertip press impulse
+        mainTimeline.to(femaleHandImg, { scale: 0.96, duration: 0.10, yoyo: true, repeat: 1 });
+
+        // Hand glides over to Mouth start
+        mainTimeline.to(handContainer, {
+          left: smileyMouth[0].x,
+          top: smileyMouth[0].y,
+          duration: 0.30,
+          ease: "power2.inOut"
+        });
+
+        // Hand draws smooth smiling arc
+        var prevMouthX = smileyMouth[0].x;
+        var prevMouthY = smileyMouth[0].y;
+
+        mainTimeline.to(mouthAnim, {
+          progress: 1,
+          duration: 0.95,
+          ease: "power1.inOut",
+          onUpdate: function () {
+            var t = mouthAnim.progress;
+            var it = 1 - t;
+            var mx = it * it * smileyMouth[0].x + 2 * it * t * smileyMouth[1].x + t * t * smileyMouth[2].x;
+            var my = it * it * smileyMouth[0].y + 2 * it * t * smileyMouth[1].y + t * t * smileyMouth[2].y;
+
+            // Natural hand tilt as it sweeps across the smile arc (-16deg -> -4deg -> +8deg)
+            var handTilt = -16 + t * 24;
+            gsap.set(femaleHandImg, { rotation: handTilt });
+            gsap.set(handContainer, { left: mx, top: my });
+
+            eraseFogSegment(prevMouthX, prevMouthY, mx, my, fingerBrush);
+            clearDropsAlongSegment(prevMouthX, prevMouthY, mx, my, fingerBrush * 1.25);
+
+            prevMouthX = mx;
+            prevMouthY = my;
+
+            var curMouth = buildMouthPathProgress(t, fingerBrush);
+            currentSmileyD = leftEyeCompletedD + " " + rightEyeCompletedD + (curMouth ? " " + curMouth : "");
+            activeSmileyD = currentSmileyD;
+            updateUnwipedFogClip("", activeSmileyD);
+          },
+          onComplete: function () {
+            currentSmileyD = leftEyeCompletedD + " " + rightEyeCompletedD + " " + buildMouthPathProgress(1.0, fingerBrush);
+            activeSmileyD = currentSmileyD;
+            updateUnwipedFogClip("", activeSmileyD);
+            spawnTrickleDrop(smileyMouth[1].x, smileyMouth[1].y + 2);
+          }
+        });
+
+        // Pause to savor the drawn smile
+        mainTimeline.to({}, { duration: 0.35 });
+
+        // Hand exits smoothly to bottom-right
+        mainTimeline.to(handContainer, {
+          top: "+=80",
+          left: "+=40",
+          opacity: 0,
+          duration: 0.55,
+          ease: "power2.in"
+        });
+
+        // --------------------------------------------
+        // PHASE 3: VASELINE TUB SQUEEGEE WIPE ALONG SPECIFIC RIBBON PATH
+        // (Sweeps smoothly across, wiping away fog inside the curved ribbon track!)
+        // --------------------------------------------
+        var slideProgress = { p: 0 };
+
+        mainTimeline.set(productSlider, {
+          visibility: "visible",
+          opacity: 1,
+          left: curveP0.x,
+          top: curveP0.y,
+          rotation: 0,
+          scale: 1.0
+        });
+
+        mainTimeline.call(function () {
+          prevTrackPt = { x: curveP0.x, y: curveP0.y };
+        });
+
+        mainTimeline.to(slideProgress, {
+          p: 1.0,
+          duration: 2.4,
+          ease: "power2.inOut",
+          onUpdate: function () {
+            updateSlideFrame(slideProgress.p);
+          },
+          onComplete: function () {
+            slidePhaseCompleted = true;
+            updateSlideFrame(1.0);
+
+            // Micro breathing float for product at rest on right side
+            gsap.to(productSlider, {
+              y: "+=2",
+              rotation: "+=1.2",
+              duration: 2.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          }
+        });
+
+        // --------------------------------------------
+        // PHASE 4: EDITORIAL TYPOGRAPHY & LUXURY CTA
+        // (Clean, banner-worthy horizontal layout inside swept area on left)
+        // --------------------------------------------
+        mainTimeline.set(copyContainer, { visibility: "visible", opacity: 1 }, "-=0.4");
+
+        mainTimeline.to(copyKicker, {
+          opacity: 1,
+          x: 0,
+          duration: 0.45,
+          ease: "power2.out"
+        }, "-=0.3");
+
+        mainTimeline.to(copyHeadline, {
+          opacity: 1,
+          x: 0,
+          duration: 0.55,
+          ease: "power2.out"
+        }, "-=0.35");
+
+        mainTimeline.to(copySubline, {
+          opacity: 1,
+          x: 0,
+          duration: 0.45,
+          ease: "power2.out"
+        }, "-=0.3");
+
+        mainTimeline.to(ctaWrapper, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.65,
+          ease: "back.out(1.7)",
+          onComplete: function () {
+            gsap.to(ctaButton, {
+              boxShadow: "0 6px 18px rgba(0, 18, 45, 0.65), 0 0 14px rgba(255, 255, 255, 0.75)",
+              duration: 1.4,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut"
+            });
+          }
+        }, "-=0.25");
+      }
+
+      // Button interactions & exit handlers
+      ctaButton.addEventListener("click", function (e) {
+        e.stopPropagation();
+        window.open(clickTag, "_blank");
+      });
+
+      banner.addEventListener("click", function () {
+        if (slidePhaseCompleted) {
+          window.open(clickTag, "_blank");
+        }
+      });
+
+      // Start application after loading WebGL textures
+      function startApp() {
+        loadImages(imageList, function () {
+          initSimulation();
+        });
+      }
+
+      if (document.readyState === "complete" || document.readyState === "interactive") {
+        startApp();
+      } else {
+        window.addEventListener("load", startApp);
+        document.addEventListener("DOMContentLoaded", startApp);
+      }
+
+    })();
+  </script>
+</body>
+</html>
