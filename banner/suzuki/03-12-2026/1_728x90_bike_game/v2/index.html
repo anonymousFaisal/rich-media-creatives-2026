@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ad.size" content="width=728,height=90" />
+  <meta name="author" content="MD. Nahid Hasan" />
+  <title>Suzuki Gixxer - 728x90 Ride &amp; Unlock</title>
+  <script type="text/javascript">
+    var clickTag = "https://suzuki.com.bd/";
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* --- Core Layout & Reset --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #241738;
+      --ink-2: #3D2459;
+      --cream: #FFF3DC;
+      --accent: #C6FF3D;
+      --brand: #E8202A;
+      --sun: #FF8A4C;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 728px; /* # BANNER SIZE */
+      height: 90px; /* # BANNER SIZE */
+      overflow: hidden;
+      background-color: #ffffff;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    #banner {
+      position: relative;
+      width: 728px; /* # BANNER SIZE */
+      height: 90px; /* # BANNER SIZE */
+      overflow: hidden;
+      background-color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    #banner.done {
+      cursor: default;
+    }
+
+    .asset {
+      position: absolute;
+      visibility: hidden; /* FOUC Prevention */
+      pointer-events: none;
+    }
+
+    .tk {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-weight: 700;
+    }
+
+    /* --- Center Game Canvas --- */
+    #game {
+      position: absolute;
+      left: 148px;
+      top: 0;
+      width: 436px;
+      height: 90px; /* # BANNER SIZE */
+      display: block;
+      z-index: 1;
+    }
+
+    /* --- Left Brand Panel --- */
+    #left-panel {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 160px;
+      height: 90px; /* # BANNER SIZE */
+      background: var(--ink);
+      z-index: 6;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      pointer-events: none;
+    }
+
+    #logo {
+      left: 12px;
+      top: 14px;
+      width: 126px;
+      height: auto;
+      z-index: 7;
+    }
+
+    #pips {
+      position: absolute;
+      left: 11px;
+      top: 56px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 243, 220, 0.12);
+      z-index: 7;
+    }
+
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(198, 255, 61, 0.45);
+      background: rgba(198, 255, 61, 0.06);
+      visibility: hidden;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pip.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 6px rgba(198, 255, 61, 0.55);
+    }
+
+    #left-label {
+      left: 93px;
+      top: 57px;
+      color: var(--cream);
+      opacity: 0.9;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.7px;
+      line-height: 15px;
+      white-space: nowrap;
+      z-index: 7;
+    }
+
+    /* --- Right Offer Panel --- */
+    #right-panel {
+      position: absolute;
+      left: 572px;
+      top: 0;
+      width: 156px;
+      height: 90px; /* # BANNER SIZE */
+      background: var(--ink);
+      z-index: 3;
+      clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+      cursor: pointer;
+    }
+
+    #copy-right {
+      left: 22px;
+      top: 11px;
+      width: 120px;
+      height: auto;
+      z-index: 4;
+    }
+
+    #right-cta {
+      left: 22px;
+      top: 57px;
+      width: 112px;
+      height: auto;
+      z-index: 4;
+    }
+
+    /* --- End Card --- */
+    #flood {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      z-index: 4;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #end-card {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      visibility: hidden;
+      color: var(--cream);
+      pointer-events: none;
+    }
+
+    #end-card.active {
+      pointer-events: auto;
+    }
+
+    #end-sun {
+      position: absolute;
+      left: 362px;
+      top: 34px;
+      width: 100px;
+      height: 50px;
+      border-radius: 50px 50px 0 0;
+      overflow: hidden;
+      background: linear-gradient(#FF8A4C, #FF5A3C 60%, #B83A4E);
+    }
+
+    #end-sun::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(transparent 0 7px, var(--ink) 7px 9px);
+      -webkit-mask: linear-gradient(transparent 35%, #000);
+      mask: linear-gradient(transparent 35%, #000);
+    }
+
+    #end-road {
+      position: absolute;
+      left: 336px;
+      top: 84px;
+      width: 152px;
+      height: 3px;
+      background: repeating-linear-gradient(90deg, var(--accent) 0 12px, var(--ink) 12px 20px);
+      -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    }
+
+    #end-speed {
+      position: absolute;
+      left: 325px;
+      top: 38px;
+      width: 130px;
+      height: 46px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .sp-line {
+      position: absolute;
+      height: 1.5px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 220, 0.7), rgba(198, 255, 61, 0.45));
+      opacity: 0;
+    }
+
+    .sp-1 { top: 8px; width: 30px; right: -36px; }
+    .sp-2 { top: 20px; width: 40px; right: -44px; }
+    .sp-3 { top: 33px; width: 24px; right: -32px; }
+
+    #comm {
+      left: 164px;
+      top: 21px;
+      width: 196px;
+      height: auto;
+      z-index: 6;
+    }
+
+    #end-sub {
+      position: absolute;
+      left: 165px;
+      top: 57px;
+      font-weight: 600;
+      font-size: 10.5px;
+      letter-spacing: 1.1px;
+      color: var(--cream);
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    #end-offer {
+      position: absolute;
+      left: 472px;
+      top: 15px;
+    }
+
+    .e-k {
+      font-weight: 600;
+      font-size: 10px;
+      letter-spacing: 1.6px;
+      color: var(--cream);
+    }
+
+    .e-amt {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      line-height: 36px;
+      color: var(--accent);
+      display: flex;
+      align-items: flex-start;
+      white-space: nowrap;
+    }
+
+    .e-amt .tk {
+      font-size: 24px;
+      line-height: 36px;
+      margin-right: 2px;
+    }
+
+    .roll {
+      display: inline-block;
+      height: 36px;
+      overflow: hidden;
+    }
+
+    .roll-in {
+      display: block;
+    }
+
+    .roll-in span {
+      display: block;
+      height: 36px;
+    }
+
+    #end-cta {
+      position: absolute;
+      left: 590px;
+      top: 17px;
+      width: 124px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+    }
+
+    #cta-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    #end-replay {
+      position: absolute;
+      left: 590px;
+      top: 57px;
+      width: 124px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 1.3px;
+      color: var(--cream);
+      cursor: pointer;
+      opacity: 0;
+    }
+
+    #end-replay:hover {
+      color: var(--accent);
+    }
+
+    /* --- Hero Bike (End-Card Launch Transition) --- */
+    #hero-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 91px;
+      height: 76px;
+      z-index: 7;
+      visibility: hidden;
+      pointer-events: none;
+      transform-origin: 46px 70px;
+    }
+
+    #hero-bike {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      transform-origin: 50% 88%;
+    }
+
+    .hero-wheel {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      margin-left: -6.5px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      border: 1.4px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.34);
+      border-bottom-color: rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .hero-wheel.rear { left: 21px; top: 59px; }
+    .hero-wheel.front { left: 72px; top: 59px; }
+
+    .dust {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #E9C9A8;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* --- Tap Hint --- */
+    #hint {
+      position: absolute;
+      left: 432px;
+      top: 10px;
+      z-index: 8;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .h-pill {
+      background: var(--ink);
+      color: var(--cream);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 1.8px;
+      padding: 4px 10px 3px;
+      border-radius: 12px;
+      margin-top: 2px;
+      border: 1px solid rgba(198, 255, 61, 0.35);
+    }
+
+    #hint-hand {
+      width: 24px;
+      height: 24px;
+      margin-top: 4px;
+      transform-origin: 40% 10%;
+    }
+
+    /* --- Subtle Film Grain --- */
+    #grain {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden validator anchor for interactive ad clickTag compliance -->
+  <a href="javascript:void(window.open(clickTag))" style="display:none;" aria-hidden="true"></a>
+
+  <!-- # BANNER SIZE: 728x90 -->
+  <div id="banner" aria-label="Suzuki Gixxer — tap to ride and unlock up to 6,000 taka off">
+    <canvas id="game" width="872" height="180"></canvas>
+
+    <!-- Right Offer Panel -->
+    <div id="right-panel" role="button" tabindex="0" aria-label="Test Ride">
+      <img src="Copy-1.png" id="copy-right" class="asset" alt="Ride to unlock 6,000 off" />
+      <img src="Button.png" id="right-cta" class="asset" alt="Test Ride" />
+    </div>
+
+    <!-- Outro Flood & End Card -->
+    <div id="flood"></div>
+
+    <div id="end-card">
+      <div id="end-sun"></div>
+      <div id="end-road"></div>
+      <div id="end-speed">
+        <span class="sp-line sp-1"></span>
+        <span class="sp-line sp-2"></span>
+        <span class="sp-line sp-3"></span>
+      </div>
+      <img src="Communication.png" id="comm" class="asset" alt="Chase the speed" />
+      <div id="end-sub">SUZUKI GIXXER &middot; MADE FOR THE ROAD</div>
+      <div id="end-offer">
+        <div class="e-k">YOU UNLOCKED</div>
+        <div class="e-amt">
+          <span class="tk">&#2547;</span><span class="roll"><span class="roll-in"></span></span><span>,000 OFF</span>
+        </div>
+      </div>
+      <a id="end-cta" href="javascript:void(window.open(clickTag))" aria-label="Test Ride">
+        <img src="Button.png" id="cta-frame" alt="Test Ride" />
+      </a>
+      <div id="end-replay" role="button" tabindex="0">&#8635; RIDE AGAIN</div>
+    </div>
+
+    <!-- Left Brand Panel -->
+    <div id="left-panel">
+      <img src="logo.png" id="logo" class="asset" alt="Suzuki" />
+      <div id="pips">
+        <i class="pip"></i><i class="pip"></i><i class="pip"></i>
+        <i class="pip"></i><i class="pip"></i><i class="pip"></i>
+      </div>
+      <div id="left-label" class="asset"><span class="tk">&#2547;</span> TOKENS</div>
+    </div>
+
+    <!-- Hero Bike Overlay for Launch -> End Card -->
+    <div id="hero-wrap">
+      <img src="B.png" id="hero-bike" alt="Suzuki Gixxer" />
+      <span class="hero-wheel rear"></span>
+      <span class="hero-wheel front"></span>
+    </div>
+
+    <!-- Tap Gesture Hint -->
+    <div id="hint">
+      <div class="h-pill">TAP TO JUMP</div>
+      <img src="hand.svg" id="hint-hand" alt="" />
+    </div>
+
+    <div id="grain"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      /* --- Tunables --- */
+      const W = 436, H = 90, DPR = 2, DT = 1 / 120;
+      const ROAD = 80;       // Wheel contact line (canvas y)
+      const BIKE_SX = 104;   // Bike x inside canvas (-> 252 in banner)
+      const GAME_X = 148;    // Canvas left inside banner
+      const BIKE_W = 91;     // Drawn width of B.png in game
+      const BIKE_H = 76;     // Drawn height of B.png in game
+      const BIKE_OX = -46;   // Draw offset x relative to wheel-bottom center
+      const BIKE_OY = -70;   // Draw offset y relative to wheel-bottom center
+      const SPEED = 300, GRAV = 832, V0 = 208, JUMP_LEAD = 75;
+      const FINISH = 4000, RAMP_LEN = 60, RAMP_H = 16;
+      const HINT_AT = 2.3;
+      const COL = {
+        far: "#C95367",
+        mid: "#8E3356",
+        road: "#321F3B",
+        ink: "#241738",
+        lime: "#C6FF3D",
+        cream: "#FFF3DC",
+        brand: "#E8202A"
+      };
+
+      /* --- Assets --- */
+      const bikeImg = new Image();
+      const bikeReady = new Promise((resolve) => {
+        bikeImg.onload = resolve;
+        bikeImg.onerror = resolve;
+      });
+      bikeImg.src = "B.png";
+
+      /* --- Film Grain Tile --- */
+      (function buildGrain() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+        const x = c.getContext("2d");
+        const d = x.createImageData(128, 128);
+        for (let i = 0; i < d.data.length; i += 4) {
+          const v = Math.random() * 255;
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+          d.data[i + 3] = 255;
+        }
+        x.putImageData(d, 0, 0);
+        document.getElementById("grain").style.background = `url(${c.toDataURL()})`;
+      })();
+
+      /* --- World & Course Data --- */
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const FAR_TILE = 1000, FAR = [];
+      for (let x = 0; x < FAR_TILE;) {
+        const w = 18 + rnd() * 26, r = rnd();
+        FAR.push({
+          x,
+          w,
+          h: r < 0.14 ? 16 + rnd() * 6 : 12 + rnd() * 28,
+          type: r < 0.14 ? "dome" : r < 0.28 ? "tower" : r < 0.45 ? "stepped" : r < 0.62 ? "slanted" : "box"
+        });
+        x += w + rnd() * 6;
+      }
+
+      const MID_TILE = 1300;
+      const MID = [
+        { t: "palm", x: 55 }, { t: "tree", x: 120 }, { t: "lamp", x: 210 },
+        { t: "palm", x: 325 }, { t: "palm", x: 350 }, { t: "bill", x: 510, lbl: "SUZUKI", bg: "lime" },
+        { t: "tree", x: 635 }, { t: "lamp", x: 710 }, { t: "palm", x: 855 },
+        { t: "bill", x: 935, lbl: "GIXXER", bg: "cream" }, { t: "lamp", x: 1030 },
+        { t: "tree", x: 1120 }, { t: "palm", x: 1175 }, { t: "bill", x: 1235, lbl: "155CC", bg: "lime" }
+      ];
+      const CLOUDS = [
+        { x: 80, y: 18, w: 90 }, { x: 120, y: 23, w: 50 },
+        { x: 420, y: 14, w: 70 }, { x: 690, y: 26, w: 110 }, { x: 730, y: 31, w: 44 }
+      ];
+
+      const COURSE = [
+        { t: "token", x: 420, air: 0 },
+        { t: "cone", x: 1100 }, { t: "token", x: 1100, air: 1 },
+        { t: "bump", x: 1550 }, { t: "token", x: 1550, air: 1 },
+        { t: "token", x: 1900, air: 0 },
+        { t: "puddle", x: 2300 }, { t: "token", x: 2300, air: 1 },
+        { t: "bump", x: 2750 },
+        { t: "cone", x: 3150 }, { t: "token", x: 3150, air: 1 },
+        { t: "puddle", x: 3550 }
+      ];
+
+      const DIMS = { cone: { w: 14, h: 18 }, bump: { w: 34, h: 8 }, puddle: { w: 44, h: 2 } };
+      let OBST = [], TOKENS = [], parts = [];
+      let game = {};
+
+      function resetState() {
+        OBST = COURSE.filter((o) => o.t !== "token").map((o) => ({
+          ...o, ...DIMS[o.t], hit: false, kx: 0, ky: 0, kvx: 0, kvy: 0, kr: 0, kvr: 0
+        }));
+        TOKENS = COURSE.filter((o) => o.t === "token").map((o) => ({
+          ...o, hy: o.air ? 53 : 27, got: false
+        }));
+        parts = [];
+        game = {
+          state: "play",
+          time: 0,
+          dist: 0,
+          enter: -180,
+          h: 0,
+          vy: 0,
+          slow: 1,
+          speedScale: 1,
+          pitch: 0,
+          wobA: 0,
+          wobV: 0,
+          sq: 0,
+          sqV: 0,
+          wheelA: 0,
+          jumpReq: 0,
+          interacted: false,
+          tokens: 0,
+          showBike: true,
+          puffT: 0
+        };
+      }
+
+      const cv = document.getElementById("game");
+      const ctx = cv.getContext("2d");
+      const sky = ctx.createLinearGradient(0, 0, 0, 78);
+      sky.addColorStop(0, "#E86F52");
+      sky.addColorStop(0.5, "#FF9A62");
+      sky.addColorStop(1, "#FFD07B");
+
+      const mod = (a, n) => ((a % n) + n) % n;
+      const groundAt = (d) =>
+        d > FINISH - RAMP_LEN && d <= FINISH
+          ? ((d - (FINISH - RAMP_LEN)) / RAMP_LEN) * RAMP_H
+          : 0;
+
+      /* --- Simulation --- */
+      function dust(x, n, col, spread) {
+        for (let i = 0; i < n; i++) {
+          parts.push({
+            type: "dot",
+            x,
+            y: ROAD - 1,
+            vx: (-0.5 - rnd()) * spread,
+            vy: -(20 + rnd() * 50),
+            life: 0,
+            max: 0.45 + rnd() * 0.25,
+            r: 1.5 + rnd() * 2,
+            col
+          });
+        }
+      }
+
+      function collect(t) {
+        t.got = true;
+        game.tokens++;
+        parts.push({ type: "ring", x: t.x, y: ROAD - t.hy, vx: 0, vy: 0, life: 0, max: 0.4, r: 8 });
+        parts.push({ type: "txt", x: t.x + 4, y: ROAD - t.hy - 8, vx: 30, vy: -34, life: 0, max: 0.8 });
+        const pip = document.querySelectorAll(".pip")[game.tokens - 1];
+        if (pip) {
+          pip.classList.add("on");
+          gsap.fromTo(pip, { scale: 1.9 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
+        }
+      }
+
+      function step(dt) {
+        const g = game;
+        g.time += dt;
+
+        if (g.state === "play" || g.state === "outro") {
+          g.slow += (1 - g.slow) * Math.min(1, dt * 1.6);
+          const spd = SPEED * g.slow * g.speedScale;
+          g.dist += spd * dt;
+          g.wheelA += (spd * dt) / 11;
+        }
+
+        if (g.state === "play") {
+          const ground = groundAt(g.dist);
+          const grounded = g.h <= ground + 0.5 && g.vy <= 0;
+
+          if (!g.interacted) {
+            const ob = OBST.find((o) => o.x - g.dist > -10 && !o.hit);
+            if (ob && ob.x - g.dist <= JUMP_LEAD && grounded) g.jumpReq = 0.1;
+          }
+
+          if (g.jumpReq > 0) {
+            if (grounded) {
+              g.vy = V0;
+              g.jumpReq = 0;
+              g.sqV += 2.2;
+              dust(g.dist - 20, 3, "#E9C9A8", 60);
+            } else {
+              g.jumpReq -= dt;
+            }
+          }
+
+          if (g.h > ground + 0.01 || g.vy > 0) {
+            g.vy -= GRAV * dt;
+            g.h += g.vy * dt;
+            if (g.h <= ground && g.vy < 0) {
+              const imp = -g.vy;
+              g.h = ground;
+              g.vy = 0;
+              g.sqV -= imp * 0.011;
+              dust(g.dist - 20, 4, "#E9C9A8", 90);
+              dust(g.dist + 20, 3, "#E9C9A8", 40);
+            }
+          } else {
+            g.h = ground;
+          }
+
+          for (const o of OBST) {
+            if (o.hit) continue;
+            const dx = o.x - g.dist;
+            if (Math.abs(dx) < o.w / 2 + 20 && g.h < o.h - 1) {
+              o.hit = true;
+              g.slow = 0.5;
+              g.wobV -= 7;
+              if (o.t === "cone") {
+                o.kvx = 260;
+                o.kvy = 190;
+                o.kvr = 14;
+              } else if (o.t === "puddle") {
+                for (let i = 0; i < 9; i++) {
+                  parts.push({
+                    type: "dot",
+                    x: o.x + rnd() * 20 - 10,
+                    y: ROAD,
+                    vx: (rnd() - 0.3) * 120,
+                    vy: -(60 + rnd() * 90),
+                    life: 0,
+                    max: 0.5,
+                    r: 1.5 + rnd() * 1.5,
+                    col: "#FFD9A0"
+                  });
+                }
+              } else if (o.t === "bump") {
+                g.vy = 110;
+                g.h += 0.5;
+                dust(o.x, 5, "#E9C9A8", 80);
+              }
+            }
+          }
+
+          const bc = g.h + 27;
+          for (const t of TOKENS) {
+            if (!t.got && Math.abs(t.x - g.dist) < 18 && Math.abs(bc - t.hy) < 16) {
+              collect(t);
+            }
+          }
+
+          if (g.dist >= FINISH) finish();
+        }
+
+        const onRamp = groundAt(g.dist) > 0 && g.vy === 0;
+        const wheelie = g.dist >= 3680 && g.dist < FINISH - RAMP_LEN && g.h <= 0.5 && g.vy <= 0;
+        const targetPitch = onRamp
+          ? -0.26
+          : wheelie
+            ? -0.34
+            : -Math.max(-0.3, Math.min(0.3, g.vy * 0.0014));
+        g.pitch += (targetPitch - g.pitch) * Math.min(1, dt * 12);
+        g.wobV += (-180 * g.wobA - 9 * g.wobV) * dt;
+        g.wobA += g.wobV * dt;
+        g.sqV += (-320 * g.sq - 16 * g.sqV) * dt;
+        g.sq += g.sqV * dt;
+
+        for (const o of OBST) {
+          if (o.kvx) {
+            o.kx += o.kvx * dt;
+            o.ky += o.kvy * dt;
+            o.kvy -= 700 * dt;
+            o.kr += o.kvr * dt;
+          }
+        }
+
+        g.puffT -= dt;
+        if (g.puffT <= 0 && g.showBike) {
+          g.puffT = 0.14;
+          parts.push({
+            type: "puff",
+            x: g.dist - 36,
+            y: ROAD - g.h - 12,
+            vx: -40,
+            vy: -8,
+            life: 0,
+            max: 0.6,
+            r: 2.2,
+            col: "rgba(255,243,220,"
+          });
+        }
+
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          p.life += dt;
+          if (p.life > p.max) {
+            parts.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.type === "dot") p.vy += 260 * dt;
+          if (p.type === "puff") p.r += 9 * dt;
+        }
+      }
+
+      /* --- Canvas Renderers --- */
+      function drawPalm(x, b) {
+        const c = ctx;
+        c.strokeStyle = COL.mid;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(x, b);
+        c.quadraticCurveTo(x + 2, b - 20, x + 7, b - 39);
+        c.stroke();
+        c.lineWidth = 2.4;
+        const tx = x + 7, ty = b - 39;
+        for (const [dx, dy] of [[-16, 6], [-11, -5], [2, -9], [14, -4], [17, 7], [-5, 9]]) {
+          c.beginPath();
+          c.moveTo(tx, ty);
+          c.quadraticCurveTo(tx + dx * 0.6, ty + dy - 6, tx + dx, ty + dy + 4);
+          c.stroke();
+        }
+      }
+
+      function drawTree(x, b) {
+        const c = ctx;
+        c.fillStyle = COL.mid;
+        c.fillRect(x - 1.8, b - 22, 3.6, 22);
+        c.beginPath();
+        c.arc(x, b - 29, 10, 0, 7);
+        c.arc(x - 7, b - 24, 7, 0, 7);
+        c.arc(x + 7, b - 24, 7, 0, 7);
+        c.fill();
+      }
+
+      function drawLamp(x, b) {
+        const c = ctx;
+        c.strokeStyle = COL.mid;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(x, b);
+        c.lineTo(x, b - 40);
+        c.quadraticCurveTo(x, b - 44, x + 6, b - 44);
+        c.lineTo(x + 12, b - 44);
+        c.stroke();
+        c.fillStyle = "#FFF5CC";
+        c.fillRect(x + 9, b - 43, 6, 2.5);
+      }
+
+      function drawBill(m, x, b) {
+        const c = ctx;
+        c.fillStyle = COL.mid;
+        c.fillRect(x + 8, b - 26, 3, 26);
+        c.fillRect(x + 40, b - 26, 3, 26);
+        c.fillRect(x, b - 50, 52, 25);
+        c.fillStyle = m.bg === "cream" ? COL.cream : COL.lime;
+        c.fillRect(x + 2, b - 48, 48, 21);
+        c.fillStyle = COL.brand;
+        c.fillRect(x + 5, b - 45, 3, 15);
+        c.fillStyle = COL.ink;
+        c.font = '15px "Bebas Neue", sans-serif';
+        c.textBaseline = "middle";
+        c.textAlign = "left";
+        c.fillText(m.lbl || "SUZUKI", x + 11, b - 37, 37);
+      }
+
+      function drawCone(o, x) {
+        const c = ctx;
+        c.save();
+        c.translate(x + o.kx, ROAD - o.ky);
+        c.rotate(o.kr);
+        c.fillStyle = "#FF6B1A";
+        c.strokeStyle = "rgba(255, 243, 220, 0.7)";
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.moveTo(-7.5, 0);
+        c.lineTo(-2.2, -19);
+        c.lineTo(2.2, -19);
+        c.lineTo(7.5, 0);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.fillStyle = "#FFFFFF";
+        c.fillRect(-5.2, -11.5, 10.4, 3.6);
+        c.fillStyle = COL.ink;
+        c.fillRect(-9.5, -1.5, 19, 3.2);
+        c.restore();
+      }
+
+      function drawBump(x) {
+        const c = ctx;
+        c.save();
+        c.beginPath();
+        c.moveTo(x - 18, ROAD);
+        c.quadraticCurveTo(x, ROAD - 20, x + 18, ROAD);
+        c.closePath();
+        c.clip();
+        for (let i = -4; i < 5; i++) {
+          c.fillStyle = i % 2 ? "#FFE042" : COL.ink;
+          c.fillRect(x + i * 7 - 4, ROAD - 13, 7, 14);
+        }
+        c.restore();
+        c.strokeStyle = "rgba(255, 243, 220, 0.55)";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(x - 17, ROAD - 0.5);
+        c.quadraticCurveTo(x, ROAD - 19.5, x + 17, ROAD - 0.5);
+        c.stroke();
+      }
+
+      function drawPuddle(x) {
+        const c = ctx;
+        const shim = Math.sin(game.time * 6 + x * 0.05) * 3;
+        const pg = c.createLinearGradient(x - 24, ROAD, x + 24, ROAD + 6);
+        pg.addColorStop(0, "#4EC3E0");
+        pg.addColorStop(0.55, "#8BE9FF");
+        pg.addColorStop(1, "#FFD07B");
+        c.fillStyle = pg;
+        c.strokeStyle = COL.ink;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.ellipse(x, ROAD + 3, 25, 4.2, 0, 0, 7);
+        c.fill();
+        c.stroke();
+        // Crisp water-surface specular streaks
+        c.strokeStyle = "#FFFFFF";
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(x - 14 + shim * 0.4, ROAD + 2.1);
+        c.lineTo(x + 2 + shim * 0.4, ROAD + 2.1);
+        c.stroke();
+        c.strokeStyle = "rgba(255, 255, 255, 0.75)";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(x + 7 - shim * 0.3, ROAD + 4);
+        c.lineTo(x + 17 - shim * 0.3, ROAD + 4);
+        c.stroke();
+      }
+
+      function drawToken(t, x, time) {
+        const c = ctx;
+        const y = ROAD - t.hy + Math.sin(time * 5 + t.x) * 1.5;
+        const sx = Math.cos(time * 4 + t.x * 0.01);
+        c.save();
+        c.translate(x, y);
+        c.fillStyle = "rgba(198, 255, 61, 0.25)";
+        c.beginPath();
+        c.arc(0, 0, 11, 0, 7);
+        c.fill();
+        c.scale(Math.max(0.15, Math.abs(sx)), 1);
+        c.fillStyle = COL.lime;
+        c.beginPath();
+        c.arc(0, 0, 8, 0, 7);
+        c.fill();
+        c.strokeStyle = COL.ink;
+        c.lineWidth = 1.4;
+        c.stroke();
+        if (Math.abs(sx) > 0.4) {
+          c.fillStyle = COL.ink;
+          c.font = '700 11px "Hind Siliguri", sans-serif';
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("৳", 0, 1);
+        }
+        c.restore();
+      }
+
+      function drawWheelSheen(cx, cy, a) {
+        const c = ctx;
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(a);
+        c.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.arc(0, 0, 6.2, 0, 1.1);
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, 6.2, Math.PI, Math.PI + 1.1);
+        c.stroke();
+        c.restore();
+      }
+
+      function render() {
+        const g = game;
+        const c = ctx;
+        const sxOf = (wx) => wx - g.dist + BIKE_SX;
+
+        c.setTransform(DPR, 0, 0, DPR, 0, 0);
+        c.fillStyle = sky;
+        c.fillRect(0, 0, W, H);
+
+        // Clouds & Golden Sun
+        c.fillStyle = "rgba(255, 224, 185, 0.42)";
+        for (const cl of CLOUDS) {
+          const x = mod(cl.x - g.dist * 0.06, 900) - 120;
+          c.fillRect(x, cl.y, cl.w, 3);
+        }
+        c.fillStyle = "rgba(255, 195, 130, 0.25)";
+        c.beginPath();
+        c.arc(430 - g.dist * 0.012, 54, 34, 0, 7);
+        c.fill();
+        c.fillStyle = "#FFF0C2";
+        c.beginPath();
+        c.arc(430 - g.dist * 0.012, 54, 24, 0, 7);
+        c.fill();
+
+        // Elevated Expressway Flyover Silhouette
+        c.fillStyle = "rgba(145, 58, 86, 0.28)";
+        c.fillRect(0, 62, W, 3);
+        const po = mod(g.dist * 0.25, 110);
+        for (let px = -po; px < W; px += 110) c.fillRect(px, 65, 5, 13);
+
+        // Far Skyline with Varied Silhouettes
+        const fo = g.dist * 0.18;
+        for (let k = 0; k < 2; k++) {
+          const base = -mod(fo, FAR_TILE) + k * FAR_TILE;
+          for (let bi = 0; bi < FAR.length; bi++) {
+            const b = FAR[bi];
+            const x = base + b.x;
+            if (x > W || x + b.w < 0) continue;
+            c.fillStyle = COL.far;
+            c.fillRect(x, 76 - b.h, b.w, b.h);
+            if (b.type === "dome") {
+              c.beginPath();
+              c.arc(x + b.w / 2, 76 - b.h, b.w / 2 - 2, Math.PI, 0);
+              c.fill();
+              c.fillRect(x + b.w - 3, 76 - b.h - 20, 3, 20);
+            } else if (b.type === "tower") {
+              c.fillRect(x + b.w / 2 - 1, 76 - b.h - 9, 1.5, 9);
+            } else if (b.type === "stepped") {
+              c.fillRect(x + 4, 76 - b.h - 6, b.w - 8, 6);
+            } else if (b.type === "slanted") {
+              c.beginPath();
+              c.moveTo(x, 76 - b.h);
+              c.lineTo(x + b.w, 76 - b.h - 7);
+              c.lineTo(x + b.w, 76 - b.h);
+              c.closePath();
+              c.fill();
+            }
+            if (b.h > 18 && b.w > 22) {
+              c.fillStyle = "rgba(255, 224, 165, 0.28)";
+              for (let wy = 76 - b.h + 4; wy < 70; wy += 6) {
+                for (let wx = x + 4; wx < x + b.w - 4; wx += 6) {
+                  if (((wx + wy + bi) | 0) % 3 === 0) c.fillRect(wx, wy, 2, 2.5);
+                }
+              }
+            }
+          }
+        }
+
+        // Midground Trees, Palms, Lamps, Varied Suzuki Billboards
+        const mo = g.dist * 0.45;
+        for (let k = 0; k < 2; k++) {
+          const base = -mod(mo, MID_TILE) + k * MID_TILE;
+          for (const m of MID) {
+            const x = base + m.x;
+            if (x < -60 || x > W + 20) continue;
+            if (m.t === "palm") drawPalm(x, 78);
+            else if (m.t === "tree") drawTree(x, 78);
+            else if (m.t === "lamp") drawLamp(x, 78);
+            else drawBill(m, x, 78);
+          }
+        }
+
+        // Expressway Guardrail & Road
+        c.fillStyle = "rgba(255, 210, 145, 0.35)";
+        c.fillRect(0, ROAD - 6, W, 1.5);
+        c.fillStyle = COL.road;
+        c.fillRect(0, ROAD - 3, W, H);
+        const co = mod(g.dist, 48);
+        for (let x = -co; x < W; x += 48) {
+          c.fillStyle = "#4A2A44";
+          c.fillRect(x, ROAD - 3, 24, 3);
+          c.fillStyle = "rgba(255, 210, 122, 0.55)";
+          c.fillRect(x + 24, ROAD - 3, 24, 3);
+        }
+        c.fillStyle = "rgba(255, 227, 179, 0.7)";
+        const lo = mod(g.dist, 40);
+        for (let x = -lo; x < W; x += 40) c.fillRect(x, 86, 18, 1.5);
+
+        // Finish Ramp & Checkered Arch
+        const rx = sxOf(FINISH);
+        if (rx > -80 && rx < W + 120) {
+          c.save();
+          c.beginPath();
+          c.moveTo(rx - RAMP_LEN, ROAD);
+          c.lineTo(rx, ROAD - RAMP_H);
+          c.lineTo(rx, ROAD);
+          c.closePath();
+          c.fillStyle = COL.lime;
+          c.fill();
+          c.clip();
+          c.fillStyle = COL.ink;
+          for (let i = 0; i < 10; i++) {
+            c.beginPath();
+            c.moveTo(rx - RAMP_LEN + i * 9, ROAD);
+            c.lineTo(rx - RAMP_LEN + i * 9 + 4, ROAD);
+            c.lineTo(rx - RAMP_LEN + i * 9 + 12, ROAD - 18);
+            c.lineTo(rx - RAMP_LEN + i * 9 + 8, ROAD - 18);
+            c.fill();
+          }
+          c.restore();
+
+          const ax = rx + 40;
+          c.fillStyle = COL.ink;
+          c.fillRect(ax, 14, 3, ROAD - 14);
+          c.fillRect(ax + 64, 14, 3, ROAD - 14);
+          for (let i = 0; i < 16; i++) {
+            for (let j = 0; j < 2; j++) {
+              c.fillStyle = (i + j) % 2 ? COL.ink : COL.cream;
+              c.fillRect(ax + 3 + i * 4, 12 + j * 4, 4, 4);
+            }
+          }
+        }
+
+        // Obstacles & Tokens
+        for (const o of OBST) {
+          const x = sxOf(o.x);
+          if (x < -40 || x > W + 40) continue;
+          if (o.t === "cone") drawCone(o, x);
+          else if (o.t === "bump") drawBump(x);
+          else drawPuddle(x);
+        }
+        for (const t of TOKENS) {
+          if (t.got) continue;
+          const x = sxOf(t.x);
+          if (x < -20 || x > W + 20) continue;
+          drawToken(t, x, g.time);
+        }
+
+        // Suzuki Bike
+        if (g.showBike) {
+          const px = BIKE_SX + g.enter;
+          const ground = ROAD - g.h;
+
+          // Contact shadow
+          c.fillStyle = "rgba(23, 18, 38, 0.35)";
+          c.beginPath();
+          c.ellipse(px, ROAD + 1, 28 * Math.max(0.4, 1 - g.h / 70), 2.6, 0, 0, 7);
+          c.fill();
+
+          // Entry speed lines
+          if (g.enter < -4) {
+            c.fillStyle = "rgba(255, 243, 220, 0.55)";
+            for (let i = 0; i < 3; i++) {
+              c.fillRect(px - 42 - i * 14 + g.enter * 0.15, ground - 20 + i * 7, 30 - g.enter * 0.12, 1.5);
+            }
+          }
+
+          const wheelieLift = g.h <= 1 && g.pitch < -0.05 ? Math.sin(-g.pitch) * 24 : 0;
+          c.save();
+          c.translate(px, ground - wheelieLift);
+          c.rotate(g.pitch + g.wobA);
+          const sq = Math.max(-0.2, Math.min(0.12, g.sq));
+          c.scale(1 - sq * 0.5, 1 + sq);
+          // Warm golden-hour headlight beam
+          const beam = c.createLinearGradient(24, -36, 125, -10);
+          beam.addColorStop(0, "rgba(255, 245, 210, 0.22)");
+          beam.addColorStop(1, "rgba(255, 245, 210, 0)");
+          c.fillStyle = beam;
+          c.beginPath();
+          c.moveTo(25, -38);
+          c.lineTo(125, -24);
+          c.lineTo(125, 0);
+          c.lineTo(25, -28);
+          c.closePath();
+          c.fill();
+          c.drawImage(bikeImg, BIKE_OX, BIKE_OY, BIKE_W, BIKE_H);
+          drawWheelSheen(-25, -11, g.wheelA);
+          drawWheelSheen(26, -11, g.wheelA);
+          c.restore();
+        }
+
+        // Particles
+        for (const p of parts) {
+          const x = sxOf(p.x);
+          const k = p.life / p.max;
+          if (p.type === "dot") {
+            c.globalAlpha = 1 - k;
+            c.fillStyle = p.col;
+            c.beginPath();
+            c.arc(x, p.y, p.r, 0, 7);
+            c.fill();
+          } else if (p.type === "puff") {
+            c.fillStyle = p.col + (0.55 * (1 - k)).toFixed(3) + ")";
+            c.beginPath();
+            c.arc(x, p.y, p.r, 0, 7);
+            c.fill();
+          } else if (p.type === "ring") {
+            c.globalAlpha = 1 - k;
+            c.strokeStyle = COL.lime;
+            c.lineWidth = 2.5 * (1 - k) + 0.5;
+            c.beginPath();
+            c.arc(x, p.y, 8 + k * 16, 0, 7);
+            c.stroke();
+          } else if (p.type === "txt") {
+            c.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+            c.fillStyle = COL.ink;
+            c.font = '700 13px "Barlow Condensed", sans-serif';
+            c.textAlign = "left";
+            c.textBaseline = "middle";
+            c.fillText("+৳1,000", x, p.y);
+          }
+          c.globalAlpha = 1;
+        }
+
+        // Progress Bar
+        const barW = W - 54;
+        c.fillStyle = "rgba(23, 18, 38, 0.22)";
+        c.fillRect(24, 5, barW, 3);
+        c.fillStyle = COL.ink;
+        c.fillRect(24, 5, barW * Math.min(1, g.dist / FINISH), 3);
+        for (let i = 0; i < 2; i++) {
+          for (let j = 0; j < 2; j++) {
+            c.fillStyle = (i + j) % 2 ? COL.ink : COL.cream;
+            c.fillRect(24 + barW + i * 4, 2 + j * 4.5, 4, 4.5);
+          }
+        }
+      }
+
+      /* --- Intro, Hint & Signature Outro --- */
+      let introTl, hintTl, outroTl, hintDelay, tickerFn;
+
+      function buildIntro() {
+        gsap.set(["#logo", "#left-label", ".pip", "#copy-right", "#right-cta"], {
+          visibility: "visible"
+        });
+
+        introTl = gsap.timeline();
+        introTl
+          .fromTo(game, { enter: -180 }, { enter: 0, duration: 0.85, ease: "expo.out" }, 0)
+          .fromTo("#logo", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "expo.out" }, 0.08)
+          .fromTo(".pip", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(2.5)", stagger: 0.05 }, 0.45)
+          .fromTo("#left-label", { opacity: 0 }, { opacity: 0.85, duration: 0.3, ease: "power2.out" }, 0.68)
+          .fromTo("#copy-right", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.45)
+          .fromTo("#right-cta", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out" }, 0.85)
+          .call(() => startRightCtaIdle(), null, 1.32);
+      }
+
+      function showHint() {
+        if (game.interacted || game.state !== "play") return;
+        gsap.set("#hint", { visibility: "visible", opacity: 0, scale: 0.6 });
+        hintTl = gsap
+          .timeline()
+          .to("#hint", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", transformOrigin: "0% 50%" })
+          .to("#hint-hand", { y: 4, scale: 0.86, duration: 0.17, ease: "power2.in", repeat: 9, yoyo: true, repeatDelay: 0.22 }, "+=0.05")
+          .to("#hint", { opacity: 0, scale: 0.85, duration: 0.2, ease: "power3.in" }, "+=0.3");
+      }
+
+      function hideHint() {
+        if (hintTl) hintTl.kill();
+        gsap.to("#hint", { opacity: 0, scale: 0.8, duration: 0.15, ease: "power3.in" });
+      }
+
+      function finish() {
+        const g = game;
+        g.state = "outro";
+        g.showBike = false;
+        hideHint();
+
+        const bannerEl = document.getElementById("banner");
+        const px = GAME_X + BIKE_SX + g.enter;
+        const py = ROAD - g.h;
+        const ang = ((g.pitch + g.wobA) * 180) / Math.PI;
+        const N = Math.max(1, g.tokens);
+        const seq = "0123456789".split("").concat(Array.from({ length: N }, (_, i) => String(i + 1)));
+
+        document.querySelector(".roll-in").innerHTML = seq.map((d) => `<span>${d}</span>`).join("");
+
+        const heroWrap = "#hero-wrap";
+        const heroBike = "#hero-bike";
+        const LAND = 1.05;
+
+        gsap.set(heroWrap, {
+          x: px + BIKE_OX,
+          y: py + BIKE_OY,
+          scale: 1,
+          rotation: ang,
+          visibility: "visible"
+        });
+        gsap.set("#end-card", { visibility: "visible" });
+        gsap.set("#comm", { visibility: "visible" });
+
+        // Clear any leftover dust nodes from previous runs
+        bannerEl.querySelectorAll(".dust").forEach((n) => n.remove());
+        const dusts = [];
+        for (let i = 0; i < 6; i++) {
+          const d = document.createElement("i");
+          d.className = "dust";
+          d.style.left = (i < 3 ? 382 : 442) + "px";
+          d.style.top = "80px";
+          bannerEl.appendChild(d);
+          dusts.push(d);
+        }
+
+        outroTl = gsap.timeline();
+        outroTl
+          .to(game, { speedScale: 0.12, duration: 0.7, ease: "power2.out" }, 0)
+          .set("#flood", { visibility: "visible" }, 0.08)
+          .fromTo(
+            "#flood",
+            { clipPath: `circle(0px at ${px}px ${py - 22}px)` },
+            { clipPath: `circle(800px at ${px}px ${py - 22}px)`, duration: 0.6, ease: "power2.inOut" },
+            0.08
+          )
+          .call(() => {
+            game.state = "done";
+            bannerEl.classList.add("done");
+            document.getElementById("end-card").classList.add("active");
+          }, null, 0.75)
+          .to(heroWrap, { x: 366, duration: LAND, ease: "power1.inOut" }, 0)
+          .to(heroWrap, { y: 30 + BIKE_OY, duration: 0.45, ease: "power2.out" }, 0)
+          .to(heroWrap, { y: 84 + BIKE_OY, duration: LAND - 0.45, ease: "power2.in" }, 0.45)
+          .to(heroWrap, { scale: 1.06, duration: LAND, ease: "power2.inOut" }, 0)
+          .to(heroWrap, { rotation: -22, duration: 0.3, ease: "power2.out" }, 0)
+          .to(heroWrap, { rotation: -4, duration: 0.6, ease: "sine.inOut" }, 0.3)
+          .to(heroWrap, { rotation: 0, duration: 0.2, ease: "power2.out" }, LAND)
+          .fromTo("#end-sun", { yPercent: 100, clipPath: "inset(0 0 100% 0)" }, { yPercent: 0, clipPath: "inset(0 0 0% 0)", duration: 0.8, ease: "power3.out" }, 0.4)
+          .fromTo("#end-road", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.72)
+          // Landing squash & dust
+          .to(heroBike, { scaleY: 0.86, scaleX: 1.05, duration: 0.07, ease: "power2.out" }, LAND)
+          .to(heroBike, { scaleY: 1, scaleX: 1, duration: 0.6, ease: "elastic.out(1, 0.45)" }, LAND + 0.07)
+          .fromTo(
+            dusts,
+            { x: 0, y: 0, scale: 0.4, opacity: 0.9 },
+            {
+              x: (i) => (i < 3 ? -1 : 1) * (14 + (i % 3) * 10),
+              y: (i) => -4 - (i % 3) * 5,
+              scale: 1.4,
+              opacity: 0,
+              duration: 0.55,
+              ease: "power2.out"
+            },
+            LAND
+          )
+          // End-card copy & offer
+          .fromTo("#comm", { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, LAND + 0.1)
+          .fromTo("#end-sub", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, LAND + 0.38)
+          .fromTo(".e-k", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, LAND + 0.55)
+          .fromTo(".e-amt", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)", transformOrigin: "0% 70%" }, LAND + 0.62)
+          .fromTo(".roll-in", { y: 0 }, { y: -(seq.length - 1) * 36, duration: 1.1, ease: "expo.out" }, LAND + 0.62)
+          .fromTo("#end-cta", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, LAND + 1.25)
+          .call(() => startEndIdle(), null, LAND + 0.7)
+          .call(() => startCtaIdle(), null, LAND + 1.8)
+          .to("#end-replay", { opacity: 0.8, duration: 0.3, ease: "power1.out" }, LAND + 1.9);
+      }
+
+      let rightCtaPulseTween, ctaPulseTween, bikeHumTween, wheelSpinTween, commIdleTween, speedTweens = [];
+
+      function createCtaPulse(target) {
+        return gsap.to(target, {
+          scale: 1.04,
+          filter: "drop-shadow(0 0 8px rgba(198, 255, 61, 0.55))",
+          duration: 0.85,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+      }
+
+      function bindCtaHover(triggerEl, targetSelector, getPulseTween) {
+        triggerEl.addEventListener("mouseenter", () => {
+          const pulse = getPulseTween();
+          if (pulse) pulse.pause();
+          gsap.to(targetSelector, {
+            scale: 1.09,
+            filter: "drop-shadow(0 0 12px rgba(198, 255, 61, 0.9))",
+            duration: 0.2,
+            ease: "back.out(2.4)"
+          });
+        });
+        triggerEl.addEventListener("mouseleave", () => {
+          gsap.to(targetSelector, {
+            scale: 1,
+            filter: "drop-shadow(0 0 0px rgba(198, 255, 61, 0))",
+            duration: 0.2,
+            ease: "power2.out",
+            onComplete: () => {
+              const pulse = getPulseTween();
+              if (pulse) pulse.restart();
+            }
+          });
+        });
+      }
+
+      function startRightCtaIdle() {
+        rightCtaPulseTween = createCtaPulse("#right-cta");
+      }
+
+      function startEndIdle() {
+        // Subtle road-hum (no wobbling)
+        bikeHumTween = gsap.to("#hero-bike", {
+          y: -0.7,
+          duration: 0.1,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+
+        // Continuous wheel-rotate illusion matching gameplay
+        wheelSpinTween = gsap.to(".hero-wheel", {
+          rotation: "+=360",
+          duration: 0.26,
+          repeat: -1,
+          ease: "none"
+        });
+
+        // Forward-leaning speed pulse on "CHASE THE SPEED"
+        commIdleTween = gsap.to("#comm", {
+          x: 3,
+          skewX: -2,
+          filter: "drop-shadow(0 0 8px rgba(198, 255, 61, 0.45))",
+          duration: 1.1,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+
+        // Speed lines streaking behind the bike like in-game motion
+        speedTweens = [
+          gsap.fromTo(".sp-1", { x: 0, opacity: 0 }, {
+            x: -160, opacity: 0.75, duration: 0.42, repeat: -1, repeatDelay: 0.15, ease: "none"
+          }),
+          gsap.fromTo(".sp-2", { x: 0, opacity: 0 }, {
+            x: -175, opacity: 0.85, duration: 0.36, delay: 0.18, repeat: -1, repeatDelay: 0.12, ease: "none"
+          }),
+          gsap.fromTo(".sp-3", { x: 0, opacity: 0 }, {
+            x: -150, opacity: 0.65, duration: 0.48, delay: 0.3, repeat: -1, repeatDelay: 0.2, ease: "none"
+          })
+        ];
+      }
+
+      function startCtaIdle() {
+        ctaPulseTween = createCtaPulse("#end-cta");
+      }
+
+      bindCtaHover(document.getElementById("right-panel"), "#right-cta", () => rightCtaPulseTween);
+      bindCtaHover(document.getElementById("end-cta"), "#end-cta", () => ctaPulseTween);
+
+      /* --- Input & Replay --- */
+      function tap() {
+        if (game.state !== "play") return;
+        if (!game.interacted) {
+          game.interacted = true;
+          hideHint();
+        }
+        game.jumpReq = 0.14;
+      }
+
+      function replayGame() {
+        if (introTl) introTl.kill();
+        if (hintTl) hintTl.kill();
+        if (outroTl) outroTl.kill();
+        if (hintDelay) hintDelay.kill();
+        if (rightCtaPulseTween) rightCtaPulseTween.kill();
+        if (ctaPulseTween) ctaPulseTween.kill();
+        if (bikeHumTween) bikeHumTween.kill();
+        if (wheelSpinTween) wheelSpinTween.kill();
+        if (commIdleTween) commIdleTween.kill();
+        speedTweens.forEach((tw) => tw.kill());
+        speedTweens = [];
+        if (tickerFn) gsap.ticker.remove(tickerFn);
+        gsap.killTweensOf(["#right-cta", "#end-cta", "#hero-wrap", "#hero-bike", ".hero-wheel", "#comm", ".sp-line"]);
+
+        const bannerEl = document.getElementById("banner");
+        bannerEl.classList.remove("done");
+        bannerEl.querySelectorAll(".dust").forEach((n) => n.remove());
+        document.getElementById("end-card").classList.remove("active");
+
+        document.querySelectorAll(".pip").forEach((p) => p.classList.remove("on"));
+        gsap.set(["#flood", "#end-card", "#comm", "#hero-wrap", "#hint"], { visibility: "hidden" });
+        gsap.set(["#right-cta", "#hero-wrap", "#hero-bike", ".hero-wheel", "#end-cta", "#end-replay", "#comm", "#end-sub", ".e-k", ".e-amt", ".sp-line"], {
+          clearProps: "transform,opacity,clipPath,filter"
+        });
+
+        startRun();
+      }
+
+      document.getElementById("banner").addEventListener("pointerdown", (e) => {
+        if (e.target.closest("#end-replay")) {
+          e.preventDefault();
+          replayGame();
+          return;
+        }
+        if (e.target.closest("#end-cta")) {
+          return; // Let anchor clickTag exit
+        }
+        if (e.target.closest("#right-panel")) {
+          window.open(clickTag, "_blank");
+          return;
+        }
+        tap();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+          e.preventDefault();
+          tap();
+        }
+      });
+
+      /* --- Run --- */
+      function startRun() {
+        resetState();
+        buildIntro();
+        hintDelay = gsap.delayedCall(HINT_AT, showHint);
+
+        let acc = 0;
+        tickerFn = (t, dms) => {
+          acc += Math.min(dms / 1000, 0.05);
+          while (acc >= DT) {
+            step(DT);
+            acc -= DT;
+          }
+          render();
+          if (game.state === "done") gsap.ticker.remove(tickerFn);
+        };
+        gsap.ticker.add(tickerFn);
+      }
+
+      Promise.all([document.fonts.ready, bikeReady]).then(startRun);
+    });
+  </script>
+</body>
+</html>
