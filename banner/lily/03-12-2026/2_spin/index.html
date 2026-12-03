@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=320,height=100" />
+    <title>Lily Lip Balm – Pick your vibe (320x100)</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=DM+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      var clickTag = "https://example.com";
+    </script>
+    <style>
+      :root {
+        --cta: #ff6a1c;
+        --dark: #2b1610;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 320px; /* # BANNER SIZE */
+        height: 100px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        font-family: "Anek Bangla", sans-serif;
+      }
+
+      #banner {
+        width: 320px; /* # BANNER SIZE */
+        height: 100px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #f4f1ee;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #bgwrap {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        isolation: isolate;
+        overflow: hidden;
+      }
+
+      .bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        clip-path: circle(0px at 104px 36px);
+        will-change: clip-path;
+      }
+
+      .bg.base {
+        clip-path: none;
+      }
+
+      #reel {
+        position: absolute;
+        left: 10px;
+        top: 9px;
+        width: 188px;
+        height: 54px;
+        z-index: 3;
+        visibility: hidden;
+        will-change: transform;
+      }
+
+      #win {
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.28);
+        box-shadow:
+          0 6px 16px rgba(0, 0, 0, 0.14),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.92),
+          inset 0 5px 11px rgba(0, 0, 0, 0.16);
+        -webkit-mask-image: linear-gradient(#000, #000);
+      }
+
+      #win::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        pointer-events: none;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.32) 0%,
+          rgba(255, 255, 255, 0.06) 38%,
+          rgba(255, 255, 255, 0) 55%
+        );
+      }
+
+      #fade {
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        pointer-events: none;
+        background: linear-gradient(
+          rgba(0, 0, 0, 0.22),
+          rgba(0, 0, 0, 0) 26%,
+          rgba(0, 0, 0, 0) 74%,
+          rgba(0, 0, 0, 0.22)
+        );
+      }
+
+      #strip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 188px;
+        will-change: transform;
+      }
+
+      .slot {
+        position: relative;
+        width: 188px;
+        height: 54px;
+      }
+
+      .slot img {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 44px;
+        height: 159px;
+        filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+      }
+
+      .ptr {
+        position: absolute;
+        top: 20px;
+        width: 0;
+        height: 0;
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+      }
+
+      #pl {
+        left: -6px;
+        border-left: 9px solid #ffffff;
+      }
+
+      #pr {
+        right: -6px;
+        border-right: 9px solid #ffffff;
+      }
+
+      .bulb {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        margin: -2.5px 0 0 -2.5px;
+        border-radius: 50%;
+        background: #fff6c8;
+        box-shadow: 0 0 5px 1.5px rgba(255, 236, 150, 0.85);
+        opacity: 0.35;
+        will-change: transform, opacity;
+      }
+
+      #hl {
+        position: absolute;
+        right: 10px;
+        top: 12px;
+        width: 106px;
+        height: 32px;
+        z-index: 2;
+        visibility: hidden;
+        will-change: clip-path, transform;
+      }
+
+      #hl img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      #hlW {
+        filter: brightness(0) invert(1) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.22));
+        opacity: 0;
+      }
+
+      #results {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      .res {
+        position: absolute;
+        left: 44px;
+        top: 71px;
+        width: 154px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        opacity: 0;
+        visibility: hidden;
+        will-change: transform, opacity;
+      }
+
+      .res .m {
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+      }
+
+      .res .v {
+        font-family: "DM Sans", sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+      }
+
+      .tog {
+        position: relative;
+        width: 34px;
+        height: 18px;
+        border-radius: 9px;
+        border: 2px solid currentColor;
+        margin-left: 1px;
+      }
+
+      .tog i {
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .tog b {
+        position: absolute;
+        left: 4px;
+        top: 2px;
+        font: 700 8px/10px "DM Sans", sans-serif;
+        letter-spacing: 0.02em;
+        opacity: 0;
+      }
+
+      #hint {
+        position: absolute;
+        left: 104px;
+        top: 71px;
+        height: 20px;
+        padding: 0 9px;
+        border-radius: 10px;
+        background: rgba(43, 22, 16, 0.84);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 10.5px;
+        line-height: 21px;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+        opacity: 0;
+        visibility: hidden;
+        z-index: 6;
+      }
+
+      #hand {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 28px;
+        height: 33px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 7;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+      }
+
+      #rip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 30px;
+        height: 30px;
+        margin: -15px 0 0 -15px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      #bar {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        pointer-events: none;
+      }
+
+      /* Lily logo with crisp frosted pill for contrast on all backgrounds */
+      #wm {
+        position: absolute;
+        left: 10px;
+        top: 69px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 5px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: auto;
+      }
+
+      #wm img {
+        display: block;
+        height: 17px;
+        width: auto;
+      }
+
+      #cta {
+        position: absolute;
+        right: 10px;
+        top: 64px;
+        width: 106px;
+        height: 26px;
+        text-align: center;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #ff7c36 0%, #ff6010 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 12px;
+        line-height: 27px;
+        white-space: nowrap;
+        box-shadow:
+          0 2.5px 0 #c94e0c,
+          0 4px 10px rgba(255, 106, 28, 0.35);
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: auto;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #cta:hover {
+        transform: translateY(-1px) scale(1.03);
+      }
+
+      #cta-sheen {
+        position: absolute;
+        top: -20%;
+        left: -45%;
+        width: 36%;
+        height: 140%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.55) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        transform: skewX(-22deg);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ClickTag Validator Anchor (Interactive Banner) -->
+    <a href="javascript:void(window.open(clickTag))" style="display: none" aria-hidden="true"></a>
+
+    <!-- # BANNER SIZE: 320x100 -->
+    <div id="banner">
+      <div id="bgwrap">
+        <div class="bg base" style="background-image: url(bg-white.jpg)"></div>
+        <div class="bg" style="background-image: url(bg-yellow.jpg)"></div>
+        <div class="bg" style="background-image: url(bg-orange.jpg)"></div>
+        <div class="bg" style="background-image: url(bg-purple.jpg)"></div>
+        <div class="bg" style="background-image: url(bg-shea.jpg)"></div>
+        <div class="bg" style="background-image: url(bg-white.jpg)"></div>
+      </div>
+
+      <div id="hl">
+        <img id="hlD" src="hl-a.svg" alt="ঠোঁট থাকুক SOFT, VIBE থাকুক ON" />
+        <img id="hlW" src="hl-a.svg" alt="" />
+      </div>
+
+      <div id="reel">
+        <div id="win">
+          <div id="strip"></div>
+          <div id="fade"></div>
+        </div>
+        <div class="ptr" id="pl"></div>
+        <div class="ptr" id="pr"></div>
+        <div id="bulbs"></div>
+      </div>
+
+      <div id="results"></div>
+      <div id="hint">ট্যাপ করে স্পিন করুন</div>
+      <div id="rip"></div>
+      <svg id="hand" viewBox="0 0 34 40">
+        <path
+          d="M12 3.2a3 3 0 0 1 6 0V17h1v-3.6a3 3 0 0 1 6 0V18h.6v-2.4a2.8 2.8 0 0 1 5.5 0V27c0 7-5 12-11 12h-2.3c-4 0-6.4-2-8.4-5L3 25.3a3 3 0 0 1 4.6-3.7L12 26z"
+          fill="#fff"
+          stroke="#2B1610"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      <div id="bar">
+        <div id="wm">
+          <img src="logo.png" alt="Lily" />
+        </div>
+        <div id="cta">
+          <span id="cta-sheen"></span>
+          এখনই কিনুন
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const SH = [
+          { k: "yellow", mood: "সকালের", dark: true },
+          { k: "orange", mood: "দুপুরের", dark: false },
+          { k: "purple", mood: "সন্ধ্যার", dark: false },
+          { k: "shea", mood: "রাতের", dark: false },
+          { k: "white", mood: "ভোরের", dark: true },
+        ];
+        const SLOT = 54,
+          SLOTS = 30,
+          START_N = 9;
+        const SPIN_DUR = 1.55,
+          LAND = 1.1;
+        const T_SPIN1 = 2.5,
+          T_SPIN2 = 6.6;
+
+        const $ = (s) => document.querySelector(s),
+          $$ = (s) => [...document.querySelectorAll(s)];
+        const banner = $("#banner"),
+          strip = $("#strip");
+        const bgs = $$(".bg:not(.base)");
+
+        strip.innerHTML = Array.from(
+          { length: SLOTS },
+          (_, i) => `<div class="slot"><img src="stick-${SH[i % 5].k}.png" alt=""></div>`
+        ).join("");
+        gsap.set(".slot img", { xPercent: -50, yPercent: -50, rotation: 90 });
+
+        $("#results").innerHTML = SH.map(
+          (s) =>
+            `<div class="res" style="color:${s.dark ? "#2B1610" : "#ffffff"}"><span class="m">${
+              s.mood
+            }</span><span class="v">vibe</span><div class="tog"><i></i><b>ON</b></div></div>`
+        ).join("");
+        const res = $$(".res");
+
+        let bh = "";
+        for (let i = 0; i < 7; i++) {
+          const x = 16 + i * 26;
+          bh += `<div class="bulb" style="left:${x}px;top:-5px"></div><div class="bulb" style="left:${x}px;top:59px"></div>`;
+        }
+        $("#bulbs").innerHTML = bh;
+        const bulbs = $$(".bulb");
+
+        gsap.set("#hint", { xPercent: -50 });
+        gsap.set(strip, { y: -START_N * SLOT });
+
+        let z = 10,
+          cur = START_N,
+          idleTweens = [];
+
+        function stopIdle() {
+          idleTweens.forEach((tw) => tw.kill());
+          idleTweens = [];
+          gsap.set(".slot img", { y: 0, scale: 1, rotation: 90 });
+          gsap.set("#cta-sheen", { left: "-45%" });
+        }
+
+        function startIdle(slotIdx) {
+          stopIdle();
+          const activeStick = strip.children[slotIdx]?.querySelector("img");
+          if (activeStick) {
+            idleTweens.push(
+              gsap.to(activeStick, {
+                y: -2,
+                rotation: 91.2,
+                scale: 1.025,
+                duration: 1.9,
+                ease: "sine.inOut",
+                yoyo: true,
+                repeat: -1,
+              })
+            );
+          }
+          idleTweens.push(
+            gsap.to(bulbs, {
+              opacity: 0.85,
+              scale: 1.12,
+              duration: 0.9,
+              ease: "sine.inOut",
+              stagger: { each: 0.08, from: "start", repeat: -1, yoyo: true },
+            }),
+            gsap.fromTo(
+              "#cta-sheen",
+              { left: "-45%" },
+              {
+                left: "130%",
+                duration: 0.8,
+                ease: "power2.inOut",
+                repeat: -1,
+                repeatDelay: 2.6,
+                delay: 0.8,
+              }
+            )
+          );
+        }
+
+        function spinTL(fromN, toShade) {
+          const t = gsap.timeline();
+          let n = fromN;
+          if (n > 14) {
+            const w = (n % 5) + 5;
+            t.set(strip, { y: -w * SLOT });
+            n = w;
+          }
+          let delta = (toShade - (n % 5) + 5) % 5;
+          if (!delta) delta = 5;
+          const target = n + 10 + delta;
+          const s = SH[toShade];
+
+          t.to(".res", { autoAlpha: 0, y: -3, duration: 0.16, ease: "power2.in" }, 0)
+            .to(".tog i", { x: 0, duration: 0.12 }, 0)
+            /* Smooth anticipation wind-up + single continuous mechanical spin */
+            .to(strip, { y: -n * SLOT + 7, duration: 0.14, ease: "power2.inOut" }, 0)
+            .to(strip, { y: -target * SLOT, duration: SPIN_DUR, ease: "back.out(1.2)" }, 0.14)
+            /* Subtle GPU motion stretch during peak velocity */
+            .to(strip, { scaleY: 1.03, scaleX: 0.985, duration: 0.25, ease: "power2.in" }, 0.16)
+            .to(strip, { scaleY: 1, scaleX: 1, duration: 0.55, ease: "power3.out" }, 0.65)
+            /* Marquee bulb chase */
+            .fromTo(
+              bulbs,
+              { opacity: 0.3, scale: 0.9 },
+              {
+                opacity: 1,
+                scale: 1.15,
+                duration: 0.08,
+                ease: "sine.inOut",
+                immediateRender: false,
+                stagger: { each: 0.032, repeat: 3, yoyo: true },
+              },
+              0.14
+            )
+            /* Landing */
+            .addLabel("land", 0.14 + LAND)
+            .fromTo(
+              "#reel",
+              { scale: 1.045 },
+              { scale: 1, duration: 0.45, ease: "back.out(2.1)", immediateRender: false },
+              "land"
+            )
+            .fromTo("#pl", { x: -2 }, { x: 0, duration: 0.35, ease: "back.out(2.5)" }, "land")
+            .fromTo("#pr", { x: 2 }, { x: 0, duration: 0.35, ease: "back.out(2.5)" }, "land")
+            .to(bulbs, { opacity: 1, scale: 1.2, duration: 0.12, stagger: { each: 0.015, from: "center" } }, "land")
+            .to(bulbs, { opacity: 0.35, scale: 1, duration: 0.55, ease: "power2.out" }, "land+=.45")
+            /* Background circular iris wipe */
+            .set(bgs[toShade], { zIndex: ++z, clipPath: "circle(0px at 104px 36px)" }, "land-=.05")
+            .to(bgs[toShade], { clipPath: "circle(250px at 104px 36px)", duration: 0.62, ease: "power3.inOut" }, "land-=.05")
+            .to("#hlW", { opacity: s.dark ? 0 : 1, duration: 0.35, ease: "power2.inOut" }, "land+=.12")
+            .to("#hlD", { opacity: s.dark ? 1 : 0, duration: 0.35, ease: "power2.inOut" }, "land+=.12")
+            /* Result mood & toggle */
+            .fromTo(
+              res[toShade],
+              { autoAlpha: 0, y: 5, scale: 0.95 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out", immediateRender: false },
+              "land+=.18"
+            )
+            .fromTo(
+              res[toShade].querySelector(".tog i"),
+              { x: 0 },
+              { x: 16, duration: 0.38, ease: "back.out(2.4)", immediateRender: false },
+              "land+=.38"
+            )
+            .fromTo(
+              res[toShade].querySelector(".tog"),
+              { backgroundColor: "rgba(255,255,255,0)" },
+              {
+                backgroundColor: s.dark ? "rgba(43,22,16,.12)" : "rgba(255,255,255,.25)",
+                duration: 0.3,
+                immediateRender: false,
+              },
+              "land+=.38"
+            )
+            .fromTo(
+              res[toShade].querySelector(".tog b"),
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: 0.2, immediateRender: false },
+              "land+=.5"
+            );
+
+          t.cur = target;
+          return t;
+        }
+
+        function build() {
+          const tl = gsap.timeline();
+
+          /* Reveal FOUC-hidden containers */
+          tl.set(["#hl", "#reel"], { visibility: "visible" }, 0)
+            .addLabel("intro", 0)
+            .fromTo("#reel", { x: -210, scaleX: 1.15 }, { x: 0, scaleX: 1, duration: 0.6, ease: "expo.out" }, 0.02)
+            .fromTo(
+              "#hl",
+              { clipPath: "inset(0 100% 0 0)" },
+              { clipPath: "inset(0 0% 0 0)", duration: 0.72, ease: "expo.out" },
+              0.14
+            )
+            .fromTo(
+              "#wm",
+              { autoAlpha: 0, y: 6, scale: 0.92 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" },
+              0.24
+            )
+            .fromTo(
+              bulbs,
+              { scale: 0 },
+              { scale: 1, duration: 0.3, ease: "back.out(2.8)", stagger: { each: 0.022, from: "start" } },
+              0.32
+            )
+            .addLabel("attract", 0.85)
+            .to(strip, { y: -START_N * SLOT + 5, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.85)
+            .addLabel("hint", 1.35)
+            .fromTo(
+              "#hint",
+              { autoAlpha: 0, y: 4, scale: 0.94 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.38, ease: "power3.out" },
+              1.35
+            )
+            .fromTo(
+              "#hand",
+              { x: 165, y: 110, rotation: -18, autoAlpha: 1 },
+              { x: 126, y: 36, rotation: -8, duration: 0.6, ease: "power3.out" },
+              1.55
+            )
+            .to("#hand", { scale: 0.86, duration: 0.12, ease: "power2.in", transformOrigin: "40% 10%" }, 2.3)
+            .set("#rip", { x: 136, y: 40 }, 2.4)
+            .fromTo("#rip", { scale: 0.2, autoAlpha: 1 }, { scale: 1.4, autoAlpha: 0, duration: 0.5, ease: "power2.out" }, 2.4)
+            .to("#hand", { scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.42)
+            .to("#hand", { x: 165, y: 115, autoAlpha: 0, duration: 0.38, ease: "power3.in" }, 2.68)
+            .to("#hint", { autoAlpha: 0, y: -3, duration: 0.22, ease: "power2.in" }, 2.44);
+
+          const s1 = spinTL(START_N, 2);
+          tl.add(s1, T_SPIN1);
+          tl.addLabel("cta", T_SPIN1 + 1.4)
+            .fromTo(
+              "#cta",
+              { autoAlpha: 0, scale: 0.65, y: 3 },
+              { autoAlpha: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(2.2)" },
+              "cta"
+            )
+            .fromTo(
+              "#cta-sheen",
+              { left: "-45%" },
+              { left: "130%", duration: 0.75, ease: "power2.inOut" },
+              "cta+=0.45"
+            );
+
+          const s2 = spinTL(s1.cur, 1);
+          tl.add(s2, T_SPIN2);
+          tl.call(
+            () => {
+              cur = s2.cur;
+              startIdle(s2.cur);
+            },
+            null,
+            T_SPIN2 + 0.14 + SPIN_DUR
+          );
+
+          return tl;
+        }
+
+        let tl,
+          live = null;
+        banner.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("#cta")) {
+            window.open(clickTag, "_blank");
+            return;
+          }
+          if (tl && tl.isActive()) {
+            tl.pause();
+          }
+          stopIdle();
+          gsap.to(["#hand", "#hint"], { autoAlpha: 0, duration: 0.15 });
+          gsap.set(["#hl", "#reel", "#wm", "#cta"], { autoAlpha: 1, scale: 1, scaleX: 1, x: 0, y: 0 });
+          gsap.set("#hl", { clipPath: "inset(0 0% 0 0)" });
+          if (live) live.progress(1);
+          const n = Math.round(-gsap.getProperty(strip, "y") / SLOT);
+          const curShade = n % 5;
+          let to;
+          do {
+            to = Math.floor(Math.random() * 5);
+          } while (to === curShade);
+          gsap.set(res, { autoAlpha: 0 });
+          gsap.set(strip, { y: -n * SLOT });
+          live = spinTL(n, to);
+          live.eventCallback("onComplete", () => startIdle(live.cur));
+        });
+
+        /* Prevent FOUC */
+        gsap.set(["#hint", "#hand", "#rip", "#wm", "#cta"], { autoAlpha: 0 });
+        document.fonts.ready.then(() => {
+          tl = build();
+        });
+      });
+    </script>
+  </body>
+</html>
