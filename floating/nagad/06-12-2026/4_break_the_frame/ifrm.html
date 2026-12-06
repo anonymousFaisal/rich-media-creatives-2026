@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=250,height=400">
+<title>Nagad 250x400 - Break the Frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&family=Hind+Siliguri:wght@700&display=swap">
+<script type="text/javascript">
+  var clickTag = "https://www.nagad.com.bd/";
+</script>
+<style>
+:root{
+  --red:#ED1B24; --orange:#F36523; --amber:#F7941D; --gold:#FFD36B; --cream:#FFF3D6; --deep:#5E0004;
+  --f-ui:"Hind Siliguri",sans-serif; --f-disp:"Baloo Da 2",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+/* # BANNER SIZE: 300x450 transparent canvas holding 250x400 card + breakout elements */
+html,body{margin:0;padding:0;width:300px;height:450px;overflow:hidden;background:transparent !important;
+  font-family:var(--f-ui);pointer-events:none}
+.canvas{position:relative;width:300px;height:450px;overflow:hidden;background:transparent;visibility:hidden;pointer-events:none}
+.ad{position:absolute;left:25px;top:25px;width:250px;height:400px;overflow:hidden;border-radius:10px;background:var(--deep);cursor:pointer;
+  box-shadow:0 8px 20px rgba(60,0,0,.28),0 2px 6px rgba(0,0,0,.18);isolation:isolate;-webkit-tap-highlight-color:transparent;
+  pointer-events:auto}
+.cam{position:absolute;inset:0}
+.cam>*,.ad>*{position:absolute}
+.bg{inset:-8px;background:url(./bg.png) 50% -98px/266px auto no-repeat}
+.rays{left:125px;top:316px;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,220,170,.0) 0deg 9deg,rgba(255,214,150,.22) 11deg 13deg,rgba(255,220,170,0) 15deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 0 18%,transparent 62%);mask:radial-gradient(circle,#000 0 18%,transparent 62%);mix-blend-mode:screen;opacity:.55}
+.logo{left:12px;top:11px;width:36px;z-index:12;opacity:0}.logo img{width:100%;display:block}
+.shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0}
+.logo .shine{-webkit-mask:url(./nagad-logo-white.png) center/100% 100%;mask:url(./nagad-logo-white.png) center/100% 100%}
+.c1{left:14px;top:48px;width:222px;z-index:12;opacity:0}
+.c2{left:48px;top:116px;width:154px;z-index:12;opacity:0}
+.bike{left:52px;top:196px;width:146px;z-index:10;opacity:0}
+.ph{top:262px;width:30px;z-index:10;opacity:0;filter:drop-shadow(0 4px 4px rgba(80,0,0,.5))}.p1{left:14px}.p2{left:206px}
+.cta{left:51px;top:360px;width:148px;height:28px;border-radius:99px;background:#fff;color:#C8100A;font:700 13.5px/29px var(--f-ui);
+  text-align:center;z-index:12;opacity:0;overflow:hidden;box-shadow:0 4px 12px rgba(80,0,0,.45)}
+.cta .shine{background-image:linear-gradient(105deg,transparent 38%,rgba(255,200,170,.85) 50%,transparent 62%)}
+.burst{left:0;top:0;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;opacity:0;z-index:9;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(#fff 0,#ffe2a8 14%,rgba(255,140,40,.6) 34%,rgba(255,60,0,0) 68%)}
+.ring{left:0;top:0;width:220px;height:44px;margin:-22px 0 0 -110px;border-radius:50%;border:3px solid #ffe0a6;opacity:0;z-index:9;
+  box-shadow:0 0 14px #ffb24a,inset 0 0 14px #ffb24a}
+.flash{inset:0;background:#fff;opacity:0;z-index:30;pointer-events:none}
+.conf{left:0;top:0;z-index:25}.conf i{position:absolute;left:0;top:0;border-radius:1px;opacity:0}
+
+.out{position:absolute;inset:0;pointer-events:none;z-index:5}.out>*{position:absolute}
+.edge{inset:0;border:2px solid #ffd27a;border-radius:10px;z-index:4;opacity:0;box-shadow:0 0 18px #ffae3a,inset 0 0 18px #ffae3a}
+.bbig{left:71px;top:185px;width:188px;opacity:0;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.bph{left:8px;top:200px;width:56px;opacity:0;filter:drop-shadow(-6px 10px 8px rgba(0,0,0,.35))}
+.streak{height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85));opacity:0}
+.crack{left:274px;top:200px;width:4px;height:140px;margin-left:-2px;border-radius:4px;background:#fff;box-shadow:0 0 12px #fff,0 0 26px #ffb24a;opacity:0;transform-origin:50% 50%}
+.shard{left:275px;top:268px;width:11px;height:15px;background:linear-gradient(135deg,#fff,#ffcf7a);clip-path:polygon(50% 0,100% 100%,0 70%);opacity:0}
+</style>
+</head>
+<body>
+<div class="canvas" id="canvas">
+  <div class="ad" id="ad"><div class="cam">
+    <div class="bg"></div><i class="rays"></i>
+    <i class="edge"></i>
+    <img class="bike" src="./bike.png" alt="">
+    <img class="ph p1" src="./iphone-back.png" alt=""><img class="ph p2" src="./iphone-back.png" alt="">
+    <img class="c1" src="./copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!">
+    <img class="c2" src="./copy-2.png" alt="জিতে নিন প্রতি সপ্তাহে আইফোন এবং বাইক">
+    <div class="logo"><img src="./nagad-logo-white.png" alt="নগদ"><i class="shine"></i></div>
+    <div class="cta">এখনই পেমেন্ট করুন<i class="shine"></i></div>
+    <i class="burst"></i><i class="ring"></i><div class="flash"></div>
+  </div></div>
+  <div class="out"><img class="bbig" src="./bike.png" alt=""><img class="bph" src="./iphone-front.png" alt=""><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="crack"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], R=gsap.utils.random;
+const LOOPS=3, LOOP_GAP=1.6;
+
+function logoIn(tl,t){
+  tl.fromTo('.logo',{opacity:0,scale:.2,rotation:-35},{opacity:1,scale:1,rotation:0,duration:.6,ease:'back.out(2.2)'},t)
+    .fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.75,ease:'power2.inOut'},t+.45);
+}
+function copyIn(tl,t){
+  tl.fromTo('.c1',{opacity:1,scale:1.28,clipPath:'inset(0% 100% 0% 0%)'},{scale:1,clipPath:'inset(0% 0% 0% 0%)',duration:.62,ease:'expo.out'},t)
+    .to('.c1',{keyframes:{x:[3,-2.5,1.5,0]},duration:.2,ease:'none'},t+.2)
+    .fromTo('.c2',{opacity:1,y:12,clipPath:'inset(0% 0% 100% 0%)'},{y:0,clipPath:'inset(0% 0% 0% 0%)',duration:.5,ease:'power3.out'},t+.45)
+    .fromTo('.cta',{opacity:0,y:34,scale:.6},{opacity:1,y:0,scale:1,duration:.6,ease:'back.out(1.7)'},t+.85)
+    .fromTo('.cta .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.8,ease:'power2.inOut'},t+1.65)
+    .fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.75,ease:'power2.inOut',immediateRender:false},t+1.9);
+}
+function shake(tl,t,a=6){ tl.to('.cam',{keyframes:{y:[a,-a*.7,a*.45,-a*.2,0]},duration:.34,ease:'none'},t); }
+
+const amb=gsap.to('.rays',{rotation:360,duration:60,repeat:-1,ease:'none'});
+const tl=gsap.timeline({paused:true,repeat:LOOPS-1,repeatDelay:LOOP_GAP,onComplete:()=>amb.pause()});
+
+const RIDE=.55, RD=1.35, BREAK=1.39;
+tl.addLabel('glow',.05).addLabel('ride',RIDE).addLabel('break',BREAK).addLabel('lean',2.2).addLabel('copy',2.9)
+  .fromTo('.edge',{opacity:0},{keyframes:{opacity:[0,1,.35,1,0]},duration:.9,ease:'sine.inOut'},'glow')
+  .fromTo('.bbig',{opacity:1,x:-400,scaleX:1.14,rotation:0},{x:38,duration:RD,ease:'power3.out'},'ride')
+  .to('.bbig',{scaleX:1,duration:.9,ease:'power2.out'},'ride+=.15');
+$$('.streak').forEach((s,i)=>{const y=210+i*22, w=R(50,90);
+  tl.fromTo(s,{left:-60,top:y,width:w,opacity:.9},{left:R(60,120),opacity:0,duration:.75,ease:'power2.out',immediateRender:false},RIDE+.15+i*.05);});
+tl.fromTo('.crack',{opacity:1,scaleY:.1},{scaleY:1,duration:.12,ease:'power3.out',immediateRender:false},'break')
+  .to('.crack',{opacity:0,duration:.45,ease:'power1.in'},BREAK+.12)
+  .fromTo('.edge',{opacity:1},{opacity:0,duration:.6,immediateRender:false},'break');
+$$('.shard').forEach(s=>{const vx=R(25,75), vy=R(-70,60);
+  tl.fromTo(s,{opacity:1,x:0,y:R(-55,45),rotation:0,scale:R(.7,1.3)},{x:vx,y:'+='+vy,rotation:R(-320,320),duration:.75,ease:'power2.out',immediateRender:false},'break')
+    .to(s,{opacity:0,duration:.3},BREAK+.45);});
+shake(tl,BREAK,4);
+tl.to('.bbig',{rotation:-3.5,transformOrigin:'25% 100%',duration:.13,ease:'sine.out'},1.85)
+  .to('.bbig',{rotation:0,duration:.32,ease:'back.out(2)'},1.98)
+  .fromTo('.bph',{opacity:0,x:58,rotation:0,scale:.75},{opacity:1,x:0,rotation:-14,scale:1,duration:.6,ease:'back.out(1.8)'},'lean');
+logoIn(tl,.12); copyIn(tl,2.9);
+tl.set({},{},7.6);
+
+const canvas=$('#canvas'), ad=$('#ad');
+ad.addEventListener('click',()=>{
+  if(typeof clickTag!=='undefined'&&clickTag){window.open(clickTag,'_blank');}
+});
+
+const go=()=>{
+  gsap.set(canvas,{visibility:'visible'});
+  gsap.from(canvas,{x:310,opacity:0,duration:0.75,ease:'power3.out',delay:0.05});
+  tl.play();
+};
+window.__tl=tl;
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
+})();
+</script>
+</body>
+</html>

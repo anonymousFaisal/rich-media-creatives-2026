@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=250,height=400">
+<title>Nagad 250x400 - Break the Frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&family=Hind+Siliguri:wght@700&display=swap">
+<style>
+:root{
+  --red:#ED1B24; --orange:#F36523; --amber:#F7941D; --gold:#FFD36B; --cream:#FFF3D6; --deep:#5E0004;
+  --f-ui:"Hind Siliguri",sans-serif; --f-disp:"Baloo Da 2",sans-serif;
+}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;background:#e9e4de;font-family:var(--f-ui)}
+.wrap{display:grid;justify-items:center;gap:12px}
+.replay{font:700 13px/1 system-ui,sans-serif;padding:9px 16px;border-radius:99px;border:1px solid #c9c1b8;background:#fff;cursor:pointer}
+.ad{position:relative;width:250px;height:400px;overflow:hidden;border-radius:6px;background:var(--deep);cursor:pointer;
+  box-shadow:0 18px 40px rgba(60,0,0,.35),0 2px 6px rgba(0,0,0,.25);isolation:isolate;-webkit-tap-highlight-color:transparent}
+.cam{position:absolute;inset:0}
+.cam>*,.ad>*{position:absolute}
+.bg{inset:-8px;background:url(assets/bg.png) 50% -98px/266px auto no-repeat}
+.rays{left:125px;top:316px;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,220,170,.0) 0deg 9deg,rgba(255,214,150,.22) 11deg 13deg,rgba(255,220,170,0) 15deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 0 18%,transparent 62%);mask:radial-gradient(circle,#000 0 18%,transparent 62%);mix-blend-mode:screen;opacity:.55}
+.logo{left:12px;top:11px;width:36px;z-index:12;opacity:0}.logo img{width:100%;display:block}
+.shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0}
+.logo .shine{-webkit-mask:url(assets/nagad-logo-white.png) center/100% 100%;mask:url(assets/nagad-logo-white.png) center/100% 100%}
+.c1{left:14px;top:48px;width:222px;z-index:12;opacity:0}
+.c2{left:48px;top:116px;width:154px;z-index:12;opacity:0}
+.bike{left:52px;top:196px;width:146px;z-index:10;opacity:0}
+.ph{top:262px;width:30px;z-index:10;opacity:0;filter:drop-shadow(0 4px 4px rgba(80,0,0,.5))}.p1{left:14px}.p2{left:206px}
+.cta{left:51px;top:360px;width:148px;height:28px;border-radius:99px;background:#fff;color:#C8100A;font:700 13.5px/29px var(--f-ui);
+  text-align:center;z-index:12;opacity:0;overflow:hidden;box-shadow:0 4px 12px rgba(80,0,0,.45)}
+.cta .shine{background-image:linear-gradient(105deg,transparent 38%,rgba(255,200,170,.85) 50%,transparent 62%)}
+.x{right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font:600 13px/20px system-ui;text-align:center;z-index:40;cursor:pointer;border:0;padding:0}
+.burst{left:0;top:0;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;opacity:0;z-index:9;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(#fff 0,#ffe2a8 14%,rgba(255,140,40,.6) 34%,rgba(255,60,0,0) 68%)}
+.ring{left:0;top:0;width:220px;height:44px;margin:-22px 0 0 -110px;border-radius:50%;border:3px solid #ffe0a6;opacity:0;z-index:9;
+  box-shadow:0 0 14px #ffb24a,inset 0 0 14px #ffb24a}
+.flash{inset:0;background:#fff;opacity:0;z-index:30;pointer-events:none}
+.conf{left:0;top:0;z-index:25}.conf i{position:absolute;left:0;top:0;border-radius:1px;opacity:0}
+
+body{background:#e9e4de}
+.canvas{position:relative;width:300px;height:450px;overflow:hidden;
+  background-image:repeating-linear-gradient(transparent 0 14px,#d6cfc7 14px 20px);background-size:100% 100%}
+.canvas::before{content:"300×450 canvas (transparent in the slot)";position:absolute;left:6px;bottom:3px;font:600 9px system-ui;color:#9b9188}
+.canvas .ad{position:absolute;left:25px;top:25px}
+.out{position:absolute;inset:0;pointer-events:none;z-index:5}.out>*{position:absolute}
+.edge{inset:0;border:2px solid #ffd27a;border-radius:6px;z-index:4;opacity:0;box-shadow:0 0 18px #ffae3a,inset 0 0 18px #ffae3a}
+.bbig{left:71px;top:185px;width:188px;opacity:0;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.bph{left:8px;top:200px;width:56px;opacity:0;filter:drop-shadow(-6px 10px 8px rgba(0,0,0,.35))}
+.streak{height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85));opacity:0}
+.crack{left:274px;top:200px;width:4px;height:140px;margin-left:-2px;border-radius:4px;background:#fff;box-shadow:0 0 12px #fff,0 0 26px #ffb24a;opacity:0;transform-origin:50% 50%}
+.shard{left:275px;top:268px;width:11px;height:15px;background:linear-gradient(135deg,#fff,#ffcf7a);clip-path:polygon(50% 0,100% 100%,0 70%);opacity:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="canvas"><div class="ad" id="ad"><div class="cam">
+<div class="bg"></div><i class="rays"></i>
+<i class="edge"></i>
+<img class="bike" src="assets/bike.png" alt="">
+<img class="ph p1" src="assets/iphone-back.png" alt=""><img class="ph p2" src="assets/iphone-back.png" alt="">
+
+<img class="c1" src="assets/copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!">
+<img class="c2" src="assets/copy-2.png" alt="জিতে নিন প্রতি সপ্তাহে আইফোন এবং বাইক">
+<div class="logo"><img src="assets/nagad-logo-white.png" alt="নগদ"><i class="shine"></i></div>
+<div class="cta">এখনই পেমেন্ট করুন<i class="shine"></i></div>
+<i class="burst"></i><i class="ring"></i><div class="flash"></div>
+</div><button class="x" type="button" aria-label="Close">×</button></div><div class="out"><img class="bbig" src="assets/bike.png" alt=""><img class="bph" src="assets/iphone-front.png" alt=""><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="streak"></i><i class="crack"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i><i class="shard"></i></div></div>
+<button class="replay" id="replay" type="button">Replay</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+/* ================= MOTION SPEC =================
+FORMAT: 300x450 transparent canvas, 250x400 visible ad box at (25,25). The bike front and the iPhone sit outside
+        the box at the end. The backup image keeps all elements inside the box.
+LOOK: Nagad red stage; frame edge glow #FFD27A / #FFAE3A; speed streaks white 0-70%; shards cream>gold. CTA Hind Siliguri 700 (stand-in).
+PERSONALITY: Energetic.
+EASES: ride-in power3.out (fast entry, long brake) + scaleX stretch 1.14 -> 1 (motion blur) | skid sine.inOut |
+       shards power2.out | phone lean back.out(1.8) | copy expo.out
+SIGNATURE: 1.39s the bike's front crosses the ad edge: edge cracks with light, shards fly, frame shakes.
+BEATS (s): edge glow 0.05 | ride 0.55 (1.35) | break 1.39 | skid 1.85 | phone lean 2.2 | copy 2.9 | hold to 7.6
+================================================ */
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], R=gsap.utils.random;
+const LOOPS=3, LOOP_GAP=1.6;           // 3 plays, ends on the end frame (< 30 s total)
+const BN='০১২৩৪৫৬৭৮৯', bn=n=>String(n).replace(/\d/g,d=>BN[d]);
+
+/* ---------- shared beats ---------- */
+function logoIn(tl,t){
+  tl.fromTo('.logo',{opacity:0,scale:.2,rotation:-35},{opacity:1,scale:1,rotation:0,duration:.6,ease:'back.out(2.2)'},t)
+    .fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.75,ease:'power2.inOut'},t+.45);
+}
+function copyIn(tl,t){   // headline lands and holds dead still; sub-line rises out of a mask; CTA springs in
+  tl.fromTo('.c1',{opacity:1,scale:1.28,clipPath:'inset(0% 100% 0% 0%)'},{scale:1,clipPath:'inset(0% 0% 0% 0%)',duration:.62,ease:'expo.out'},t)
+    .to('.c1',{keyframes:{x:[3,-2.5,1.5,0]},duration:.2,ease:'none'},t+.2)
+    .fromTo('.c2',{opacity:1,y:12,clipPath:'inset(0% 0% 100% 0%)'},{y:0,clipPath:'inset(0% 0% 0% 0%)',duration:.5,ease:'power3.out'},t+.45)
+    .fromTo('.cta',{opacity:0,y:34,scale:.6},{opacity:1,y:0,scale:1,duration:.6,ease:'back.out(1.7)'},t+.85)
+    .fromTo('.cta .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.8,ease:'power2.inOut'},t+1.65)
+    .fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.75,ease:'power2.inOut',immediateRender:false},t+1.9);
+}
+function burst(tl,t,x,y,s=1.4){
+  tl.set('.burst',{left:x,top:y},t).fromTo('.burst',{opacity:1,scale:.1},{scale:s,duration:.45,ease:'power2.out',immediateRender:false},t)
+    .to('.burst',{opacity:0,duration:.7,ease:'power1.out'},t+.32);
+}
+function ring(tl,t,x,y,s=1.6){
+  tl.set('.ring',{left:x,top:y},t).fromTo('.ring',{opacity:1,scale:.15},{scale:s,opacity:0,duration:.7,ease:'power2.out',immediateRender:false},t);
+}
+function shake(tl,t,a=6){ tl.to('.cam',{keyframes:{y:[a,-a*.7,a*.45,-a*.2,0]},duration:.34,ease:'none'},t); }
+function confetti(tl,t,x,y,n=28){
+  let c=$('.conf'); if(!c){c=document.createElement('div');c.className='conf';$('.cam').appendChild(c);
+    c.innerHTML=Array.from({length:n},()=>`<i style="width:${R(4,7,1)}px;height:${R(7,11,1)}px;background:${R(['#ffd36b','#fff','#ff9a3c','#ffe9b0','#ffb800'])}"></i>`).join('');}
+  [...c.children].forEach(p=>{ const dx=R(-125,125), up=R(70,190), T1=R(.35,.5);
+    tl.fromTo(p,{x,y,opacity:1,rotation:0},{x:x+dx*.55,y:y-up,rotation:R(-200,200),duration:T1,ease:'power2.out',immediateRender:false},t)
+      .to(p,{x:x+dx,y:y-up+R(220,300),rotation:'+='+R(120,320),duration:1.3,ease:'power2.in'},t+T1)
+      .to(p,{opacity:0,duration:.3},t+T1+1);
+  });
+}
+function prizesUp(tl,t){
+  tl.fromTo('.bike',{opacity:0,y:40,scale:.55},{opacity:1,y:0,scale:1,duration:.65,ease:'back.out(1.6)'},t)
+    .fromTo('.ph',{opacity:0,y:26,scale:.4,rotation:i=>i?14:-14},{opacity:1,y:0,scale:1,rotation:0,duration:.5,stagger:.1,ease:'back.out(2.2)'},t+.22);
+}
+
+/* ---------- ambient: slow light rays (stops with the master) ---------- */
+const amb=gsap.to('.rays',{rotation:360,duration:60,repeat:-1,ease:'none'});
+
+/* ---------- master ---------- */
+const tl=gsap.timeline({paused:true,repeat:LOOPS-1,repeatDelay:LOOP_GAP,onComplete:()=>amb.pause()});
+
+const RIDE=.55, RD=1.35, BREAK=1.39;
+tl.addLabel('glow',.05).addLabel('ride',RIDE).addLabel('break',BREAK).addLabel('lean',2.2).addLabel('copy',2.9)
+  .fromTo('.edge',{opacity:0},{keyframes:{opacity:[0,1,.35,1,0]},duration:.9,ease:'sine.inOut'},'glow')
+  .fromTo('.bbig',{opacity:1,x:-400,scaleX:1.14,rotation:0},{x:38,duration:RD,ease:'power3.out'},'ride')
+  .to('.bbig',{scaleX:1,duration:.9,ease:'power2.out'},'ride+=.15');
+$$('.streak').forEach((s,i)=>{const y=210+i*22, w=R(50,90);
+  tl.fromTo(s,{left:-60,top:y,width:w,opacity:.9},{left:R(60,120),opacity:0,duration:.75,ease:'power2.out',immediateRender:false},RIDE+.15+i*.05);});
+tl.fromTo('.crack',{opacity:1,scaleY:.1},{scaleY:1,duration:.12,ease:'power3.out',immediateRender:false},'break')
+  .to('.crack',{opacity:0,duration:.45,ease:'power1.in'},BREAK+.12)
+  .fromTo('.edge',{opacity:1},{opacity:0,duration:.6,immediateRender:false},'break');
+$$('.shard').forEach(s=>{const vx=R(25,75), vy=R(-70,60);
+  tl.fromTo(s,{opacity:1,x:0,y:R(-55,45),rotation:0,scale:R(.7,1.3)},{x:vx,y:'+='+vy,rotation:R(-320,320),duration:.75,ease:'power2.out',immediateRender:false},'break')
+    .to(s,{opacity:0,duration:.3},BREAK+.45);});
+shake(tl,BREAK,4);
+tl.to('.bbig',{rotation:-3.5,transformOrigin:'25% 100%',duration:.13,ease:'sine.out'},1.85)
+  .to('.bbig',{rotation:0,duration:.32,ease:'back.out(2)'},1.98)
+  .fromTo('.bph',{opacity:0,x:58,rotation:0,scale:.75},{opacity:1,x:0,rotation:-14,scale:1,duration:.6,ease:'back.out(1.8)'},'lean');
+logoIn(tl,.12); copyIn(tl,2.9);
+tl.set({},{},7.6);
+
+/* preview controls */
+const ad=$('.ad');
+$('.x').addEventListener('click',e=>{e.stopPropagation();gsap.to(ad,{opacity:0,scale:.9,duration:.25,ease:'power2.in'})});
+$('#replay').onclick=()=>{gsap.set(ad,{opacity:1,scale:1});amb.play();tl.restart()};
+const go=()=>{const q=parseFloat(location.search.slice(1));if(!isNaN(q)){tl.pause();tl.seek(q);return}tl.play()};
+window.__tl=tl;
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);
+})();
+</script>
+</body>
+</html>

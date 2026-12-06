@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=250,height=400">
+<title>Nagad 250x400 - Burn &amp; Pop-Out Reveal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&family=Hind+Siliguri:wght@700&display=swap">
+<script type="text/javascript">
+  var clickTag = "https://www.nagad.com.bd/";
+</script>
+<style>
+:root{
+  --red:#ED1B24; --orange:#F36523; --amber:#F7941D; --gold:#FFD36B; --cream:#FFF3D6; --deep:#5E0004;
+  --f-ui:"Hind Siliguri",sans-serif; --f-disp:"Baloo Da 2",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+/* # BANNER SIZE: 320x450 transparent canvas (220x380 card + 50px pop-out buffer each side) */
+html,body{
+  margin:0;padding:0;width:320px;height:450px;overflow:hidden;
+  background:transparent !important;font-family:var(--f-ui);pointer-events:none;
+}
+.canvas{
+  position:relative;width:320px;height:450px;overflow:hidden;
+  background:transparent;visibility:hidden;pointer-events:none;
+}
+.ad{
+  position:absolute;left:50px;top:35px;width:220px;height:380px;
+  overflow:hidden;border-radius:10px;background:transparent;cursor:pointer;
+  box-shadow:none;isolation:isolate;-webkit-tap-highlight-color:transparent;
+  pointer-events:auto;transition:box-shadow .45s ease;
+}
+.ad.lit{
+  box-shadow:0 6px 14px rgba(55,0,0,.28),0 2px 5px rgba(0,0,0,.16);
+}
+
+/* Burn Canvases inside 250x400 card */
+#gl,#fx{
+  position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
+}
+#gl{z-index:10}
+#fx{z-index:18}
+
+/* Revealed Stage behind #gl once burn finishes */
+.stage{
+  position:absolute;inset:0;z-index:1;visibility:hidden;background:var(--deep);
+}
+.stage>*,.fg-top>*{position:absolute}
+.bg{inset:-8px;background:url(./bg.png) 50% -86px/236px auto no-repeat}
+.rays{
+  left:110px;top:300px;width:580px;height:580px;margin:-290px 0 0 -290px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,220,170,0) 0deg 9deg,rgba(255,214,150,.22) 11deg 13deg,rgba(255,220,170,0) 15deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 0 18%,transparent 62%);
+  mask:radial-gradient(circle,#000 0 18%,transparent 62%);
+  mix-blend-mode:screen;opacity:.55;
+}
+
+.burst{
+  position:absolute;left:125px;top:310px;width:260px;height:260px;margin:-130px 0 0 -130px;
+  border-radius:50%;opacity:0;z-index:9;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(#fff 0,#ffe2a8 14%,rgba(255,140,40,.6) 34%,rgba(255,60,0,0) 68%);
+}
+.ring{
+  position:absolute;left:125px;top:314px;width:200px;height:40px;margin:-20px 0 0 -100px;
+  border-radius:50%;border:2.5px solid #ffe0a6;opacity:0;z-index:9;
+  box-shadow:0 0 12px #ffb24a,inset 0 0 12px #ffb24a;
+}
+
+/* Pop-Out Prizes Layer (z-index 15: in front of card frame, BEHIND foreground text!) */
+.out{position:absolute;inset:0;pointer-events:none;z-index:15}
+.out>*{position:absolute;will-change:transform,opacity}
+.bbig{
+  left:14px;top:184px;width:168px;opacity:0;
+  filter:drop-shadow(0 6px 8px rgba(30,0,0,.35));
+}
+.bph-1{
+  left:258px;top:192px;width:44px;opacity:0;
+  filter:drop-shadow(0 6px 7px rgba(30,0,0,.35));
+}
+.bph-2{
+  left:244px;top:220px;width:46px;opacity:0;
+  filter:drop-shadow(0 6px 7px rgba(30,0,0,.38));
+}
+
+/* Top Foreground Layer (z-index 20: above prizes so prizes pop out from BEHIND the text!) */
+.fg-top{
+  position:absolute;left:50px;top:35px;width:220px;height:380px;
+  z-index:20;pointer-events:none;
+}
+.logo{left:12px;top:10px;width:34px;opacity:0}
+.logo img{width:100%;display:block}
+.shine{
+  position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%);
+  background-size:260% 100%;background-position:130% 0;
+}
+.logo .shine{
+  -webkit-mask:url(./nagad-logo-white.png) center/100% 100%;
+  mask:url(./nagad-logo-white.png) center/100% 100%;
+}
+.c1{left:12px;top:46px;width:196px;opacity:0}
+.c2{left:40px;top:108px;width:140px;opacity:0}
+
+/* Upgraded 3D Gold-Amber Nagad CTA Button */
+.cta{
+  left:32px;top:336px;width:156px;height:30px;border-radius:99px;
+  background:linear-gradient(180deg,#FFF2BD 0%,#FFD04D 50%,#F7941D 100%);
+  color:#6B0407;font:800 13px/28px var(--f-ui);
+  border:1.5px solid rgba(255,248,224,.92);
+  text-align:center;opacity:0;overflow:hidden;
+  box-shadow:0 4px 0 #9A2600,0 8px 16px rgba(35,0,0,.48),inset 0 1px 1px rgba(255,255,255,.8);
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  text-shadow:0 1px 0 rgba(255,245,200,.6);
+}
+.cta .arrow{font-size:14px;line-height:1;transition:transform .2s ease}
+.cta .shine{
+  background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.78) 50%,transparent 65%);
+}
+</style>
+</head>
+<body>
+<div class="canvas" id="canvas">
+  <!-- 250x400 Floating Card -->
+  <div class="ad" id="ad">
+    <div class="stage" id="stage">
+      <div class="bg"></div>
+      <i class="rays"></i>
+    </div>
+    <canvas id="gl"></canvas>
+    <i class="burst"></i>
+    <i class="ring"></i>
+    <canvas id="fx"></canvas>
+  </div>
+
+  <!-- Layer 2: Prizes popping out from behind the text (Bike on LEFT, Phones on RIGHT) -->
+  <div class="out">
+    <img class="bbig" src="./bike.png" alt="Hero Bike">
+    <img class="bph-1" src="./iphone-back.png" alt="iPhone">
+    <img class="bph-2" src="./iphone-back.png" alt="iPhone">
+  </div>
+
+  <!-- Layer 3: Foreground Logo, Headlines & 3D CTA above the prizes -->
+  <div class="fg-top">
+    <img class="c1" src="./copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!">
+    <img class="c2" src="./copy-2.png" alt="জিতে নিন প্রতি সপ্তাহে আইফোন এবং বাইক">
+    <div class="logo"><img src="./nagad-logo-white.png" alt="নগদ"><i class="shine"></i></div>
+    <div class="cta"><span>এখনই পেমেন্ট করুন</span><span class="arrow">➜</span><i class="shine"></i></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s);
+
+/* ================= Noise Helpers ================= */
+const hash=(ix,iy)=>{const s=Math.sin(ix*127.1+iy*311.7)*43758.5453;return s-Math.floor(s);};
+function vn(x,y){
+  const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+  const ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);
+  const a=hash(ix,iy),b=hash(ix+1,iy),c=hash(ix,iy+1),d=hash(ix+1,iy+1);
+  return a+(b-a)*ux+(c-a)*uy+(a-b-c+d)*ux*uy;
+}
+function fbm(x,y,o){
+  let s=0,a=0.5,n=0;
+  for(let i=0;i<o;i++){s+=a*vn(x,y);n+=a;x*=2.03;y*=2.03;a*=0.5;}
+  return s/n;
+}
+
+/* ================= WebGL2 Paper Burn Setup (220x380 Card) ================= */
+const Wc=220, Hc=380, DPR=Math.min(window.devicePixelRatio||1,2);
+const W=Math.round(Wc*DPR), H=Math.round(Hc*DPR);
+const ASP=W/H, DIAG=Math.hypot(ASP,1), diagCss=Math.hypot(Wc,Hc), K=577/diagCss;
+
+const cgl=$('#gl'), cfx=$('#fx');
+cgl.width=cfx.width=W; cgl.height=cfx.height=H;
+const fx=cfx.getContext('2d');
+const gl=cgl.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
+
+const bgImg=new Image();
+bgImg.src='./bg.png';
+
+function drawKvBg(w,h){
+  const off=document.createElement('canvas');
+  off.width=w; off.height=h;
+  const g=off.getContext('2d');
+  g.fillStyle='#5E0004';
+  g.fillRect(0,0,w,h);
+  if(bgImg.complete&&bgImg.naturalWidth){
+    const sc=w/Wc;
+    const dw=236*sc, dh=dw*(bgImg.naturalHeight/bgImg.naturalWidth);
+    const dx=(w-dw)*0.5, dy=(-8-86)*sc;
+    g.drawImage(bgImg,dx,dy,dw,dh);
+  }
+  return off;
+}
+
+const MAXO=4;
+let origins=[], glLive=true, glRetiring=false, kvStarted=false;
+let noise, GW, GH, pr, U={}, texs=[];
+
+function buildNoise(){
+  GW=240; GH=Math.round(240*H/W);
+  noise=new Float32Array(GW*GH);
+  const midAmp=24/diagCss;
+  for(let y=0;y<GH;y++){
+    for(let x=0;x<GW;x++){
+      const px=(x/GW)*ASP, py=y/GH, cx=(x/GW)*Wc, cy=(y/GH)*Hc;
+      noise[y*GW+x]=(fbm(px*2.3+11,py*2.3+3,4)-0.5)*0.3+(fbm(cx/62,cy/62,3)-0.5)*2*midAmp;
+    }
+  }
+}
+function noiseAt(ux,uy){
+  const x=Math.min(GW-1,Math.max(0,(ux*GW)|0)), y=Math.min(GH-1,Math.max(0,(uy*GH)|0));
+  return noise[y*GW+x];
+}
+function fieldAt(ux,uy){
+  const nz=noiseAt(ux,uy);
+  let d=1e3;
+  for(const o of origins){
+    const dist=Math.hypot((ux-o.x)*ASP,uy-o.y)/DIAG;
+    const w=Math.min(1,dist/0.12), ww=w*w*(3-2*w);
+    d=Math.min(d,dist+(nz-o.off)*ww-o.t);
+  }
+  return d;
+}
+
+if(gl){
+  const vs=`#version 300 es
+  in vec2 p; out vec2 vUv;
+  void main(){vUv=vec2(p.x*0.5+0.5,0.5-p.y*0.5);gl_Position=vec4(p,0.0,1.0);}`;
+  const fs=`#version 300 es
+  precision highp float;
+  in vec2 vUv; out vec4 o;
+  uniform sampler2D uNoise,uKv;
+  uniform vec4 uO[${MAXO}];
+  uniform int uCount;
+  uniform float uTime,uAsp,uDiag,uK,uDpr,uFine;
+  uniform vec2 uRes;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+    return mix(mix(h(i),h(i+vec2(1.0,0.0)),f.x),mix(h(i+vec2(0.0,1.0)),h(i+1.0),f.x),f.y);}
+  float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=0.5;}return s/0.9375;}
+  float F(vec2 uv){
+    float nz=texture(uNoise,uv).r;
+    vec2 p=uv*vec2(uAsp,1.0);
+    float d=1e3;
+    for(int i=0;i<${MAXO};i++){
+      if(i>=uCount) break;
+      vec4 O=uO[i];
+      float dist=length(p-O.xy*vec2(uAsp,1.0))/uDiag;
+      float w=smoothstep(0.0,0.12,dist);
+      d=min(d,dist+(nz-O.w)*w-O.z);
+    }
+    return d+(n(uv*uRes/uDpr/9.0)-0.5)*uFine;
+  }
+  void main(){
+    if(uCount==0){o=vec4(0.0);return;}
+    vec2 uv=vUv; float tm=uTime,k=uK;
+    float E=0.006*k,C=0.026*k,SC=0.08*k;
+    float d=F(uv);
+    vec2 cssUv=uv*uRes/uDpr;
+    float fl=0.72+0.28*sin(fbm(cssUv/22.0+vec2(0.0,tm*0.6))*14.0+tm*9.0);
+    float hole=step(d,0.0);
+    float near=smoothstep(0.13*k,0.0,abs(d));
+    vec2 sh=(vec2(n(cssUv/24.0+vec2(0.0,tm*3.2)),n(cssUv/30.0+vec2(7.0,tm*3.8)))-0.5)*near*(14.0*uDpr/uRes);
+    vec3 bg=texture(uKv,clamp(uv+sh,0.0,1.0)).rgb;
+    vec2 so=vec2(14.0,11.0)*uDpr/uRes;
+    float s1=smoothstep(0.0,0.006*k,F(uv-so));
+    float s2=smoothstep(0.0,0.006*k,F(uv-so*1.8));
+    float s3=smoothstep(0.0,0.006*k,F(uv-so*0.6));
+    bg*=1.0-(s1*0.4+s2*0.25+s3*0.35)*0.6;
+    bg+=vec3(1.0,0.42,0.1)*exp(min(d,0.0)*20.0/k)*0.6*fl*hole;
+    float sm=fbm(uv*vec2(uAsp*2.2,2.2)+vec2(sin(tm*0.3)*0.3,tm*0.32));
+    float smk=smoothstep(0.45,0.85,sm)*smoothstep(0.22,0.01,-d)*smoothstep(0.0,0.03*k,-d)*hole;
+    bg=mix(bg,vec3(0.42,0.38,0.35),smk*0.38);
+    float L=0.05*sqrt(k)*(0.35+fbm(cssUv/vec2(40.0,110.0)+vec2(0.0,tm*2.8)));
+    float wob=(n(cssUv/vec2(60.0,140.0)+vec2(tm*1.1,tm*2.2))-0.5)*0.025*sqrt(k);
+    vec2 below=vec2(wob*uDiag/uAsp,L*uDiag);
+    float db=F(uv+below);
+    float patchy=smoothstep(0.42,0.62,fbm(cssUv/220.0+vec2(tm*0.15,-tm*0.2)));
+    float f=smoothstep(-0.002*k,0.004*k,db)*clamp(1.0+d/(L*0.9+0.0001),0.0,1.0)*hole*patchy;
+    f*=0.6+0.4*n(cssUv/vec2(18.0,60.0)+vec2(0.0,tm*5.0));
+    bg+=mix(vec3(0.9,0.18,0.02),vec3(1.0,0.82,0.45),f*f)*f*1.15;
+    float kk=pow(clamp((d-C)/(SC-C),0.0,1.0),0.75);
+    float scorchA=(1.0-kk)*0.78;
+    vec3 scorchRgb=vec3(0.08,0.03,0.01)*scorchA;
+    scorchRgb+=vec3(1.0,0.4,0.1)*exp(-max(d,0.0)*45.0/k)*0.18*fl;
+    float ch=1.0-smoothstep(E,C,d); ch=ch*ch*(3.0-2.0*ch);
+    vec3 charC=vec3(0.06,0.035,0.02)+vec3(0.05,0.03,0.02)*n(cssUv*0.25);
+    vec2 cell=floor(cssUv/2.0); float sp=step(0.9,h(cell));
+    charC+=vec3(1.0,0.35,0.05)*sp*max(0.0,sin(h(cell+1.0)*40.0+tm*6.0))*(1.0-smoothstep(E,C*0.8,d))*1.2;
+    float e=1.0-smoothstep(0.0,E,d);
+    vec3 emberC=mix(vec3(1.0,0.3,0.04),vec3(1.0,0.9,0.62),e*e)*(0.75+0.45*fl);
+    float rimA=clamp(scorchA+ch*(1.0-scorchA)+e*(1.0-ch),0.0,1.0);
+    vec3 rimRgb=mix(scorchRgb,charC,ch); rimRgb=mix(rimRgb,emberC,e);
+    if(d>-0.002*k&&d<C*2.2){
+      vec2 px=vec2(1.5*uDpr/uRes.x,0.0),py=vec2(0.0,1.5*uDpr/uRes.y);
+      float hd=1.0-smoothstep(0.0,C*2.0,d);
+      float hx=1.0-smoothstep(0.0,C*2.0,F(uv+px)), hy=1.0-smoothstep(0.0,C*2.0,F(uv+py));
+      vec2 g=vec2(hx-hd,-(hy-hd))/1.5;
+      rimRgb*=clamp(1.0+(g.x-g.y)*-22.0,0.55,1.45);
+    }
+    float aa=1.2/(uDiag*uRes.y/uDpr);
+    o=mix(vec4(bg,1.0),vec4(rimRgb,rimA),smoothstep(-aa,aa,d));
+  }`;
+  const shd=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+  pr=gl.createProgram();
+  gl.attachShader(pr,shd(gl.VERTEX_SHADER,vs));
+  gl.attachShader(pr,shd(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,'p');
+  gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  ['uNoise','uKv','uO','uCount','uTime','uAsp','uDiag','uK','uDpr','uFine','uRes'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  gl.uniform1i(U.uNoise,0); gl.uniform1i(U.uKv,1);
+  texs=[0,1].map(i=>{
+    const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    return t;
+  });
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.disable(gl.BLEND);
+  gl.viewport(0,0,W,H);
+  buildNoise();
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,texs[0]);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,GW,GH,0,gl.RED,gl.FLOAT,noise);
+  gl.uniform1f(U.uAsp,ASP); gl.uniform1f(U.uDiag,DIAG); gl.uniform1f(U.uK,K);
+  gl.uniform1f(U.uDpr,DPR); gl.uniform1f(U.uFine,9/diagCss); gl.uniform2f(U.uRes,W,H);
+}
+
+function uploadKvBg(){
+  if(!gl) return;
+  const kvCanvas=drawKvBg(W,H);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,texs[1]);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,kvCanvas);
+}
+
+function ignite(ux,uy){
+  if(origins.length>=MAXO) return;
+  origins.push({x:ux,y:uy,off:noiseAt(ux,uy),t:-0.05*K,age:0,seed:Math.random()*10});
+}
+
+function spread(dt){
+  for(const o of origins){
+    o.age+=dt;
+    if(o.age<0.55){
+      const a=o.age/0.55;
+      o.t=-0.05*K+0.09*K*a*a;
+    }else if(o.t<1.6){
+      const a=o.age-0.55, ramp=0.4+0.6*Math.min(1,a/1.4);
+      const hes=0.65+0.35*(0.5+0.5*Math.sin(o.age*2.4+o.seed));
+      o.t+=0.48*ramp*hes*dt;
+    }
+  }
+}
+
+const parts=[];
+function particles(dt,time){
+  if(glLive&&origins.length){
+    for(let s=0;s<220&&parts.length<140;s++){
+      const ux=Math.random(), uy=Math.random(), d=fieldAt(ux,uy);
+      if(d>-0.004*K&&d<0.012*K){
+        const X=ux*W, Y=uy*H;
+        if(Math.random()<0.72){
+          parts.push({k:0,x:X,y:Y,vx:(Math.random()-0.5)*36*DPR,vy:-(45+Math.random()*115)*DPR,
+            life:0,max:0.55+Math.random()*0.9,s:(0.7+Math.random()*1.4)*DPR,seed:Math.random()*9});
+        }else{
+          parts.push({k:1,x:X,y:Y,vx:(Math.random()-0.5)*24*DPR,vy:-(18+Math.random()*42)*DPR,
+            life:0,max:0.9+Math.random()*1.1,s:(1.0+Math.random()*2.2)*DPR,rot:Math.random()*6,vr:(Math.random()-0.5)*6,seed:Math.random()*9});
+        }
+      }
+    }
+  }
+  fx.clearRect(0,0,W,H);
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i]; p.life+=dt;
+    if(p.life>p.max||p.y<-20*DPR){parts.splice(i,1);continue;}
+    const a=1-p.life/p.max;
+    p.vx+=Math.sin(time*4+p.seed)*32*DPR*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    if(p.k===0){
+      fx.globalCompositeOperation='lighter';
+      fx.fillStyle=`rgba(255,${140+((p.seed*7)|0)},40,${a*0.24})`;
+      fx.beginPath(); fx.arc(p.x,p.y,p.s*2.8,0,7); fx.fill();
+      fx.fillStyle=`rgba(255,${(190+a*60)|0},${(90+a*90)|0},${a})`;
+      fx.beginPath(); fx.arc(p.x,p.y,p.s*(0.5+a*0.5),0,7); fx.fill();
+    }else{
+      fx.globalCompositeOperation='source-over';
+      p.rot+=p.vr*dt; p.vy+=8*DPR*dt;
+      fx.save(); fx.translate(p.x,p.y); fx.rotate(p.rot);
+      fx.fillStyle=`rgba(${70+((p.seed*8)|0)},${64+((p.seed*7)|0)},${60+((p.seed*6)|0)},${a*0.8})`;
+      fx.beginPath(); fx.moveTo(-p.s,-p.s*0.4); fx.lineTo(p.s*0.8,-p.s*0.6); fx.lineTo(p.s*0.5,p.s*0.5); fx.lineTo(-p.s*0.6,p.s*0.3); fx.fill();
+      fx.restore();
+    }
+  }
+}
+
+const oArr=new Float32Array(MAXO*4);
+function drawGL(time){
+  if(!gl||!glLive) return;
+  oArr.fill(0);
+  origins.forEach((o,i)=>{oArr[i*4]=o.x;oArr[i*4+1]=o.y;oArr[i*4+2]=o.t;oArr[i*4+3]=o.off;});
+  gl.uniform4fv(U.uO,oArr); gl.uniform1i(U.uCount,origins.length); gl.uniform1f(U.uTime,time);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+
+function cornersClear(){
+  return fieldAt(0.05,0.05)<-0.04&&fieldAt(0.95,0.05)<-0.04&&fieldAt(0.05,0.95)<-0.04&&fieldAt(0.95,0.95)<-0.04;
+}
+
+/* ================= GSAP Reveal & Behind-Text Pop-Out Choreography ================= */
+gsap.to('.rays',{rotation:360,duration:60,repeat:-1,ease:'none'});
+function startIdleLoops(){
+  gsap.to('.rays',{opacity:.74,duration:2.4,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('.bbig',{y:-6,x:-3,rotation:-1.8,duration:2.0,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('.bph-1',{y:-7,x:2.5,rotation:-15,duration:1.7,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('.bph-2',{y:-5,x:3,rotation:23,duration:1.85,delay:.28,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('.c1',{scale:1.025,y:-2,duration:2.2,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('.c2',{y:-1.5,opacity:.92,duration:2.4,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('.logo',{scale:1.04,duration:2.3,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.85,ease:'power2.inOut',repeat:-1,repeatDelay:2.8,immediateRender:false});
+  gsap.to('.cta',{scale:1.05,y:-1.5,duration:.95,ease:'sine.inOut',yoyo:true,repeat:-1,repeatDelay:1.1});
+  gsap.fromTo('.cta .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.9,ease:'power2.inOut',repeat:-1,repeatDelay:2.1,immediateRender:false});
+  gsap.to('.cta .arrow',{x:3,duration:.55,ease:'sine.inOut',yoyo:true,repeat:-1,repeatDelay:1.3});
+}
+const tl=gsap.timeline({
+  paused:true,
+  onComplete:startIdleLoops
+});
+
+tl.addLabel('logo',0.05).addLabel('copy',0.25).addLabel('pop',0.65)
+  // Logo & Headlines in the middle/top
+  .fromTo('.logo',{opacity:0,scale:.2,rotation:-35},{opacity:1,scale:1,rotation:0,duration:.6,ease:'back.out(2.2)'},'logo')
+  .fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.75,ease:'power2.inOut'},'logo+=.45')
+  .fromTo('.c1',{opacity:1,scale:1.22,clipPath:'inset(0% 100% 0% 0%)'},{scale:1,clipPath:'inset(0% 0% 0% 0%)',duration:.62,ease:'expo.out'},'copy')
+  .fromTo('.c2',{opacity:1,y:12,clipPath:'inset(0% 0% 100% 0%)'},{y:0,clipPath:'inset(0% 0% 0% 0%)',duration:.5,ease:'power3.out'},'copy+=.42')
+
+  // Podium burst & ring
+  .fromTo('.burst',{opacity:1,scale:.15},{scale:1.45,duration:.45,ease:'power2.out'},'pop')
+  .to('.burst',{opacity:0,duration:.65,ease:'power1.out'},'pop+=.32')
+  .fromTo('.ring',{opacity:1,scale:.15},{scale:1.7,opacity:0,duration:.7,ease:'power2.out'},'pop')
+
+  // Bike pops out from behind the text/podium toward the LEFT, mirror-flipped to face outward
+  .fromTo('.bbig',
+    {opacity:0,x:76,y:34,scaleX:-.48,scaleY:.48,rotation:-6},
+    {opacity:1,x:0,y:0,scaleX:-1,scaleY:1,rotation:0,duration:.76,ease:'back.out(1.65)'},
+    'pop'
+  )
+  // Both iPhones (back) fan out in a V-shape from behind the text/podium toward the RIGHT outside the card
+  .fromTo('.bph-1',
+    {opacity:0,x:-68,y:28,scale:.35,rotation:6},
+    {opacity:1,x:0,y:0,scale:1,rotation:-12,duration:.65,ease:'back.out(1.9)'},
+    'pop+=.16'
+  )
+  .fromTo('.bph-2',
+    {opacity:0,x:-62,y:32,scale:.35,rotation:0},
+    {opacity:1,x:0,y:0,scale:1,rotation:20,duration:.65,ease:'back.out(1.9)'},
+    'pop+=.28'
+  )
+
+  // 3D Gold CTA Button
+  .fromTo('.cta',{opacity:0,y:28,scale:.65},{opacity:1,y:0,scale:1,duration:.55,ease:'back.out(1.7)'},'pop+=.45')
+  .fromTo('.cta .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.85,ease:'power2.inOut'},'pop+=1.15')
+  .fromTo('.logo .shine',{backgroundPosition:'130% 0'},{backgroundPosition:'-30% 0',duration:.75,ease:'power2.inOut',immediateRender:false},'pop+=1.4');
+
+let last=performance.now();
+function frame(){
+  const now=performance.now(), dt=Math.min(0.05,(now-last)/1000);
+  last=now; const time=now/1000;
+  if(glLive){
+    spread(dt);
+    drawGL(time);
+    if(!kvStarted&&fieldAt(0.5,0.62)<-0.02){
+      kvStarted=true;
+      $('#ad').classList.add('lit');
+      tl.play();
+    }
+    if(!glRetiring&&cornersClear()){
+      glRetiring=true;
+      gsap.set('#stage',{visibility:'visible'});
+      gsap.to('#gl',{autoAlpha:0,duration:0.45,ease:'power1.out',onComplete:()=>{glLive=false;}});
+    }
+  }
+  if(glLive||parts.length) particles(dt,time);
+}
+
+const canvas=$('#canvas'), ad=$('#ad');
+ad.addEventListener('click',()=>{
+  if(typeof clickTag!=='undefined'&&clickTag){window.open(clickTag,'_blank');}
+});
+
+function start(){
+  uploadKvBg();
+  gsap.set(canvas,{visibility:'visible'});
+  ignite(0.5,0.72);
+  gsap.delayedCall(0.35,()=>ignite(0.24,0.22));
+  gsap.ticker.add(frame);
+  if(!gl){
+    gsap.set('#stage',{visibility:'visible'});
+    ad.classList.add('lit');
+    tl.play();
+  }
+}
+
+const ready=[
+  document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve(),
+  bgImg.complete?Promise.resolve():new Promise(r=>{bgImg.onload=r;bgImg.onerror=r;})
+];
+Promise.all(ready).then(start);
+window.__tl=tl;
+})();
+</script>
+</body>
+</html>
