@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Nagad Mega Winning Moment — Paper Breakthrough Takeover</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://nagad.com.bd/";
+    </script>
+    <style>
+      :root {
+        --nagad-orange: #f7941d;
+        --nagad-red: #ec1c24;
+        --nagad-deep: #8e0a10;
+        --gold: #ffd36b;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        font-family: "Hind Siliguri", sans-serif;
+      }
+
+      .container {
+        position: relative;
+        width: 100vw; /* # SIZE */
+        height: 100vh; /* # SIZE */
+        overflow: hidden;
+        background: transparent !important;
+        cursor: pointer;
+        visibility: hidden;
+      }
+
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      /* =====================================================================
+         ACT 3 — the KV stage, revealed when the sheet bursts open (under the paper)
+         ===================================================================== */
+      #reveal {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        background: transparent; /* turns #6b0207 when the sheet tears */
+      }
+      /* soft fill for screens whose shape differs from the KV (bands above/below the frame) */
+      #kv-fill {
+        position: absolute;
+        inset: -40px;
+        width: calc(100% + 80px);
+        height: calc(100% + 80px);
+        object-fit: cover;
+        filter: blur(18px) brightness(0.85);
+        visibility: hidden;
+      }
+      /* frame with the KV's exact proportions, cover-fitted; all KV parts are placed in % of it */
+      .kv-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #kv-frame {
+        position: relative;
+        flex: none;
+        width: max(100vw, calc(100vh * 2.0364)); /* # SIZE 1902x934 */
+        aspect-ratio: 1902 / 934;
+      }
+      @media (max-aspect-ratio: 7/4) and (min-width: 769px) {
+        #kv-fill {
+          display: none;
+        }
+        #kv-frame {
+          width: 112vw;
+          -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+        }
+      }
+      #kv-bg,
+      #kv-bg-m {
+        visibility: hidden;
+      }
+      #kv-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #kv-bg-m {
+        display: none;
+      }
+      .kv {
+        position: absolute;
+        display: block;
+        visibility: hidden;
+      }
+      .kv img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      img.kv {
+        height: auto;
+      }
+      #kv-glow {
+        position: absolute;
+        left: 30%;
+        top: 30%;
+        width: 40%;
+        height: 50%;
+        background: radial-gradient(50% 50% at 50% 60%, rgba(255, 214, 140, 0.55), rgba(255, 120, 40, 0) 70%);
+        mix-blend-mode: screen;
+        visibility: hidden;
+      }
+      /* colour logo waiting under the paper in the KV logo spot (revealed by the torn flap), swaps to the white one in the KV */
+      #kv-logo-c {
+        position: absolute;
+        display: block;
+        visibility: hidden; /* shown once the sheet has rolled down over it */
+      }
+      #kv-logo-c img {
+        position: relative;
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      #kv-logo-pad {
+        position: absolute;
+        inset: -34% -44%;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, #fffefb 72%, #f7f3ea);
+      }
+      #kv-logo,
+      #kv-logo-c {
+        /* KV spot, but never past the viewport's right edge when the frame is cropped */
+        left: min(85.6%, calc(50% + 50vw - 9.5% - 2vw));
+        top: 6.4%;
+        width: 9.5%;
+      }
+      #kv-copy1-wrap {
+        left: 27%;
+        top: 8.4%;
+        width: 43.5%;
+      }
+      #kv-copy1 {
+        width: 100%;
+        display: block;
+      }
+      /* light sweep across the headline */
+      #kv-shine {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) no-repeat;
+        background-size: 250% 100%;
+        background-position: 160% 0;
+        -webkit-mask: url(./copy-1.png) center / 100% 100% no-repeat;
+        mask: url(./copy-1.png) center / 100% 100% no-repeat;
+        mix-blend-mode: screen;
+      }
+      #kv-copy2 {
+        left: 39.7%;
+        top: 34.2%;
+        width: 20.6%;
+      }
+
+      /* bike rows facing each other (back -> front, perspective-scaled onto the podium) */
+      .kv-bike {
+        width: 18.2%;
+      }
+      /* both rows face outward, seats toward the centre (as in the KV) */
+      .kv-bike.l img {
+        transform: scaleX(-1);
+      }
+      #kv-bike-l1 { left: 13.5%; top: 42.5%; width: 14.2%; z-index: 1; }
+      #kv-bike-l2 { left: 17.5%; top: 41.1%; width: 15.5%; z-index: 2; }
+      #kv-bike-l3 { left: 21.8%; top: 39.7%; width: 16.8%; z-index: 3; }
+      #kv-bike-l4 { left: 26.2%; top: 38.1%; width: 18.2%; z-index: 4; }
+      #kv-bike-r1 { left: 72.3%; top: 42.5%; width: 14.2%; z-index: 1; }
+      #kv-bike-r2 { left: 67.0%; top: 41.1%; width: 15.5%; z-index: 2; }
+      #kv-bike-r3 { left: 61.4%; top: 39.7%; width: 16.8%; z-index: 3; }
+      #kv-bike-r4 { left: 55.6%; top: 38.1%; width: 18.2%; z-index: 4; }
+
+      /* eight iPhones on the podium */
+      .kv-phone {
+        width: 4.5%;
+        top: 66.8%;
+        z-index: 6;
+        filter: drop-shadow(0 10px 10px rgba(80, 0, 0, 0.45));
+      }
+      #kv-phone-1 { left: 27.3%; top: 67.4%; }
+      #kv-phone-2 { left: 32.95%; top: 66.9%; }
+      #kv-phone-3 { left: 38.6%; top: 66.5%; }
+      #kv-phone-4 { left: 44.25%; top: 66.3%; }
+      #kv-phone-5 { left: 49.9%; top: 66.3%; }
+      #kv-phone-6 { left: 55.55%; top: 66.5%; }
+      #kv-phone-7 { left: 61.2%; top: 66.9%; }
+      #kv-phone-8 { left: 66.85%; top: 67.4%; }
+
+      #cta-row {
+        bottom: 3.2%;
+        z-index: 20;
+      }
+      #cta-btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7em;
+        background: linear-gradient(180deg, #fffaf0 0%, #ffe28c 45%, #f7941d 100%);
+        color: #7d060b;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: clamp(19px, 1.65vw, 28px);
+        line-height: 1.1;
+        padding: 0.48em 0.5em 0.48em 1.35em;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 248, 226, 0.95);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 4px rgba(180, 70, 0, 0.25),
+          0 0 0 4px rgba(247, 148, 29, 0.22),
+          0 14px 30px rgba(45, 0, 0, 0.55),
+          0 0 28px rgba(247, 148, 29, 0.42);
+        pointer-events: auto;
+        cursor: pointer;
+        visibility: hidden;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+      }
+      #cta-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: nagadSheen 3.4s ease-in-out infinite;
+        pointer-events: none;
+      }
+      #cta-btn:hover {
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 4px rgba(180, 70, 0, 0.25),
+          0 0 0 6px rgba(247, 148, 29, 0.32),
+          0 16px 34px rgba(45, 0, 0, 0.6),
+          0 0 34px rgba(255, 211, 107, 0.6);
+      }
+      #cta-btn .arr {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 1.7em;
+        height: 1.7em;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b1a 0%, var(--nagad-red) 55%, #a80810 100%);
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 8px rgba(110, 4, 8, 0.4);
+        transition: transform 0.22s ease;
+      }
+      #cta-btn .arr svg {
+        width: 52%;
+        height: 52%;
+        display: block;
+      }
+      #cta-btn:hover .arr {
+        transform: translateX(3px);
+      }
+      @keyframes nagadSheen {
+        0%, 60% { transform: translateX(-120%); }
+        100% { transform: translateX(120%); }
+      }
+
+      /* =====================================================================
+         ACT 1–2 — the paper sheet and the heroes that punch through it
+         ===================================================================== */
+
+      #gl,
+      #bits {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #gl {
+        z-index: 5;
+      }
+      #bits {
+        z-index: 18;
+      }
+
+      /* z-index 4 = behind the paper (only seen through its hole); GSAP lifts them above once through */
+      .hero {
+        position: absolute;
+        z-index: 4;
+        visibility: hidden;
+        will-change: transform, filter;
+        pointer-events: none;
+      }
+      .hero img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      /* iPhone (back) — left side */
+      #hero-phone {
+        left: 9%;
+        top: 20%;
+        width: calc(54vh * 0.482); /* # SIZE */
+      }
+      #hero-phone img {
+        filter: drop-shadow(0 24px 24px rgba(30, 6, 2, 0.4));
+      }
+      /* side-angle bike — right side, facing the centre (it becomes the front bike of the right row) */
+      #hero-bike {
+        right: 3%;
+        top: 30%;
+        width: min(33vw, 64vh); /* # SIZE */
+      }
+      #hero-bike img {
+        transform: none;
+        filter: drop-shadow(0 26px 24px rgba(30, 6, 2, 0.4));
+      }
+      /* headline — centre */
+      #hero-copy-row {
+        top: 50%;
+        z-index: 4;
+      }
+      #hero-copy {
+        position: relative;
+        width: min(40vw, 700px); /* # SIZE */
+      }
+      #hero-copy img {
+        filter: drop-shadow(0 14px 16px rgba(60, 4, 2, 0.3));
+      }
+
+      /* ---------- Pre-tear prompt ---------- */
+      #hint-row {
+        bottom: 7%;
+        z-index: 17;
+      }
+      #hint-wrap {
+        position: relative;
+        display: inline-block;
+        visibility: hidden;
+      }
+      #hint {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f7941d 0%, var(--nagad-red) 55%, #b30810 100%);
+        color: #fff;
+        padding: 0.62em 1.75em;
+        border-radius: 999px;
+        border: 2.5px solid #fff;
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+          0 12px 28px rgba(110, 6, 10, 0.38),
+          0 4px 10px rgba(0, 0, 0, 0.18);
+        font-weight: 700;
+        font-size: clamp(18px, 1.55vw, 24px);
+        line-height: 1.1;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px rgba(80, 0, 0, 0.35);
+        pointer-events: auto;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      #hint::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: nagadSheen 3.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+      #hint:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+          0 16px 34px rgba(110, 6, 10, 0.46),
+          0 6px 14px rgba(0, 0, 0, 0.22);
+      }
+      #hint-wrap .hand-cue {
+        position: absolute;
+        right: -14px;
+        bottom: -22px;
+        width: clamp(38px, 3vw, 50px);
+        height: clamp(38px, 3vw, 50px);
+        pointer-events: none;
+        z-index: 2;
+      }
+      #hint-wrap .hand-cue .rip {
+        position: absolute;
+        left: 16%;
+        top: 2%;
+        width: 44%;
+        height: 44%;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 8px rgba(236, 28, 36, 0.6);
+      }
+      #hint-wrap .hand-cue img.hand-icon {
+        width: 100%;
+        height: 100%;
+        display: block;
+        transform-origin: 38% 15%;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+      }
+
+      /* =========================== MOBILE =========================== */
+      @media (max-width: 768px) {
+        #kv-fill {
+          display: none;
+        }
+        #kv-frame {
+          width: max(100vw, calc(100vh * 0.4556)); /* # SIZE 410x900 */
+          aspect-ratio: 410 / 900;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+        #kv-bg {
+          display: none;
+        }
+        #kv-bg-m {
+          display: block;
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #kv-glow {
+          left: 10%;
+          top: 52%;
+          width: 80%;
+          height: 30%;
+        }
+        #kv-logo, #kv-logo-c { left: 78.5%; top: 21.6%; width: 14.5%; }
+        #kv-copy1-wrap { left: 7%; top: 37.4%; width: 86%; }
+        #kv-copy2 { left: 27.5%; top: 50.4%; width: 46%; }
+        .kv-bike { width: 24%; }
+        #kv-bike-l1 { left: 2.2%; top: 65.8%; width: 18.5%; }
+        #kv-bike-l2 { left: 9.0%; top: 65.5%; width: 20.2%; }
+        #kv-bike-l3 { left: 16.2%; top: 65.2%; width: 22.0%; }
+        #kv-bike-l4 { left: 24.0%; top: 64.9%; width: 24.0%; }
+        #kv-bike-r1 { left: 79.3%; top: 65.8%; width: 18.5%; }
+        #kv-bike-r2 { left: 70.8%; top: 65.5%; width: 20.2%; }
+        #kv-bike-r3 { left: 61.8%; top: 65.2%; width: 22.0%; }
+        #kv-bike-r4 { left: 52.0%; top: 64.9%; width: 24.0%; }
+        .kv-phone { width: 5.9%; }
+        #kv-phone-1 { left: 22.4%; top: 74.8%; }
+        #kv-phone-2 { left: 29.2%; top: 74.6%; }
+        #kv-phone-3 { left: 36%; top: 74.4%; }
+        #kv-phone-4 { left: 42.8%; top: 74.3%; }
+        #kv-phone-5 { left: 49.6%; top: 74.3%; }
+        #kv-phone-6 { left: 56.4%; top: 74.4%; }
+        #kv-phone-7 { left: 63.2%; top: 74.6%; }
+        #kv-phone-8 { left: 70%; top: 74.8%; }
+        #cta-row {
+          bottom: 5.5%;
+        }
+        #cta-btn {
+          font-size: clamp(17px, 4.6vw, 21px);
+        }
+        #hint-row {
+          bottom: 9%;
+          top: auto;
+        }
+        #hint {
+          font-size: clamp(15px, 4.2vw, 19px);
+        }
+        #hint-wrap .hand-cue {
+          right: -10px;
+          bottom: -18px;
+          width: 38px;
+          height: 38px;
+        }
+        #hero-copy-row {
+          top: 37%;
+        }
+        #hero-copy {
+          width: 88vw; /* # SIZE */
+        }
+        #hero-phone {
+          left: 6%;
+          top: 52%;
+          width: calc(30vh * 0.482); /* # SIZE */
+        }
+        #hero-bike {
+          right: 1%;
+          top: 60%;
+          width: 60vw; /* # SIZE */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="ad">
+      <!-- ACT 3: the stage -->
+      <div id="reveal">
+        <img id="kv-fill" src="./bg-desktop.png" alt="" />
+        <div class="kv-stage">
+          <div id="kv-frame">
+            <img id="kv-bg" src="./bg-desktop.png" alt="" />
+            <img id="kv-bg-m" src="./bg-mobile.png" alt="" />
+            <div id="kv-glow"></div>
+            <div class="kv" id="kv-copy1-wrap"><img id="kv-copy1" src="./copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!" /><div id="kv-shine"></div></div>
+            <img class="kv" id="kv-copy2" src="./copy-2.png" alt="জিতে নিন প্রতি সপ্তাহে আইফোন এবং বাইক" />
+            <div id="kv-logo-c"><div id="kv-logo-pad"></div><img src="./nagad-logo.png" alt="" /></div>
+            <img class="kv" id="kv-logo" src="./nagad-logo-white.png" alt="নগদ" />
+            <div class="kv kv-bike l" id="kv-bike-l1"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike l" id="kv-bike-l2"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike l" id="kv-bike-l3"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike l" id="kv-bike-l4"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r1"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r2"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r3"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r4"><img src="./bike-side.png" alt="" /></div>
+            <img class="kv kv-phone" id="kv-phone-1" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-2" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-3" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-4" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-5" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-6" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-7" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-8" src="./iphone-b.png" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <!-- heroes that punch through the sheet (start behind it), then settle into their KV spots -->
+      <div class="hero" id="hero-phone"><img src="./iphone-b.png" alt="iPhone" /></div>
+      <div class="hero" id="hero-bike"><img src="./bike-side.png" alt="Bike" /></div>
+      <div class="row" id="hero-copy-row">
+        <div class="hero" id="hero-copy"><img src="./copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!" /></div>
+      </div>
+
+      <canvas id="gl"></canvas>
+      <canvas id="bits"></canvas>
+
+      <div class="row" id="hint-row">
+        <div id="hint-wrap">
+          <div id="hint">
+            <span class="label">সারপ্রাইজ দেখতে ক্লিক করুন!</span>
+          </div>
+          <div class="hand-cue" aria-hidden="true">
+            <span class="rip"></span>
+            <img class="hand-icon" src="./hand.svg" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="cta-row">
+        <a id="cta-btn" href="https://nagad.com.bd/" target="_blank" rel="noopener noreferrer">
+          <span>নগদে পেমেন্ট করুন</span>
+          <span class="arr" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      const isMobileViewport = () => window.innerWidth <= 768;
+      const Q = new URLSearchParams(window.location.search);
+      const $ = (id) => document.getElementById(id);
+
+      // ================= Paper texture (cream sheet, grain + fibres) =================
+      const newsImgDesktop = new Image();
+      newsImgDesktop.src = "./into_paper_desktop.png";
+      const newsImgMobile = new Image();
+      newsImgMobile.src = "./into_paper_mobile.png";
+      function drawPaper(W, H, dpr) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, W * dpr);
+        c.height = Math.max(1, H * dpr);
+        const x = c.getContext("2d");
+        x.scale(dpr, dpr);
+        const newsImg = isMobileViewport() ? newsImgMobile : newsImgDesktop;
+        const news = newsImg.complete && newsImg.naturalWidth;
+        const bg = x.createRadialGradient(W * 0.45, H * 0.4, Math.min(W, H) * 0.1, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+        bg.addColorStop(0, "#fbf8f1");
+        bg.addColorStop(0.7, "#f4eee2");
+        bg.addColorStop(1, "#e9e0cf");
+        x.fillStyle = bg;
+        x.fillRect(0, 0, W, H);
+        if (news) {
+          const iw = newsImg.naturalWidth,
+            ih = newsImg.naturalHeight;
+          const sc = Math.max(W / iw, H / ih);
+          const dw = iw * sc,
+            dh = ih * sc;
+          x.drawImage(newsImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        }
+        let s = 7;
+        const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const n = Math.round((W * H) / 260);
+        for (let i = 0; i < n; i++) {
+          x.fillStyle = r() < 0.5 ? "rgba(120,92,60,0.05)" : "rgba(255,255,255,0.12)";
+          x.fillRect(r() * W, r() * H, 1.4, 1.4);
+        }
+        x.lineWidth = 0.7;
+        for (let i = 0; i < n / 9; i++) {
+          const fx = r() * W,
+            fy = r() * H,
+            a = r() * Math.PI,
+            l = 5 + r() * 14;
+          x.strokeStyle = r() < 0.5 ? "rgba(140,108,74,0.06)" : "rgba(255,255,255,0.16)";
+          x.beginPath();
+          x.moveTo(fx, fy);
+          x.quadraticCurveTo(fx + Math.cos(a + 0.5) * l * 0.5, fy + Math.sin(a + 0.5) * l * 0.5, fx + Math.cos(a) * l, fy + Math.sin(a) * l);
+          x.stroke();
+        }
+        return c;
+      }
+
+      // ================= Real Nagad logo printed on the back of the main flap =================
+      const logoImg = new Image();
+      logoImg.src = "./nagad-logo.png";
+      function drawLogoPrint() {
+        const w = 512,
+          h = 512;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const x = c.getContext("2d");
+        x.fillStyle = "#f3eee4"; // back of the sheet
+        x.fillRect(0, 0, w, h);
+        if (logoImg.complete && logoImg.naturalWidth) {
+          const lh = h * 0.6,
+            lw = (lh * logoImg.naturalWidth) / logoImg.naturalHeight;
+          x.drawImage(logoImg, (w - lw) / 2, h * 0.26, lw, lh);
+        }
+        return c;
+      }
+
+      // ================= WebGL =================
+      const cv = $("gl");
+      const gl = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+
+      const VS = `attribute vec2 a;uniform vec2 uRes;varying vec2 vO;
+void main(){vO=vec2(a.x*uRes.x,a.y*uRes.y);gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}`;
+
+      const FS = `precision highp float;
+uniform sampler2D uTex,uLogo,uData;
+uniform vec2 uRes;
+uniform float uTime,uKeep;
+uniform vec4 uHA[6],uHB[6],uHC[6]; // pre-tears: (cx,cy,rx,ry) / (angle,hasFlap,seed,foldFrac) / (grow,flapAngle,rimFade,logoPrint)
+uniform vec4 uBA[4],uBB[4],uBC[4]; // bursts: (cx,cy,rx,ry) / (crack grow, fold angle, bulge, open progress) / (sway, petals, seed, keep-able)
+varying vec2 vO;
+
+float h1(float x){return fract(sin(x*127.1)*43758.5453);}
+float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float fb3(float x){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*(n1(x)-.5);x=x*2.13+17.3;a*=.5;}return s*2.;}
+const vec3 PAPER=vec3(.992,.988,.972);
+const vec2 LIGHT=vec2(-.5,-.866);
+const vec2 SHD=vec2(.45,.85);
+const float TAU=6.2831853;
+
+vec2 rotv(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x+s*v.y,-s*v.x+c*v.y);}
+vec2 rot2(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
+float cr(vec2 a,vec2 b){return a.x*b.y-a.y*b.x;}
+
+vec2 hsd(vec2 l,vec4 A,vec4 B){
+  float m=min(A.z,A.w),R=(A.z+A.w)*.5;
+  vec2 cs=l/max(length(l),1e-3);
+  float rn=length(l/A.zw);
+  float b=1.+.3*(n2(cs*1.2+B.z)-.5)+.16*(n2(cs*3.4+B.z*1.9)-.5)
+    +(3.4*(n2(cs*R*.09+B.z*3.)-.5)+1.7*(n2(cs*R*.34+B.z*5.)-.5)+.9*(n2(cs*R*1.15+B.z*7.)-.5))/m;
+  return vec2((b-rn)*m, B.y>.5? l.y-B.w*A.w : 1e4);
+}
+vec2 tornEdge(float d,float w,float f){
+  return vec2(1.-smoothstep(w-.8,w+.6,d), smoothstep(0.,1.1,d-2.8*f*f*f+.3));
+}
+
+// per-petal data texture (9 x 8): row 2b = (split angle, hinge radius, fold amount, open lag), row 2b+1 = (tip torn, hinge tilt, curl, torn off)
+vec4 pd(float b,float k,float row){return texture2D(uData,vec2((k+.5)/9.,(b*2.+row+.5)/8.));}
+struct Pet{vec2 d0,d1,m,nn;float Rh,thm,lag,cut,curl,det,j0,j1;};
+Pet getPet(float b,float k,vec4 A,vec4 B,vec4 C){
+  Pet P;float Nb=C.y;
+  vec4 r0=pd(b,k,0.),r1=pd(b,k,1.);
+  float a0=r0.x*TAU,a1=pd(b,mod(k+1.,Nb),0.).x*TAU;
+  if(k+1.>=Nb)a1+=TAU;
+  P.d0=vec2(cos(a0),sin(a0));
+  P.d1=vec2(cos(a1),sin(a1));
+  vec2 mid=normalize(P.d0+P.d1);
+  P.m=rot2(mid,(r1.y-.5)*.6);P.nn=vec2(-P.m.y,P.m.x);
+  P.Rh=B.x*(.6+.8*r0.y)/length(vec2(mid.x/A.z,mid.y/A.w));
+  P.thm=.35+.85*r0.z;P.lag=r0.w*.5;P.cut=r1.x*.4;P.curl=r1.z;P.det=r1.w;
+  P.j0=k;P.j1=mod(k+1.,Nb);
+  return P;
+}
+float jag(float t,float j,float sd){
+  float s=j*5.31+sd*2.;
+  float amp=.45+1.25*h1(j*7.7+sd),fr=.65+.8*h1(j*3.3+sd);
+  return amp*((6.+min(t,900.)*.05)*fb3(t*.02*fr+s)+2.6*(n1(t*.14*fr+s*3.1)-.5)+1.2*(n1(t*.75+s*7.)-.5))*smoothstep(0.,50.,t);
+}
+float side(vec2 q,vec2 d,float j,float sd){return cr(d,q)-jag(dot(q,d),j,sd);}
+vec2 pm(vec2 q,Pet P,float sd,bool cut){
+  float u=dot(q,P.m),hg=min(P.Rh-u,P.Rh*1.3-length(q));
+  if(hg<-1.||cr(P.d0,q)<-60.||cr(P.d1,q)>60.||u<-60.)return vec2(-99.);
+  float e=min(side(q,P.d0,P.j0,sd),-side(q,P.d1,P.j1,sd));
+  if(cut&&P.cut>.01){
+    float t=dot(q,P.nn);
+    e=min(e,u-P.cut*P.Rh-6.*fb3(t*.035+P.j0*4.+sd)-1.6*(n1(t*.4+sd)-.5));
+  }
+  return vec2(e,hg);
+}
+float inBurst(vec2 q,float b,vec4 A,vec4 B,vec4 C){
+  float best=-99.;
+  for(int i=0;i<8;i++){
+    float k=float(i);if(k>=C.y)break;
+    Pet P=getPet(b,k,A,B,C);
+    vec2 e=pm(q,P,C.z,false);
+    best=max(best,min(e.x,e.y));
+  }
+  return best;
+}
+// petal fold with the same paper bend as the logo flap: once past vertical the angle grows along the petal
+// (th(s)=th0+k*s), so it rises steeply off the hinge and droops toward the page; flat on the page once th hits PI
+vec4 mapPet(vec2 q,Pet P,float th,float kap,float sd){
+  float u=dot(q,P.m),v=dot(q,P.nn);
+  float X=P.Rh-u;
+  float s,thl=th;
+  float kq=kap/P.Rh;
+  if(th<=1.5708||kq<1e-5){
+    float c0=cos(th);if(abs(c0)<.04)c0=c0<0.?-.04:.04;
+    s=X/c0;
+  }else{
+    float d=-X;
+    if(d<=0.)return vec4(-1.);
+    float s1=max(0.,(3.14159-th)/kq),d1=sin(th)/kq;
+    if(d>=d1){s=s1+(d-d1);thl=3.14159;}
+    else{thl=3.14159-asin(clamp(sin(th)-kq*d,-1.,1.));s=(thl-th)/kq;}
+  }
+  if(s<=0.||s>P.Rh+40.)return vec4(-1.);
+  vec2 e=pm(P.m*(P.Rh-s)+P.nn*v,P,sd,true);
+  if(e.x<=0.||e.y<=0.)return vec4(-1.);
+  return vec4(e.x,s,thl,v);
+}
+
+void main(){
+  vec2 p=vO;float W=uRes.x,H=uRes.y;
+  vec2 uv=vec2(p.x/W,1.-p.y/H);
+
+  float inHole=0.,hSh=0.,hRim=0.,hA=1.,hLip=0.,fA=0.,fSh=0.,bump=0.;
+  vec3 fCol=vec3(0.);
+
+  // ================= 1. Pre-tears =================
+  for(int i=0;i<6;i++){
+    vec4 HA=uHA[i],HB=uHB[i],HC=uHC[i];
+    if(HA.z<=0.||HC.x<.01)continue;
+    float s=HC.x;
+    vec2 l=rotv(p-HA.xy,HB.x)/s;
+    if(length(l/HA.zw)>3.4)continue;
+    vec2 d=hsd(l,HA,HB)*s;
+    float dd=min(d.x,d.y);
+    float R=(HA.z+HA.w)*.5;
+    vec2 cs=l/max(length(l),1e-3);
+    float c=-cos(HC.y);
+    if(abs(c)<.03)c=c<0.?-.03:.03;
+    if(dd>0.){
+      inHole=1.;
+      vec2 d2=hsd(rotv(p-vec2(3.,5.5)-HA.xy,HB.x)/s,HA,HB)*s;
+      hSh=max(hSh,(.5*(1.-smoothstep(-2.5,2.5,min(d2.x,d2.y)))+.2*(1.-smoothstep(0.,9.,dd)))*HC.z*uKeep);
+    }else if(d.x<d.y){
+      float o=-d.x;
+      float w=1.2+5.8*pow(n2(cs*R*.05+HB.z+7.),1.4)+.9*n2(cs*R*.4+HB.z);
+      float f=n2(cs*R*.9+HB.z*2.)*.6+n2(cs*R*2.7+HB.z*4.)*.4;
+      vec2 e=tornEdge(o,w,f);
+      hRim=max(hRim,e.x*HC.z);hA=min(hA,mix(1.,e.y,HC.z));
+      hLip=max(hLip,exp(-(o-w-.7)*(o-w-.7)*1.3)*HC.z);
+    }
+    if(HB.y>.5){
+      float y0=HB.w*HA.w;
+      bool fwd=c>0.;
+      if(fwd?l.y<y0:l.y>y0){
+        float dd2=(y0-l.y)*(fwd?1.:-1.);
+        float thl=HC.y;
+        vec2 sv=vec2(l.x,y0+(y0-l.y)/c);
+        if(fwd){
+          // paper bends: angle grows along the flap (th(s)=th0+k*s); d(s)=(sin th0 - sin th(s))/k, flat on the page once th hits PI
+          float kq=1.15/HA.w,th0=HC.y;
+          float s1=max(0.,(3.14159-th0)/kq),d1=sin(th0)/kq;
+          float sm;
+          if(dd2>=d1){sm=s1+(dd2-d1);thl=3.14159;}
+          else{thl=3.14159-asin(clamp(sin(th0)-kq*dd2,-1.,1.));sm=(thl-th0)/kq;}
+          sv=vec2(l.x,y0+sm);
+        }
+        vec2 ds=hsd(sv,HA,HB)*s;
+        if(ds.x>0.&&sv.y>y0){
+          vec2 cS=sv/max(length(sv),1e-3);
+          float f=n2(cS*R*.9+HB.z*2.+3.)*.6+n2(cS*R*2.7+HB.z*4.)*.4;
+          float a=smoothstep(0.,1.1,ds.x-2.4*f*f*f+.3)*uKeep;
+          vec2 wp=HA.xy+rotv(sv*s,-HB.x);
+          vec3 tx=texture2D(uTex,vec2(wp.x/W,1.-wp.y/H)).rgb;
+          float fy=(sv.y-y0)*s;
+          vec3 bc;
+          if(fwd){
+            if(HC.w>.5){
+              // printed back, laid out to read upright once the flap is folded flat
+              float span=(1.32-HB.w)*HA.w,wd=max(HA.z*2.16,span);
+              vec2 lt=vec2(.5+sv.x/wd,(2.*y0-sv.y-(y0-span))/span);
+              bc=texture2D(uLogo,vec2(lt.x,1.-lt.y)).rgb;
+            }else bc=vec3(.958,.95,.92)-.06*(1.-dot(tx,vec3(.333)));
+            bc*=.8+.2*smoothstep(0.,18.,fy);
+            float cl=-cos(thl);
+            // light rakes across the bend: steep part near the hinge darker, drooping tip brighter, soft sheen on the crest
+            bc*=mix(.76,1.06,cl)+.08*exp(-pow((thl-2.4)*3.,2.));
+          }else{
+            bc=tx*(.74+.28*abs(c));
+            bc*=.86+.14*smoothstep(0.,18.,fy);
+          }
+          bc=mix(bc,PAPER,.6*HC.z*(1.-smoothstep(1.,4.5,ds.x)));
+          if(a>fA){fA=a;fCol=bc;}
+        }
+      }
+      if(fwd){
+        vec2 l2=l-rotv(vec2(3.5,6.)*(1.+(1.-c)*3.5),HB.x)/s;
+        if(l2.y<y0){
+          vec2 d3=hsd(vec2(l2.x,y0+(y0-l2.y)/c),HA,HB)*s;
+          fSh=max(fSh,.3*smoothstep(-4.,5.,d3.x)*uKeep);
+        }
+      }
+    }
+  }
+
+  // ================= 2. Punch-through bursts (3 = the whole-sheet blow-out) =================
+  float crackA=1.;
+  for(int bi=0;bi<4;bi++){
+    vec4 A=uBA[bi],B=uBB[bi],C=uBC[bi];
+    if(A.z<=0.)continue;
+    float fb=float(bi);
+    float keep=C.w>.5?uKeep:1.;
+    vec2 q=p-A.xy;
+    float rn=length(q/A.zw);
+
+    if(B.z>.001&&rn<2.4){
+      float h=B.z*exp(-rn*rn*1.15);
+      vec2 qh=q/max(length(q),1.);
+      bump+=.36*h*rn*dot(qh,LIGHT);
+      bump+=.05*h*(n1(atan(q.y,q.x)*22.+C.z*9.)-.5);
+      fSh=max(fSh,.2*B.z*smoothstep(1.,1.35,rn)*(1.-smoothstep(1.35,2.,rn))*step(0.,-dot(qh,LIGHT)));
+    }
+    if(B.x<.001||rn>3.4)continue;
+    float sd=C.z;
+
+    float me=inBurst(q,fb,A,B,C);
+    if(me>0.){
+      inHole=1.;
+      if(inBurst(q-vec2(4.,7.),fb,A,B,C)<=0.)hSh=max(hSh,.42*keep);
+    }
+
+    for(int i=0;i<8;i++){
+      float k=float(i);if(k>=C.y)break;
+      Pet P=getPet(fb,k,A,B,C);
+      float th=P.thm*B.y*smoothstep(P.lag,P.lag+.4,B.w)+C.x*.07*sin(uTime*(1.6+k*.27)+k*1.9);
+      th=clamp(th,0.,3.05);
+      float kap=(1.5+.9*P.curl)*smoothstep(1.3,1.75,th); // total bend over the petal, in radians
+
+      if(me<=0.){
+        for(int s2=0;s2<2;s2++){
+          vec2 dj=s2==0?P.d0:P.d1;float j=s2==0?P.j0:P.j1;
+          float t=dot(q,dj);
+          float corner=min(P.Rh/max(dot(dj,P.m),.25),P.Rh*1.3);
+          float cEnd=corner+((.06+.45*h1(j*9.1+sd))*P.Rh+6.)*smoothstep(.3,1.4,B.y);
+          if(t>0.&&t<cEnd&&abs(cr(dj,q))<60.){
+            float o=abs(side(q,dj,j,sd));
+            float gap=t>corner?1.4*(1.-smoothstep(corner,cEnd,t)):0.;
+            float e=o-gap;
+            float w=1.+3.4*pow(n1(t*.04+j*3.+sd),1.5);
+            vec2 te=tornEdge(e,w,n1(t*.8+j*9.)*.6+n1(t*2.6+j)*.4);
+            if(t>corner)te.x*=1.-.75*smoothstep(corner,cEnd,t);
+            hRim=max(hRim,te.x*smoothstep(.05,.5,B.y));
+            crackA=min(crackA,mix(1.,te.y,smoothstep(.02,.25,B.y)));
+            hLip=max(hLip,exp(-(e-w-.7)*(e-w-.7)*1.3)*.8*smoothstep(.05,.5,B.y));
+          }
+        }
+      }
+
+      if(P.det>.5&&B.w>P.lag+.08)continue;
+
+      vec4 mp=mapPet(q,P,th,kap,sd);
+      if(mp.x>0.){
+        float ths=mp.z,cs=cos(ths),sn=sin(ths);
+        vec2 qs=P.m*(P.Rh-mp.y)+P.nn*mp.w;
+        vec2 wp=A.xy+qs;
+        vec3 tx=texture2D(uTex,vec2(wp.x/W,1.-wp.y/H)).rgb;
+        float f=n1(mp.y*.8+k*5.)*.6+n1(mp.y*2.6+k*9.)*.4;
+        float a=smoothstep(0.,1.1,mp.x-2.4*f*f*f+.3)*keep;
+        vec3 bc;
+        if(cs<0.){
+          bc=vec3(.952,.945,.92)*(.8+.2*smoothstep(0.,14.,mp.y));
+          bc*=1.+.26*sn*dot(P.m,LIGHT)+.05*sin(ths*2.6);
+          bc*=mix(.76,1.06,-cs)+.08*exp(-pow((ths-2.4)*3.,2.)); // steep near the hinge darker, drooping tip lit, sheen on the crest
+        }else{
+          bc=tx*(.8+.2*cs+.3*sn*dot(-P.m,LIGHT));
+        }
+        float w=1.+3.8*pow(n1(mp.y*.045+k*3.+sd),1.5);
+        bc=mix(bc,PAPER,.85*(1.-smoothstep(w-.6,w+.6,mp.x))*smoothstep(.05,.4,th));
+        if(a>fA){fA=a;fCol=bc;}
+      }
+      if(th>1.7){
+        float lift=4.+15.*sin(th);
+        vec4 m2=mapPet(q-SHD*lift,P,th,kap,sd);
+        if(m2.x>0.&&cos(m2.z)<0.)fSh=max(fSh,.3*smoothstep(0.,5.,m2.x)*keep);
+      }
+    }
+  }
+
+  if(inHole>.5){
+    gl_FragColor=vec4(fCol*fA,fA+hSh*(1.-fA));
+    return;
+  }
+
+  vec3 tex=texture2D(uTex,uv).rgb;
+  vec3 col=tex*(.988+.024*(n2(p*.85)-.5));
+  col*=1.+bump;
+  col*=1.-.13*hLip*(1.-hRim);
+  col=mix(col,PAPER-.035*n1(p.x*2.3+p.y*1.7)-.02*n2(p*1.9),hRim);
+  col*=1.-fSh;
+  float a=hA*crackA;
+  vec3 oc=col*a;
+  if(fA>0.){oc=mix(oc,fCol,fA);a=mix(a,1.,fA);}
+  gl_FragColor=vec4(oc,a);
+}`;
+
+      function mk(v, f) {
+        const p = gl.createProgram();
+        [
+          [gl.VERTEX_SHADER, v],
+          [gl.FRAGMENT_SHADER, f],
+        ].forEach(([t, s]) => {
+          const o = gl.createShader(t);
+          gl.shaderSource(o, s);
+          gl.compileShader(o);
+          if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o));
+          gl.attachShader(p, o);
+        });
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+        return p;
+      }
+
+      const prog = mk(VS, FS);
+      gl.useProgram(prog);
+      const u = {};
+      ["uRes", "uTime", "uKeep", "uTex", "uLogo", "uData", "uHA", "uHB", "uHC", "uBA", "uBB", "uBC"].forEach((n) => (u[n] = gl.getUniformLocation(prog, n)));
+
+      // ---- Extra pass: mode 0 = the sheet unrolls down over the site like a poster (intro)
+      //                  mode 1 = the camera pushes through the headline's torn hole into the KV (reveal)
+      const FS_PASS = `precision highp float;
+uniform sampler2D uTex,uSnap;
+uniform vec2 uRes,uC;
+uniform float uMode,uRoll,uZoom;
+varying vec2 vO;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+vec3 paperAt(vec2 q){
+  vec3 t=texture2D(uTex,vec2(q.x/uRes.x,1.-q.y/uRes.y)).rgb;
+  return t*(.988+.024*(n2(q*.85)-.5));
+}
+vec4 over(vec4 a,vec4 b){return a+b*(1.-a.a);}
+void main(){
+  vec2 p=vO;float W=uRes.x,H=uRes.y,S=min(W,H);
+  if(uMode<.5){
+    // a roll of paper travels down the screen, laying the sheet flat behind it
+    float r=S*(.055-.03*uRoll);
+    float Y=-r*1.2+uRoll*(H+r*3.4)+(p.x/W-.5)*S*.05*(1.-uRoll);
+    vec4 acc=vec4(0.);
+    float k=(p.y-Y)/r;
+    if(abs(k)<1.){
+      float z=sqrt(1.-k*k);
+      vec3 c=paperAt(vec2(p.x,Y-r*asin(k)))*vec3(.985,.975,.955);
+      c*=.5+.5*z;
+      c+=vec3(.08)*pow(max(0.,z*.8-k*.6),8.);
+      c*=1.-.12*smoothstep(.75,1.,abs(k));
+      acc=over(acc,vec4(c,1.));
+    }
+    if(p.y<Y){
+      vec3 c=paperAt(p);
+      c*=1.-.2*exp(-(Y-r-p.y)/(r*.5))*step(Y-r,p.y+r*4.);
+      acc=over(acc,vec4(c,1.));
+    }else{
+      float a=.42*(1.-smoothstep(Y+r*.2,Y+r+S*.1,p.y));
+      acc=over(acc,vec4(0.,0.,0.,a));
+    }
+    gl_FragColor=acc;
+    return;
+  }
+  // push-through: zoom the frozen sheet about the hole with a radial motion streak
+  vec4 acc=vec4(0.);
+  float st=.16*clamp((uZoom-1.)*.4,0.,1.);
+  for(int i=0;i<10;i++){
+    float t=float(i)/9.;
+    vec2 q=uC+(p-uC)/(uZoom*(1.-st*t));
+    acc+=texture2D(uSnap,vec2(q.x/W,1.-q.y/H));
+  }
+  gl_FragColor=acc/10.;
+}`;
+      const progPass = mk(VS, FS_PASS);
+      const up = {};
+      ["uRes", "uTex", "uSnap", "uC", "uMode", "uRoll", "uZoom"].forEach((n) => (up[n] = gl.getUniformLocation(progPass, n)));
+      const snapTex = gl.createTexture();
+      const pass = { mode: -1, roll: 0, zoom: 1, cx: 0, cy: 0 };
+
+      const vb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+      const aL = gl.getAttribLocation(prog, "a");
+      gl.enableVertexAttribArray(aL);
+      gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      const paperTex = gl.createTexture(),
+        logoTex = gl.createTexture(),
+        dataTex = gl.createTexture();
+      function upload(unit, t, src, filter, flip = true) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
+        if (src instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 9, 8, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      }
+
+      // ================= Burst geometry: every hole gets its own irregular petal set =================
+      function rng(seed) {
+        return () => {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      // 0 phone, 1 bike, 2 headline
+      const BURST_DEFS = [
+        { seed: 29, N: 6, detach: false, keepable: true },
+        { seed: 11, N: 7, detach: false, keepable: true },
+        { seed: 71, N: 8, detach: false, keepable: true },
+      ];
+      const burstGeo = BURST_DEFS.map((def) => {
+        const r = rng(def.seed);
+        const N = def.N;
+        let ws = Array.from({ length: N }, () => 0.6 + r() * 0.8);
+        for (let it = 0; it < 4; it++) {
+          const sum = ws.reduce((a, b) => a + b, 0);
+          ws = ws.map((w) => Math.min((w / sum) * Math.PI * 2, Math.PI * 0.5));
+        }
+        let acc = r() * Math.PI * 2;
+        const standing = def.sheet ? new Set() : new Set([Math.floor(r() * N), r() < 0.5 ? Math.floor(r() * N) : -1]);
+        const lagged = Math.floor(r() * N);
+        let det = def.detach ? Math.floor(r() * N) : -1;
+        if (standing.has(det)) det = (det + 1) % N;
+        const petals = [];
+        for (let k = 0; k < N; k++) {
+          petals.push({
+            ang: ((acc % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2),
+            rh: def.sheet ? 0.8 + r() * 0.45 : 0.75 + r() * 0.55,
+            thm: def.sheet ? 1.02 + r() * 0.13 : standing.has(k) ? 0.68 + r() * 0.12 : 0.9 + r() * 0.24,
+            lag: def.sheet ? r() * 0.3 : k === lagged ? 0.3 + r() * 0.15 : r() * 0.18,
+            cut: !def.sheet && r() < 0.45 ? 0.08 + r() * 0.28 : 0,
+            tilt: (r() - 0.5) * 0.5,
+            curl: 0.2 + r() * 0.8,
+            det: k === det,
+          });
+          acc += ws[k];
+        }
+        return { N, petals, seed: 1 + r() * 8, keepable: def.keepable };
+      });
+      const dataBuf = new Uint8Array(9 * 8 * 4);
+      const q8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
+      burstGeo.forEach((g, b) => {
+        g.petals.forEach((pt, k) => {
+          dataBuf.set([q8(pt.ang / (Math.PI * 2)), q8((pt.rh - 0.6) / 0.8), q8((pt.thm - 0.35) / 0.85), q8(pt.lag / 0.5)], (b * 2 * 9 + k) * 4);
+          dataBuf.set([q8(pt.cut / 0.4), q8(pt.tilt / 0.6 + 0.5), q8(pt.curl), pt.det ? 255 : 0], ((b * 2 + 1) * 9 + k) * 4);
+        });
+      });
+
+      let W = innerWidth,
+        H = innerHeight;
+      const holeA = new Float32Array(24),
+        holeB = new Float32Array(24),
+        holeC = new Float32Array(24);
+      const burstA = new Float32Array(16),
+        burstB = new Float32Array(16),
+        burstC = new Float32Array(16);
+      const lip = { grow: 0.5, th: 0, rim: 0, sway: 0 };
+      const bursts = [0, 1, 2].map(() => ({ grow: 0, th: 0, bulge: 0, open: 0, sway: 0 }));
+      const HEROES = ["hero-phone", "hero-bike", "hero-copy"];
+      const SLOTS = ["kv-phone-4", "kv-bike-r4", "kv-copy1-wrap"]; // where each hero lives in the KV
+      const swayAmp = { v: 1 };
+      const paper = { keep: 1 }; // 1 = small rips/flaps live, 0 = cleared (under the whiteout)
+
+      function rectOf(el) {
+        const t = el.style.transform;
+        el.style.transform = "none";
+        const r = el.getBoundingClientRect();
+        el.style.transform = t;
+        return r;
+      }
+
+      function layout() {
+        // ---- pre-tears: [cx, cy, rx, ry, angle, hasFlap, seed, foldFrac] ----
+        const lg = rectOf($("kv-logo-c"));
+        const prx = lg.width * 0.82,
+          pry = lg.height * 0.64;
+        const defs = [
+          // Nagad flap: hinged on the hole's left edge, peels toward the page (rx/ry swapped by the -90deg frame)
+          [lg.left + lg.width / 2, lg.top + lg.height / 2, pry, prx, -Math.PI / 2 + 0.12, 1, 3.7, -0.86],
+        ];
+        holeA.fill(0);
+        holeB.fill(0);
+        defs.forEach((h, i) => {
+          holeA.set(h.slice(0, 4), i * 4);
+          holeB.set(h.slice(4, 8), i * 4);
+        });
+        // ---- bursts sized a bit smaller than each hero so it spills past the torn edges ----
+        const fit = [
+          [0.5, 0.5, 0.42, 0.3], // phone
+          [0.52, 0.55, 0.36, 0.32], // bike
+          [0.5, 0.5, 0.4, 0.44], // headline
+        ];
+        HEROES.forEach((id, i) => {
+          const r = rectOf($(id));
+          const [fx, fy, sx, sy] = fit[i];
+          burstA.set([r.left + r.width * fx, r.top + r.height * fy, r.width * sx, r.height * sy], i * 4);
+        });
+      }
+
+      let dirty = true,
+        animating = true;
+      function resize() {
+        const dpr = Math.min(2, devicePixelRatio || 1) * (innerWidth * innerHeight > 2.2e6 ? 0.75 : 1);
+        W = innerWidth;
+        H = innerHeight;
+        cv.width = W * dpr;
+        cv.height = H * dpr;
+        bitsCv.width = W * dpr;
+        bitsCv.height = H * dpr;
+        bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gl.viewport(0, 0, cv.width, cv.height);
+        upload(0, paperTex, drawPaper(W, H, Math.min(dpr, 1.5)), gl.LINEAR);
+        layout();
+        dirty = true;
+      }
+
+      // ================= Paper scraps + confetti =================
+      const bitsCv = $("bits"),
+        bx = bitsCv.getContext("2d");
+      let bits = [],
+        confetti = [];
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const clock = () => gsap.globalTimeline.time();
+
+      function spawnBurst(cx, cy, rx, ry, n, t0, power = 1) {
+        const sc = Math.max(0.7, Math.min(1.4, Math.min(W, H) / 620));
+        for (let i = 0; i < n; i++) {
+          const a = rnd(0, Math.PI * 2);
+          const r0 = rnd(0.1, 0.9);
+          // thin torn scraps: irregular, often long shreds, with a ragged outline
+          const pts = [];
+          const np = 7 + ((Math.random() * 5) | 0);
+          const strip = Math.random() < 0.3;
+          const asp = strip ? rnd(0.16, 0.3) : rnd(0.45, 1);
+          for (let k = 0; k < np; k++) {
+            const pa = (k / np) * Math.PI * 2 + rnd(-0.2, 0.2);
+            const pr = rnd(0.55, 1) * (k % 2 ? rnd(0.75, 1) : 1);
+            pts.push([Math.cos(pa) * pr * (strip ? 1.7 : 1), Math.sin(pa) * pr * asp]);
+          }
+          const spd = rnd(140, 520) * power * sc;
+          bits.push({
+            t: t0 + rnd(0, 0.07),
+            x0: cx + Math.cos(a) * rx * r0,
+            y0: cy + Math.sin(a) * ry * r0,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - rnd(100, 320) * sc,
+            vt: rnd(60, 150) * sc,
+            fs: rnd(2.2, 4.5),
+            sw: rnd(8, 26) * sc,
+            rot: rnd(0, 6.28),
+            rv: rnd(-5, 5),
+            fl: rnd(0, 6.28),
+            fv: rnd(3, 8),
+            s: (Math.random() < 0.25 ? rnd(7, 14) : rnd(2.5, 6.5)) * sc,
+            grow: rnd(0.2, 0.8),
+            life: rnd(2, 2.8),
+            pts,
+            col: Math.random() < 0.75 ? "#fcfaf4" : "#f3eee3",
+          });
+        }
+      }
+
+      function spawnConfetti(cx, cy, n, t0, spread = 1, up = 1, aimAngle = -Math.PI / 2) {
+        const cols = [
+          ["#ffd36b", "#c98b18"],
+          ["#fff5cc", "#d9c27a"],
+          ["#ffffff", "#dedede"],
+          ["#f7941d", "#b85d00"],
+          ["#ffdf80", "#d49a1a"],
+          ["#ff5a36", "#a81810"],
+        ];
+        const shapes = ["rect", "rect", "ribbon", "dot", "star"];
+        const sc = Math.max(0.8, Math.min(1.35, Math.min(W, H) / 680));
+        for (let i = 0; i < n; i++) {
+          const a = aimAngle + rnd(-1.15, 1.15) * spread;
+          const spd = rnd(420, 1280) * sc * up;
+          const pair = cols[(Math.random() * cols.length) | 0];
+          const shape = shapes[(Math.random() * shapes.length) | 0];
+          confetti.push({
+            t: t0 + rnd(0, 0.22),
+            x0: cx + rnd(-50, 50),
+            y0: cy + rnd(-25, 25),
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            g: rnd(210, 320),
+            w: (shape === "ribbon" ? rnd(12, 20) : rnd(7, 13)) * sc,
+            h: (shape === "ribbon" ? rnd(3.5, 5.5) : rnd(4, 8)) * sc,
+            rot: rnd(0, 6.28),
+            rv: rnd(-7, 7),
+            fl: rnd(0, 6.28),
+            fv: rnd(6, 14),
+            sw: rnd(26, 72) * sc,
+            fs: rnd(2.2, 4.2),
+            life: rnd(3.8, 5.2),
+            shape,
+            col: pair[0],
+            backCol: pair[1],
+          });
+        }
+      }
+
+      function spawnConfettiRain(n, t0) {
+        const cols = [
+          ["#ffd36b", "#c98b18"],
+          ["#fff5cc", "#d9c27a"],
+          ["#ffffff", "#dedede"],
+          ["#f7941d", "#b85d00"],
+          ["#ffdf80", "#d49a1a"],
+        ];
+        const shapes = ["rect", "ribbon", "dot", "star"];
+        const sc = Math.max(0.8, Math.min(1.3, Math.min(W, H) / 680));
+        for (let i = 0; i < n; i++) {
+          const pair = cols[(Math.random() * cols.length) | 0];
+          const shape = shapes[(Math.random() * shapes.length) | 0];
+          confetti.push({
+            t: t0 + rnd(0, 1.4),
+            x0: rnd(W * 0.04, W * 0.96),
+            y0: -rnd(15, 70),
+            vx: rnd(-70, 70) * sc,
+            vy: rnd(80, 200) * sc,
+            g: rnd(130, 210),
+            w: (shape === "ribbon" ? rnd(12, 19) : rnd(7, 12)) * sc,
+            h: (shape === "ribbon" ? rnd(3.5, 5.5) : rnd(4, 7.5)) * sc,
+            rot: rnd(0, 6.28),
+            rv: rnd(-5, 5),
+            fl: rnd(0, 6.28),
+            fv: rnd(5, 11),
+            sw: rnd(24, 64) * sc,
+            fs: rnd(2, 3.8),
+            life: rnd(3.8, 5.0),
+            shape,
+            col: pair[0],
+            backCol: pair[1],
+          });
+        }
+      }
+
+      function drawBits(now) {
+        bx.clearRect(0, 0, W, H);
+        for (let i = bits.length - 1; i >= 0; i--) {
+          const b = bits[i];
+          const tau = now - b.t;
+          if (tau < 0) continue;
+          if (tau > b.life) {
+            bits.splice(i, 1);
+            continue;
+          }
+          // paper: air drag kills the throw fast, then it drifts down at a low terminal speed, rocking like a leaf
+          const k = 3.4,
+            e = (1 - Math.exp(-k * tau)) / k;
+          const sway = Math.sin(tau * b.fs + b.fl) * b.sw * Math.min(1, tau * 1.4);
+          const x = b.x0 + b.vx * e + sway;
+          const y = b.y0 + b.vy * e + b.vt * (tau - (1 - Math.exp(-2 * tau)) / 2) * 2;
+          const alpha = 1 - Math.max(0, (tau - (b.life - 0.6)) / 0.6);
+          const flip = Math.cos(b.fl + b.fv * tau);
+          const s = b.s * (1 + b.grow * Math.min(tau, 0.6));
+          bx.save();
+          bx.globalAlpha = alpha;
+          bx.translate(x, y);
+          bx.rotate(b.rot + b.rv * e + 0.7 * Math.sin(tau * b.fs * 0.5 + b.fl) * Math.min(1, tau));
+          bx.scale(s, s * (0.08 + 0.92 * Math.abs(flip)));
+          bx.beginPath();
+          b.pts.forEach(([px, py], j) => (j ? bx.lineTo(px, py) : bx.moveTo(px, py)));
+          bx.closePath();
+          bx.fillStyle = flip > 0 ? b.col : "#e7e1d4";
+          bx.shadowColor = "rgba(0,0,0,.12)";
+          bx.shadowBlur = 3;
+          bx.shadowOffsetY = 2 + 3 * Math.abs(flip);
+          bx.fill();
+          bx.restore();
+        }
+        bx.shadowColor = "transparent";
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          const tau = now - c.t;
+          if (tau < 0) continue;
+          if (tau > c.life) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          const k = 2.8,
+            e = (1 - Math.exp(-k * tau)) / k;
+          const x = c.x0 + c.vx * e + Math.sin(tau * c.fs + c.fl) * c.sw * Math.min(1, tau);
+          const y = c.y0 + c.vy * e + 0.5 * c.g * tau * (1 - Math.exp(-1.4 * tau));
+          const flip = Math.cos(c.fl + c.fv * tau);
+          bx.save();
+          bx.globalAlpha = 1 - Math.max(0, (tau - (c.life - 0.85)) / 0.85);
+          bx.translate(x, y);
+          bx.rotate(c.rot + c.rv * e + 0.4 * Math.sin(tau * c.fs + c.fl));
+          bx.scale(1, 0.16 + 0.84 * Math.abs(flip));
+          bx.fillStyle = flip >= 0 ? c.col : c.backCol;
+          if (c.shape === "dot") {
+            bx.beginPath();
+            bx.arc(0, 0, c.h * 0.68, 0, Math.PI * 2);
+            bx.fill();
+          } else if (c.shape === "star") {
+            const r1 = c.w * 0.55,
+              r2 = r1 * 0.36;
+            bx.beginPath();
+            for (let s = 0; s < 8; s++) {
+              const r = s % 2 === 0 ? r1 : r2;
+              const ang = (s * Math.PI) / 4;
+              if (s === 0) bx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+              else bx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+            }
+            bx.closePath();
+            bx.fill();
+          } else if (c.shape === "ribbon") {
+            const hw = c.w * 0.55,
+              hh = c.h * 0.5;
+            bx.beginPath();
+            bx.moveTo(-hw, -hh);
+            bx.quadraticCurveTo(0, -hh * 2.2, hw, -hh * 0.4);
+            bx.lineTo(hw, hh);
+            bx.quadraticCurveTo(0, -hh * 0.8, -hw, hh * 0.6);
+            bx.closePath();
+            bx.fill();
+          } else {
+            bx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          }
+          bx.restore();
+        }
+      }
+
+      // ================= Render =================
+      let glLive = true;
+      function render() {
+        if (!dirty && !animating && !bits.length && !confetti.length) return;
+        dirty = false;
+        const useProg = (pg) => {
+          gl.useProgram(pg);
+          const aP = gl.getAttribLocation(pg, "a");
+          gl.enableVertexAttribArray(aP);
+          gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+        };
+        if (glLive && pass.mode >= 0) {
+          useProg(progPass);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(up.uRes, W, H);
+          gl.uniform1i(up.uTex, 0);
+          gl.uniform1i(up.uSnap, 3);
+          gl.uniform2f(up.uC, pass.cx, pass.cy);
+          gl.uniform1f(up.uMode, pass.mode);
+          gl.uniform1f(up.uRoll, pass.roll);
+          gl.uniform1f(up.uZoom, pass.zoom);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        } else if (glLive) {
+          useProg(prog);
+          const now = performance.now() / 1000;
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform2f(u.uRes, W, H);
+          gl.uniform1f(u.uTime, now);
+          gl.uniform1f(u.uKeep, paper.keep);
+          gl.uniform1i(u.uTex, 0);
+          gl.uniform1i(u.uLogo, 1);
+          gl.uniform1i(u.uData, 2);
+          gl.uniform4fv(u.uHA, holeA);
+          gl.uniform4fv(u.uHB, holeB);
+          const sa = swayAmp.v;
+          holeC.set([lip.grow, Math.min(3.05, lip.th) + lip.sway * sa * (0.22 * Math.sin(now * 2.2) + 0.06 * Math.sin(now * 5.1 + 1)), lip.rim, 0], 0);
+          gl.uniform4fv(u.uHC, holeC);
+          bursts.forEach((b, i) => {
+            burstB.set([b.grow, b.th, b.bulge, b.open], i * 4);
+            burstC.set([b.sway * sa, burstGeo[i].N, burstGeo[i].seed, burstGeo[i].keepable ? 1 : 0], i * 4);
+          });
+          gl.uniform4fv(u.uBA, burstA);
+          gl.uniform4fv(u.uBB, burstB);
+          gl.uniform4fv(u.uBC, burstC);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        drawBits(clock());
+      }
+
+      // freeze the sheet exactly as it looks now (holes, flaps, petals) for the push-through
+      function startPush() {
+        dirty = true;
+        render();
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, snapTex);
+        gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, cv.width, cv.height, 0);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        pass.cx = burstA[8];
+        pass.cy = burstA[9];
+        pass.zoom = 1;
+        pass.mode = 1;
+      }
+
+      // ================= Motion =================
+      let state = "idle";
+      let introTw;
+      let autoCall, ripTl;
+
+      function shake(power, el = "#ad") {
+        gsap.fromTo(
+          el,
+          { x: 0, y: 0 },
+          {
+            keyframes: [
+              { x: 7 * power, y: -5 * power, duration: 0.035 },
+              { x: -6 * power, y: 4 * power, duration: 0.045 },
+              { x: 4 * power, y: 2 * power, duration: 0.05 },
+              { x: -2 * power, y: -1 * power, duration: 0.06 },
+              { x: 0, y: 0, duration: 0.08 },
+            ],
+            ease: "none",
+            overwrite: "auto",
+          }
+        );
+      }
+
+      // puncture (a corner pokes through, tiny petals snap up, the hero glimpsed in the dark behind)
+      // -> rip (cracks run out, petals peel back) -> hero comes through. No doming: paper this thin just gives.
+      function punch(tl, i, at, o) {
+        const el = $(HEROES[i]);
+        const zEl = i === 2 ? $("hero-copy-row") : el; // the headline's centring row owns its stacking order
+        const B = bursts[i];
+        const pp = 0.13;
+        const [bx0, by0, brx, bry] = [0, 1, 2, 3].map((k) => () => burstA[i * 4 + k]);
+        tl.set(zEl, { zIndex: 4 }, at - pp)
+          .set(el, { autoAlpha: 1, scale: o.s0, rotation: o.r0, y: 10, filter: "blur(3px) brightness(0.5)" }, at - pp)
+          .call(
+            () => {
+              spawnBurst(bx0(), by0(), brx() * 0.12, bry() * 0.12, 7, clock(), 0.45);
+              shake(o.power * 0.3);
+            },
+            null,
+            at - pp
+          )
+          .to(B, { grow: 0.2, duration: 0.06, ease: "power3.out" }, at - pp)
+          .to(B, { open: 0.4, th: 1.25, duration: 0.09, ease: "power2.out" }, at - pp)
+          .to(el, { scale: o.s0 * 1.3, duration: pp, ease: "power2.in" }, at - pp)
+          .call(
+            () => {
+              const t = clock();
+              spawnBurst(bx0(), by0(), brx(), bry(), o.bits, t, o.power);
+              shake(o.power);
+            },
+            null,
+            at
+          )
+          .to(B, { grow: 1, duration: 0.16, ease: "power4.out" }, at)
+          .to(B, { open: 1, duration: 0.7, ease: "power1.out" }, at)
+          .to(B, { th: 1.8, duration: 1.2, ease: "elastic.out(1, 0.5)" }, at + 0.01)
+          .to(el, { scale: 1.1, rotation: o.r1 || 0, y: -8, filter: "blur(0px) brightness(1)", duration: 0.24, ease: "power3.out" }, at + 0.02)
+          .set(zEl, { zIndex: 9 + i }, at + 0.1)
+          .to(el, { scale: 1, y: 0, duration: 0.75, ease: "back.out(2.2)" }, at + 0.27)
+          .to(B, { sway: 1, duration: 1.2, ease: "sine.inOut" }, at + 1);
+      }
+
+      // a hero glides from where it broke through into its exact spot in the KV, then hands over to the KV element
+      function landInSlot(tl, i, at, dur) {
+        tl.call(
+          () => {
+            const hero = $(HEROES[i]),
+              slot = $(SLOTS[i]);
+            const h = rectOf(hero),
+              s = rectOf(slot);
+            gsap.to(hero, {
+              x: s.left + s.width / 2 - (h.left + h.width / 2),
+              y: s.top + s.height / 2 - (h.top + h.height / 2),
+              scale: s.width / h.width,
+              rotation: 0,
+              duration: dur,
+              ease: "power3.inOut",
+              overwrite: "auto",
+              onComplete: () => {
+                gsap.set(slot, { autoAlpha: 1 });
+                gsap.set(hero, { autoAlpha: 0 });
+              },
+            });
+          },
+          null,
+          at
+        );
+      }
+
+      function triggerBreakthrough() {
+        if (state !== "idle") return;
+        if (introTw && introTw.isActive()) introTw.progress(1); // clicked mid-unroll: lay the sheet flat at once
+        state = "torn";
+        animating = true;
+        if (autoCall) autoCall.kill();
+        if (ripTl && ripTl.isActive()) {
+          ripTl.kill();
+          gsap.to(lip, { grow: 1, th: 1.75, rim: 1, sway: 1, duration: 0.35, ease: "power2.out" });
+        }
+        gsap.to("#hint-wrap", { autoAlpha: 0, y: 16, scale: 0.9, duration: 0.25, ease: "power2.in", overwrite: true });
+
+        const tl = (window.TL = gsap.timeline({
+          delay: 0.05,
+          onComplete: () => {
+            state = "done";
+            startIdleLoops();
+          },
+        }));
+
+        // ---- ACT 2: the prizes, then the promise, break through the sheet ----
+        punch(tl, 0, 0.3, { s0: 0.4, r0: -12, r1: -5, bits: 30, power: 0.9 }); // iPhone (back)
+        punch(tl, 1, 0.85, { s0: 0.4, r0: 8, r1: 0, bits: 44, power: 1.3 }); // bike
+        punch(tl, 2, 1.5, { s0: 0.5, r0: -3, r1: 0, bits: 40, power: 1.1 }); // headline
+
+        // ---- ACT 3: the headline's hole rips wider and we push straight through it into the prize stage ----
+        const R = 2.55;
+        const wide = { k: 1 };
+        let baseRx = 0,
+          baseRy = 0;
+        tl.set("#reveal", { backgroundColor: "#6b0207" }, R - 0.25)
+          .fromTo("#kv-fill, #kv-bg, #kv-bg-m", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power1.out" }, R - 0.25)
+          // 1) the hole tears wider: its petals grow and fold further back
+          .call(
+            () => {
+              baseRx = burstA[10];
+              baseRy = burstA[11];
+              spawnBurst(burstA[8], burstA[9], baseRx * 1.2, baseRy * 1.2, 34, clock(), 1);
+              shake(0.8);
+            },
+            null,
+            R
+          )
+          .to(
+            wide,
+            {
+              k: 1.75,
+              duration: 0.32,
+              ease: "power3.out",
+              onUpdate: () => {
+                burstA[10] = baseRx * wide.k;
+                burstA[11] = baseRy * wide.k;
+              },
+            },
+            R
+          )
+          .to(bursts[2], { th: 2.95, duration: 0.32, ease: "power2.out" }, R)
+          // 2) camera pushes through the hole: the paper rushes past, the stage settles in from behind
+          .call(startPush, null, R + 0.3)
+          .to(pass, { zoom: 9, duration: 0.62, ease: "power3.in" }, R + 0.3)
+          .call(
+            () => {
+              pass.mode = -1;
+              glLive = false;
+              gsap.set("#gl", { autoAlpha: 0 });
+              burstA[10] = baseRx;
+              burstA[11] = baseRy;
+            },
+            null,
+            R + 0.93
+          )
+          .fromTo("#kv-bg, #kv-bg-m, #kv-fill", { scale: 1.35 }, { scale: 1, duration: 1.3, ease: "power3.out" }, R + 0.3)
+          .to("#kv-logo-pad", { autoAlpha: 0, duration: 0.14, ease: "power1.in" }, R + 0.3)
+          .fromTo("#kv-glow", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power2.out" }, R + 0.6)
+          // colour logo turns white for the red KV
+          .set("#kv-logo", { autoAlpha: 0 }, R)
+          .to("#kv-logo", { autoAlpha: 1, duration: 0.45, ease: "power1.inOut" }, R + 0.95)
+          .to("#kv-logo-c img", { autoAlpha: 0, duration: 0.45, ease: "power1.inOut" }, R + 0.95)
+          .fromTo(["#kv-logo", "#kv-logo-c"], { scale: 1 }, { keyframes: [{ scale: 1.1, duration: 0.22, ease: "power2.out" }, { scale: 1, duration: 0.4, ease: "back.out(3)" }] }, R + 0.9);
+
+        // heroes settle into their KV spots while the paper falls away
+        const L = R + 0.45;
+        landInSlot(tl, 2, L, 0.9); // headline up to the top
+        landInSlot(tl, 1, L + 0.08, 0.95); // bike becomes the front bike of the right row
+        landInSlot(tl, 0, L + 0.16, 0.95); // iPhone joins the podium
+
+        // ---- the KV fills in around them ----
+        const K = L + 0.75;
+        tl.fromTo(".l", { autoAlpha: 0, xPercent: -240 }, { autoAlpha: 1, xPercent: 0, duration: 0.85, ease: "power3.out", stagger: { each: 0.09, from: "end" } }, K)
+          .fromTo(["#kv-bike-r3", "#kv-bike-r2", "#kv-bike-r1"], { autoAlpha: 0, xPercent: 240 }, { autoAlpha: 1, xPercent: 0, duration: 0.85, ease: "power3.out", stagger: 0.09 }, K)
+          .fromTo(".kv-bike", { rotation: 0 }, { keyframes: [{ rotation: -2, duration: 0.12 }, { rotation: 1, duration: 0.14 }, { rotation: 0, duration: 0.2 }], transformOrigin: "50% 100%" }, K + 0.75)
+          .fromTo(
+            ["#kv-phone-5", "#kv-phone-3", "#kv-phone-6", "#kv-phone-2", "#kv-phone-7", "#kv-phone-1", "#kv-phone-8"],
+            { autoAlpha: 0, y: -50 },
+            { autoAlpha: 1, y: 0, duration: 0.5, ease: "bounce.out", stagger: 0.08 },
+            K + 0.2
+          )
+          .fromTo("#kv-copy2", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, K + 0.45)
+          .call(
+            () => {
+              const t = clock();
+              spawnConfetti(W * 0.5, H * 0.7, 150, t, 1.1, 1.15);
+              spawnConfetti(W * 0.05, H * 0.96, 65, t + 0.08, 0.42, 1.2, -Math.PI * 0.34);
+              spawnConfetti(W * 0.95, H * 0.96, 65, t + 0.14, 0.42, 1.2, -Math.PI * 0.66);
+              spawnConfettiRain(95, t + 0.35);
+            },
+            null,
+            K + 0.9
+          )
+          .fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 0.9, ease: "power2.inOut" }, K + 0.95)
+          .fromTo("#cta-btn", { autoAlpha: 0, y: 20, scale: 0.8 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2.4)" }, K + 1.1)
+          .to({}, { duration: 0.6 });
+
+        if (Q.get("instant") === "1") {
+          tl.progress(1);
+          render();
+        }
+      }
+
+      function startIdleLoops() {
+        gsap.to("#kv-glow", { autoAlpha: 0.55, scale: 1.08, duration: 1.7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#kv-copy1-wrap", { scale: 1.028, y: -3, duration: 1.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#kv-copy2", { y: -2, opacity: 0.9, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.15, ease: "power2.inOut", repeat: -1, repeatDelay: 2.4 });
+        gsap.to("#kv-logo", { scale: 1.035, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to(".kv-bike.l", {
+          rotation: 0.7,
+          y: -2,
+          transformOrigin: "50% 92%",
+          duration: 1.6,
+          ease: "sine.inOut",
+          stagger: { each: 0.14, from: "end", repeat: -1, yoyo: true },
+        });
+        gsap.to(".kv-bike.r", {
+          rotation: -0.7,
+          y: -2,
+          transformOrigin: "50% 92%",
+          duration: 1.6,
+          ease: "sine.inOut",
+          stagger: { each: 0.14, from: "end", repeat: -1, yoyo: true },
+        });
+        gsap.to(".kv-phone", {
+          y: -5,
+          scale: 1.02,
+          duration: 1.15,
+          ease: "sine.inOut",
+          stagger: { each: 0.1, from: "center", repeat: -1, yoyo: true },
+        });
+        gsap.to("#cta-btn", { scale: 1.05, duration: 0.85, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 0.9 });
+        animating = false;
+        dirty = true;
+      }
+
+      function init() {
+        $("cta-btn").href = clickTag;
+        upload(1, logoTex, drawLogoPrint(), gl.LINEAR);
+        upload(2, dataTex, dataBuf, gl.NEAREST, false);
+        [newsImgDesktop, newsImgMobile].forEach((img) => {
+          if (!img.complete)
+            img.addEventListener("load", () => {
+              upload(0, paperTex, drawPaper(W, H, Math.min(1.5, devicePixelRatio || 1)), gl.LINEAR);
+              dirty = true;
+            });
+        });
+        if (!logoImg.complete)
+          logoImg.addEventListener("load", () => {
+            upload(1, logoTex, drawLogoPrint(), gl.LINEAR);
+            dirty = true;
+          });
+        resize();
+        gsap.ticker.add(render);
+        gsap.set("#ad", { autoAlpha: 1 });
+        // ACT 0: a sheet of paper rolls down over the publisher page, its roll shrinking as it lays flat
+        const INTRO = 1.15;
+        pass.mode = 0;
+        introTw = gsap.fromTo(
+          pass,
+          { roll: 0 },
+          {
+            roll: 1,
+            duration: INTRO,
+            ease: "power2.inOut",
+            onComplete: () => {
+              gsap.set("#reveal", { backgroundColor: "#6b0207" });
+              gsap.set("#kv-logo-c", { autoAlpha: 1 });
+              pass.mode = -1;
+              dirty = true;
+            },
+          }
+        );
+
+        // ACT 1: small rips appear, then the Nagad flap tugs twice, tears free and flips its printed back up
+        const ripBits = (n) => () => spawnBurst(holeA[0], holeA[1], holeA[2] * 0.7, holeA[3] * 0.5, n, clock(), 0.45);
+        ripTl = gsap.timeline({ delay: INTRO + 0.45 });
+        ripTl
+          .to(lip, { grow: 0.68, th: 0.35, rim: 0.6, duration: 0.16, ease: "power3.out" })
+          .call(ripBits(6), null, 0)
+          .to(lip, { th: 0.18, duration: 0.22, ease: "sine.inOut" })
+          .to(lip, { grow: 0.84, th: 0.75, rim: 0.85, duration: 0.15, ease: "power3.out" }, "+=0.12")
+          .call(ripBits(8))
+          .to(lip, { th: 0.55, duration: 0.2, ease: "sine.inOut" })
+          .addLabel("free", "+=0.1")
+          .to(lip, { grow: 1, rim: 1, duration: 0.18, ease: "power4.out" }, "free")
+          .call(ripBits(14), null, "free")
+          .to(lip, { th: 1.75, duration: 1.8, ease: "elastic.out(1, 0.5)" }, "free")
+          .to(lip, { sway: 1, duration: 1.4, ease: "sine.inOut" }, "free+=1.4");
+
+        gsap.fromTo("#hint-wrap", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: INTRO + 1.5, ease: "back.out(2)" });
+        gsap.fromTo("#hint-wrap .hand-cue .rip", { scale: 0.4, autoAlpha: 0.9 }, { scale: 2, autoAlpha: 0, duration: 1.1, ease: "power2.out", repeat: -1, repeatDelay: 0.3 });
+        gsap
+          .timeline({ repeat: -1, delay: INTRO + 1.7 })
+          .to("#hint-wrap .hand-cue img.hand-icon", { y: -4, x: -2, scale: 0.92, rotation: -6, duration: 0.28, ease: "power1.out" })
+          .to("#hint-wrap .hand-cue img.hand-icon", { y: 0, x: 0, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(3)" })
+          .to({}, { duration: 0.7 });
+
+        if (Q.get("tear") === "1") gsap.delayedCall(INTRO + 0.2, triggerBreakthrough);
+        else if (Q.get("hold") !== "1") autoCall = gsap.delayedCall(INTRO + 6, triggerBreakthrough);
+
+        $("ad").addEventListener("click", (e) => {
+          if (e.target.closest("#cta-btn")) return;
+          if (state === "idle") triggerBreakthrough();
+          else window.open(clickTag, "_blank");
+        });
+
+        let rt;
+        addEventListener("resize", () => {
+          clearTimeout(rt);
+          rt = setTimeout(resize, 150);
+        });
+      }
+
+      // hooks for frame capture / QA
+      window.__tear = triggerBreakthrough;
+      window.__render = () => {
+        dirty = true;
+        render();
+      };
+
+      window.onload = init;
+    </script>
+  </body>
+</html>

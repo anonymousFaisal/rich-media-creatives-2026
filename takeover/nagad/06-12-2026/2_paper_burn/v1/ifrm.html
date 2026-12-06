@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Nagad Mega Winning Moment — Paper Burn Takeover</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://nagad.com.bd/";
+    </script>
+    <style>
+      :root {
+        --nagad-orange: #f7941d;
+        --nagad-red: #ec1c24;
+        --nagad-deep: #8e0a10;
+        --gold: #ffd36b;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        font-family: "Hind Siliguri", sans-serif;
+      }
+
+      .container {
+        position: relative;
+        width: 100vw; /* # SIZE */
+        height: 100vh; /* # SIZE */
+        overflow: hidden;
+        background: transparent !important;
+        cursor: pointer;
+        visibility: hidden;
+      }
+
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      /* =====================================================================
+         KV STAGE — revealed beneath the burning paper
+         ===================================================================== */
+      #reveal {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        background: transparent;
+        visibility: hidden;
+      }
+      #kv-fill {
+        position: absolute;
+        inset: -40px;
+        width: calc(100% + 80px);
+        height: calc(100% + 80px);
+        object-fit: cover;
+        filter: blur(18px) brightness(0.85);
+        visibility: hidden;
+      }
+      .kv-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #kv-frame {
+        position: relative;
+        flex: none;
+        width: max(100vw, calc(100vh * 2.0364)); /* # SIZE 1902x934 */
+        aspect-ratio: 1902 / 934;
+      }
+      @media (max-aspect-ratio: 7/4) and (min-width: 769px) {
+        #kv-fill {
+          display: none;
+        }
+        #kv-frame {
+          width: 112vw;
+          -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+        }
+      }
+      #kv-bg,
+      #kv-bg-m {
+        visibility: hidden;
+      }
+      #kv-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #kv-bg-m {
+        display: none;
+      }
+      .kv {
+        position: absolute;
+        display: block;
+        visibility: hidden;
+      }
+      .kv img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      img.kv {
+        height: auto;
+      }
+      #kv-glow {
+        position: absolute;
+        left: 25%;
+        top: 24%;
+        width: 50%;
+        height: 56%;
+        background: radial-gradient(50% 50% at 50% 55%, rgba(255, 214, 140, 0.65), rgba(255, 110, 30, 0) 70%);
+        mix-blend-mode: screen;
+        visibility: hidden;
+      }
+      #kv-logo {
+        left: min(85.6%, calc(50% + 50vw - 9.5% - 2vw));
+        top: 6.4%;
+        width: 9.5%;
+      }
+      #kv-copy1-wrap {
+        left: 27%;
+        top: 8.4%;
+        width: 43.5%;
+      }
+      #kv-copy1 {
+        width: 100%;
+        display: block;
+      }
+      #kv-shine {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.8) 50%, transparent 65%) no-repeat;
+        background-size: 250% 100%;
+        background-position: 160% 0;
+        -webkit-mask: url(./copy-1.png) center / 100% 100% no-repeat;
+        mask: url(./copy-1.png) center / 100% 100% no-repeat;
+        mix-blend-mode: screen;
+      }
+      #kv-copy2 {
+        left: 39.7%;
+        top: 34.2%;
+        width: 20.6%;
+      }
+
+      /* bike rows facing each other (back -> front, perspective-scaled onto the podium) */
+      .kv-bike {
+        width: 18.2%;
+      }
+      .kv-bike.l img {
+        transform: scaleX(-1);
+      }
+      #kv-bike-l1 { left: 13.5%; top: 42.5%; width: 14.2%; z-index: 1; }
+      #kv-bike-l2 { left: 17.5%; top: 41.1%; width: 15.5%; z-index: 2; }
+      #kv-bike-l3 { left: 21.8%; top: 39.7%; width: 16.8%; z-index: 3; }
+      #kv-bike-l4 { left: 26.2%; top: 38.1%; width: 18.2%; z-index: 4; }
+      #kv-bike-r1 { left: 72.3%; top: 42.5%; width: 14.2%; z-index: 1; }
+      #kv-bike-r2 { left: 67.0%; top: 41.1%; width: 15.5%; z-index: 2; }
+      #kv-bike-r3 { left: 61.4%; top: 39.7%; width: 16.8%; z-index: 3; }
+      #kv-bike-r4 { left: 55.6%; top: 38.1%; width: 18.2%; z-index: 4; }
+
+      /* eight iPhones on the podium */
+      .kv-phone {
+        width: 4.5%;
+        top: 66.8%;
+        z-index: 6;
+        filter: drop-shadow(0 10px 10px rgba(80, 0, 0, 0.45));
+      }
+      #kv-phone-1 { left: 27.3%; top: 67.4%; }
+      #kv-phone-2 { left: 32.95%; top: 66.9%; }
+      #kv-phone-3 { left: 38.6%; top: 66.5%; }
+      #kv-phone-4 { left: 44.25%; top: 66.3%; }
+      #kv-phone-5 { left: 49.9%; top: 66.3%; }
+      #kv-phone-6 { left: 55.55%; top: 66.5%; }
+      #kv-phone-7 { left: 61.2%; top: 66.9%; }
+      #kv-phone-8 { left: 66.85%; top: 67.4%; }
+
+      #cta-row {
+        bottom: 3.2%;
+        z-index: 20;
+      }
+      #cta-btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7em;
+        background: linear-gradient(180deg, #fffaf0 0%, #ffe28c 45%, #f7941d 100%);
+        color: #7d060b;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: clamp(19px, 1.65vw, 28px);
+        line-height: 1.1;
+        padding: 0.48em 0.5em 0.48em 1.35em;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 248, 226, 0.95);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 4px rgba(180, 70, 0, 0.25),
+          0 0 0 4px rgba(247, 148, 29, 0.22),
+          0 14px 30px rgba(45, 0, 0, 0.55),
+          0 0 28px rgba(247, 148, 29, 0.42);
+        pointer-events: auto;
+        cursor: pointer;
+        visibility: hidden;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+      }
+      #cta-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: nagadSheen 3.4s ease-in-out infinite;
+        pointer-events: none;
+      }
+      #cta-btn:hover {
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 4px rgba(180, 70, 0, 0.25),
+          0 0 0 6px rgba(247, 148, 29, 0.32),
+          0 16px 34px rgba(45, 0, 0, 0.6),
+          0 0 34px rgba(255, 211, 107, 0.6);
+      }
+      #cta-btn .arr {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 1.7em;
+        height: 1.7em;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b1a 0%, var(--nagad-red) 55%, #a80810 100%);
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 8px rgba(110, 4, 8, 0.4);
+        transition: transform 0.22s ease;
+      }
+      #cta-btn .arr svg {
+        width: 52%;
+        height: 52%;
+        display: block;
+      }
+      #cta-btn:hover .arr {
+        transform: translateX(3px);
+      }
+      @keyframes nagadSheen {
+        0%, 60% { transform: translateX(-120%); }
+        100% { transform: translateX(120%); }
+      }
+
+      /* =====================================================================
+         WEBGL2 BURNING PAPER + EMBER/CONFETTI OVERLAY
+         ===================================================================== */
+      #gl,
+      #fx {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #gl {
+        z-index: 10;
+      }
+      #fx {
+        z-index: 18;
+      }
+
+      /* ---------- Pre-burn prompt ---------- */
+      #hint-row {
+        bottom: 7%;
+        z-index: 19;
+      }
+      #hint-wrap {
+        position: relative;
+        display: inline-block;
+        visibility: hidden;
+      }
+      #hint {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ff8c1a 0%, var(--nagad-red) 55%, #a6080f 100%);
+        color: #fff;
+        padding: 0.62em 1.75em;
+        border-radius: 999px;
+        border: 2.5px solid #fff;
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+          0 12px 28px rgba(110, 6, 10, 0.38),
+          0 4px 10px rgba(0, 0, 0, 0.18);
+        font-weight: 700;
+        font-size: clamp(18px, 1.55vw, 24px);
+        line-height: 1.1;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px rgba(80, 0, 0, 0.35);
+        pointer-events: auto;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      #hint::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: nagadSheen 3.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+      #hint:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+          0 16px 34px rgba(110, 6, 10, 0.46),
+          0 6px 14px rgba(0, 0, 0, 0.22);
+      }
+      #hint-wrap .hand-cue {
+        position: absolute;
+        right: -14px;
+        bottom: -22px;
+        width: clamp(38px, 3vw, 50px);
+        height: clamp(38px, 3vw, 50px);
+        pointer-events: none;
+        z-index: 2;
+      }
+      #hint-wrap .hand-cue .rip {
+        position: absolute;
+        left: 16%;
+        top: 2%;
+        width: 44%;
+        height: 44%;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 8px rgba(236, 28, 36, 0.6);
+      }
+      #hint-wrap .hand-cue img.hand-icon {
+        width: 100%;
+        height: 100%;
+        display: block;
+        transform-origin: 38% 15%;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+      }
+
+      /* =========================== MOBILE =========================== */
+      @media (max-width: 768px) {
+        #kv-fill {
+          display: none;
+        }
+        #kv-frame {
+          width: max(100vw, calc(100vh * 0.4556)); /* # SIZE 410x900 */
+          aspect-ratio: 410 / 900;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+        #kv-bg {
+          display: none;
+        }
+        #kv-bg-m {
+          display: block;
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #kv-glow {
+          left: 10%;
+          top: 52%;
+          width: 80%;
+          height: 30%;
+        }
+        #kv-logo { left: 78.5%; top: 21.6%; width: 14.5%; }
+        #kv-copy1-wrap { left: 7%; top: 37.4%; width: 86%; }
+        #kv-copy2 { left: 27.5%; top: 50.4%; width: 46%; }
+        .kv-bike { width: 24%; }
+        #kv-bike-l1 { left: 2.2%; top: 65.8%; width: 18.5%; }
+        #kv-bike-l2 { left: 9.0%; top: 65.5%; width: 20.2%; }
+        #kv-bike-l3 { left: 16.2%; top: 65.2%; width: 22.0%; }
+        #kv-bike-l4 { left: 24.0%; top: 64.9%; width: 24.0%; }
+        #kv-bike-r1 { left: 79.3%; top: 65.8%; width: 18.5%; }
+        #kv-bike-r2 { left: 70.8%; top: 65.5%; width: 20.2%; }
+        #kv-bike-r3 { left: 61.8%; top: 65.2%; width: 22.0%; }
+        #kv-bike-r4 { left: 52.0%; top: 64.9%; width: 24.0%; }
+        .kv-phone { width: 5.9%; }
+        #kv-phone-1 { left: 22.4%; top: 74.8%; }
+        #kv-phone-2 { left: 29.2%; top: 74.6%; }
+        #kv-phone-3 { left: 36%; top: 74.4%; }
+        #kv-phone-4 { left: 42.8%; top: 74.3%; }
+        #kv-phone-5 { left: 49.6%; top: 74.3%; }
+        #kv-phone-6 { left: 56.4%; top: 74.4%; }
+        #kv-phone-7 { left: 63.2%; top: 74.6%; }
+        #kv-phone-8 { left: 70%; top: 74.8%; }
+        #cta-row {
+          bottom: 5.5%;
+        }
+        #cta-btn {
+          font-size: clamp(17px, 4.6vw, 21px);
+        }
+        #hint-row {
+          bottom: 9%;
+          top: auto;
+        }
+        #hint {
+          font-size: clamp(15px, 4.2vw, 19px);
+        }
+        #hint-wrap .hand-cue {
+          right: -10px;
+          bottom: -18px;
+          width: 38px;
+          height: 38px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="ad">
+      <!-- LIVE KV STAGE (revealed underneath the burning paper) -->
+      <div id="reveal">
+        <img id="kv-fill" src="./bg-desktop.png" alt="" />
+        <div class="kv-stage">
+          <div id="kv-frame">
+            <img id="kv-bg" src="./bg-desktop.png" alt="" />
+            <img id="kv-bg-m" src="./bg-mobile.png" alt="" />
+            <div id="kv-glow"></div>
+            <div class="kv" id="kv-copy1-wrap">
+              <img id="kv-copy1" src="./copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!" />
+              <div id="kv-shine"></div>
+            </div>
+            <img class="kv" id="kv-copy2" src="./copy-2.png" alt="জিতে নিন প্রতি সপ্তাহে আইফোন এবং বাইক" />
+            <img class="kv" id="kv-logo" src="./nagad-logo-white.png" alt="নগদ" />
+            <div class="kv kv-bike l" id="kv-bike-l1"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike l" id="kv-bike-l2"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike l" id="kv-bike-l3"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike l" id="kv-bike-l4"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r1"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r2"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r3"><img src="./bike-side.png" alt="" /></div>
+            <div class="kv kv-bike r" id="kv-bike-r4"><img src="./bike-side.png" alt="" /></div>
+            <img class="kv kv-phone" id="kv-phone-1" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-2" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-3" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-4" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-5" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-6" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-7" src="./iphone-b.png" alt="" />
+            <img class="kv kv-phone" id="kv-phone-8" src="./iphone-b.png" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <!-- WebGL2 Burning Paper + 2D Embers/Ash/Confetti -->
+      <canvas id="gl"></canvas>
+      <canvas id="fx"></canvas>
+
+      <div class="row" id="hint-row">
+        <div id="hint-wrap">
+          <div id="hint">
+            <span class="label">সারপ্রাইজ দেখতে ক্লিক করুন!</span>
+          </div>
+          <div class="hand-cue" aria-hidden="true">
+            <span class="rip"></span>
+            <img class="hand-icon" src="./hand.svg" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="cta-row">
+        <a id="cta-btn" href="https://nagad.com.bd/" target="_blank" rel="noopener noreferrer">
+          <span>নগদে পেমেন্ট করুন</span>
+          <span class="arr" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const isMobileViewport = () => window.innerWidth <= 768;
+        const Q = new URLSearchParams(window.location.search);
+        const $ = (id) => document.getElementById(id);
+
+        /* ================= Noise helpers (same organic lobes + ragged detail) ================= */
+        function hash(ix, iy) {
+          let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0;
+          h = Math.imul(h ^ (h >>> 13), 1274126177);
+          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        }
+        function vn(x, y) {
+          const ix = Math.floor(x),
+            iy = Math.floor(y);
+          let fx = x - ix,
+            fy = y - iy;
+          fx = fx * fx * (3 - 2 * fx);
+          fy = fy * fy * (3 - 2 * fy);
+          const a = hash(ix, iy),
+            b = hash(ix + 1, iy),
+            c = hash(ix, iy + 1),
+            d = hash(ix + 1, iy + 1);
+          return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+        }
+        function fbm(x, y, o) {
+          let s = 0,
+            a = 0.5,
+            n = 0;
+          for (let i = 0; i < o; i++) {
+            s += a * vn(x, y);
+            n += a;
+            x *= 2.03;
+            y *= 2.03;
+            a *= 0.5;
+          }
+          return s / n;
+        }
+
+        /* ================= Paper Texture (Nagad intro sheet + grain + fibres) ================= */
+        const newsImgDesktop = new Image();
+        newsImgDesktop.src = "./into_paper_desktop.png";
+        const newsImgMobile = new Image();
+        newsImgMobile.src = "./into_paper_mobile.png";
+
+        function drawPaper(W, H, dpr) {
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, W);
+          c.height = Math.max(1, H);
+          const x = c.getContext("2d");
+          const Wc = W / dpr,
+            Hc = H / dpr;
+          x.save();
+          x.scale(dpr, dpr);
+          const newsImg = isMobileViewport() ? newsImgMobile : newsImgDesktop;
+          const news = newsImg.complete && newsImg.naturalWidth;
+          const bg = x.createRadialGradient(Wc * 0.45, Hc * 0.4, Math.min(Wc, Hc) * 0.1, Wc * 0.5, Hc * 0.5, Math.max(Wc, Hc) * 0.8);
+          bg.addColorStop(0, "#fbf8f1");
+          bg.addColorStop(0.7, "#f4eee2");
+          bg.addColorStop(1, "#e9e0cf");
+          x.fillStyle = bg;
+          x.fillRect(0, 0, Wc, Hc);
+          if (news) {
+            const iw = newsImg.naturalWidth,
+              ih = newsImg.naturalHeight;
+            const sc = Math.max(Wc / iw, Hc / ih);
+            const dw = iw * sc,
+              dh = ih * sc;
+            x.drawImage(newsImg, (Wc - dw) / 2, (Hc - dh) / 2, dw, dh);
+          }
+          let s = 7;
+          const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          const n = Math.round((Wc * Hc) / 260);
+          for (let i = 0; i < n; i++) {
+            x.fillStyle = r() < 0.5 ? "rgba(120,92,60,0.05)" : "rgba(255,255,255,0.12)";
+            x.fillRect(r() * Wc, r() * Hc, 1.4, 1.4);
+          }
+          x.lineWidth = 0.7;
+          for (let i = 0; i < n / 9; i++) {
+            const fx0 = r() * Wc,
+              fy0 = r() * Hc,
+              a = r() * Math.PI,
+              l = 5 + r() * 14;
+            x.strokeStyle = r() < 0.5 ? "rgba(140,108,74,0.06)" : "rgba(255,255,255,0.16)";
+            x.beginPath();
+            x.moveTo(fx0, fy0);
+            x.quadraticCurveTo(fx0 + Math.cos(a + 0.5) * l * 0.5, fy0 + Math.sin(a + 0.5) * l * 0.5, fx0 + Math.cos(a) * l, fy0 + Math.sin(a) * l);
+            x.stroke();
+          }
+          x.restore();
+          return c;
+        }
+
+        /* ================= WebGL2 Paper Burn Setup ================= */
+        const cgl = $("gl"),
+          cfx = $("fx");
+        const gl = cgl.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
+        const fx = cfx.getContext("2d");
+
+        let DPR = 1,
+          W = 1,
+          H = 1,
+          Wc = 1,
+          Hc = 1,
+          ASP = 1,
+          DIAG = 1,
+          K = 1,
+          diagCss = 1;
+        let GW = 640,
+          GH = 360,
+          noise = new Float32Array(1);
+        const MAXO = 8;
+        let origins = [];
+        let glLive = true;
+        let state = "idle"; // idle | burning | done
+        let autoCall = null;
+        let introTw = null;
+
+        let pr, U, texs;
+        if (gl) {
+          const vs = `#version 300 es
+            in vec2 p;
+            out vec2 vUv;
+            void main() {
+              vUv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+              gl_Position = vec4(p, 0.0, 1.0);
+            }`;
+          const fs = `#version 300 es
+            precision highp float;
+            in vec2 vUv;
+            out vec4 o;
+            uniform sampler2D uNoise, uPaper;
+            uniform vec4 uO[${MAXO}];
+            uniform int uCount;
+            uniform float uTime, uAsp, uDiag, uK, uDpr, uFine;
+            uniform vec2 uRes;
+
+            float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float n(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y);
+            }
+            float fbm(vec2 p) {
+              float s = 0.0, a = 0.5;
+              for (int i = 0; i < 4; i++) {
+                s += a * n(p);
+                p *= 2.03;
+                a *= 0.5;
+              }
+              return s / 0.9375;
+            }
+            float F(vec2 uv) {
+              float nz = texture(uNoise, uv).r;
+              vec2 p = uv * vec2(uAsp, 1.0);
+              float d = 1e3;
+              for (int i = 0; i < ${MAXO}; i++) {
+                if (i >= uCount) break;
+                vec4 O = uO[i];
+                float dist = length(p - O.xy * vec2(uAsp, 1.0)) / uDiag;
+                float w = smoothstep(0.0, 0.12, dist);
+                d = min(d, dist + (nz - O.w) * w - O.z);
+              }
+              return d + (n(uv * uRes / uDpr / 9.0) - 0.5) * uFine;
+            }
+            void main() {
+              vec2 uv = vUv;
+              float tm = uTime, k = uK;
+              float E = 0.006 * k, C = 0.026 * k, SC = 0.08 * k;
+              float d = F(uv);
+              vec2 cssUv = uv * uRes / uDpr;
+              float fl = 0.72 + 0.28 * sin(fbm(cssUv / 22.0 + vec2(0.0, tm * 0.6)) * 14.0 + tm * 9.0);
+              float hole = step(d, 0.0);
+
+              // Paper shadow cast onto the revealed KV stage (light from top-left)
+              vec2 so = vec2(14.0, 11.0) * uDpr / uRes;
+              float s1 = smoothstep(0.0, 0.006 * k, F(uv - so));
+              float s2 = smoothstep(0.0, 0.006 * k, F(uv - so * 1.8));
+              float s3 = smoothstep(0.0, 0.006 * k, F(uv - so * 0.6));
+              float shA = (s1 * 0.4 + s2 * 0.25 + s3 * 0.35) * 0.55 * hole;
+
+              // Smoke drifting inside the burned opening
+              float sm = fbm(uv * vec2(uAsp * 2.2, 2.2) + vec2(sin(tm * 0.3) * 0.3, tm * 0.32));
+              float smkA = smoothstep(0.45, 0.85, sm) * smoothstep(0.22, 0.01, -d) * smoothstep(0.0, 0.03 * k, -d) * hole * 0.38;
+              vec3 smkCol = vec3(0.42, 0.38, 0.35);
+
+              // Edge light + flames licking up off patches of the burn edge
+              vec3 edgeGlow = vec3(1.0, 0.42, 0.1) * exp(min(d, 0.0) * 20.0 / k) * 0.62 * fl * hole;
+              float L = 0.05 * sqrt(k) * (0.35 + fbm(cssUv / vec2(40.0, 110.0) + vec2(0.0, tm * 2.8)));
+              float wob = (n(cssUv / vec2(60.0, 140.0) + vec2(tm * 1.1, tm * 2.2)) - 0.5) * 0.025 * sqrt(k);
+              vec2 below = vec2(wob * uDiag / uAsp, L * uDiag);
+              float db = F(uv + below);
+              float patchy = smoothstep(0.42, 0.62, fbm(cssUv / 220.0 + vec2(tm * 0.15, -tm * 0.2)));
+              float f = smoothstep(-0.002 * k, 0.004 * k, db) * clamp(1.0 + d / (L * 0.9 + 0.0001), 0.0, 1.0) * hole * patchy;
+              f *= 0.6 + 0.4 * n(cssUv / vec2(18.0, 60.0) + vec2(0.0, tm * 5.0));
+              vec3 flameCol = mix(vec3(0.95, 0.20, 0.02), vec3(1.0, 0.84, 0.45), f * f) * f * 1.15;
+
+              // Premultiplied hole output: shadow + smoke + additive glow/flames
+              float holeA = clamp(shA + smkA * (1.0 - shA), 0.0, 1.0);
+              vec3 holeRgb = smkCol * smkA + edgeGlow + flameCol;
+
+              // Paper surface: scorch -> char -> ember
+              vec3 pp = texture(uPaper, uv).rgb;
+              float kk = pow(clamp((d - C) / (SC - C), 0.0, 1.0), 0.75);
+              vec3 pc = pp * mix(vec3(0.42, 0.22, 0.08), vec3(1.0), kk);
+              pc += vec3(1.0, 0.4, 0.1) * exp(-max(d, 0.0) * 45.0 / k) * 0.14 * fl;
+              float ch = 1.0 - smoothstep(E, C, d);
+              ch = ch * ch * (3.0 - 2.0 * ch);
+              vec3 charC = vec3(0.06, 0.035, 0.02) + vec3(0.05, 0.03, 0.02) * n(cssUv * 0.25);
+              pc = mix(pc, charC, smoothstep(0.0, 1.0, ch * 1.15));
+              vec2 cell = floor(cssUv / 2.0);
+              float sp = step(0.9, h(cell));
+              pc += vec3(1.0, 0.35, 0.05) * sp * max(0.0, sin(h(cell + 1.0) * 40.0 + tm * 6.0)) * (1.0 - smoothstep(E, C * 0.8, d)) * 1.2;
+              float e = 1.0 - smoothstep(0.0, E, d);
+              pc = mix(pc, mix(vec3(1.0, 0.3, 0.04), vec3(1.0, 0.9, 0.62), e * e) * (0.75 + 0.45 * fl), e);
+
+              // Lifted / curled edge lighting
+              if (d > -0.002 * k && d < C * 2.2) {
+                vec2 px = vec2(1.5 * uDpr / uRes.x, 0.0), py = vec2(0.0, 1.5 * uDpr / uRes.y);
+                float hd = 1.0 - smoothstep(0.0, C * 2.0, d);
+                float hx = 1.0 - smoothstep(0.0, C * 2.0, F(uv + px));
+                float hy = 1.0 - smoothstep(0.0, C * 2.0, F(uv + py));
+                vec2 g = vec2(hx - hd, -(hy - hd)) / 1.5;
+                pc *= clamp(1.0 + (g.x - g.y) * -22.0, 0.55, 1.45);
+              }
+
+              float aa = 1.2 / (uDiag * uRes.y / uDpr);
+              float paperMask = smoothstep(-aa, aa, d);
+              o = mix(vec4(holeRgb, holeA), vec4(pc, 1.0), paperMask);
+            }`;
+
+          function shd(t, src) {
+            const s = gl.createShader(t);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+            return s;
+          }
+          pr = gl.createProgram();
+          gl.attachShader(pr, shd(gl.VERTEX_SHADER, vs));
+          gl.attachShader(pr, shd(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(pr);
+          if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pr));
+          gl.useProgram(pr);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const al = gl.getAttribLocation(pr, "p");
+          gl.enableVertexAttribArray(al);
+          gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+          U = {};
+          ["uNoise", "uPaper", "uO", "uCount", "uTime", "uAsp", "uDiag", "uK", "uDpr", "uFine", "uRes"].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
+          gl.uniform1i(U.uNoise, 0);
+          gl.uniform1i(U.uPaper, 1);
+          texs = [0, 1].map((i) => {
+            const t = gl.createTexture();
+            gl.activeTexture(gl.TEXTURE0 + i);
+            gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            return t;
+          });
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.disable(gl.BLEND);
+        }
+
+        function buildNoise() {
+          const long = 640;
+          GW = W >= H ? long : Math.round((long * W) / H);
+          GH = W >= H ? Math.round((long * H) / W) : long;
+          noise = new Float32Array(GW * GH);
+          const midAmp = 24 / diagCss;
+          for (let y = 0; y < GH; y++) {
+            for (let x = 0; x < GW; x++) {
+              const px = (x / GW) * ASP,
+                py = y / GH,
+                cx = (x / GW) * Wc,
+                cy = (y / GH) * Hc;
+              noise[y * GW + x] = (fbm(px * 2.3 + 11, py * 2.3 + 3, 4) - 0.5) * 0.3 + (fbm(cx / 62, cy / 62, 3) - 0.5) * 2 * midAmp;
+            }
+          }
+        }
+        function noiseAt(ux, uy) {
+          const x = Math.min(GW - 1, Math.max(0, (ux * GW) | 0)),
+            y = Math.min(GH - 1, Math.max(0, (uy * GH) | 0));
+          return noise[y * GW + x];
+        }
+        function fieldAt(ux, uy) {
+          const nz = noiseAt(ux, uy);
+          let d = 1e3;
+          for (const o of origins) {
+            const dist = Math.hypot((ux - o.x) * ASP, uy - o.y) / DIAG,
+              w = Math.min(1, dist / 0.12),
+              ww = w * w * (3 - 2 * w);
+            d = Math.min(d, dist + (nz - o.off) * ww - o.t);
+          }
+          return d;
+        }
+
+        function uploadPaper() {
+          if (!gl) return;
+          const paperCanvas = drawPaper(W, H, DPR);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, texs[1]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paperCanvas);
+        }
+
+        function layout() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          Wc = innerWidth;
+          Hc = innerHeight;
+          W = Math.max(1, Math.round(Wc * DPR));
+          H = Math.max(1, Math.round(Hc * DPR));
+          ASP = W / H;
+          DIAG = Math.hypot(ASP, 1);
+          diagCss = Math.hypot(Wc, Hc);
+          K = 577 / diagCss;
+          cgl.width = cfx.width = W;
+          cgl.height = cfx.height = H;
+          if (gl) {
+            gl.viewport(0, 0, W, H);
+            buildNoise();
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, texs[0]);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, GW, GH, 0, gl.RED, gl.FLOAT, noise);
+            uploadPaper();
+            gl.uniform1f(U.uAsp, ASP);
+            gl.uniform1f(U.uDiag, DIAG);
+            gl.uniform1f(U.uK, K);
+            gl.uniform1f(U.uDpr, DPR);
+            gl.uniform1f(U.uFine, 9 / diagCss);
+            gl.uniform2f(U.uRes, W, H);
+          }
+        }
+
+        function ignite(ux, uy) {
+          if (origins.length >= MAXO) return;
+          if (fieldAt(ux, uy) < -0.02 * K) return;
+          origins.push({ x: ux, y: uy, off: noiseAt(ux, uy), t: -0.09 * K, age: 0, seed: Math.random() * 10 });
+        }
+
+        function spread(dt) {
+          for (const o of origins) {
+            o.age += dt;
+            if (o.age < 1.3) {
+              const a = o.age / 1.3;
+              o.t = -0.09 * K + 0.1 * K * a * a; // browns, chars, then catches
+            } else if (o.t < 1.6) {
+              const a = o.age - 1.3,
+                ramp = 0.25 + 0.75 * Math.min(1, a / 2.5);
+              const hes = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(o.age * 2.1 + o.seed) * Math.sin(o.age * 0.7 + o.seed * 2)); // hesitations and rushes
+              o.t += 0.3 * ramp * hes * dt;
+            }
+          }
+        }
+
+        /* ================= Embers, Ash & Celebration Confetti (#fx) ================= */
+        const parts = [];
+        const confetti = [];
+        const CONF_COLS = ["#ffd36b", "#ff7a1a", "#ec1c24", "#fff5d6", "#ffaa33"];
+
+        function spawnConfetti(cx, cy, count, spreadRad = Math.PI * 2, power = 1, baseAngle = -Math.PI * 0.5) {
+          for (let i = 0; i < count; i++) {
+            const ang = baseAngle + (Math.random() - 0.5) * spreadRad;
+            const spd = (240 + Math.random() * 520) * DPR * power;
+            confetti.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              w: (5 + Math.random() * 7) * DPR,
+              h: (3 + Math.random() * 4) * DPR,
+              col: CONF_COLS[(Math.random() * CONF_COLS.length) | 0],
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 11,
+              life: 0,
+              max: 1.6 + Math.random() * 1.4,
+            });
+          }
+        }
+
+        function particles(dt, time) {
+          if (glLive && origins.length) {
+            const band = K;
+            for (let s = 0; s < 700 && parts.length < 360; s++) {
+              const ux = Math.random(),
+                uy = Math.random(),
+                d = fieldAt(ux, uy);
+              if (d > -0.004 * band && d < 0.012 * band) {
+                const X = ux * W,
+                  Y = uy * H;
+                if (Math.random() < 0.68) {
+                  parts.push({
+                    k: 0,
+                    x: X,
+                    y: Y,
+                    vx: (Math.random() - 0.5) * 60 * DPR,
+                    vy: -(70 + Math.random() * 190) * DPR,
+                    life: 0,
+                    max: 0.7 + Math.random() * 1.3,
+                    s: (0.8 + Math.random() * 1.8) * DPR,
+                    seed: Math.random() * 9,
+                  });
+                } else {
+                  parts.push({
+                    k: 1,
+                    x: X,
+                    y: Y,
+                    vx: (Math.random() - 0.5) * 40 * DPR,
+                    vy: -(25 + Math.random() * 60) * DPR,
+                    life: 0,
+                    max: 1.3 + Math.random() * 1.8,
+                    s: (1.2 + Math.random() * 3.2) * DPR,
+                    rot: Math.random() * 6,
+                    vr: (Math.random() - 0.5) * 6,
+                    seed: Math.random() * 9,
+                  });
+                }
+              }
+            }
+          }
+
+          fx.clearRect(0, 0, W, H);
+
+          // Embers & ash
+          for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            p.life += dt;
+            if (p.life > p.max || p.y < -30 * DPR) {
+              parts.splice(i, 1);
+              continue;
+            }
+            const a = 1 - p.life / p.max;
+            p.vx += Math.sin(time * 4 + p.seed) * 50 * DPR * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.k === 0) {
+              fx.globalCompositeOperation = "lighter";
+              fx.fillStyle = `rgba(255,${140 + ((p.seed * 7) | 0)},40,${a * 0.24})`;
+              fx.beginPath();
+              fx.arc(p.x, p.y, p.s * 3.2, 0, 7);
+              fx.fill();
+              fx.fillStyle = `rgba(255,${(190 + a * 60) | 0},${(90 + a * 90) | 0},${a})`;
+              fx.beginPath();
+              fx.arc(p.x, p.y, p.s * (0.5 + a * 0.5), 0, 7);
+              fx.fill();
+            } else {
+              fx.globalCompositeOperation = "source-over";
+              p.rot += p.vr * dt;
+              p.vy += 10 * DPR * dt;
+              fx.save();
+              fx.translate(p.x, p.y);
+              fx.rotate(p.rot);
+              fx.fillStyle = `rgba(${70 + ((p.seed * 8) | 0)},${64 + ((p.seed * 7) | 0)},${60 + ((p.seed * 6) | 0)},${a * 0.85})`;
+              fx.beginPath();
+              fx.moveTo(-p.s, -p.s * 0.4);
+              fx.lineTo(p.s * 0.8, -p.s * 0.6);
+              fx.lineTo(p.s * 0.5, p.s * 0.5);
+              fx.lineTo(-p.s * 0.6, p.s * 0.3);
+              fx.fill();
+              fx.restore();
+            }
+          }
+
+          // Confetti
+          fx.globalCompositeOperation = "source-over";
+          for (let i = confetti.length - 1; i >= 0; i--) {
+            const c = confetti[i];
+            c.life += dt;
+            if (c.life > c.max || c.y > H + 40 * DPR) {
+              confetti.splice(i, 1);
+              continue;
+            }
+            const a = Math.min(1, (1 - c.life / c.max) * 1.6);
+            c.vy += 380 * DPR * dt;
+            c.vx *= 1 - 1.2 * dt;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.rot += c.vr * dt;
+            fx.save();
+            fx.translate(c.x, c.y);
+            fx.rotate(c.rot);
+            fx.globalAlpha = a;
+            fx.fillStyle = c.col;
+            fx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+            fx.restore();
+          }
+        }
+
+        const oArr = new Float32Array(MAXO * 4);
+        function drawGL(time) {
+          if (!gl || !glLive) return;
+          oArr.fill(0);
+          origins.forEach((o, i) => {
+            oArr[i * 4] = o.x;
+            oArr[i * 4 + 1] = o.y;
+            oArr[i * 4 + 2] = o.t;
+            oArr[i * 4 + 3] = o.off;
+          });
+          gl.uniform4fv(U.uO, oArr);
+          gl.uniform1i(U.uCount, origins.length);
+          gl.uniform1f(U.uTime, time);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        let last = performance.now();
+        let glRetiring = false;
+        function frame() {
+          const now = performance.now();
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          const time = now / 1000;
+          if (glLive) {
+            spread(dt);
+            drawGL(time);
+            if (!glRetiring && origins.length && origins[0].t > 1.35) {
+              glRetiring = true;
+              gsap.to("#gl", {
+                autoAlpha: 0,
+                duration: 0.5,
+                ease: "power1.out",
+                onComplete: () => {
+                  glLive = false;
+                },
+              });
+            }
+          }
+          if (glLive || parts.length || confetti.length) {
+            particles(dt, time);
+          }
+        }
+
+        /* ================= Burn Choreography + Premium KV Reveal ================= */
+        function triggerBurn(ux = 0.5, uy = 0.46) {
+          if (state !== "idle") return;
+          if (introTw && introTw.isActive()) introTw.progress(1);
+          state = "burning";
+          if (autoCall) autoCall.kill();
+
+          gsap.to("#hint-wrap", { autoAlpha: 0, y: 16, scale: 0.9, duration: 0.25, ease: "power2.in", overwrite: true });
+
+          // Reveal stage becomes live behind the burning WebGL2 paper
+          gsap.set("#reveal", { autoAlpha: 1, backgroundColor: "#6b0207" });
+          gsap.set(["#kv-fill", "#kv-bg", "#kv-bg-m"], { autoAlpha: 1 });
+
+          // Primary ignition where the user clicked
+          ignite(ux, uy);
+
+          // WebGL2 fallback if unavailable
+          if (!gl) {
+            gsap.to("#gl", { autoAlpha: 0, duration: 0.9, ease: "power2.inOut" });
+          }
+
+          const tl = (window.TL = gsap.timeline({
+            onComplete: () => {
+              state = "done";
+              startIdleLoops();
+            },
+          }));
+
+          // Single organic ignition where clicked; after the 1.3s buildup + initial spread,
+          // add one gentle far-side ignition so corners never linger if clicked off-center.
+          const altX = ux < 0.5 ? 0.8 : 0.2;
+          const altY = uy < 0.5 ? 0.75 : 0.25;
+          tl.call(() => ignite(altX, altY), null, 2.7)
+            // Background slowly settles from dramatic close-up into place as fire opens
+            .fromTo("#kv-bg, #kv-bg-m, #kv-fill", { scale: 1.22 }, { scale: 1.0, duration: 3.2, ease: "power3.out" }, 1.25)
+            // Golden radial aura blooms from the center as the hole catches flame
+            .fromTo("#kv-glow", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 1.5, ease: "power2.out" }, 1.35)
+            // Headline rises & locks in with a golden light sweep
+            .fromTo("#kv-copy1-wrap", { autoAlpha: 0, scale: 0.84, y: 28 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.1)
+            .fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 0.95, ease: "power2.inOut" }, 2.7)
+            // White Nagad logo pops into the top-right
+            .fromTo("#kv-logo", { autoAlpha: 0, scale: 0.75 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "back.out(2.2)" }, 2.5)
+            // Sub-headline glides in
+            .fromTo("#kv-copy2", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 2.7)
+            // Left & right bike rows sweep onto the podium in staggered formation
+            .fromTo(".kv-bike.l", { autoAlpha: 0, xPercent: -190 }, { autoAlpha: 1, xPercent: 0, duration: 0.9, ease: "power3.out", stagger: { each: 0.09, from: "end" } }, 3.0)
+            .fromTo(".kv-bike.r", { autoAlpha: 0, xPercent: 190 }, { autoAlpha: 1, xPercent: 0, duration: 0.9, ease: "power3.out", stagger: { each: 0.09, from: "end" } }, 3.0)
+            .fromTo(".kv-bike", { rotation: 0 }, { keyframes: [{ rotation: -1.8, duration: 0.12 }, { rotation: 1.0, duration: 0.14 }, { rotation: 0, duration: 0.2 }], transformOrigin: "50% 100%" }, 3.85)
+            // 8 iPhones bounce onto the podium from center outward
+            .fromTo(
+              ["#kv-phone-4", "#kv-phone-5", "#kv-phone-3", "#kv-phone-6", "#kv-phone-2", "#kv-phone-7", "#kv-phone-1", "#kv-phone-8"],
+              { autoAlpha: 0, y: -46, scale: 0.82 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.8)", stagger: 0.07 },
+              3.3
+            )
+            // Celebration confetti + second shine sweep
+            .call(
+              () => {
+                spawnConfetti(W * 0.5, H * 0.68, 130, Math.PI * 1.4, 1.05, -Math.PI * 0.5);
+                spawnConfetti(W * 0.06, H * 0.95, 55, 0.45, 1.15, -Math.PI * 0.34);
+                spawnConfetti(W * 0.94, H * 0.95, 55, 0.45, 1.15, -Math.PI * 0.66);
+              },
+              null,
+              4.15
+            )
+            .fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 0.95, ease: "power2.inOut" }, 4.2)
+            // CTA button pops in
+            .fromTo("#cta-btn", { autoAlpha: 0, y: 20, scale: 0.8 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(2.4)" }, 4.3);
+
+          if (Q.get("instant") === "1") {
+            tl.progress(1);
+          }
+        }
+
+        function startIdleLoops() {
+          gsap.to("#kv-glow", { autoAlpha: 0.55, scale: 1.08, duration: 1.7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#kv-copy1-wrap", { scale: 1.028, y: -3, duration: 1.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#kv-copy2", { y: -2, opacity: 0.9, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.15, ease: "power2.inOut", repeat: -1, repeatDelay: 2.4 });
+          gsap.to("#kv-logo", { scale: 1.035, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to(".kv-bike.l", {
+            rotation: 0.7,
+            y: -2,
+            transformOrigin: "50% 92%",
+            duration: 1.6,
+            ease: "sine.inOut",
+            stagger: { each: 0.14, from: "end", repeat: -1, yoyo: true },
+          });
+          gsap.to(".kv-bike.r", {
+            rotation: -0.7,
+            y: -2,
+            transformOrigin: "50% 92%",
+            duration: 1.6,
+            ease: "sine.inOut",
+            stagger: { each: 0.14, from: "end", repeat: -1, yoyo: true },
+          });
+          gsap.to(".kv-phone", {
+            y: -5,
+            scale: 1.02,
+            duration: 1.15,
+            ease: "sine.inOut",
+            stagger: { each: 0.1, from: "center", repeat: -1, yoyo: true },
+          });
+          gsap.to("#cta-btn", { scale: 1.05, duration: 0.85, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 0.9 });
+        }
+
+        function init() {
+          $("cta-btn").href = clickTag;
+          [newsImgDesktop, newsImgMobile].forEach((img) => {
+            if (!img.complete) img.addEventListener("load", uploadPaper);
+          });
+          layout();
+          gsap.ticker.add(frame);
+          gsap.set("#ad", { autoAlpha: 1 });
+
+          // Intro: crisp paper sheet settles over the publisher page
+          const INTRO = 0.75;
+          introTw = gsap.fromTo("#gl", { autoAlpha: 0, scale: 1.035 }, { autoAlpha: 1, scale: 1, duration: INTRO, ease: "power2.out" });
+
+          gsap.fromTo("#hint-wrap", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: INTRO + 0.15, ease: "back.out(2)" });
+          gsap.fromTo("#hint-wrap .hand-cue .rip", { scale: 0.4, autoAlpha: 0.9 }, { scale: 2, autoAlpha: 0, duration: 1.1, ease: "power2.out", repeat: -1, repeatDelay: 0.3 });
+          gsap
+            .timeline({ repeat: -1, delay: INTRO + 0.35 })
+            .to("#hint-wrap .hand-cue img.hand-icon", { y: -4, x: -2, scale: 0.92, rotation: -6, duration: 0.28, ease: "power1.out" })
+            .to("#hint-wrap .hand-cue img.hand-icon", { y: 0, x: 0, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(3)" })
+            .to({}, { duration: 0.7 });
+
+          if (Q.get("burn") === "1" || Q.get("tear") === "1" || Q.get("instant") === "1") {
+            gsap.delayedCall(INTRO + 0.1, () => triggerBurn(0.5, 0.46));
+          } else if (Q.get("hold") !== "1") {
+            autoCall = gsap.delayedCall(INTRO + 5.5, () => triggerBurn(0.5, 0.46));
+          }
+
+          $("ad").addEventListener("click", (e) => {
+            if (e.target.closest("#cta-btn")) return;
+            const onHint = e.target.closest("#hint-wrap");
+            const ux = onHint ? 0.5 : Math.min(0.95, Math.max(0.05, e.clientX / Wc));
+            const uy = onHint ? 0.52 : Math.min(0.95, Math.max(0.05, e.clientY / Hc));
+            if (state === "idle") {
+              triggerBurn(ux, uy);
+            } else if (state === "burning") {
+              ignite(ux, uy);
+            } else {
+              window.open(clickTag, "_blank");
+            }
+          });
+
+          let rt;
+          addEventListener("resize", () => {
+            clearTimeout(rt);
+            rt = setTimeout(layout, 150);
+          });
+        }
+
+        // QA hooks
+        window.__burn = triggerBurn;
+        window.__tear = triggerBurn;
+        window.onload = init;
+      })();
+    </script>
+  </body>
+</html>

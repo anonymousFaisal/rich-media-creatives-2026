@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Nagad Mega Winning Moment — Publisher Burn Takeover (v2)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://nagad.com.bd/";
+    </script>
+    <style>
+      :root {
+        --nagad-orange: #f7941d;
+        --nagad-red: #ec1c24;
+        --nagad-deep: #8e0a10;
+        --gold: #ffd36b;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent !important;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        font-family: "Hind Siliguri", sans-serif;
+      }
+
+      .container {
+        position: relative;
+        width: 100vw; /* # SIZE */
+        height: 100vh; /* # SIZE */
+        overflow: hidden;
+        background: transparent !important;
+        cursor: pointer;
+        visibility: hidden;
+      }
+
+      .row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      /* =====================================================================
+         KV BACKGROUND STAGE (z-index 1 — revealed behind #gl once burn clears)
+         ===================================================================== */
+      #reveal {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        background: transparent;
+        visibility: hidden;
+      }
+      #kv-fill {
+        position: absolute;
+        inset: -40px;
+        width: calc(100% + 80px);
+        height: calc(100% + 80px);
+        object-fit: cover;
+        filter: blur(18px) brightness(0.85);
+        visibility: hidden;
+      }
+      .kv-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #kv-frame,
+      #kv-frame-fg {
+        position: relative;
+        flex: none;
+        width: max(100vw, calc(100vh * 2.0364)); /* # SIZE 1902x934 */
+        aspect-ratio: 1902 / 934;
+      }
+      @media (max-aspect-ratio: 7/4) and (min-width: 769px) {
+        #kv-fill {
+          display: none;
+        }
+        #kv-frame,
+        #kv-frame-fg {
+          width: 112vw;
+        }
+        #kv-frame {
+          -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+        }
+      }
+      #kv-bg,
+      #kv-bg-m {
+        visibility: hidden;
+      }
+      #kv-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #kv-bg-m {
+        display: none;
+      }
+
+      /* =====================================================================
+         KV FOREGROUND ELEMENTS (z-index 12 — emerge inside the burned hole above #gl)
+         ===================================================================== */
+      #reveal-fg {
+        position: absolute;
+        inset: 0;
+        z-index: 12;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .kv {
+        position: absolute;
+        display: block;
+        visibility: hidden;
+      }
+      .kv img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      img.kv {
+        height: auto;
+      }
+      #kv-glow {
+        position: absolute;
+        left: 20%;
+        top: 32%;
+        width: 38%;
+        height: 50%;
+        background: radial-gradient(50% 50% at 50% 55%, rgba(255, 214, 140, 0.65), rgba(255, 110, 30, 0) 70%);
+        mix-blend-mode: screen;
+        visibility: hidden;
+      }
+      #kv-logo,
+      #kv-logo-c {
+        left: min(87.3%, calc(50% + 50vw - 7.5% - 2.5vw));
+        top: 9.7%;
+        width: 7.5%;
+      }
+      #kv-logo-c {
+        filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.95)) drop-shadow(0 4px 12px rgba(120, 20, 0, 0.35));
+      }
+      #kv-copy1-wrap {
+        left: min(56.0%, calc(50% + 50vw - 41.1% - 2.5vw));
+        top: 35.2%;
+        width: 41.1%;
+      }
+      #kv-copy1 {
+        width: 100%;
+        display: block;
+      }
+      #kv-shine {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.8) 50%, transparent 65%) no-repeat;
+        background-size: 250% 100%;
+        background-position: 160% 0;
+        -webkit-mask: url(./copy-1.png) center / 100% 100% no-repeat;
+        mask: url(./copy-1.png) center / 100% 100% no-repeat;
+        mix-blend-mode: screen;
+      }
+      #kv-copy2 {
+        left: min(74.1%, calc(50% + 50vw - 20.9% - 2.5vw));
+        top: 63.9%;
+        width: 20.9%;
+      }
+
+      /* hero bike + iPhone grounded on the studio floor */
+      #kv-bike {
+        left: 19.0%;
+        top: 38.7%;
+        width: 28.5%;
+        z-index: 4;
+      }
+      #kv-bike img {
+        position: relative;
+        z-index: 1;
+      }
+      #kv-bike .ground-shadow {
+        position: absolute;
+        border-radius: 50%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      #kv-bike .shadow-rear {
+        left: 7.5%;
+        width: 28%;
+        top: 86.5%;
+        height: 8.5%;
+        background: radial-gradient(ellipse at 50% 50%, rgba(12, 0, 0, 0.9) 0%, rgba(35, 0, 0, 0.55) 45%, rgba(60, 0, 0, 0) 75%);
+        filter: blur(4px);
+      }
+      #kv-bike .shadow-front {
+        left: 67%;
+        width: 31%;
+        top: 95%;
+        height: 9%;
+        background: radial-gradient(ellipse at 50% 50%, rgba(12, 0, 0, 0.92) 0%, rgba(35, 0, 0, 0.58) 45%, rgba(60, 0, 0, 0) 75%);
+        filter: blur(4px);
+      }
+      #kv-bike .shadow-body {
+        left: 15%;
+        width: 68%;
+        top: 89%;
+        height: 13%;
+        background: radial-gradient(ellipse at 50% 50%, rgba(20, 0, 0, 0.55) 0%, rgba(45, 0, 0, 0.25) 50%, rgba(60, 0, 0, 0) 75%);
+        filter: blur(8px);
+        transform: rotate(7.5deg);
+      }
+      #kv-phone {
+        left: 44.4%;
+        top: 54.0%;
+        width: 10.5%;
+        z-index: 6;
+      }
+      #kv-phone img {
+        position: relative;
+        z-index: 1;
+      }
+      #kv-phone .ground-shadow {
+        position: absolute;
+        left: 4%;
+        width: 92%;
+        bottom: -3.5%;
+        height: 9%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 50%, rgba(18, 0, 0, 0.72) 0%, rgba(45, 0, 0, 0.38) 50%, rgba(60, 0, 0, 0) 76%);
+        filter: blur(4px);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      #cta-row {
+        bottom: 3.2%;
+        z-index: 20;
+      }
+      #cta-btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7em;
+        background: linear-gradient(180deg, #fffaf0 0%, #ffe28c 45%, #f7941d 100%);
+        color: #7d060b;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: clamp(19px, 1.65vw, 28px);
+        line-height: 1.1;
+        padding: 0.48em 0.5em 0.48em 1.35em;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 248, 226, 0.95);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 4px rgba(180, 70, 0, 0.25),
+          0 0 0 4px rgba(247, 148, 29, 0.22),
+          0 14px 30px rgba(45, 0, 0, 0.55),
+          0 0 28px rgba(247, 148, 29, 0.42);
+        pointer-events: auto;
+        cursor: pointer;
+        visibility: hidden;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+      }
+      #cta-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: nagadSheen 3.4s ease-in-out infinite;
+        pointer-events: none;
+      }
+      #cta-btn:hover {
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 4px rgba(180, 70, 0, 0.25),
+          0 0 0 6px rgba(247, 148, 29, 0.32),
+          0 16px 34px rgba(45, 0, 0, 0.6),
+          0 0 34px rgba(255, 211, 107, 0.6);
+      }
+      #cta-btn .arr {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 1.7em;
+        height: 1.7em;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b1a 0%, var(--nagad-red) 55%, #a80810 100%);
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 8px rgba(110, 4, 8, 0.4);
+        transition: transform 0.22s ease;
+      }
+      #cta-btn .arr svg {
+        width: 52%;
+        height: 52%;
+        display: block;
+      }
+      #cta-btn:hover .arr {
+        transform: translateX(3px);
+      }
+      @keyframes nagadSheen {
+        0%, 60% { transform: translateX(-120%); }
+        100% { transform: translateX(120%); }
+      }
+
+      /* =====================================================================
+         WEBGL2 BURNING RING + 2D EMBERS/CONFETTI OVERLAY
+         ===================================================================== */
+      #gl,
+      #fx {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #gl {
+        z-index: 10;
+      }
+      #fx {
+        z-index: 18;
+      }
+
+      /* ---------- Pre-burn prompt over publisher page ---------- */
+      #hint-row {
+        bottom: 14%;
+        z-index: 19;
+      }
+      #hint-wrap {
+        position: relative;
+        display: inline-block;
+        visibility: hidden;
+      }
+      #hint {
+        position: relative;
+        overflow: hidden;
+        display: block;
+        width: clamp(118px, 11vw, 156px);
+        height: auto;
+        border-radius: 50%;
+        filter: drop-shadow(0 12px 24px rgba(110, 6, 10, 0.42)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
+        pointer-events: auto;
+        cursor: pointer;
+        transition: transform 0.2s ease, filter 0.2s ease;
+      }
+      #hint img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      #hint::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: nagadSheen 3.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+      #hint:hover {
+        transform: translateY(-2px) scale(1.03);
+        filter: drop-shadow(0 16px 30px rgba(110, 6, 10, 0.5)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.26));
+      }
+      #hint-wrap .hand-cue {
+        position: absolute;
+        right: -4px;
+        bottom: -6px;
+        width: clamp(38px, 3vw, 50px);
+        height: clamp(38px, 3vw, 50px);
+        pointer-events: none;
+        z-index: 2;
+      }
+      #hint-wrap .hand-cue .rip {
+        position: absolute;
+        left: 16%;
+        top: 2%;
+        width: 44%;
+        height: 44%;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 8px rgba(236, 28, 36, 0.6);
+      }
+      #hint-wrap .hand-cue img.hand-icon {
+        width: 100%;
+        height: 100%;
+        display: block;
+        transform-origin: 38% 15%;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+      }
+
+      /* =========================== MOBILE =========================== */
+      @media (max-width: 768px) {
+        #kv-fill {
+          display: none;
+        }
+        #kv-frame,
+        #kv-frame-fg {
+          width: max(100vw, calc(100vh * 0.4556)); /* # SIZE 410x900 */
+          aspect-ratio: 410 / 900;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+        #kv-bg {
+          display: none;
+        }
+        #kv-bg-m {
+          display: block;
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+        }
+        #kv-glow {
+          left: 10%;
+          top: 55%;
+          width: 80%;
+          height: 32%;
+        }
+        #kv-logo-c { display: none !important; }
+        #kv-logo { left: 38%; top: 16%; width: 24%; }
+        #kv-copy1-wrap { left: 7%; top: 31%; width: 86%; }
+        #kv-copy2 { left: 22%; top: 44%; width: 56%; }
+        #kv-bike { left: 15%; top: 62.5%; width: 55%; }
+        #kv-phone { left: 66%; top: 69%; width: 20%; }
+        #cta-row {
+          bottom: 5.5%;
+        }
+        #cta-btn {
+          font-size: clamp(17px, 4.6vw, 21px);
+        }
+        #hint-row {
+          bottom: 9%;
+          top: auto;
+        }
+        #hint {
+          width: clamp(104px, 28vw, 134px);
+        }
+        #hint-wrap .hand-cue {
+          right: -4px;
+          bottom: -6px;
+          width: 38px;
+          height: 38px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="ad">
+      <!-- KV BACKGROUND STAGE (hidden until burn finishes so publisher page shows outside the fire) -->
+      <div id="reveal">
+        <img id="kv-fill" src="./bg-desktop.png" alt="" />
+        <div class="kv-stage">
+          <div id="kv-frame">
+            <img id="kv-bg" src="./bg-desktop.png" alt="" />
+            <img id="kv-bg-m" src="./bg-mobile.png" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <!-- WebGL2 Burning Ring (transparent outside the burn, KV stage inside the hole) -->
+      <canvas id="gl"></canvas>
+
+      <!-- LIVE KV FOREGROUND ELEMENTS (emerge inside the opened fire) -->
+      <div id="reveal-fg">
+        <div class="kv-stage">
+          <div id="kv-frame-fg">
+            <div id="kv-glow"></div>
+            <div class="kv" id="kv-copy1-wrap">
+              <img id="kv-copy1" src="./copy-1.png" alt="নগদে পেমেন্ট মেগা উইনিং মোমেন্ট!" />
+              <div id="kv-shine"></div>
+            </div>
+            <img class="kv" id="kv-copy2" src="./copy-2.png" alt="জিতে নিন প্রতি সপ্তাহে আইফোন এবং বাইক" />
+            <img class="kv" id="kv-logo-c" src="./nagad-logo.png" alt="নগদ" />
+            <img class="kv" id="kv-logo" src="./nagad-logo-white.png" alt="নগদ" />
+            <div class="kv" id="kv-bike"><div class="ground-shadow shadow-body"></div><div class="ground-shadow shadow-rear"></div><div class="ground-shadow shadow-front"></div><img src="./bike-side.png" alt="Bike" /></div>
+            <div class="kv" id="kv-phone"><div class="ground-shadow"></div><img src="./iphone-b.png" alt="iPhone" /></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="fx"></canvas>
+
+      <div class="row" id="hint-row">
+        <div id="hint-wrap">
+          <div id="hint">
+            <img src="./Button.png" alt="সারপ্রাইজ দেখতে ক্লিক করুন" />
+          </div>
+          <div class="hand-cue" aria-hidden="true">
+            <span class="rip"></span>
+            <img class="hand-icon" src="./hand.svg" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="cta-row">
+        <a id="cta-btn" href="https://nagad.com.bd/" target="_blank" rel="noopener noreferrer">
+          <span>নগদে পেমেন্ট করুন</span>
+          <span class="arr" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const isMobileViewport = () => window.innerWidth <= 768;
+        const Q = new URLSearchParams(window.location.search);
+        const $ = (id) => document.getElementById(id);
+
+        /* ================= Noise helpers ================= */
+        function hash(ix, iy) {
+          let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0;
+          h = Math.imul(h ^ (h >>> 13), 1274126177);
+          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        }
+        function vn(x, y) {
+          const ix = Math.floor(x),
+            iy = Math.floor(y);
+          let fx = x - ix,
+            fy = y - iy;
+          fx = fx * fx * (3 - 2 * fx);
+          fy = fy * fy * (3 - 2 * fy);
+          const a = hash(ix, iy),
+            b = hash(ix + 1, iy),
+            c = hash(ix, iy + 1),
+            d = hash(ix + 1, iy + 1);
+          return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+        }
+        function fbm(x, y, o) {
+          let s = 0,
+            a = 0.5,
+            n = 0;
+          for (let i = 0; i < o; i++) {
+            s += a * vn(x, y);
+            n += a;
+            x *= 2.03;
+            y *= 2.03;
+            a *= 0.5;
+          }
+          return s / n;
+        }
+
+        /* ================= KV Background Texture (cover-fitted to match #kv-frame) ================= */
+        const kvBgDesktop = new Image();
+        kvBgDesktop.src = "./bg-desktop.png";
+        const kvBgMobile = new Image();
+        kvBgMobile.src = "./bg-mobile.png";
+
+        function drawKvBg(W, H) {
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, W);
+          c.height = Math.max(1, H);
+          const x = c.getContext("2d");
+          x.fillStyle = "#6b0207";
+          x.fillRect(0, 0, W, H);
+          const bgImg = isMobileViewport() ? kvBgMobile : kvBgDesktop;
+          if (bgImg.complete && bgImg.naturalWidth) {
+            const iw = bgImg.naturalWidth,
+              ih = bgImg.naturalHeight;
+            const sc = Math.max(W / iw, H / ih);
+            const dw = iw * sc,
+              dh = ih * sc;
+            x.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          }
+          return c;
+        }
+
+        /* ================= WebGL2 Publisher-Overlay Burn Setup ================= */
+        const cgl = $("gl"),
+          cfx = $("fx");
+        const gl = cgl.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
+        const fx = cfx.getContext("2d");
+
+        let DPR = 1,
+          W = 1,
+          H = 1,
+          Wc = 1,
+          Hc = 1,
+          ASP = 1,
+          DIAG = 1,
+          K = 1,
+          diagCss = 1;
+        let GW = 640,
+          GH = 360,
+          noise = new Float32Array(1);
+        const MAXO = 8;
+        let origins = [];
+        let glLive = true;
+        let glRetiring = false;
+        let state = "idle"; // idle | burning | done
+        let autoCall = null;
+
+        let pr, U, texs;
+        if (gl) {
+          const vs = `#version 300 es
+            in vec2 p;
+            out vec2 vUv;
+            void main() {
+              vUv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+              gl_Position = vec4(p, 0.0, 1.0);
+            }`;
+          const fs = `#version 300 es
+            precision highp float;
+            in vec2 vUv;
+            out vec4 o;
+            uniform sampler2D uNoise, uKv;
+            uniform vec4 uO[${MAXO}];
+            uniform int uCount;
+            uniform float uTime, uAsp, uDiag, uK, uDpr, uFine;
+            uniform vec2 uRes;
+
+            float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float n(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y);
+            }
+            float fbm(vec2 p) {
+              float s = 0.0, a = 0.5;
+              for (int i = 0; i < 4; i++) {
+                s += a * n(p);
+                p *= 2.03;
+                a *= 0.5;
+              }
+              return s / 0.9375;
+            }
+            float F(vec2 uv) {
+              float nz = texture(uNoise, uv).r;
+              vec2 p = uv * vec2(uAsp, 1.0);
+              float d = 1e3;
+              for (int i = 0; i < ${MAXO}; i++) {
+                if (i >= uCount) break;
+                vec4 O = uO[i];
+                float dist = length(p - O.xy * vec2(uAsp, 1.0)) / uDiag;
+                float w = smoothstep(0.0, 0.12, dist);
+                d = min(d, dist + (nz - O.w) * w - O.z);
+              }
+              return d + (n(uv * uRes / uDpr / 9.0) - 0.5) * uFine;
+            }
+            void main() {
+              if (uCount == 0) {
+                o = vec4(0.0);
+                return;
+              }
+              vec2 uv = vUv;
+              float tm = uTime, k = uK;
+              float E = 0.006 * k, C = 0.026 * k, SC = 0.08 * k;
+              float d = F(uv);
+              vec2 cssUv = uv * uRes / uDpr;
+              float fl = 0.72 + 0.28 * sin(fbm(cssUv / 22.0 + vec2(0.0, tm * 0.6)) * 14.0 + tm * 9.0);
+              float hole = step(d, 0.0);
+
+              // ---- INSIDE BURNED OPENING (d <= 0): KV background + shadow + smoke + flames ----
+              float near = smoothstep(0.13 * k, 0.0, abs(d));
+              vec2 sh = (vec2(n(cssUv / 24.0 + vec2(0.0, tm * 3.2)), n(cssUv / 30.0 + vec2(7.0, tm * 3.8))) - 0.5) * near * (14.0 * uDpr / uRes);
+              vec3 bg = texture(uKv, clamp(uv + sh, 0.0, 1.0)).rgb;
+
+              vec2 so = vec2(14.0, 11.0) * uDpr / uRes;
+              float s1 = smoothstep(0.0, 0.006 * k, F(uv - so));
+              float s2 = smoothstep(0.0, 0.006 * k, F(uv - so * 1.8));
+              float s3 = smoothstep(0.0, 0.006 * k, F(uv - so * 0.6));
+              bg *= 1.0 - (s1 * 0.4 + s2 * 0.25 + s3 * 0.35) * 0.6;
+              bg += vec3(1.0, 0.42, 0.1) * exp(min(d, 0.0) * 20.0 / k) * 0.6 * fl * hole;
+
+              float sm = fbm(uv * vec2(uAsp * 2.2, 2.2) + vec2(sin(tm * 0.3) * 0.3, tm * 0.32));
+              float smk = smoothstep(0.45, 0.85, sm) * smoothstep(0.22, 0.01, -d) * smoothstep(0.0, 0.03 * k, -d) * hole;
+              bg = mix(bg, vec3(0.42, 0.38, 0.35), smk * 0.38);
+
+              float L = 0.05 * sqrt(k) * (0.35 + fbm(cssUv / vec2(40.0, 110.0) + vec2(0.0, tm * 2.8)));
+              float wob = (n(cssUv / vec2(60.0, 140.0) + vec2(tm * 1.1, tm * 2.2)) - 0.5) * 0.025 * sqrt(k);
+              vec2 below = vec2(wob * uDiag / uAsp, L * uDiag);
+              float db = F(uv + below);
+              float patchy = smoothstep(0.42, 0.62, fbm(cssUv / 220.0 + vec2(tm * 0.15, -tm * 0.2)));
+              float f = smoothstep(-0.002 * k, 0.004 * k, db) * clamp(1.0 + d / (L * 0.9 + 0.0001), 0.0, 1.0) * hole * patchy;
+              f *= 0.6 + 0.4 * n(cssUv / vec2(18.0, 60.0) + vec2(0.0, tm * 5.0));
+              bg += mix(vec3(0.9, 0.18, 0.02), vec3(1.0, 0.82, 0.45), f * f) * f * 1.15;
+
+              // ---- OUTSIDE HOLE (d > 0): transparent publisher page -> scorch -> char -> ember ----
+              float kk = pow(clamp((d - C) / (SC - C), 0.0, 1.0), 0.75);
+              float scorchA = (1.0 - kk) * 0.78;
+              vec3 scorchRgb = vec3(0.08, 0.03, 0.01) * scorchA;
+              scorchRgb += vec3(1.0, 0.4, 0.1) * exp(-max(d, 0.0) * 45.0 / k) * 0.18 * fl;
+
+              float ch = 1.0 - smoothstep(E, C, d);
+              ch = ch * ch * (3.0 - 2.0 * ch);
+              vec3 charC = vec3(0.06, 0.035, 0.02) + vec3(0.05, 0.03, 0.02) * n(cssUv * 0.25);
+              vec2 cell = floor(cssUv / 2.0);
+              float sp = step(0.9, h(cell));
+              charC += vec3(1.0, 0.35, 0.05) * sp * max(0.0, sin(h(cell + 1.0) * 40.0 + tm * 6.0)) * (1.0 - smoothstep(E, C * 0.8, d)) * 1.2;
+
+              float e = 1.0 - smoothstep(0.0, E, d);
+              vec3 emberC = mix(vec3(1.0, 0.3, 0.04), vec3(1.0, 0.9, 0.62), e * e) * (0.75 + 0.45 * fl);
+
+              float rimA = clamp(scorchA + ch * (1.0 - scorchA) + e * (1.0 - ch), 0.0, 1.0);
+              vec3 rimRgb = mix(scorchRgb, charC, ch);
+              rimRgb = mix(rimRgb, emberC, e);
+
+              if (d > -0.002 * k && d < C * 2.2) {
+                vec2 px = vec2(1.5 * uDpr / uRes.x, 0.0), py = vec2(0.0, 1.5 * uDpr / uRes.y);
+                float hd = 1.0 - smoothstep(0.0, C * 2.0, d);
+                float hx = 1.0 - smoothstep(0.0, C * 2.0, F(uv + px));
+                float hy = 1.0 - smoothstep(0.0, C * 2.0, F(uv + py));
+                vec2 g = vec2(hx - hd, -(hy - hd)) / 1.5;
+                rimRgb *= clamp(1.0 + (g.x - g.y) * -22.0, 0.55, 1.45);
+              }
+
+              float aa = 1.2 / (uDiag * uRes.y / uDpr);
+              o = mix(vec4(bg, 1.0), vec4(rimRgb, rimA), smoothstep(-aa, aa, d));
+            }`;
+
+          function shd(t, src) {
+            const s = gl.createShader(t);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+            return s;
+          }
+          pr = gl.createProgram();
+          gl.attachShader(pr, shd(gl.VERTEX_SHADER, vs));
+          gl.attachShader(pr, shd(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(pr);
+          if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pr));
+          gl.useProgram(pr);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const al = gl.getAttribLocation(pr, "p");
+          gl.enableVertexAttribArray(al);
+          gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+          U = {};
+          ["uNoise", "uKv", "uO", "uCount", "uTime", "uAsp", "uDiag", "uK", "uDpr", "uFine", "uRes"].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
+          gl.uniform1i(U.uNoise, 0);
+          gl.uniform1i(U.uKv, 1);
+          texs = [0, 1].map((i) => {
+            const t = gl.createTexture();
+            gl.activeTexture(gl.TEXTURE0 + i);
+            gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            return t;
+          });
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.disable(gl.BLEND);
+        }
+
+        function buildNoise() {
+          const long = 640;
+          GW = W >= H ? long : Math.round((long * W) / H);
+          GH = W >= H ? Math.round((long * H) / W) : long;
+          noise = new Float32Array(GW * GH);
+          const midAmp = 24 / diagCss;
+          for (let y = 0; y < GH; y++) {
+            for (let x = 0; x < GW; x++) {
+              const px = (x / GW) * ASP,
+                py = y / GH,
+                cx = (x / GW) * Wc,
+                cy = (y / GH) * Hc;
+              noise[y * GW + x] = (fbm(px * 2.3 + 11, py * 2.3 + 3, 4) - 0.5) * 0.3 + (fbm(cx / 62, cy / 62, 3) - 0.5) * 2 * midAmp;
+            }
+          }
+        }
+        function noiseAt(ux, uy) {
+          const x = Math.min(GW - 1, Math.max(0, (ux * GW) | 0)),
+            y = Math.min(GH - 1, Math.max(0, (uy * GH) | 0));
+          return noise[y * GW + x];
+        }
+        function fieldAt(ux, uy) {
+          const nz = noiseAt(ux, uy);
+          let d = 1e3;
+          for (const o of origins) {
+            const dist = Math.hypot((ux - o.x) * ASP, uy - o.y) / DIAG,
+              w = Math.min(1, dist / 0.12),
+              ww = w * w * (3 - 2 * w);
+            d = Math.min(d, dist + (nz - o.off) * ww - o.t);
+          }
+          return d;
+        }
+
+        function uploadKvBg() {
+          if (!gl) return;
+          const kvCanvas = drawKvBg(W, H);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, texs[1]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, kvCanvas);
+        }
+
+        function layout() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          Wc = innerWidth;
+          Hc = innerHeight;
+          W = Math.max(1, Math.round(Wc * DPR));
+          H = Math.max(1, Math.round(Hc * DPR));
+          ASP = W / H;
+          DIAG = Math.hypot(ASP, 1);
+          diagCss = Math.hypot(Wc, Hc);
+          K = 577 / diagCss;
+          cgl.width = cfx.width = W;
+          cgl.height = cfx.height = H;
+          if (gl) {
+            gl.viewport(0, 0, W, H);
+            buildNoise();
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, texs[0]);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, GW, GH, 0, gl.RED, gl.FLOAT, noise);
+            uploadKvBg();
+            gl.uniform1f(U.uAsp, ASP);
+            gl.uniform1f(U.uDiag, DIAG);
+            gl.uniform1f(U.uK, K);
+            gl.uniform1f(U.uDpr, DPR);
+            gl.uniform1f(U.uFine, 9 / diagCss);
+            gl.uniform2f(U.uRes, W, H);
+          }
+        }
+
+        function ignite(ux, uy, pilot = false) {
+          if (origins.length >= MAXO) return;
+          if (!pilot && fieldAt(ux, uy) < -0.02 * K) return;
+          origins.push({
+            x: ux,
+            y: uy,
+            off: noiseAt(ux, uy),
+            t: -0.09 * K,
+            age: 0,
+            seed: Math.random() * 10,
+            pilot,
+          });
+        }
+
+        function spread(dt, time) {
+          for (const o of origins) {
+            o.age += dt;
+            if (o.pilot) {
+              // Smoothly scorch -> char -> ease open into the pinhole over 1.45s
+              const targetR = isMobileViewport() ? 0.16 : 0.135;
+              if (o.age < 1.45) {
+                const t = o.age / 1.45;
+                const a = t * t * (3 - 2 * t);
+                o.t = (-0.09 + (targetR + 0.09) * a) * K;
+              } else {
+                o.t = (targetR + 0.006 * Math.sin(time * 2.4)) * K;
+              }
+              continue;
+            }
+            if (o.age < 1.3) {
+              const a = o.age / 1.3;
+              o.t = -0.09 * K + 0.1 * K * a * a; // browns, chars, then catches
+            } else if (o.t < 1.6) {
+              const a = o.age - 1.3,
+                ramp = 0.25 + 0.75 * Math.min(1, a / 2.5);
+              const hes = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(o.age * 2.1 + o.seed) * Math.sin(o.age * 0.7 + o.seed * 2));
+              o.t += 0.3 * ramp * hes * dt;
+            }
+          }
+        }
+
+        /* ================= Embers, Ash & Celebration Confetti (#fx) ================= */
+        const parts = [];
+        const confetti = [];
+        const CONF_COLS = ["#ffd36b", "#ff7a1a", "#ec1c24", "#fff5d6", "#ffaa33"];
+
+        function spawnConfetti(cx, cy, count, spreadRad = Math.PI * 2, power = 1, baseAngle = -Math.PI * 0.5) {
+          for (let i = 0; i < count; i++) {
+            const ang = baseAngle + (Math.random() - 0.5) * spreadRad;
+            const spd = (240 + Math.random() * 520) * DPR * power;
+            confetti.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              w: (5 + Math.random() * 7) * DPR,
+              h: (3 + Math.random() * 4) * DPR,
+              col: CONF_COLS[(Math.random() * CONF_COLS.length) | 0],
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 11,
+              life: 0,
+              max: 1.6 + Math.random() * 1.4,
+            });
+          }
+        }
+
+        function particles(dt, time) {
+          if (glLive && origins.length) {
+            const band = K;
+            for (let s = 0; s < 700 && parts.length < 360; s++) {
+              const ux = Math.random(),
+                uy = Math.random(),
+                d = fieldAt(ux, uy);
+              if (d > -0.004 * band && d < 0.012 * band) {
+                const X = ux * W,
+                  Y = uy * H;
+                if (Math.random() < 0.68) {
+                  parts.push({
+                    k: 0,
+                    x: X,
+                    y: Y,
+                    vx: (Math.random() - 0.5) * 60 * DPR,
+                    vy: -(70 + Math.random() * 190) * DPR,
+                    life: 0,
+                    max: 0.7 + Math.random() * 1.3,
+                    s: (0.8 + Math.random() * 1.8) * DPR,
+                    seed: Math.random() * 9,
+                  });
+                } else {
+                  parts.push({
+                    k: 1,
+                    x: X,
+                    y: Y,
+                    vx: (Math.random() - 0.5) * 40 * DPR,
+                    vy: -(25 + Math.random() * 60) * DPR,
+                    life: 0,
+                    max: 1.3 + Math.random() * 1.8,
+                    s: (1.2 + Math.random() * 3.2) * DPR,
+                    rot: Math.random() * 6,
+                    vr: (Math.random() - 0.5) * 6,
+                    seed: Math.random() * 9,
+                  });
+                }
+              }
+            }
+          }
+
+          fx.clearRect(0, 0, W, H);
+
+          for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            p.life += dt;
+            if (p.life > p.max || p.y < -30 * DPR) {
+              parts.splice(i, 1);
+              continue;
+            }
+            const a = 1 - p.life / p.max;
+            p.vx += Math.sin(time * 4 + p.seed) * 50 * DPR * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.k === 0) {
+              fx.globalCompositeOperation = "lighter";
+              fx.fillStyle = `rgba(255,${140 + ((p.seed * 7) | 0)},40,${a * 0.24})`;
+              fx.beginPath();
+              fx.arc(p.x, p.y, p.s * 3.2, 0, 7);
+              fx.fill();
+              fx.fillStyle = `rgba(255,${(190 + a * 60) | 0},${(90 + a * 90) | 0},${a})`;
+              fx.beginPath();
+              fx.arc(p.x, p.y, p.s * (0.5 + a * 0.5), 0, 7);
+              fx.fill();
+            } else {
+              fx.globalCompositeOperation = "source-over";
+              p.rot += p.vr * dt;
+              p.vy += 10 * DPR * dt;
+              fx.save();
+              fx.translate(p.x, p.y);
+              fx.rotate(p.rot);
+              fx.fillStyle = `rgba(${70 + ((p.seed * 8) | 0)},${64 + ((p.seed * 7) | 0)},${60 + ((p.seed * 6) | 0)},${a * 0.85})`;
+              fx.beginPath();
+              fx.moveTo(-p.s, -p.s * 0.4);
+              fx.lineTo(p.s * 0.8, -p.s * 0.6);
+              fx.lineTo(p.s * 0.5, p.s * 0.5);
+              fx.lineTo(-p.s * 0.6, p.s * 0.3);
+              fx.fill();
+              fx.restore();
+            }
+          }
+
+          fx.globalCompositeOperation = "source-over";
+          for (let i = confetti.length - 1; i >= 0; i--) {
+            const c = confetti[i];
+            c.life += dt;
+            if (c.life > c.max || c.y > H + 40 * DPR) {
+              confetti.splice(i, 1);
+              continue;
+            }
+            const a = Math.min(1, (1 - c.life / c.max) * 1.6);
+            c.vy += 380 * DPR * dt;
+            c.vx *= 1 - 1.2 * dt;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            c.rot += c.vr * dt;
+            fx.save();
+            fx.translate(c.x, c.y);
+            fx.rotate(c.rot);
+            fx.globalAlpha = a;
+            fx.fillStyle = c.col;
+            fx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+            fx.restore();
+          }
+        }
+
+        const oArr = new Float32Array(MAXO * 4);
+        function drawGL(time) {
+          if (!gl || !glLive) return;
+          oArr.fill(0);
+          origins.forEach((o, i) => {
+            oArr[i * 4] = o.x;
+            oArr[i * 4 + 1] = o.y;
+            oArr[i * 4 + 2] = o.t;
+            oArr[i * 4 + 3] = o.off;
+          });
+          gl.uniform4fv(U.uO, oArr);
+          gl.uniform1i(U.uCount, origins.length);
+          gl.uniform1f(U.uTime, time);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        let last = performance.now();
+        let kvStarted = false;
+        let kvTl = null;
+
+        function cornersClear() {
+          return (
+            fieldAt(0.05, 0.05) < -0.04 &&
+            fieldAt(0.95, 0.05) < -0.04 &&
+            fieldAt(0.05, 0.95) < -0.04 &&
+            fieldAt(0.95, 0.95) < -0.04
+          );
+        }
+
+        function frame() {
+          const now = performance.now();
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          const time = now / 1000;
+          if (glLive) {
+            spread(dt, time);
+            drawGL(time);
+            if (state === "burning" && kvTl && !kvStarted && fieldAt(0.5, 0.5) < -0.02) {
+              kvStarted = true;
+              kvTl.play();
+            }
+            if (state === "burning" && !glRetiring && cornersClear()) {
+              glRetiring = true;
+              gsap.set("#reveal", { autoAlpha: 1, backgroundColor: "#6b0207" });
+              gsap.set(["#kv-fill", "#kv-bg", "#kv-bg-m"], { autoAlpha: 1 });
+              gsap.to("#gl", {
+                autoAlpha: 0,
+                duration: 0.45,
+                ease: "power1.out",
+                onComplete: () => {
+                  glLive = false;
+                },
+              });
+            }
+          }
+          if (glLive || parts.length || confetti.length) {
+            particles(dt, time);
+          }
+        }
+
+        /* ================= Burn Choreography Over Live Publisher Page ================= */
+        let PILOT_X = 0.89,
+          PILOT_Y = 0.14;
+
+        function updatePilotCoords() {
+          const r = $("kv-logo").getBoundingClientRect();
+          if (r.width > 0 && Wc > 0 && Hc > 0) {
+            PILOT_X = (r.left + r.width * 0.5) / Wc;
+            PILOT_Y = (r.top + r.height * 0.5) / Hc;
+          } else if (isMobileViewport()) {
+            PILOT_X = 0.855;
+            PILOT_Y = 0.27;
+          } else {
+            PILOT_X = 0.89;
+            PILOT_Y = 0.14;
+          }
+          if (origins.length && origins[0].pilot) {
+            origins[0].x = PILOT_X;
+            origins[0].y = PILOT_Y;
+            origins[0].off = noiseAt(PILOT_X, PILOT_Y);
+          }
+        }
+
+        function triggerBurn(ux = PILOT_X, uy = PILOT_Y, isAuto = false) {
+          if (state !== "idle") return;
+          state = "burning";
+          if (autoCall) autoCall.kill();
+
+          gsap.to("#hint-wrap", { autoAlpha: 0, y: 16, scale: 0.9, duration: 0.25, ease: "power2.in", overwrite: true });
+
+          // Desktop: crossfade color logo -> white logo as the red KV opens beneath it
+          if (!isMobileViewport()) {
+            gsap.timeline({ delay: isAuto ? 0.45 : 0.85 })
+              .to("#kv-logo-c", { autoAlpha: 0, duration: 0.6, ease: "power1.inOut" }, 0)
+              .fromTo("#kv-logo", { autoAlpha: 0, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power1.inOut" }, 0);
+          }
+          // Release the corner pilot pinhole so it continues expanding seamlessly from its current radius (no jump!)
+          if (origins.length && origins[0].pilot) {
+            origins[0].pilot = false;
+            origins[0].age = 1.35;
+          }
+
+          // If user clicked a spot away from the corner pilot, ignite directly at their click!
+          if (!isAuto && Math.hypot(ux - PILOT_X, uy - PILOT_Y) > 0.12) {
+            ignite(ux, uy);
+          }
+
+          // Gentle far-corner ignition after the primary burn is underway
+          const farX = isAuto ? 0.14 : ux < 0.5 ? 0.82 : 0.18;
+          const farY = isAuto ? 0.82 : uy < 0.5 ? 0.78 : 0.22;
+          gsap.delayedCall(1.5, () => {
+            if (state === "burning") ignite(farX, farY);
+          });
+
+          // Build the foreground KV reveal timeline (paused until the red BG reaches center)
+          kvTl = window.TL = gsap.timeline({
+            paused: true,
+            onComplete: () => {
+              state = "done";
+              startIdleLoops();
+            },
+          });
+
+          kvTl
+            .fromTo("#kv-glow", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.75, ease: "power2.out" }, 0)
+            .fromTo("#kv-copy1-wrap", { autoAlpha: 0, scale: 0.86, y: 24 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.05)
+            .fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 0.75, ease: "power2.inOut" }, 0.35)
+            .fromTo("#kv-copy2", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.25)
+            .fromTo("#kv-bike", { autoAlpha: 0, xPercent: -120 }, { autoAlpha: 1, xPercent: 0, duration: 0.7, ease: "power3.out" }, 0.3)
+            .fromTo("#kv-bike", { rotation: 0 }, { keyframes: [{ rotation: -1.8, duration: 0.1 }, { rotation: 1.0, duration: 0.12 }, { rotation: 0, duration: 0.18 }], transformOrigin: "50% 100%" }, 0.95)
+            .fromTo("#kv-phone", { autoAlpha: 0, y: -42, scale: 0.82 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.45)
+            .call(
+              () => {
+                spawnConfetti(W * 0.5, H * 0.68, 130, Math.PI * 1.4, 1.05, -Math.PI * 0.5);
+                spawnConfetti(W * 0.06, H * 0.95, 55, 0.45, 1.15, -Math.PI * 0.34);
+                spawnConfetti(W * 0.94, H * 0.95, 55, 0.45, 1.15, -Math.PI * 0.66);
+              },
+              null,
+              0.95
+            )
+            .fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 0.75, ease: "power2.inOut" }, 1.0)
+            .fromTo("#cta-btn", { autoAlpha: 0, y: 18, scale: 0.82 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2.4)" }, 1.05);
+
+          // WebGL2 fallback if unavailable
+          if (!gl) {
+            gsap.set("#reveal", { autoAlpha: 1, backgroundColor: "#6b0207" });
+            gsap.fromTo(["#kv-fill", "#kv-bg", "#kv-bg-m"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power2.inOut" });
+            kvStarted = true;
+            kvTl.play();
+          }
+
+          if (Q.get("instant") === "1") {
+            gsap.set("#reveal", { autoAlpha: 1, backgroundColor: "#6b0207" });
+            gsap.set(["#kv-fill", "#kv-bg", "#kv-bg-m", "#kv-logo"], { autoAlpha: 1 });
+            gsap.set(["#gl", "#kv-logo-c"], { autoAlpha: 0 });
+            glLive = false;
+            kvStarted = true;
+            kvTl.progress(1);
+          }
+        }
+
+        function startIdleLoops() {
+          gsap.to("#kv-glow", { autoAlpha: 0.55, scale: 1.08, duration: 1.7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#kv-copy1-wrap", { scale: 1.028, y: -3, duration: 1.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#kv-copy2", { y: -2, opacity: 0.9, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.fromTo("#kv-shine", { backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0", duration: 1.15, ease: "power2.inOut", repeat: -1, repeatDelay: 2.4 });
+          gsap.to("#kv-logo", { scale: 1.035, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to("#kv-bike", {
+            rotation: -0.45,
+            scaleY: 1.008,
+            transformOrigin: "55% 96%",
+            duration: 1.8,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+          gsap.to("#kv-phone", {
+            y: -3,
+            scale: 1.015,
+            duration: 1.5,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+          gsap.to("#cta-btn", { scale: 1.05, duration: 0.85, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 0.9 });
+        }
+
+        function init() {
+          $("cta-btn").href = clickTag;
+          [kvBgDesktop, kvBgMobile].forEach((img) => {
+            if (!img.complete) img.addEventListener("load", uploadKvBg);
+          });
+          layout();
+          updatePilotCoords();
+          // Spawn smoldering Nagad pinhole hook centered on #kv-logo
+          ignite(PILOT_X, PILOT_Y, true);
+          gsap.ticker.add(frame);
+          gsap.set("#ad", { autoAlpha: 1 });
+
+          // Burn eases open first, then the logo emerges softly through the smoke & embers
+          const initialLogo = isMobileViewport() ? "#kv-logo" : "#kv-logo-c";
+          gsap.fromTo(
+            initialLogo,
+            { autoAlpha: 0, scale: 0.94 },
+            { autoAlpha: 1, scale: 1, duration: 0.85, delay: 0.85, ease: "power2.out" }
+          );
+          gsap.to(initialLogo, { scale: 1.03, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.75 });
+
+          gsap.fromTo("#hint-wrap", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.35, ease: "back.out(2)" });
+          gsap.fromTo("#hint-wrap .hand-cue .rip", { scale: 0.4, autoAlpha: 0.9 }, { scale: 2, autoAlpha: 0, duration: 1.1, ease: "power2.out", repeat: -1, repeatDelay: 0.3 });
+          gsap
+            .timeline({ repeat: -1, delay: 0.55 })
+            .to("#hint-wrap .hand-cue img.hand-icon", { y: -4, x: -2, scale: 0.92, rotation: -6, duration: 0.28, ease: "power1.out" })
+            .to("#hint-wrap .hand-cue img.hand-icon", { y: 0, x: 0, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(3)" })
+            .to({}, { duration: 0.7 });
+
+          if (Q.get("burn") === "1" || Q.get("tear") === "1" || Q.get("instant") === "1") {
+            gsap.delayedCall(0.3, () => triggerBurn(PILOT_X, PILOT_Y, true));
+          } else if (Q.get("hold") !== "1") {
+            // Auto-start always ignites from the top-right corner pilot pinhole
+            autoCall = gsap.delayedCall(5.5, () => triggerBurn(PILOT_X, PILOT_Y, true));
+          }
+
+          $("ad").addEventListener("click", (e) => {
+            if (e.target.closest("#cta-btn")) return;
+            const onHint = e.target.closest("#hint-wrap");
+            const ux = onHint ? 0.5 : Math.min(0.95, Math.max(0.05, e.clientX / Wc));
+            const uy = onHint ? 0.52 : Math.min(0.95, Math.max(0.05, e.clientY / Hc));
+            if (state === "idle") {
+              triggerBurn(ux, uy, false);
+            } else if (state === "burning") {
+              ignite(ux, uy);
+            } else {
+              window.open(clickTag, "_blank");
+            }
+          });
+
+          let rt;
+          addEventListener("resize", () => {
+            clearTimeout(rt);
+            rt = setTimeout(() => {
+              layout();
+              updatePilotCoords();
+            }, 150);
+          });
+        }
+
+        window.__burn = triggerBurn;
+        window.__tear = triggerBurn;
+        window.onload = init;
+      })();
+    </script>
+  </body>
+</html>
