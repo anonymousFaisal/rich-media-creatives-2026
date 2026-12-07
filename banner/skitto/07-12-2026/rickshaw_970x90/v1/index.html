@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=970,height=90" />
+    <title>Skitto · Xtraaa Khatir Rickshaw · 970x90</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 970px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 970px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #ffe600;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font-family: "Baloo Da 2", sans-serif;
+      }
+
+      #banner img {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+        -webkit-user-drag: none;
+      }
+
+      .hide { visibility: hidden; }
+      .layer { position: absolute; left: 0; top: 0; width: 970px; height: 90px; pointer-events: none; }
+
+      /* --- Street: sky, two skylines and the road scroll at different speeds --- */
+      #stage { position: absolute; left: 0; top: 0; width: 970px; height: 90px; overflow: hidden; z-index: 1; }
+      #sky { left: 0; top: 0; width: 970px; height: 90px; object-fit: cover; }
+      .strip { position: absolute; left: 0; background-repeat: repeat-x; will-change: transform; }
+      #cityFar { top: 40px; height: 30px; width: 1400px; background-image: url(assets/city.png); background-size: auto 30px; opacity: 0.3; filter: saturate(0.6) blur(0.4px); }
+      #cityNear { top: 31px; height: 40px; width: 1400px; background-image: url(assets/city.png); background-size: auto 40px; opacity: 0.9; filter: saturate(0.85); }
+      #haze { background: linear-gradient(180deg, rgba(255, 236, 60, 0) 40%, rgba(255, 210, 60, 0.35) 78%); }
+      #road { top: 70px; height: 20px; width: 1300px; background-image: url(assets/road.jpg); background-size: auto 20px; filter: hue-rotate(-12deg) saturate(1.1); }
+      #curb { position: absolute; left: 0; top: 68px; width: 970px; height: 3px; background: repeating-linear-gradient(90deg, #ffffff 0 14px, #e6007e 14px 28px); opacity: 0.9; }
+      /* Rickshaw-art fringe hanging along the top edge */
+      #fringe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 970px;
+        height: 9px;
+        background: radial-gradient(circle at 7px 2px, #e6007e 5.6px, rgba(0, 0, 0, 0) 6.1px) 0 0 / 14px 9px repeat-x, linear-gradient(#e6007e, #e6007e) 0 0 / 100% 2.5px no-repeat;
+      }
+      #fringeDots { position: absolute; left: 0; top: 2.5px; width: 970px; height: 4px; background: radial-gradient(circle at 7px 2px, #ffe600 1.3px, rgba(0, 0, 0, 0) 1.7px) 0 0 / 14px 4px repeat-x; }
+      #vignette { background: radial-gradient(80% 170% at 50% 35%, rgba(255, 170, 0, 0) 60%, rgba(255, 140, 0, 0.16) 100%); }
+
+      /* --- Side tabs (same pill stickers as the skate leaderboard) --- */
+      .tab { position: absolute; top: -3px; height: 96px; border: 3px solid #ffffff; pointer-events: none; z-index: 6; }
+      #tabL {
+        left: -3px;
+        width: 172px;
+        border-radius: 0 48px 48px 0;
+        background: radial-gradient(rgba(255, 255, 255, 0.16) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, linear-gradient(170deg, #ff3d9e 0%, #e6007e 55%, #b8006a 100%);
+        box-shadow: 4px 0 0 #3926a7, 7px 0 12px rgba(40, 10, 90, 0.25);
+      }
+      #tabR {
+        left: 792px;
+        width: 181px;
+        border-radius: 48px 0 0 48px;
+        background: radial-gradient(rgba(255, 255, 255, 0.1) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, linear-gradient(170deg, #4b37cc 0%, #3926a7 55%, #241680 100%);
+        box-shadow: -4px 0 0 #e6007e, -7px 0 12px rgba(40, 10, 90, 0.25);
+      }
+      #copy { z-index: 7; transform: rotate(-6deg); transform-origin: 80px 45px; }
+      #manei { left: 16px; top: 12px; width: 96px; filter: drop-shadow(2px 2px 0 #3926a7); }
+      #rib { position: absolute; left: 10px; top: 45px; width: 142px; height: 26px; border-radius: 4px; background: #3926a7; box-shadow: 3px 3px 0 #ffe600; transform: skewX(-12deg); transform-origin: 0% 50%; }
+      #beshi { left: 16px; top: 45.5px; width: 128px; }
+      #logo { left: 857px; top: 8px; width: 72px; z-index: 8; }
+      #sideCta { left: 831px; top: 46px; width: 124px; z-index: 8; }
+
+      /* --- The rickshaw rig: carriage + stretchy floor + cycle, re-laid out every frame --- */
+      #rig { position: absolute; left: 0; top: 13px; width: 1px; height: 74px; z-index: 5; will-change: transform; }
+      #rig .part { position: absolute; left: 0; top: 0; height: 74px; will-change: transform; }
+      #rkStrip { left: 41.6px; top: 0; height: 74px; width: 2px; }
+      #rkCarriage, #rkCycle { left: 0; top: 0; height: 74px; }
+      #rkCarriage { width: 42.6px; }
+      #rkCycle { width: 65.3px; }
+      #rkF { transform-origin: 30% 100%; }
+      .spokes { position: absolute; width: 30px; height: 30px; overflow: visible; }
+      #rig .cargo { left: 0; top: 17px; width: 28px; transform-origin: 50% 100%; visibility: hidden; }
+      .pass { position: absolute; left: 16px; top: 16px; width: 27px; height: 20px; transform-origin: 40% 100%; }
+      #banner .pass .mBody { left: 0; top: 0; width: 27px; }
+      #banner .pass .mLines { left: 22.3px; top: -3.5px; width: 7.2px; transform-origin: 0% 100%; opacity: 0; }
+
+      .bubble {
+        position: absolute;
+        padding: 1px 7px 0;
+        border-radius: 9px 9px 9px 2px;
+        background: #ffffff;
+        border: 1.5px solid #e6007e;
+        color: #e6007e;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.25;
+        white-space: nowrap;
+        box-shadow: 0 2px 0 #3926a7;
+        transform-origin: 0% 100%;
+        pointer-events: none;
+      }
+      #bell { left: 30px; top: -12px; visibility: hidden; }
+
+      /* Scene offer board: the current offer, which then gets tossed onto the rickshaw as an icon */
+      .card {
+        position: absolute;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #fff6fb 100%);
+        border: 2px solid #e6007e;
+        box-shadow: 0 3px 0 #b3005f, 0 8px 14px rgba(150, 0, 80, 0.22);
+      }
+      .card .slot { position: absolute; left: 0; top: 0; right: 0; bottom: 7px; display: flex; align-items: center; justify-content: center; }
+      #banner .card .slot img { position: static; }
+      .card .o1 { width: 150px; }
+      .card .o2 { width: 124px; }
+      .card .o3 { width: 130px; }
+      .card .o4 { width: 128px; }
+      .dots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 4px; }
+      .dots i { display: block; width: 5px; height: 4px; border-radius: 2px; background: rgba(230, 0, 126, 0.25); }
+      #board { left: 574px; top: 17px; width: 196px; height: 56px; z-index: 4; transform-origin: 50% 100%; }
+
+      #fx { z-index: 9; }
+      #fx .flyer { left: 0; top: 0; width: 28px; }
+      .spark { position: absolute; left: 0; top: 0; }
+      .dot { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; }
+      .puff { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: radial-gradient(circle, #ffffff 35%, rgba(255, 255, 255, 0) 72%); }
+      .streak { position: absolute; left: 0; top: 0; height: 2.5px; border-radius: 2px; background: #e6007e; transform-origin: 100% 50%; }
+      #shout { left: 0; top: 0; width: 84px; z-index: 10; transform-origin: 50% 100%; }
+
+      /* --- End frame: stripes dragged in behind the rickshaw, then the key visual --- */
+      #end { z-index: 20; }
+      .wipe { position: absolute; inset: 0; clip-path: inset(0 970px 0 0); }
+      #wipeA { background: radial-gradient(rgba(255, 255, 255, 0.12) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, #3926a7; }
+      #wipeB { background: radial-gradient(rgba(255, 255, 255, 0.16) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, #e6007e; }
+      #panel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 970px;
+        height: 90px;
+        border: 3px solid #e6007e;
+        border-radius: 10px;
+        background: linear-gradient(170deg, #fff200 0%, #ffe600 45%, #fbb93b 100%);
+        overflow: hidden;
+        clip-path: inset(0 970px 0 0);
+      }
+      #endWaves { opacity: 0; }
+      #endFringe { position: absolute; left: 0; top: 0; width: 970px; height: 9px; opacity: 0;
+        background: radial-gradient(circle at 7px 2px, #e6007e 5.6px, rgba(0, 0, 0, 0) 6.1px) 0 0 / 14px 9px repeat-x; }
+      #endGlow { position: absolute; left: -40px; top: -45px; width: 380px; height: 180px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 100%); }
+      #rays {
+        position: absolute;
+        left: -95px;
+        top: -155px;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.34) 0deg 8deg, rgba(255, 255, 255, 0) 8deg 22.5deg);
+        -webkit-mask-image: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, 0) 100%);
+        mask-image: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, 0) 100%);
+      }
+      #lockup { left: 14px; top: 5px; width: 181px; z-index: 3; transform-origin: 8% 60%; }
+      #heroCard { left: 214px; top: 16px; width: 214px; height: 58px; z-index: 5; }
+      #heroCard .o1 { width: 162px; }
+      #heroCard .o2 { width: 134px; }
+      #heroCard .o3 { width: 140px; }
+      #heroCard .o4 { width: 140px; }
+      #sticker { left: 392px; top: 3px; width: 58px; z-index: 6; }
+      #cta { position: absolute; left: 452px; top: 20px; width: 184px; height: 50px; z-index: 5; overflow: hidden; border-radius: 12px; }
+      #cta img { left: 0; top: 0; width: 184px; }
+      #shine { position: absolute; top: -10px; left: 0; width: 30px; height: 70px; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%); transform: translateX(-60px) skewX(-20deg); }
+      #endRk { position: absolute; left: 676px; top: 13px; width: 108px; height: 74px; z-index: 6; transform-origin: 50% 100%; }
+      #banner #endRk .rkImg { left: 0; top: 0; width: 108px; height: 74px; }
+      #endRk .shadow { position: absolute; left: 2px; top: 69px; width: 104px; height: 7px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120, 40, 0, 0.28), rgba(120, 40, 0, 0)); }
+      #endBell { left: 760px; top: 2px; z-index: 7; visibility: hidden; }
+      #endLogo { left: 840px; top: 19px; width: 100px; z-index: 4; }
+      #endFx { z-index: 8; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #shine { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Hidden validator anchor for clickTag compliance -->
+    <a href="javascript:void(window.open(clickTag))" style="display: none" aria-hidden="true"></a>
+
+    <!-- # BANNER SIZE: 970x90 -->
+    <div id="banner" aria-label="Skitto — স্কিটো মানেই Khatir-টা একটু বেশীই">
+      <div id="stage">
+        <img id="sky" src="assets/sky.jpg" alt="" />
+        <svg id="waves" class="layer" viewBox="0 0 970 90" aria-hidden="true"></svg>
+        <div id="cityFar" class="strip"></div>
+        <div id="cityNear" class="strip"></div>
+        <div id="haze" class="layer"></div>
+        <div id="curb"></div>
+        <div id="road" class="strip"></div>
+        <div id="fringe"><div id="fringeDots"></div></div>
+        <div id="vignette" class="layer"></div>
+      </div>
+
+      <div id="board" class="card hide">
+        <div class="slot"><img class="o4" src="assets/offer-4.png" alt="50GB + 600min, 30 Days, TK 598" /></div>
+        <div class="slot hide"><img class="o3" src="assets/offer-3.png" alt="70TK Cashback, 60GB + 600min, TK 699" /></div>
+        <div class="slot hide"><img class="o2" src="assets/offer-2.png" alt="60TK Cashback, 70GB, TK 849" /></div>
+        <div class="slot hide"><img class="o1" src="assets/offer-1.png" alt="85TK Cashback, Unlimited Internet, TK 849" /></div>
+        <div class="dots"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div id="rig">
+        <img id="rkStrip" src="assets/rk-strip.png" alt="" />
+        <div id="rkC" class="part">
+          <img id="rkCarriage" src="assets/rk-carriage.png" alt="" />
+          <svg id="spokeC" class="spokes" viewBox="-15 -15 30 30" aria-hidden="true"></svg>
+          <div class="pass"><img class="mBody" src="assets/mascot-body.png" alt="" /><img class="mLines" src="assets/mascot-lines.png" alt="" /></div>
+        </div>
+        <div id="cargo">
+          <img class="cargo" src="assets/icon-travel.png" alt="" />
+          <img class="cargo" src="assets/icon-music.png" alt="" />
+          <img class="cargo" src="assets/icon-movie.png" alt="" />
+          <img class="cargo" src="assets/icon-ent.png" alt="" />
+        </div>
+        <div id="rkF" class="part">
+          <img id="rkCycle" src="assets/rk-cycle.png" alt="" />
+          <svg id="spokeF" class="spokes" viewBox="-15 -15 30 30" aria-hidden="true"></svg>
+          <div id="bell" class="bubble">ট্রিং ট্রিং!</div>
+        </div>
+      </div>
+
+      <div id="tabL" class="tab"></div>
+      <div id="tabR" class="tab"></div>
+      <div id="copy" class="layer">
+        <img id="manei" class="hide" src="assets/copy-manei-white.png" alt="স্কিটো মানেই" />
+        <div id="rib" class="hide"></div>
+        <img id="beshi" class="hide" src="assets/copy-beshi-white.png" alt="Khatir-টা একটু বেশীই" />
+      </div>
+      <img id="logo" class="hide" src="assets/logo-white.png" alt="Skitto" />
+      <img id="sideCta" class="hide" src="assets/cta.png" alt="খাতির নাও" />
+
+      <div id="fx" class="layer"></div>
+      <img id="shout" class="hide" src="assets/sticker-xtraaa.png" alt="" />
+
+      <div id="end" class="layer hide">
+        <div id="wipeA" class="wipe"></div>
+        <div id="wipeB" class="wipe"></div>
+        <div id="panel">
+          <svg id="endWaves" class="layer" viewBox="0 0 970 90" aria-hidden="true"></svg>
+          <div id="endFringe"></div>
+          <div id="endGlow" class="hide"></div>
+          <div id="rays" class="hide"></div>
+        </div>
+        <img id="lockup" class="hide" src="assets/extra-khatir.png" alt="Extraaa Khatir" />
+        <div id="heroCard" class="card hide">
+          <div class="slot"><img class="o1" src="assets/offer-1.png" alt="85TK Cashback, Unlimited Internet, TK 849" /></div>
+          <div class="slot hide"><img class="o2" src="assets/offer-2.png" alt="60TK Cashback, 70GB, TK 849" /></div>
+          <div class="slot hide"><img class="o3" src="assets/offer-3.png" alt="70TK Cashback, 60GB + 600min, TK 699" /></div>
+          <div class="slot hide"><img class="o4" src="assets/offer-4.png" alt="50GB + 600min, 30 Days, TK 598" /></div>
+          <div class="dots"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <img id="sticker" class="hide" src="assets/sticker-xtraaa.png" alt="Xtraaa!" />
+        <div id="cta" class="hide" role="button" aria-label="খাতির নাও">
+          <img src="assets/cta.png" alt="খাতির নাও" />
+          <div id="shine"></div>
+        </div>
+        <div id="endRk" class="hide">
+          <div class="shadow"></div>
+          <img class="rkImg" src="assets/rk-full.png" alt="" />
+          <svg id="spokeE1" class="spokes" viewBox="-15 -15 30 30" aria-hidden="true"></svg>
+          <svg id="spokeE2" class="spokes" viewBox="-15 -15 30 30" aria-hidden="true"></svg>
+          <div class="pass"><img class="mBody" src="assets/mascot-body.png" alt="" /><img class="mLines" src="assets/mascot-lines.png" alt="" /></div>
+        </div>
+        <div id="endBell" class="bubble">ট্রিং ট্রিং!</div>
+        <img id="endLogo" class="hide" src="assets/logo-pink.png" alt="Skitto" />
+        <div id="endFx" class="layer"></div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://www.skitto.com/";
+
+      const banner = document.getElementById("banner");
+      const $ = (s) => document.querySelector(s);
+      const W = 970, H = 90; // # BANNER SIZE
+      const PINK = "#e6007e", NAVY = "#3926a7", YELLOW = "#ffe600";
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      /* --- Rickshaw geometry (display px, art scaled to 74px tall) --- */
+      const RK = {
+        top: 13,
+        cw: 42.6,           // carriage slice width
+        yw: 65.3,           // cycle slice width
+        hubC: [14.9, 55.1], // rear wheel hub, in the carriage slice
+        hubF: [46.6, 55.7], // front wheel hub, in the cycle slice
+        hubE: [89.2, 55.7], // front wheel hub, in the full image
+        spokeR: 12.6
+      };
+      const PITCH = 34;      // floor length added per loaded icon
+      const ICON = 28;
+      const R0 = 300;        // carriage parking x once it has ridden in
+      const FRONT_MAX = 774; // the big stretch pulls the front wheel up to the right tab
+      const LOAD_AT = 2.1, LOAD_GAP = 1.55, LOADS = 4;
+      const PAYOFF_AT = LOAD_AT + LOADS * LOAD_GAP;
+      const OFFER_HOLD = 2.2;
+      const LOCKUP_PAD = 12 / 544;
+      const STAR_POINT = [117.7, 21.4];
+      const TWINKLES = [[STAR_POINT[0], STAR_POINT[1], 22, "#ffffff"], [204, 80, 10, PINK], [440, 9, 10, "#ffffff"], [648, 80, 10, PINK], [800, 12, 10, "#ffffff"], [956, 78, 10, PINK]];
+
+      const rig = { R: -150, L: 0, slots: 0, S: 0, v: 0, dip: 0, lean: 0, spin: 1 };
+      const rigEl = $("#rig");
+      const rkC = $("#rkC"), rkF = $("#rkF"), strip = $("#rkStrip");
+      const cargo = gsap.utils.toArray("#rig .cargo");
+      const fx = $("#fx");
+      let loaded = 0, sceneOn = true, clock = 0;
+
+      /* --- Shared effects --- */
+      function starSVG(size, fill) {
+        const s = document.createElementNS(SVG_NS, "svg");
+        s.setAttribute("viewBox", "0 0 100 100");
+        s.setAttribute("width", size);
+        s.setAttribute("height", size);
+        s.innerHTML = `<path d="M50 0 L55 43 L100 50 L55 57 L50 100 L45 57 L0 50 L45 43 Z" fill="${fill}"/>`;
+        s.classList.add("spark");
+        s.style.marginLeft = s.style.marginTop = -size / 2 + "px";
+        return s;
+      }
+
+      function burst(container, x, y, size = 1) {
+        const tl = gsap.timeline();
+        const star = starSVG(64 * size, PINK);
+        const star2 = starSVG(34 * size, "#ffffff");
+        container.append(star, star2);
+        gsap.set([star, star2], { x, y, scale: 0, rotation: -40 });
+        tl.to(star, { scale: 1.3, rotation: 30, duration: 0.35, ease: "back.out(2)" }, 0)
+          .to(star, { scale: 0, rotation: 80, duration: 0.35, ease: "power2.in" }, 0.35)
+          .to(star2, { scale: 1, rotation: 20, duration: 0.3, ease: "back.out(2)" }, 0.05)
+          .to(star2, { scale: 0, duration: 0.3, ease: "power2.in" }, 0.3);
+        const colors = [PINK, "#7b2ff7", "#ffffff", YELLOW, "#ff5aa8"];
+        const dots = [];
+        for (let i = 0; i < 12; i++) {
+          const d = document.createElement("div");
+          d.className = "dot";
+          d.style.background = colors[i % colors.length];
+          container.appendChild(d);
+          dots.push(d);
+          const a = (i / 12) * Math.PI * 2 + 0.3;
+          const r = (30 + (i % 3) * 14) * size;
+          gsap.set(d, { x, y, scale: 0.4 + (i % 3) * 0.3 });
+          tl.to(d, { x: x + Math.cos(a) * r * 1.3, y: y + Math.sin(a) * r * 0.8, duration: 0.6, ease: "expo.out" }, 0)
+            .to(d, { scale: 0, duration: 0.3, ease: "power2.in" }, 0.35);
+        }
+        tl.add(() => [star, star2, ...dots].forEach((n) => n.remove()), 0.75);
+        return tl;
+      }
+
+      function twinkles(container, points) {
+        points.forEach(([x, y, size, color], i) => {
+          const s = starSVG(size, color);
+          container.appendChild(s);
+          gsap.set(s, { x, y, scale: 0 });
+          gsap.timeline({ repeat: -1, repeatDelay: 1.4 + (i % 3) * 0.5, delay: i * 0.37 })
+            .to(s, { scale: 1, rotation: 45, duration: 0.35, ease: "back.out(2.5)" })
+            .to(s, { scale: 0, rotation: 90, duration: 0.35, ease: "power2.in" }, "+=0.15");
+        });
+      }
+
+      // Two counter-drifting layers of contour lines; each drift is exactly one wavelength so the loop is seamless.
+      function drawWaves(svg, color, opacity) {
+        svg.innerHTML = "";
+        const outer = document.createElementNS(SVG_NS, "g");
+        outer.setAttribute("transform", `rotate(-6 ${W / 2} ${H / 2})`);
+        svg.appendChild(outer);
+        const segments = Math.ceil((W + 400) / 44);
+        [
+          { offset: 0, op: opacity, dir: -1, dur: 9 },
+          { offset: 8, op: opacity * 0.55, dir: 1, dur: 13 }
+        ].forEach((L) => {
+          const g = document.createElementNS(SVG_NS, "g");
+          for (let i = 0; i < (H + 120) / 16; i++) {
+            const y = -60 + i * 16 + L.offset;
+            const amp = 4 + ((i * 7 + L.offset) % 4);
+            let d = `M-200 ${y} q 22 ${-amp} 44 0`;
+            for (let s = 0; s < segments; s++) d += " t 44 0";
+            const p = document.createElementNS(SVG_NS, "path");
+            p.setAttribute("d", d);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", color);
+            p.setAttribute("stroke-width", "1.2");
+            p.setAttribute("stroke-opacity", L.op);
+            g.appendChild(p);
+          }
+          outer.appendChild(g);
+          gsap.fromTo(g, { x: 0 }, { x: 88 * L.dir, duration: L.dur, ease: "none", repeat: -1 });
+          gsap.to(g, { y: 3 * L.dir, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        });
+      }
+
+      // Rotating spokes over the printed ones, with a soft disc that washes the static spokes out at speed.
+      function drawSpokes(svg) {
+        let s = `<circle class="blur" r="12.4" fill="#fff4c4" opacity="0"/>`;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI;
+          const dx = Math.cos(a) * RK.spokeR, dy = Math.sin(a) * RK.spokeR;
+          s += `<line x1="${-dx}" y1="${-dy}" x2="${dx}" y2="${dy}" stroke="#1d1420" stroke-width="0.65" stroke-linecap="round"/>`;
+        }
+        s += `<circle r="2" fill="#f2f2f2" stroke="#1d1420" stroke-width="0.8"/>`;
+        svg.innerHTML = s;
+      }
+      function placeSpokes(svg, [x, y]) {
+        svg.style.left = x - 15 + "px";
+        svg.style.top = y - 15 + "px";
+      }
+
+      /* --- Rig layout: everything follows R (carriage x) and L (extra floor length) --- */
+      const spokeC = $("#spokeC"), spokeF = $("#spokeF");
+      const blurC = () => spokeC.querySelector(".blur"), blurF = () => spokeF.querySelector(".blur");
+      const cityFar = $("#cityFar"), cityNear = $("#cityNear"), road = $("#road");
+      const CITY_FAR_TILE = 1338 * (30 / 128), CITY_NEAR_TILE = 1338 * (40 / 128), ROAD_TILE = 1482 * (20 / 112);
+
+      function slotX(k) {
+        const pitch = rig.slots ? rig.L / rig.slots : PITCH;
+        return RK.cw + (k + 0.5) * pitch - ICON / 2;
+      }
+
+      function render() {
+        const t = clock;
+        const moving = Math.min(1, Math.abs(rig.v) / 120);
+        const bobC = Math.sin(t * 26) * 0.55 * moving + rig.dip;
+        const bobF = Math.sin(t * 26 + 1.4) * 0.55 * moving + rig.dip * 0.7;
+        rigEl.style.transform = `translate3d(${rig.R}px,0,0)`;
+        rkC.style.transform = `translate3d(0,${bobC}px,0)`;
+        strip.style.width = rig.L + 2 + "px";
+        strip.style.transform = `translate3d(0,${(bobC + bobF) / 2}px,0)`;
+        rkF.style.transform = `translate3d(${RK.cw + rig.L}px,${bobF}px,0) rotate(${rig.lean}deg)`;
+        for (let k = 0; k < loaded; k++) {
+          cargo[k].style.left = slotX(k) + "px";
+          cargo[k].style.marginTop = (bobC + bobF) / 2 + "px";
+        }
+        const toDeg = 180 / Math.PI / RK.spokeR;
+        spokeC.style.transform = `rotate(${(rig.S + rig.R) * toDeg * rig.spin}deg)`;
+        spokeF.style.transform = `rotate(${(rig.S + rig.R + rig.L) * toDeg * rig.spin}deg)`;
+        blurC().setAttribute("opacity", 0.55 * moving);
+        blurF().setAttribute("opacity", 0.55 * moving);
+        cityFar.style.transform = `translate3d(${-((rig.S * 0.12) % CITY_FAR_TILE)}px,0,0)`;
+        cityNear.style.transform = `translate3d(${-((rig.S * 0.3) % CITY_NEAR_TILE)}px,0,0)`;
+        road.style.transform = `translate3d(${-(rig.S % ROAD_TILE)}px,0,0)`;
+      }
+
+      // Dust from the rear wheel while the rickshaw is rolling.
+      let puffAcc = 0;
+      function puff(x, y, size = 1) {
+        const p = document.createElement("div");
+        p.className = "puff";
+        fx.appendChild(p);
+        gsap.fromTo(p, { x, y, scale: 0.4 * size, autoAlpha: 0.75 }, { x: x - 18 - rig.v * 0.08, y: y - 6, scale: 1.5 * size, autoAlpha: 0, duration: 0.7, ease: "sine.out", onComplete: () => p.remove() });
+      }
+
+      function streaks(x, y, n = 3) {
+        for (let i = 0; i < n; i++) {
+          const s = document.createElement("div");
+          s.className = "streak";
+          fx.appendChild(s);
+          const w = 16 + (i % 2) * 10;
+          gsap.set(s, { x: x - w - 4 - (i % 2) * 8, y: y + i * 11, width: w });
+          gsap.fromTo(s, { scaleX: 0, autoAlpha: 0.9 }, { keyframes: [{ scaleX: 1, duration: 0.18, ease: "power2.out" }, { scaleX: 0, autoAlpha: 0, x: `-=${14}`, duration: 0.35, ease: "power2.in" }], delay: i * 0.05, onComplete: () => s.remove() });
+        }
+      }
+
+      gsap.ticker.add((time, dms) => {
+        if (!sceneOn) return;
+        const dt = Math.min(dms / 1000, 0.05);
+        clock += dt;
+        rig.S += rig.v * dt;
+        puffAcc += dt;
+        if (rig.v > 40 && puffAcc > 0.16) {
+          puffAcc = 0;
+          puff(rig.R + 6, RK.top + 70);
+        }
+        render();
+      });
+
+      /* --- Passenger: a hop with the "!!!" lines flaring --- */
+      function cheer(pass, big = false) {
+        const body = pass.querySelector(".mBody"), lines = pass.querySelector(".mLines");
+        return gsap.timeline()
+          .to(pass, { y: big ? -9 : -6, rotation: -8, duration: 0.18, ease: "power2.out" }, 0)
+          .to(pass, { y: 0, rotation: 0, duration: 0.2, ease: "power2.in" }, 0.18)
+          .to(body, { scaleY: 0.86, scaleX: 1.08, transformOrigin: "50% 100%", duration: 0.07, ease: "power2.out" }, 0.38)
+          .to(body, { scaleY: 1, scaleX: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" }, 0.45)
+          .fromTo(lines, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: big ? 1.3 : 1, duration: 0.2, ease: "back.out(3)" }, 0.05)
+          .to(lines, { opacity: 0, duration: 0.25, ease: "power2.in" }, big ? 1 : 0.6);
+      }
+
+      function ringBell(el, at = 0) {
+        return gsap.timeline({ delay: at })
+          .fromTo(el, { autoAlpha: 0, scale: 0.5, y: 5 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2.2)" }, 0)
+          .to(el, { rotation: -6, duration: 0.07, yoyo: true, repeat: 5, ease: "sine.inOut" }, 0.2)
+          .to(el, { rotation: 0, duration: 0.1 }, 0.62)
+          .to(el, { autoAlpha: 0, y: -4, duration: 0.3, ease: "power2.in" }, 1.25);
+      }
+
+      /* --- Offer carousel: the current offer is squeezed up and out, the next springs in stretched --- */
+      function swapOffer(card, cur, next) {
+        const offers = card.querySelectorAll(".slot");
+        const dots = card.querySelectorAll(".dots i");
+        return gsap.timeline()
+          .to(offers[cur], { y: -10, scaleY: 0.5, scaleX: 1.12, autoAlpha: 0, filter: "blur(3px)", duration: 0.28, ease: "power3.in" }, 0)
+          .to(card, { scaleX: 1.05, scaleY: 0.9, duration: 0.12, ease: "power2.out" }, 0.18)
+          .to(card, { scaleX: 1, scaleY: 1, duration: 0.65, ease: "elastic.out(1, 0.4)" }, 0.3)
+          .fromTo(offers[next], { autoAlpha: 0, y: 8, scaleY: 1.25, scaleX: 0.9, filter: "blur(3px)" }, { autoAlpha: 1, y: 0, scaleY: 1, scaleX: 1, filter: "blur(0px)", duration: 0.7, ease: "elastic.out(1, 0.5)" }, 0.24)
+          .to(dots[cur], { width: 5, backgroundColor: "rgba(230, 0, 126, 0.25)", duration: 0.3, ease: "power2.inOut" }, 0.2)
+          .to(dots[next], { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.inOut" }, 0.2);
+      }
+
+      /* --- Scene: the rickshaw rides in, then every offer gets tossed on board and the rickshaw grows to fit it --- */
+      function scene() {
+        const tl = gsap.timeline();
+        gsap.set(["#logo", "#sideCta", "#manei", "#rib", "#beshi", "#board"], { autoAlpha: 1 });
+
+        tl.fromTo(rig, { v: 60 }, { v: 150, duration: 0.8, ease: "power2.out" }, 0)
+          .fromTo("#tabL", { x: -180 }, { x: 0, duration: 0.7, ease: "elastic.out(1, 0.75)" }, 0.1)
+          .fromTo("#tabR", { x: 190 }, { x: 0, duration: 0.7, ease: "elastic.out(1, 0.75)" }, 0.15)
+          .fromTo("#manei", { autoAlpha: 0, y: 14, scale: 0.6 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(2)" }, 0.45)
+          .fromTo("#rib", { scaleX: 0, skewX: -40 }, { scaleX: 1, skewX: -12, duration: 0.6, ease: "power4.out" }, 0.65)
+          .fromTo("#beshi", { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.8)
+          .to("#rib", { x: 3, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1 }, 1.15)
+          .fromTo("#logo", { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.5)" }, 0.5)
+          .fromTo("#sideCta", { autoAlpha: 0, y: 16, scaleX: 0.6 }, { autoAlpha: 1, y: 0, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0.65)
+          // The rickshaw glides in out from behind the left tab and settles into its spot.
+          .fromTo(rig, { R: -150 }, { R: R0, duration: 1.9, ease: "power2.out" }, 0.15)
+          .add(() => streaks(rig.R - 2, RK.top + 24), 0.3)
+          .add(() => streaks(rig.R - 2, RK.top + 24), 0.8)
+          .to(rig, { lean: 2, duration: 0.25, ease: "power2.out", yoyo: true, repeat: 1 }, 1.8)
+          .add(() => ringBell($("#bell")), 1.6)
+          .add(() => cheer($(".pass")), 1.7)
+          .fromTo("#board", { autoAlpha: 0, scale: 0.3, rotation: 10 }, { autoAlpha: 1, scale: 1, rotation: -2, duration: 0.7, ease: "back.out(1.8)" }, 1.1)
+          .fromTo("#board .dots i", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(3)", stagger: 0.06 }, 1.45)
+          .to("#board .dots i:first-child", { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.out" }, 1.7);
+
+        for (let k = 0; k < LOADS; k++) tl.add(loadIcon(k), LOAD_AT + k * LOAD_GAP);
+        tl.add(payoff(), PAYOFF_AT);
+        return tl;
+      }
+
+      // One stop: the offer's icon pops off the board, the rickshaw stretches to open a gap, the icon lands in it.
+      function loadIcon(k) {
+        const tl = gsap.timeline();
+        const board = $("#board");
+        const flyer = cargo[k].cloneNode();
+        flyer.className = "flyer";
+        flyer.style.visibility = "hidden";
+        fx.appendChild(flyer);
+
+        const x0 = board.offsetLeft + 18, y0 = board.offsetTop + 8;
+        const fly = { p: 0 };
+        const toX = () => rig.R + slotX(k);
+        const toY = () => RK.top + 17;
+        const place = () => {
+          const p = fly.p;
+          const e = 1 - Math.pow(1 - p, 2);
+          gsap.set(flyer, { x: x0 + (toX() - x0) * e, y: y0 + (toY() - y0) * p - Math.sin(Math.PI * p) * 34, rotation: -360 * e });
+        };
+
+        if (k > 0) tl.add(swapOffer(board, k - 1, k), 0);
+        tl.set(flyer, { visibility: "visible", x: x0, y: y0, scale: 0 }, 0.5)
+          .to(flyer, { scale: 1.25, duration: 0.25, ease: "back.out(3)" }, 0.5)
+          .to(board, { scaleY: 0.92, scaleX: 1.04, duration: 0.1, yoyo: true, repeat: 1, ease: "power2.out" }, 0.5)
+          // The rickshaw makes room: the front lurches forward, the carriage gives a little the other way.
+          .add(() => {
+            rig.slots = k + 1;
+            streaks(rig.R + RK.cw + rig.L + 4, RK.top + 22, 2);
+          }, 0.62)
+          .to(rig, { L: (k + 1) * PITCH + 7, duration: 0.18, ease: "power2.out" }, 0.62)
+          .to(rig, { L: (k + 1) * PITCH, duration: 0.7, ease: "elastic.out(1, 0.4)" }, 0.8)
+          .to(rig, { R: `-=${PITCH * 0.4}`, duration: 0.5, ease: "power2.out" }, 0.62)
+          .to(rig, { lean: -4, duration: 0.15, ease: "power2.out" }, 0.62)
+          .to(rig, { lean: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" }, 0.77)
+          .fromTo(fly, { p: 0 }, { p: 1, duration: 0.6, ease: "none", onUpdate: place }, 0.72)
+          .to(flyer, { scale: 1, duration: 0.6, ease: "power1.in" }, 0.72)
+          // Landing
+          .add(() => {
+            flyer.remove();
+            loaded = k + 1;
+            cargo[k].style.visibility = "visible";
+            render();
+            gsap.fromTo(cargo[k], { scaleX: 1.35, scaleY: 0.7 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: "elastic.out(1, 0.4)" });
+            burst(fx, toX() + ICON / 2, toY() + 10, 0.42);
+            cheer($(".pass"));
+          }, 1.32)
+          .to(rig, { dip: 1.6, duration: 0.08, ease: "power2.out" }, 1.32)
+          .to(rig, { dip: 0, duration: 0.5, ease: "elastic.out(1, 0.35)" }, 1.4);
+        return tl;
+      }
+
+      // The punchline: one huge stretch, "Xtraaa!", then the rickshaw snaps back like a rubber band and
+      // shoots off right, dragging navy / pink / yellow stripes in behind it.
+      function payoff() {
+        const tl = gsap.timeline();
+        const shout = $("#shout");
+        const edge = { x: 0 };
+        let tailX = 0;
+
+        const setWipe = () => {
+          const x = Math.min(edge.x, rig.R + 6);
+          [["wipeA", 0], ["wipeB", 16], ["panel", 32]].forEach(([id, lag]) => {
+            document.getElementById(id).style.clipPath = `inset(0 ${Math.max(0, W - (x - lag))}px 0 0)`;
+          });
+        };
+
+        tl.to("#board", { autoAlpha: 0, y: -14, scaleY: 0.5, scaleX: 1.1, duration: 0.3, ease: "power3.in" }, 0)
+          .add(() => ringBell($("#bell")), 0.05)
+          .add(() => cheer($(".pass"), true), 0.15)
+          .add(() => {
+            tailX = rig.R;
+            streaks(rig.R + RK.cw + rig.L + 4, RK.top + 22, 3);
+          }, 0.35)
+          .to(rig, { v: 260, duration: 0.5, ease: "power2.out" }, 0.35)
+          .to(rig, { L: () => FRONT_MAX - RK.yw - RK.cw - (rig.R - 14) + 8, duration: 0.55, ease: "power3.out" }, 0.35)
+          .to(rig, { L: () => FRONT_MAX - RK.yw - RK.cw - rig.R, duration: 0.5, ease: "elastic.out(1, 0.35)" }, 0.9)
+          .to(rig, { R: "-=14", duration: 0.6, ease: "power2.out" }, 0.35)
+          .to(rig, { lean: -5, duration: 0.2, ease: "power2.out" }, 0.35)
+          .to(rig, { lean: -2, duration: 0.5, ease: "sine.inOut" }, 0.55)
+          // "Xtraaa!" pops over the middle of the stretched rickshaw
+          .add(() => {
+            const cx = rig.R + RK.cw + rig.L / 2;
+            gsap.set(shout, { x: cx - 42, y: 2 });
+            burst(fx, cx, 18, 0.7);
+          }, 0.85)
+          .fromTo(shout, { autoAlpha: 0, scale: 0.2, rotation: -14 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.7, ease: "elastic.out(1, 0.45)" }, 0.85)
+          // Strain: the floor trembles while it holds
+          .to(rig, { dip: 0.9, duration: 0.05, yoyo: true, repeat: 7, ease: "sine.inOut" }, 1.15)
+          .to(shout, { autoAlpha: 0, scale: 0.6, y: "-=8", duration: 0.25, ease: "power3.in" }, 1.6)
+          // Snap: the carriage is yanked up to the cycle...
+          .set("#end", { autoAlpha: 1 }, 1.7)
+          .set(rigEl, { zIndex: 25 }, 1.7)
+          .add(() => (front = rig.R + rig.L), 1.7)
+          .to(rig, { L: 0, duration: 0.3, ease: "power3.in", onUpdate: () => (rig.R = front - rig.L) }, 1.7)
+          .add(() => cheer($(".pass"), true), 1.85)
+          // ...and the whole thing launches off the right edge.
+          .to(rig, { R: W + 40, duration: 0.6, ease: "power2.in" }, 2.0)
+          .to(rig, { v: 600, duration: 0.6, ease: "power2.in" }, 2.0)
+          .add(() => streaks(rig.R - 2, RK.top + 24), 2.05)
+          .to(edge, { x: W + 60, duration: 1.0, ease: "power2.in", onUpdate: setWipe }, 1.7)
+          .add(keyVisual, 2.55)
+          .add(() => {
+            sceneOn = false;
+            gsap.set(rigEl, { autoAlpha: 0 });
+          }, 2.75);
+        return tl;
+      }
+
+      /* --- End frame --- */
+      function keyVisual() {
+        const endFx = $("#endFx");
+        const endRk = $("#endRk");
+        const hero = $("#heroCard");
+        const e1 = $("#spokeE1"), e2 = $("#spokeE2");
+        drawWaves($("#endWaves"), "#e0a800", 0.38);
+        drawSpokes(e1);
+        drawSpokes(e2);
+        placeSpokes(e1, RK.hubC);
+        placeSpokes(e2, RK.hubE);
+
+        const roll = { x: -70 };
+        const setRoll = () => {
+          gsap.set(endRk, { x: roll.x });
+          const deg = (roll.x / RK.spokeR) * (180 / Math.PI);
+          e1.style.transform = e2.style.transform = `rotate(${deg}deg)`;
+        };
+
+        const tl = gsap.timeline();
+        tl.to("#endWaves", { opacity: 1, duration: 0.8 }, 0)
+          .to("#endFringe", { opacity: 1, duration: 0.5 }, 0.2)
+          .fromTo("#endGlow", { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 0)
+          .fromTo("#rays", { autoAlpha: 0, scale: 0.2, rotation: -60 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power3.out" }, 0)
+          // The lockup stretches out sideways, like the rickshaw did
+          .fromTo("#lockup", { autoAlpha: 0, scaleX: 0.15, scaleY: 1.25 }, { autoAlpha: 1, scaleX: 1, scaleY: 1, duration: 0.9, ease: "elastic.out(1, 0.45)" }, 0.1)
+          .add(() => burst(endFx, STAR_POINT[0], STAR_POINT[1], 0.8), 0.35)
+          .fromTo(hero, { autoAlpha: 0, scale: 0.3, rotation: 10 }, { autoAlpha: 1, scale: 1, rotation: -2, duration: 0.7, ease: "back.out(1.8)" }, 0.4)
+          .fromTo("#heroCard .dots i", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(3)", stagger: 0.06 }, 0.75)
+          .to("#heroCard .dots i:first-child", { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.out" }, 1.05)
+          .fromTo("#sticker", { autoAlpha: 0, scale: 1.8, rotation: -20 }, { autoAlpha: 1, scale: 1, rotation: 8, duration: 0.6, ease: "elastic.out(1, 0.4)" }, 0.75)
+          .fromTo("#cta", { autoAlpha: 0, y: 30, scaleX: 0.6 }, { autoAlpha: 1, y: 0, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 0.6)
+          .fromTo("#endLogo", { autoAlpha: 0, y: -24, rotation: 12 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.7, ease: "back.out(2.2)" }, 0.5)
+          // The rickshaw rolls back in and parks next to the button
+          .set(endRk, { autoAlpha: 1 }, 0.55)
+          .fromTo(endRk, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.55)
+          .to(roll, { x: 0, duration: 0.9, ease: "power3.out", onUpdate: setRoll, onStart: setRoll }, 0.55)
+          .to(endRk, { rotation: 2, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, 1.3)
+          .add(() => ringBell($("#endBell")), 1.45)
+          .add(() => cheer($("#endRk .pass")), 1.5)
+          .to("#shine", { x: 230, duration: 0.7, ease: "power2.inOut" }, 1.4)
+          .add(keyVisualIdle, 2.3);
+      }
+
+      function keyVisualIdle() {
+        twinkles($("#endFx"), TWINKLES);
+        gsap.to("#rays", { rotation: 360, duration: 40, ease: "none", repeat: -1 });
+        gsap.to("#endGlow", { scale: 1.1, opacity: 0.75, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#lockup", { y: -3, rotation: -1.2, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#heroCard", { rotation: 0, y: -2, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#sticker", { rotation: 3, scale: 1.06, duration: 1.05, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#endLogo", { y: -2, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.timeline({ repeat: -1, repeatDelay: 1.9 })
+          .set("#shine", { x: -60 })
+          .to("#shine", { x: 230, duration: 0.7, ease: "power2.inOut" })
+          .to("#cta", { scale: 1.05, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1 }, 0.3);
+        // Every few seconds the rickshaw rocks, rings its bell and the passenger cheers.
+        gsap.timeline({ repeat: -1, repeatDelay: 3.2, delay: 1.2 })
+          .to("#endRk", { rotation: 2, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, 0)
+          .add(() => ringBell($("#endBell")), 0.1)
+          .add(() => cheer($("#endRk .pass")), 0.2);
+
+        const hero = $("#heroCard");
+        let active = 0;
+        const next = () => {
+          const cur = active;
+          active = (cur + 1) % 4;
+          swapOffer(hero, cur, active)
+            .to("#sticker", { y: -7, skewX: -8, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1 }, 0.26)
+            .eventCallback("onComplete", () => gsap.delayedCall(OFFER_HOLD, next));
+        };
+        gsap.delayedCall(OFFER_HOLD, next);
+      }
+
+      /* --- Input --- */
+      banner.addEventListener("click", () => window.open(clickTag, "_blank"));
+
+      /* --- Run --- */
+      function start() {
+        drawWaves($("#waves"), "#e0a800", 0.3);
+        drawSpokes(spokeC);
+        drawSpokes(spokeF);
+        placeSpokes(spokeC, RK.hubC);
+        placeSpokes(spokeF, RK.hubF);
+        render();
+        scene();
+      }
+
+      Promise.all([
+        new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r))),
+        document.fonts ? document.fonts.ready : Promise.resolve()
+      ]).then(start);
+    </script>
+  </body>
+</html>

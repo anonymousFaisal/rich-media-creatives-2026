@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=300,height=250" />
+    <title>Skitto · ছক্কা Always Guaranteed · 300x250</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #e6007e;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font-family: "Baloo Da 2", sans-serif;
+      }
+
+      #banner img {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+        -webkit-user-drag: none;
+      }
+
+      .hide { visibility: hidden; }
+      .layer { position: absolute; left: 0; top: 0; width: 300px; height: 250px; pointer-events: none; }
+
+      /* --- Adda room --- */
+      #bg { left: 0; top: 0; width: 300px; height: 250px; z-index: 0; }
+      #waves { z-index: 1; }
+      #glow {
+        position: absolute;
+        left: 20px;
+        top: -60px;
+        width: 300px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(255, 255, 255, 0.42), rgba(255, 110, 185, 0.18) 55%, rgba(255, 110, 185, 0) 100%);
+        z-index: 1;
+      }
+
+      /* Camera: everything that lives on the table is filmed through this rig. */
+      #cam { position: absolute; left: 0; top: 0; width: 300px; height: 250px; z-index: 2; transform-origin: 0 0; }
+
+      /* The player owns the pink corner: he sits beside it, his dice in front of him. */
+      #mascotPos { position: absolute; left: 0; top: 0; width: 104px; height: 75.3px; z-index: 1; }
+      #mascot { position: absolute; left: 0; top: 0; width: 104px; height: 75.3px; transform-origin: 50% 100%; }
+      #banner #mascot img { position: absolute; }
+      #mBody { left: 0; top: 0; width: 104px; }
+      #mLines { left: 85.7px; top: -10px; width: 26.9px; transform-origin: 0% 100%; }
+
+      /* Flat, top-down board with a little thickness, like a mobile Ludo table. */
+      #board { position: absolute; left: 106px; top: 46px; width: 188px; height: 188px; z-index: 2; transform-origin: 50% 50%; }
+      #boardShadow { position: absolute; left: 2px; top: 8px; width: 188px; height: 188px; border-radius: 7%; background: rgba(80, 0, 40, 0.45); filter: blur(6px); }
+      #boardSlab { position: absolute; left: 0; top: 4px; width: 188px; height: 188px; border-radius: 7%; background: #1d1263; }
+      #banner #board svg { position: absolute; left: 0; top: 0; width: 188px; height: 188px; display: block; }
+
+      #pieces { position: absolute; left: 0; top: 0; width: 300px; height: 250px; z-index: 3; }
+      .pawn { position: absolute; left: 0; top: 0; width: 18px; height: 24px; margin: -22px 0 0 -9px; transform-origin: 50% 92%; }
+      #banner .pawn img { left: 0; top: 0; width: 18px; height: 24px; }
+      .trail { position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #ffffff; }
+      .ring { position: absolute; left: 0; top: 0; width: 26px; height: 12px; margin: -6px 0 0 -13px; border-radius: 50%; border: 2.5px solid #ffffff; }
+
+      /* Dice: a real cube. #diceView is moved in 2D, #cube tumbles in 3D. */
+      #diceShadow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 40px;
+        height: 12px;
+        margin: -6px 0 0 -20px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(60, 0, 30, 0.55), rgba(60, 0, 30, 0));
+      }
+      .diceView { position: absolute; left: 0; top: 0; width: 0; height: 0; perspective: 720px; }
+      .cube { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; transform-style: preserve-3d; }
+      .face {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 64px;
+        height: 64px;
+        border-radius: 11px;
+        background: radial-gradient(circle at 38% 32%, #ffffff 0%, #ffffff 55%, #f6eef5 100%);
+        box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), inset 0 0 7px rgba(120, 40, 110, 0.16);
+        backface-visibility: hidden;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr 1fr;
+        padding: 10px 14px;
+      }
+      .face i {
+        width: 12.8px;
+        height: 12.8px;
+        border-radius: 50%;
+        justify-self: center;
+        align-self: center;
+        background: radial-gradient(circle at 42% 38%, #ff3a9d 0%, #e6007e 60%, #a3005c 100%);
+        box-shadow: inset 0 2px 2px rgba(80, 0, 40, 0.45);
+      }
+      .face b { position: absolute; inset: 0; border-radius: 11px; background: #5b1d6e; opacity: 0; }
+      .core { position: absolute; left: 2px; top: 2px; width: 60px; height: 60px; background: #efe2ec; }
+
+      #fx { z-index: 4; }
+
+      #logo { left: 244px; top: 10px; width: 46px; z-index: 6; }
+
+      /* --- Speech bubble: the player's lines, then each token's offer --- */
+      #bubble {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        width: 146px;
+        height: 50px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 2.5px solid #3926a7;
+        box-shadow: 3px 3px 0 #ffe600;
+        transform-origin: 20% 100%;
+        z-index: 8;
+      }
+      #bubble::before {
+        content: "";
+        position: absolute;
+        left: 34px;
+        bottom: -15px;
+        border-top: 15px solid #3926a7;
+        border-left: 14px solid transparent;
+      }
+      #bubble::after {
+        content: "";
+        position: absolute;
+        left: 37.5px;
+        bottom: -9px;
+        border-top: 10px solid #ffffff;
+        border-left: 9px solid transparent;
+      }
+      .bl {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 3px 7px 0;
+        color: #3926a7;
+        font-size: 13.5px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .bl .w { display: inline-block; white-space: nowrap; }
+      .slot { position: absolute; left: 0; top: 0; right: 0; bottom: 6px; display: flex; align-items: center; justify-content: center; }
+      #banner .slot img { position: static; }
+      #dots { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 4px; }
+      #dots i { display: block; width: 5px; height: 4px; border-radius: 2px; background: rgba(230, 0, 126, 0.25); }
+
+      #pop {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 9;
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+        color: #ffe600;
+        white-space: nowrap;
+        transform-origin: 50% 100%;
+        text-shadow:
+          2px 0 0 #3926a7, -2px 0 0 #3926a7, 0 2px 0 #3926a7, 0 -2px 0 #3926a7,
+          1.5px 1.5px 0 #3926a7, -1.5px 1.5px 0 #3926a7, 1.5px -1.5px 0 #3926a7, -1.5px -1.5px 0 #3926a7,
+          0 4px 0 #3926a7;
+      }
+
+      #dim { z-index: 7; background: radial-gradient(circle at 150px 112px, rgba(40, 0, 25, 0.1), rgba(40, 0, 25, 0.55) 75%); opacity: 0; }
+      #closeUp { z-index: 9; }
+      #guarantee { left: 72px; top: 160px; width: 156px; z-index: 10; transform-origin: 50% 50%; }
+
+      #hint {
+        position: absolute;
+        left: 12px;
+        top: 226px;
+        z-index: 9;
+        padding: 3px 12px 1px;
+        border-radius: 999px;
+        background: #3926a7;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.3;
+        box-shadow: 0 3px 0 #1f1466;
+        white-space: nowrap;
+      }
+      #hand { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 10; pointer-events: none; }
+      #banner #hand img { left: -13.8px; top: -2.8px; width: 30px; height: 30px; transform-origin: 43% 9%; filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.3)); }
+
+      #flash { z-index: 15; background: #ffffff; opacity: 0; }
+
+      /* --- End frame: the home square opens into the Skitto card --- */
+      #end { z-index: 20; }
+      #panel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 300px;
+        height: 250px;
+        border: 5px solid #e6007e;
+        border-radius: 14px;
+        background: linear-gradient(150deg, #fff200 0%, #ffe600 45%, #fbb93b 100%);
+        overflow: hidden;
+      }
+      #endWaves { opacity: 0; }
+      #endGlow {
+        position: absolute;
+        left: -26px;
+        top: -66px;
+        width: 280px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 100%);
+      }
+      #rays {
+        position: absolute;
+        left: -56px;
+        top: -106px;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.34) 0deg 8deg, rgba(255, 255, 255, 0) 8deg 22.5deg);
+        -webkit-mask-image: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, 0) 100%);
+        mask-image: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, 0) 100%);
+      }
+      #lockup { left: 14px; top: 18px; width: 196px; z-index: 3; transform-origin: 20% 60%; }
+      #endLogo { left: 238px; top: 14px; width: 50px; z-index: 4; }
+      #heroCard {
+        position: absolute;
+        left: 108px;
+        top: 118px;
+        width: 178px;
+        height: 54px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #fff6fb 100%);
+        border: 2px solid #e6007e;
+        box-shadow: 0 3px 0 #b3005f, 0 8px 14px rgba(150, 0, 80, 0.22);
+        z-index: 5;
+      }
+      #heroCard .hslot { position: absolute; left: 0; top: 0; right: 0; bottom: 7px; display: flex; align-items: center; justify-content: center; }
+      #banner #heroCard .hslot img { position: static; }
+      #heroDots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 4px; }
+      #heroDots i { display: block; width: 5px; height: 4px; border-radius: 2px; background: rgba(230, 0, 126, 0.25); }
+      #endSticker { left: 196px; top: 96px; width: 96px; z-index: 6; transform-origin: 50% 50%; }
+      #cta {
+        position: absolute;
+        left: 116px;
+        top: 184px;
+        width: 162px;
+        height: 44px;
+        z-index: 5;
+        overflow: hidden;
+        border-radius: 12px;
+        filter: drop-shadow(0 3px 4px rgba(120, 0, 60, 0.3));
+      }
+      #banner #cta img { left: 0; top: 0; width: 162px; height: 44px; }
+      #shine {
+        position: absolute;
+        top: -10px;
+        left: 0;
+        width: 30px;
+        height: 64px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 100%);
+        transform: translateX(-60px) skewX(-20deg);
+      }
+      #endFx { z-index: 8; }
+      #stay { z-index: 21; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #shine { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="javascript:void(window.open(clickTag))" style="display: none" aria-hidden="true"></a>
+
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner" aria-label="Skitto — ছক্কা Always Guaranteed">
+      <img id="bg" src="assets/bg-pink.jpg" alt="" />
+      <svg id="waves" class="layer" viewBox="0 0 300 250" aria-hidden="true"></svg>
+      <div id="glow"></div>
+
+      <div id="cam">
+        <div id="mascotPos">
+          <div id="mascot" class="hide">
+            <img id="mBody" src="assets/mascot-body.png" alt="" />
+            <img id="mLines" src="assets/mascot-lines.png" alt="" />
+          </div>
+        </div>
+
+        <div id="board" class="hide">
+          <div id="boardShadow"></div>
+          <div id="boardSlab"></div>
+          <svg id="boardSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
+        </div>
+
+        <div id="pieces">
+          <div id="diceShadow" class="hide"></div>
+          <div id="diceView" class="diceView hide"><div class="cube" id="cube"></div></div>
+        </div>
+        <div id="fx" class="layer"></div>
+      </div>
+
+      <img id="logo" class="hide" src="assets/logo-white.png" alt="Skitto" />
+
+      <div id="bubble" class="hide">
+        <div class="bl">ছক্কা না পড়লে ঘুঁটি বের হয় না!</div>
+        <div class="bl">ফুঁ দিয়ে... দিলাম চাল!</div>
+        <div class="bl">ছক্কা মানেই আরেক চাল!</div>
+        <div class="bl">আবারও ছক্কা?! দাঁড়াও...</div>
+        <div class="bl">সব দিকেই ছক্কা!</div>
+        <div class="bl">এবার সবাই ঘরে!</div>
+        <div class="slot"><img src="assets/offer-1.png" style="width: 108px" alt="85TK Cashback, Unlimited Internet, TK 849" /></div>
+        <div class="slot"><img src="assets/offer-2.png" style="width: 92px" alt="60TK Cashback, 70GB, TK 849" /></div>
+        <div class="slot"><img src="assets/offer-3.png" style="width: 98px" alt="70TK Cashback, 60GB + 600min, TK 699" /></div>
+        <div class="slot"><img src="assets/offer-4.png" style="width: 92px" alt="50GB + 600min, 30 Days, TK 598" /></div>
+        <div id="dots"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div id="pop" class="hide">ছক্কা!</div>
+      <div id="dim" class="layer"></div>
+      <div id="closeUp" class="layer"></div>
+      <img id="guarantee" class="hide" src="assets/always-guaranteed.png" alt="Always Guaranteed" />
+
+      <div id="hint" class="hide">ট্যাপ করে চালো</div>
+      <div id="hand" class="hide"><img src="assets/hand.svg" alt="" /></div>
+      <div id="flash" class="layer"></div>
+
+      <div id="end" class="layer hide">
+        <div id="panel">
+          <svg id="endWaves" class="layer" viewBox="0 0 300 250" aria-hidden="true"></svg>
+          <div id="endGlow"></div>
+          <div id="rays"></div>
+        </div>
+        <img id="lockup" src="assets/extra-khatir.png" alt="eXtraaa Khatir" />
+        <img id="endLogo" src="assets/logo-pink.png" alt="Skitto" />
+        <div id="heroCard">
+          <div class="hslot"><img src="assets/offer-1.png" style="width: 136px" alt="85TK Cashback, Unlimited Internet, TK 849" /></div>
+          <div class="hslot hide"><img src="assets/offer-2.png" style="width: 114px" alt="60TK Cashback, 70GB, TK 849" /></div>
+          <div class="hslot hide"><img src="assets/offer-3.png" style="width: 122px" alt="70TK Cashback, 60GB + 600min, TK 699" /></div>
+          <div class="hslot hide"><img src="assets/offer-4.png" style="width: 116px" alt="50GB + 600min, 30 Days, TK 598" /></div>
+          <div id="heroDots"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <img id="endSticker" src="assets/always-guaranteed.png" alt="Always Guaranteed" />
+        <div id="cta">
+          <img src="assets/cta.png" alt="খাতির নাও" />
+          <div id="shine"></div>
+        </div>
+        <div id="endFx" class="layer"></div>
+      </div>
+      <div id="stay" class="layer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://www.skitto.com/";
+
+      const PINK = "#e6007e";
+      const NAVY = "#3926a7";
+      const YELLOW = "#ffe600";
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const banner = document.getElementById("banner");
+      const mascot = document.getElementById("mascot");
+      const mascotPos = document.getElementById("mascotPos");
+      const mLines = document.getElementById("mLines");
+      const bubble = document.getElementById("bubble");
+      const lines = gsap.utils.toArray("#bubble .bl");
+      const slots = gsap.utils.toArray("#bubble .slot");
+      const bubbleItems = [...lines, ...slots];
+      const dots = gsap.utils.toArray("#dots i");
+      const pieces = document.getElementById("pieces");
+      const fx = document.getElementById("fx");
+      const stay = document.getElementById("stay");
+      let castFx = fx;
+      const diceView = document.getElementById("diceView");
+      const diceShadow = document.getElementById("diceShadow");
+      const pointerHand = document.getElementById("hand");
+
+      /* --- Board geometry: 15x15 Ludo grid, 20 units per cell inside a 10-unit frame --- */
+      const BOARD = { x: 106, y: 46, size: 188 };
+      const UNIT = BOARD.size / 320;
+      const CELL = 20;
+      const RIM = 10;
+      const C = {
+        pink: ["#ff5cb0", "#e6007e", "#a3005c"],
+        cyan: ["#7fd6ff", "#19aaf8", "#0b73b8"],
+        purple: ["#ad86ff", "#7b2ff7", "#4b16ab"],
+        yellow: ["#fff07a", "#ffc400", "#c98900"]
+      };
+      // Yards clockwise from the player's corner (bottom-left, nearest the viewer).
+      const YARDS = [
+        { key: "pink", ox: 0, oy: 9 },
+        { key: "cyan", ox: 0, oy: 0 },
+        { key: "purple", ox: 9, oy: 0 },
+        { key: "yellow", ox: 9, oy: 9 }
+      ];
+
+      // The pink token's route: up the bottom arm, clockwise round the board, then the home column.
+      const TRACK = [];
+      for (let r = 13; r >= 9; r--) TRACK.push([6, r]);
+      for (let c = 5; c >= 0; c--) TRACK.push([c, 8]);
+      TRACK.push([0, 7]);
+      for (let c = 0; c <= 5; c++) TRACK.push([c, 6]);
+      for (let r = 5; r >= 0; r--) TRACK.push([6, r]);
+      TRACK.push([7, 0]);
+      for (let r = 0; r <= 5; r++) TRACK.push([8, r]);
+      for (let c = 9; c <= 14; c++) TRACK.push([c, 6]);
+      TRACK.push([14, 7]);
+      for (let c = 14; c >= 9; c--) TRACK.push([c, 8]);
+      for (let r = 9; r <= 14; r++) TRACK.push([8, r]);
+      TRACK.push([7, 14]);
+      for (let r = 13; r >= 9; r--) TRACK.push([7, r]);
+
+      const rot = ([c, r]) => [14 - r, c];
+
+      function buildBoard() {
+        const s = [];
+        const x = (c) => RIM + c * CELL;
+        const grad = (id, [a, b, d]) =>
+          `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>`;
+        s.push("<defs>");
+        Object.entries(C).forEach(([k, v]) => s.push(grad("g-" + k, v)));
+        s.push(`<linearGradient id="g-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b45d6"/><stop offset="1" stop-color="#2c1c8f"/></linearGradient>`);
+        s.push(`<linearGradient id="g-gloss" x1="0" y1="0" x2=".7" y2=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
+        s.push(`<radialGradient id="g-panel" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3e9f5"/></radialGradient>`);
+        s.push("</defs>");
+
+        s.push(`<rect x="0" y="0" width="320" height="320" rx="22" fill="url(#g-frame)"/>`);
+        s.push(`<rect x="4" y="4" width="312" height="312" rx="19" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.5"/>`);
+        s.push(`<rect x="${RIM}" y="${RIM}" width="300" height="300" rx="8" fill="#ffffff"/>`);
+
+        // Track cells
+        const colored = new Map();
+        const mark = (cell, key) => colored.set(cell.join(","), key);
+        let start = [6, 13];
+        let home = [];
+        for (let r = 13; r >= 9; r--) home.push([7, r]);
+        ["pink", "cyan", "purple", "yellow"].forEach((key) => {
+          mark(start, key);
+          home.forEach((h) => mark(h, key));
+          start = rot(start);
+          home = home.map(rot);
+        });
+        for (let c = 0; c < 15; c++) {
+          for (let r = 0; r < 15; r++) {
+            const inYard = (c < 6 || c > 8) && (r < 6 || r > 8);
+            const inHome = c >= 6 && c <= 8 && r >= 6 && r <= 8;
+            if (inYard || inHome) continue;
+            const key = colored.get(c + "," + r);
+            const fill = key ? `url(#g-${key})` : "#ffffff";
+            s.push(`<rect x="${x(c) + 0.8}" y="${x(r) + 0.8}" width="${CELL - 1.6}" height="${CELL - 1.6}" rx="3.5" fill="${fill}" stroke="${key ? "none" : "#ecdcef"}" stroke-width="1"/>`);
+          }
+        }
+
+        // Safe stars and start arrows
+        const star = (cx, cy, rr, fill, stroke) => {
+          let d = "";
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + (i * Math.PI) / 5;
+            const rad = i % 2 ? rr * 0.45 : rr;
+            d += (i ? "L" : "M") + (cx + Math.cos(a) * rad).toFixed(2) + " " + (cy + Math.sin(a) * rad).toFixed(2);
+          }
+          return `<path d="${d}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
+        };
+        let safe = [2, 8];
+        let st = [6, 13];
+        for (let k = 0; k < 4; k++) {
+          s.push(star(x(safe[0]) + 10, x(safe[1]) + 10, 6.5, "#ffffff", "#c9b6d8"));
+          s.push(star(x(st[0]) + 10, x(st[1]) + 10, 6.5, "#ffffff", "rgba(0,0,0,.15)"));
+          safe = rot(safe);
+          st = rot(st);
+        }
+
+        // Yards
+        YARDS.forEach(({ key, ox, oy }) => {
+          const X = x(ox);
+          const Y = x(oy);
+          s.push(`<rect x="${X}" y="${Y}" width="120" height="120" rx="${ox === 0 && oy === 0 ? 8 : 6}" fill="url(#g-${key})"/>`);
+          s.push(`<rect x="${X + 6}" y="${Y + 6}" width="108" height="108" rx="12" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+          s.push(`<rect x="${X + 18}" y="${Y + 18}" width="84" height="84" rx="16" fill="url(#g-panel)"/>`);
+          s.push(`<rect x="${X + 18}" y="${Y + 18}" width="84" height="84" rx="16" fill="none" stroke="${C[key][2]}" stroke-opacity=".35" stroke-width="2"/>`);
+          [[2, 2], [4, 2], [2, 4], [4, 4]].forEach(([u, v]) => {
+            s.push(`<circle cx="${X + u * CELL}" cy="${Y + v * CELL}" r="11" fill="${C[key][1]}" fill-opacity=".18" stroke="${C[key][1]}" stroke-width="2.4"/>`);
+          });
+        });
+
+        // Home: four triangles meeting in the middle
+        const h0 = x(6);
+        const h1 = x(9);
+        const m = x(7.5);
+        s.push(`<polygon points="${h0},${h1} ${h1},${h1} ${m},${m}" fill="url(#g-pink)"/>`);
+        s.push(`<polygon points="${h0},${h0} ${h0},${h1} ${m},${m}" fill="url(#g-cyan)"/>`);
+        s.push(`<polygon points="${h0},${h0} ${h1},${h0} ${m},${m}" fill="url(#g-purple)"/>`);
+        s.push(`<polygon points="${h1},${h0} ${h1},${h1} ${m},${m}" fill="url(#g-yellow)"/>`);
+        s.push(`<circle cx="${m}" cy="${m}" r="9" fill="#ffffff"/>`);
+        s.push(star(m, m, 6.5, YELLOW, "#c98900"));
+
+        s.push(`<rect x="0" y="0" width="320" height="320" rx="22" fill="url(#g-gloss)"/>`);
+        document.getElementById("boardSvg").innerHTML = s.join("");
+      }
+
+      /* --- Pawns --- */
+      function pawnURI([light, mid, dark]) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 54"><defs>
+          <radialGradient id="h" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${light}"/><stop offset=".7" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+          <linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
+          <ellipse cx="20" cy="47" rx="16" ry="5.5" fill="${dark}" stroke="#1f1466" stroke-width="2"/>
+          <path d="M5 45.5 C8 34 13 28 14.5 22 L25.5 22 C27 28 32 34 35 45.5 C28 49.5 12 49.5 5 45.5 Z" fill="url(#b)" stroke="#1f1466" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="20" cy="22" rx="8.5" ry="3" fill="${mid}" stroke="#1f1466" stroke-width="2"/>
+          <circle cx="20" cy="12.5" r="9.5" fill="url(#h)" stroke="#1f1466" stroke-width="2"/>
+          <ellipse cx="16.5" cy="8.5" rx="3.2" ry="2.2" fill="#fff" opacity=".85"/>
+          <path d="M9 40 C14 42.5 26 42.5 31 40" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      /* --- Dice --- */
+      const DICE = 64;
+      const FACES = [
+        { n: [0, 0, 1], t: `translateZ(${DICE / 2 - 0.5}px)` },
+        { n: [0, 0, -1], t: `rotateY(180deg) translateZ(${DICE / 2 - 0.5}px)` },
+        { n: [1, 0, 0], t: `rotateY(90deg) translateZ(${DICE / 2 - 0.5}px)` },
+        { n: [-1, 0, 0], t: `rotateY(-90deg) translateZ(${DICE / 2 - 0.5}px)` },
+        { n: [0, -1, 0], t: `rotateX(90deg) translateZ(${DICE / 2 - 0.5}px)` },
+        { n: [0, 1, 0], t: `rotateX(-90deg) translateZ(${DICE / 2 - 0.5}px)` }
+      ];
+      const LIGHT = (() => {
+        const v = [-0.3, -0.55, 0.78];
+        const l = Math.hypot(...v);
+        return v.map((k) => k / l);
+      })();
+
+      function buildCube(cube) {
+        ["", "rotateX(90deg)", "rotateY(90deg)"].forEach((t) => {
+          const core = document.createElement("div");
+          core.className = "core";
+          core.style.transform = t;
+          cube.appendChild(core);
+        });
+        // Every face is a six. That's the joke the story builds to.
+        return FACES.map((f) => {
+          const face = document.createElement("div");
+          face.className = "face";
+          face.style.transform = f.t;
+          face.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i><b></b>";
+          cube.appendChild(face);
+          return { el: face, shade: face.querySelector("b"), n: f.n };
+        });
+      }
+
+      function rotVec([x, y, z], rx, ry, rz) {
+        const a = (rx * Math.PI) / 180;
+        const b = (ry * Math.PI) / 180;
+        const c = (rz * Math.PI) / 180;
+        let x1 = x * Math.cos(c) - y * Math.sin(c);
+        let y1 = x * Math.sin(c) + y * Math.cos(c);
+        let z1 = z;
+        const x2 = x1 * Math.cos(b) + z1 * Math.sin(b);
+        const z2 = -x1 * Math.sin(b) + z1 * Math.cos(b);
+        const y3 = y1 * Math.cos(a) - z2 * Math.sin(a);
+        const z3 = y1 * Math.sin(a) + z2 * Math.cos(a);
+        return [x2, y3, z3];
+      }
+
+      function orient(cube, faces, rx, ry, rz) {
+        cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+        faces.forEach((f) => {
+          const n = rotVec(f.n, rx, ry, rz);
+          const lit = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+          f.shade.style.opacity = (0.3 * (1 - lit) ** 1.5).toFixed(3);
+        });
+      }
+
+      // Resting pose: the top face of the cube faces the viewer, tipped just enough to read as a solid.
+      const REST_RX = -16;
+      const REST_RY = -22;
+
+      /* --- State built at layout time --- */
+      const G = {};
+      const dice = { gx: 0, gy: 0, h: 0, rx: REST_RX, ry: REST_RY, rz: 0, boost: 1 };
+      let cubeFaces = [];
+      const pawns = [];
+      let out = [];
+
+      const proj = (u, v) => ({ x: BOARD.x + (RIM + u * CELL) * UNIT, y: BOARD.y + (RIM + v * CELL) * UNIT });
+      const cellPt = ([c, r]) => proj(c + 0.5, r + 0.5);
+
+      function renderDice() {
+        const s = dice.boost * (1 + dice.h / 260) * 0.5;
+        gsap.set(diceView, { x: dice.gx, y: dice.gy - dice.h - DICE * 0.5 * s, scale: s });
+        gsap.set(diceShadow, { x: dice.gx, y: dice.gy + 1, scale: Math.max(0.4, 1 - dice.h / 130), opacity: Math.max(0.2, 1 - dice.h / 110) });
+        orient(document.getElementById("cube"), cubeFaces, dice.rx, dice.ry, dice.rz);
+      }
+
+      function placePawn(p, pt) {
+        p.x = pt.x;
+        p.y = pt.y;
+        gsap.set(p.el, { x: pt.x, y: pt.y, scale: p.key === "pink" ? 1 : 0.86, zIndex: Math.round(pt.y) });
+      }
+
+      function layout() {
+        buildBoard();
+        G.center = proj(7.5, 7.5);
+        G.track = TRACK.map(cellPt);
+        G.homeSpots = [[6.9, 8.1], [8.1, 8.1], [7.5, 8.55], [7.5, 7.7]].map(([u, v]) => proj(u, v));
+        G.diceRest = { x: 72, y: 214 };
+
+        YARDS.forEach(({ key, ox, oy }) => {
+          [[2, 2], [4, 2], [2, 4], [4, 4]].forEach(([u, v], k) => {
+            const img = document.createElement("img");
+            img.src = pawnURI(C[key]);
+            img.alt = "";
+            const el = document.createElement("div");
+            el.className = "pawn hide";
+            el.appendChild(img);
+            pieces.appendChild(el);
+            const p = { el, key, home: proj(ox + u, oy + v), idx: -1 };
+            placePawn(p, p.home);
+            if (key === "pink") p.n = k;
+            pawns.push(p);
+          });
+        });
+
+        G.mascotX = -6;
+        G.mascotY = 84;
+        gsap.set(mascotPos, { x: G.mascotX, y: G.mascotY });
+        G.mouth = { x: G.mascotX + 79.9, y: G.mascotY + 50.2 };
+
+        cubeFaces = buildCube(document.getElementById("cube"));
+        dice.gx = G.diceRest.x;
+        dice.gy = G.diceRest.y;
+        renderDice();
+      }
+
+      /* --- Shared FX (same language as the rest of the campaign) --- */
+      function drawWaves(svg, color, opacity) {
+        const outer = document.createElementNS(SVG_NS, "g");
+        outer.setAttribute("transform", "rotate(-14 150 125)");
+        svg.appendChild(outer);
+        [
+          { offset: 0, op: opacity, dir: -1, dur: 9 },
+          { offset: 11, op: opacity * 0.55, dir: 1, dur: 13 }
+        ].forEach((L) => {
+          const g = document.createElementNS(SVG_NS, "g");
+          for (let i = 0; i < 17; i++) {
+            const y = -60 + i * 22 + L.offset;
+            const amp = 6 + ((i * 7 + L.offset) % 5);
+            let d = `M-180 ${y} q 22 ${-amp} 44 0`;
+            for (let k = 0; k < 15; k++) d += " t 44 0";
+            const p = document.createElementNS(SVG_NS, "path");
+            p.setAttribute("d", d);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", color);
+            p.setAttribute("stroke-width", "1.3");
+            p.setAttribute("stroke-opacity", L.op);
+            g.appendChild(p);
+          }
+          outer.appendChild(g);
+          gsap.fromTo(g, { x: 0 }, { x: 88 * L.dir, duration: L.dur, ease: "none", repeat: -1 });
+          gsap.to(g, { y: 4 * L.dir, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        });
+      }
+
+      function starSVG(size, fill) {
+        const s = document.createElementNS(SVG_NS, "svg");
+        s.setAttribute("viewBox", "0 0 100 100");
+        s.setAttribute("width", size);
+        s.setAttribute("height", size);
+        s.style.cssText = `position:absolute;left:0;top:0;margin:${-size / 2}px 0 0 ${-size / 2}px;overflow:visible`;
+        s.innerHTML = `<path d="M50 0 L55 43 L100 50 L55 57 L50 100 L45 57 L0 50 L45 43 Z" fill="${fill}"/>`;
+        return s;
+      }
+
+      function burst(container, x, y, size = 1) {
+        const star = starSVG(56 * size, YELLOW);
+        const star2 = starSVG(30 * size, "#ffffff");
+        container.append(star, star2);
+        gsap.set([star, star2], { x, y, scale: 0, rotation: -40 });
+        const tl = gsap.timeline({ onComplete: () => [star, star2].forEach((n) => n.remove()) });
+        tl.to(star, { scale: 1.3, rotation: 30, duration: 0.35, ease: "back.out(2)" }, 0)
+          .to(star, { scale: 0, rotation: 80, duration: 0.35, ease: "power2.in" }, 0.35)
+          .to(star2, { scale: 1, rotation: 20, duration: 0.3, ease: "back.out(2)" }, 0.05)
+          .to(star2, { scale: 0, duration: 0.3, ease: "power2.in" }, 0.3);
+        const colors = [YELLOW, "#7b2ff7", "#ffffff", "#19aaf8", "#ff5aa8"];
+        for (let i = 0; i < 14; i++) {
+          const d = document.createElement("div");
+          d.style.cssText = `position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:${colors[i % 5]}`;
+          container.appendChild(d);
+          const a = (i / 14) * Math.PI * 2 + 0.3;
+          const r = (26 + (i % 3) * 12) * size;
+          gsap.set(d, { x, y, scale: 0.4 + (i % 3) * 0.3 });
+          tl.to(d, { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.75, duration: 0.55, ease: "expo.out" }, 0)
+            .to(d, { scale: 0, duration: 0.3, ease: "power2.in", onComplete: () => d.remove() }, 0.32);
+        }
+        return tl;
+      }
+
+      function twinkles(container, points) {
+        points.forEach(([x, y, size, color], i) => {
+          const s = starSVG(size, color);
+          container.appendChild(s);
+          gsap.set(s, { x, y, scale: 0 });
+          gsap.timeline({ repeat: -1, repeatDelay: 1.4 + (i % 3) * 0.5, delay: i * 0.37 })
+            .to(s, { scale: 1, rotation: 45, duration: 0.35, ease: "back.out(2.5)" })
+            .to(s, { scale: 0, rotation: 90, duration: 0.35, ease: "power2.in" }, "+=0.15");
+        });
+      }
+
+      /* --- Player beats --- */
+      function flare(intensity = 1) {
+        return gsap.timeline()
+          .fromTo(mLines, { scale: 0.4, rotation: -20 }, { scale: 1 + 0.25 * intensity, rotation: 6, duration: 0.16, ease: "back.out(3)" })
+          .to(mLines, { scale: 1, rotation: 0, duration: 0.5, ease: "elastic.out(1, 0.4)" });
+      }
+
+      function hop(height = 10) {
+        return gsap.timeline()
+          .to(mascot, { scaleY: 0.86, scaleX: 1.1, duration: 0.1, ease: "power2.in" })
+          .to(mascot, { y: -height, scaleY: 1.1, scaleX: 0.94, duration: 0.16, ease: "power2.out" })
+          .to(mascot, { y: 0, scaleY: 1, scaleX: 1, duration: 0.5, ease: "bounce.out" });
+      }
+
+      function show(item) {
+        const tl = gsap.timeline();
+        tl.to(bubbleItems.filter((el) => el !== item), { autoAlpha: 0, filter: "blur(6px)", duration: 0.13, ease: "power2.in" }, 0)
+          .fromTo(bubble, { scale: 1 }, { scale: 1.1, duration: 0.1, ease: "power2.out", immediateRender: false }, 0)
+          .to(bubble, { scale: 1, duration: 0.5, ease: "back.out(3)" }, 0.1)
+          .fromTo(item, { autoAlpha: 0, filter: "blur(6px)", y: 4 }, { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 0.12);
+        return tl;
+      }
+
+      function showOffer(n) {
+        return show(slots[n])
+          .to("#dots", { autoAlpha: 1, duration: 0.2 }, 0.1)
+          .to(dots, { width: 5, backgroundColor: "rgba(230, 0, 126, 0.25)", duration: 0.25 }, 0.1)
+          .to(dots.slice(0, n + 1), { width: n === 3 ? 5 : 5, backgroundColor: PINK, duration: 0.25 }, 0.1)
+          .to(dots[n], { width: 12, duration: 0.25 }, 0.1);
+      }
+
+      function hideDots() {
+        return gsap.to("#dots", { autoAlpha: 0, duration: 0.15 });
+      }
+
+      // ফুঁ: inhale, lean over the dice, blow it into the air.
+      function blow() {
+        const tl = gsap.timeline();
+        tl.to(mascot, { scaleX: 1.14, scaleY: 1.08, rotation: -6, duration: 0.3, ease: "power2.out" }, 0)
+          .add(flare(1.2), 0.05)
+          .to(mascot, { scaleX: 0.92, scaleY: 0.95, rotation: 12, y: 4, duration: 0.12, ease: "power3.out" }, 0.34)
+          .to(mascot, { scaleX: 1, scaleY: 1, rotation: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" }, 0.5)
+          .add(() => gust(G.mouth.x - 2, G.mouth.y + 4), 0.34);
+        return tl;
+      }
+
+      function gust(x, y) {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 60 30");
+        svg.setAttribute("width", "60");
+        svg.setAttribute("height", "30");
+        svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible";
+        svg.innerHTML = ["M2 8 C18 2 30 14 56 6", "M2 15 C20 13 34 19 58 15", "M2 22 C18 28 32 18 54 25"]
+          .map((d) => `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`)
+          .join("");
+        castFx.appendChild(svg);
+        const paths = svg.querySelectorAll("path");
+        paths.forEach((p) => {
+          const L = p.getTotalLength();
+          gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
+        });
+        gsap.set(svg, { x, y: y - 15, rotation: 80, scale: 0.55, transformOrigin: "0% 50%" });
+        gsap.timeline({ onComplete: () => svg.remove() })
+          .to(paths, { strokeDashoffset: 0, duration: 0.2, stagger: 0.04, ease: "power2.out" }, 0)
+          .to(svg, { y: y - 3, opacity: 0, duration: 0.32, ease: "power2.in" }, 0.16);
+      }
+
+      /* --- Dice motion --- */
+      // Next angle past `v` (in direction `dir`) that lands on the resting pose.
+      const snap = (v, base, dir) => base + (dir < 0 ? Math.floor((v - base) / 360) : Math.ceil((v - base) / 360)) * 360;
+
+      // Blown straight up off the tray: tumbles, bounces twice, settles six-up.
+      function throwDice() {
+        const dur = 1.0;
+        const tl = gsap.timeline({ onUpdate: renderDice });
+        tl.to(dice, { keyframes: [{ gx: G.diceRest.x + 10, duration: dur * 0.4, ease: "power1.out" }, { gx: G.diceRest.x, duration: dur * 0.6, ease: "power2.inOut" }] }, 0)
+          .to(dice, { h: 40, duration: dur * 0.34, ease: "power2.out" }, 0)
+          .to(dice, { h: 0, duration: dur * 0.28, ease: "power2.in" }, dur * 0.34)
+          .to(dice, { h: 18, duration: dur * 0.13, ease: "power2.out" }, dur * 0.62)
+          .to(dice, { h: 0, duration: dur * 0.13, ease: "power2.in" }, dur * 0.75)
+          .to(dice, { h: 4, duration: dur * 0.06, ease: "power2.out" }, dur * 0.88)
+          .to(dice, { h: 0, duration: dur * 0.06, ease: "power2.in" }, dur * 0.94)
+          .to(dice, {
+            rx: () => snap(dice.rx - 900, REST_RX, -1),
+            ry: () => snap(dice.ry + 540, REST_RY, 1),
+            rz: () => snap(dice.rz + 200, 0, 1),
+            duration: dur,
+            ease: "power3.out"
+          }, 0)
+          .add(() => impact(0.7), dur * 0.62)
+          .add(() => impact(0.35), dur * 0.88);
+        return tl;
+      }
+
+      function impact(k) {
+        gsap.fromTo(diceShadow, { scaleX: 1.25 }, { scaleX: 1, duration: 0.2, ease: "power2.out" });
+        gsap.fromTo("#cam", { y: 0 }, { y: 1.5 * k, duration: 0.05, yoyo: true, repeat: 1, ease: "power1.out" });
+      }
+
+      function popSix() {
+        const pop = document.getElementById("pop");
+        const x = dice.gx;
+        const y = dice.gy - 30;
+        const tl = gsap.timeline();
+        tl.set(pop, { x, y, xPercent: -50, yPercent: -100 }, 0)
+          .fromTo(pop, { autoAlpha: 0, scale: 0.3, rotation: -12 }, { autoAlpha: 1, scale: 1, rotation: -6, duration: 0.32, ease: "back.out(2.6)" }, 0)
+          .to(pop, { y: y - 12, duration: 0.9, ease: "power1.out" }, 0)
+          .to(pop, { autoAlpha: 0, scale: 0.8, duration: 0.22, ease: "power2.in" }, 0.72)
+          .add(() => burst(fx, x, dice.gy - 10, 0.6), 0);
+        return tl;
+      }
+
+      /* --- Pawn motion --- */
+      function hopTo(p, pt, at, tl, lift = 9, dur = 0.12) {
+        const o = { x: p.x, y: p.y };
+        const end = { x: pt.x, y: pt.y };
+        tl.fromTo(o, { x: () => p.x, y: () => p.y }, {
+          x: end.x, y: end.y, duration: dur, ease: "none", immediateRender: false,
+          onUpdate() {
+            const k = this.progress();
+            gsap.set(p.el, { x: o.x, y: o.y - Math.sin(Math.PI * k) * lift, zIndex: Math.round(o.y) + 200 });
+          },
+          onComplete() {
+            p.x = end.x;
+            p.y = end.y;
+          }
+        }, at);
+        tl.fromTo(p.el.firstChild, { scaleY: 0.8, scaleX: 1.15 }, { scaleY: 1, scaleX: 1, duration: 0.25, ease: "elastic.out(1, 0.5)", immediateRender: false }, at + dur);
+      }
+
+      // Tokens already out walk six squares, one visible hop per square, leader first.
+      function advance(steps) {
+        const tl = gsap.timeline();
+        out.forEach((p, k) => {
+          const from = p.idx;
+          for (let i = 1; i <= steps; i++) hopTo(p, G.track[from + i], k * 0.08 + (i - 1) * 0.12, tl, 7, 0.12);
+          p.idx += steps;
+        });
+        return tl;
+      }
+
+      function ringPulse(x, y) {
+        const r = document.createElement("div");
+        r.className = "ring";
+        fx.appendChild(r);
+        gsap.set(r, { x, y, scale: 0.6, opacity: 1 });
+        return gsap.timeline({ onComplete: () => r.remove() })
+          .to(r, { scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out" })
+          .set(r, { scale: 0.6, opacity: 1 })
+          .to(r, { scale: 1.6, opacity: 0, duration: 0.5, ease: "power2.out" });
+      }
+
+      // A six frees one token: it glows in the yard, then jumps out onto the start square.
+      function release(p, fast = false) {
+        const tl = gsap.timeline();
+        const start = G.track[0];
+        const wind = fast ? 0 : 0.3;
+        const dur = fast ? 0.3 : 0.45;
+        if (!fast) {
+          tl.add(() => ringPulse(p.x, p.y), 0)
+            .fromTo(p.el.firstChild, { scaleY: 1, scaleX: 1 }, { scaleY: 0.72, scaleX: 1.2, duration: 0.2, ease: "power2.in", immediateRender: false }, 0.1)
+            .to(p.el.firstChild, { scaleY: 1, scaleX: 1, duration: 0.1 }, 0.3);
+        }
+        hopTo(p, start, wind, tl, fast ? 22 : 30, dur);
+        tl.add(() => {
+          burst(fx, start.x, start.y - 8, fast ? 0.4 : 0.55);
+          if (!fast) ringPulse(start.x, start.y);
+        }, wind + dur);
+        p.idx = 0;
+        out.push(p);
+        return tl;
+      }
+
+      // Final lap: every token glides round the remaining track and into home.
+      function lapHome() {
+        const tl = gsap.timeline();
+        const route = (p) => G.track.slice(p.idx);
+        out.forEach((p, k) => {
+          const pts = route(p);
+          const spot = G.homeSpots[k];
+          pts.push(G.center, spot);
+          const seg = [];
+          let total = 0;
+          for (let i = 1; i < pts.length; i++) {
+            const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            seg.push(d);
+            total += d;
+          }
+          const o = { d: 0 };
+          let lastTrail = 0;
+          tl.to(o, {
+            d: total,
+            duration: 1.5,
+            ease: "power1.inOut",
+            onUpdate() {
+              let d = o.d;
+              let i = 0;
+              while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+              const a = pts[i];
+              const b = pts[i + 1];
+              const t = seg[i] ? Math.min(1, d / seg[i]) : 1;
+              const x = a.x + (b.x - a.x) * t;
+              const y = a.y + (b.y - a.y) * t;
+              const bounce = Math.abs(Math.sin(o.d / 9)) * 5;
+              gsap.set(p.el, { x, y: y - bounce, zIndex: Math.round(y) + 300 });
+              if (o.d - lastTrail > 7) {
+                lastTrail = o.d;
+                trail(x, y - 4, k);
+              }
+            },
+            onComplete() {
+              p.x = spot.x;
+              p.y = spot.y;
+            }
+          }, 0);
+        });
+        return tl;
+      }
+
+      function trail(x, y, k) {
+        const d = document.createElement("div");
+        d.className = "trail";
+        d.style.background = ["#ffffff", YELLOW, "#ff8fc9", "#ffffff"][k % 4];
+        fx.appendChild(d);
+        gsap.set(d, { x, y, scale: 1 });
+        gsap.to(d, { scale: 0, opacity: 0, duration: 0.45, ease: "power1.in", onComplete: () => d.remove() });
+      }
+
+      /* --- Reveal: the dice comes up to camera and every side is a six --- */
+      function reveal() {
+        const tl = gsap.timeline();
+        const closeUp = document.getElementById("closeUp");
+        const landing = G.diceRest;
+        const cx = 150;
+        const cy = 118;
+        tl.add(() => closeUp.appendChild(diceView), 0)
+          .to("#dim", { opacity: 1, duration: 0.35 }, 0)
+          .to(dice, { gx: cx + 20, gy: cy + 47, h: 10, boost: 2.5, duration: 0.55, ease: "power3.out", onUpdate: renderDice }, 0)
+          .to(dice, { rx: () => dice.rx - 270, ry: () => dice.ry + 180, rz: () => dice.rz + 90, duration: 1.7, ease: "sine.inOut", onUpdate: renderDice }, 0.2)
+          .to(diceShadow, { autoAlpha: 0, duration: 0.2 }, 0)
+          .add(show(lines[4]), 0.35)
+          .add(flare(1.8), 0.4)
+          .add(hop(12), 0.4)
+          .fromTo("#guarantee", { autoAlpha: 0, scale: 2.6, rotation: -24 }, { autoAlpha: 1, scale: 1, rotation: -5, duration: 0.26, ease: "power4.in" }, 1.1)
+          .fromTo("#banner", { x: 0 }, { x: 2.5, duration: 0.04, yoyo: true, repeat: 5, ease: "sine.inOut", immediateRender: false }, 1.36)
+          .add(() => burst(document.getElementById("closeUp"), 228, 168, 0.8), 1.34)
+          .to("#guarantee", { scale: 1.06, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.6)
+          .to("#guarantee", { autoAlpha: 0, scale: 0.7, y: 10, duration: 0.25, ease: "power2.in" }, 2.35)
+          .to("#dim", { opacity: 0, duration: 0.35 }, 2.3)
+          .to(dice, { gx: landing.x, gy: landing.y, h: 0, boost: 1, duration: 0.5, ease: "power2.in", onUpdate: renderDice }, 2.3)
+          .to(dice, { rx: () => snap(dice.rx - 200, REST_RX, -1), ry: () => snap(dice.ry + 120, REST_RY, 1), rz: () => snap(dice.rz + 60, 0, 1), duration: 0.5, ease: "power2.in", onUpdate: renderDice }, 2.3)
+          .to(diceShadow, { autoAlpha: 1, duration: 0.2 }, 2.6)
+          .add(() => {
+            pieces.appendChild(diceView);
+            impact(0.8);
+          }, 2.8);
+        return tl;
+      }
+
+      /* --- Beats --- */
+      let step = 0;
+      let busy = false;
+      let pending = 0;
+      let ended = false;
+      let userTapped = false;
+      let autoCall = null;
+      let handTl = null;
+      let beatTl = null;
+      const WAIT_FIRST = 1.5;
+      const WAIT = 0.7;
+
+      const LAST = 3;
+
+      function beat(n) {
+        const tl = gsap.timeline();
+        const token = pawns.filter((p) => p.key === "pink")[n - 1];
+        hideHint();
+        tl.add(hideDots(), 0).add(show(lines[n === LAST ? 1 : n]), 0.02);
+        tl.add(blow(), 0.15);
+        const T = 0.5;
+        tl.add(throwDice(), T);
+        tl.add(popSix(), T + 0.95);
+        tl.add(hop(8), T + 0.95).add(flare(1.4), T + 0.95);
+        if (n === LAST) {
+          tl.add(show(lines[3]), T + 1.05);
+          tl.to(mascot, { rotation: -8, duration: 0.25, ease: "power2.out" }, T + 1.15)
+            .to(mascot, { rotation: 0, duration: 0.3, ease: "power2.inOut" }, T + 1.65);
+          tl.add(reveal(), T + 1.75);
+          tl.add(rush(), T + 1.75 + 2.6);
+          return tl;
+        }
+        let at = T + 1.25;
+        if (out.length) {
+          const walk = advance(6);
+          tl.add(walk, at);
+          at += walk.duration() + 0.1;
+        }
+        tl.add(release(token), at);
+        tl.add(showOffer(n - 1), at + 0.75);
+        tl.call(afterBeat, null, at + 1.4);
+        return tl;
+      }
+
+      // After the reveal the game plays itself: every roll is a six, so everyone races home.
+      function rush() {
+        const tl = gsap.timeline();
+        const waiting = pawns.filter((p) => p.key === "pink" && p.idx === -1);
+        tl.add(show(lines[5]), 0)
+          .add(hop(12), 0)
+          .add(flare(1.8), 0)
+          .add(throwDice().timeScale(1.7), 0);
+        waiting.forEach((p, k) => tl.add(release(p, true), 0.1 + k * 0.12));
+        const lap = lapHome();
+        const lapAt = 0.1 + waiting.length * 0.12 + 0.3;
+        tl.add(lap, lapAt);
+        tl.call(finale, null, lapAt + lap.duration() + 0.05);
+        return tl;
+      }
+
+      function schedule(wait) {
+        if (autoCall) autoCall.kill();
+        autoCall = gsap.delayedCall(wait, next);
+      }
+
+      function next() {
+        if (ended || step >= LAST) return;
+        if (busy) {
+          pending = Math.min(pending + 1, LAST - step);
+          if (beatTl) beatTl.timeScale(1.8);
+          return;
+        }
+        if (autoCall) autoCall.kill();
+        busy = true;
+        step++;
+        beatTl = beat(step);
+      }
+
+      function afterBeat() {
+        busy = false;
+        if (pending) {
+          pending--;
+          next();
+          return;
+        }
+        if (!userTapped) showHint();
+        schedule(step === 0 ? WAIT_FIRST : WAIT);
+      }
+
+      function showHint() {
+        if (handTl) return;
+        const img = pointerHand.querySelector("img");
+        gsap.set(pointerHand, { autoAlpha: 1, x: G.diceRest.x + 4, y: G.diceRest.y - 6 });
+        gsap.fromTo("#hint", { autoAlpha: 0, y: 8, scale: 0.8 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)" });
+        handTl = gsap.timeline({ repeat: -1, repeatDelay: 0.25 })
+          .fromTo(img, { autoAlpha: 0, x: 20, y: 24, rotation: -14, scale: 1 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.42, ease: "power3.out" })
+          .to(img, { scale: 0.84, duration: 0.1, ease: "power2.in" }, "+=0.08")
+          .to(dice, { h: 3, duration: 0.1, ease: "power2.out", yoyo: true, repeat: 1, onUpdate: renderDice }, "<")
+          .to(img, { scale: 1, duration: 0.25, ease: "back.out(2)" })
+          .to(img, { x: 18, y: 22, autoAlpha: 0, duration: 0.32, ease: "power2.in" }, "+=0.2");
+      }
+
+      function hideHint() {
+        if (handTl) handTl.kill();
+        handTl = null;
+        gsap.to([pointerHand, "#hint"], { autoAlpha: 0, duration: 0.15 });
+      }
+
+      /* --- Finale: home square opens into the Skitto card --- */
+      function finale() {
+        ended = true;
+        busy = false;
+        const c = G.center;
+        const K = 3.2;
+        const iris = (r) => `circle(${r}px at ${c.x}px ${c.y}px)`;
+        const tl = gsap.timeline();
+        // Everyone is home: the centre flares, then the camera dives into it and it opens up as the yellow card.
+        tl.add(parkCast, 0)
+          .add(() => burst(fx, c.x, c.y - 4, 1.2), 0)
+          .fromTo("#board", { scale: 1 }, { scale: 1.04, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 0)
+          .to(pawns.filter((p) => p.key === "pink").map((p) => p.el.firstChild), { y: -6, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, stagger: 0.04 }, 0)
+          .to(["#bubble", "#logo", "#hint"], { autoAlpha: 0, scale: 0.85, duration: 0.25, ease: "power2.in" }, 0.15)
+          .to("#cam", { x: c.x * (1 - K), y: c.y * (1 - K), scale: K, duration: 0.75, ease: "power3.in" }, 0.3)
+          .set("#end", { autoAlpha: 1, clipPath: iris(0) }, 0.6)
+          .to("#end", { clipPath: iris(360), duration: 0.55, ease: "power2.in" }, 0.6)
+          .set("#end", { clipPath: "none" }, 1.15)
+          // The player hops into his spot on the card, his dice bouncing along beside him.
+          .add(settleCast, 0.7)
+          .to(mascotPos, { x: CAST_END.x, y: CAST_END.y, scale: CAST_END.scale, transformOrigin: "0 0", duration: 0.7, ease: "power3.inOut" }, 0.7)
+          .add(hop(16), 0.7)
+          .to(dice, { gx: CAST_END.dice.x, gy: CAST_END.dice.y, duration: 0.7, ease: "power2.inOut", onUpdate: renderDice }, 0.7)
+          .to(dice, { h: 34, duration: 0.32, ease: "power2.out", onUpdate: renderDice }, 0.7)
+          .to(dice, { h: 0, duration: 0.45, ease: "bounce.out", onUpdate: renderDice }, 1.02)
+          .to(dice, { rx: () => snap(dice.rx - 360, REST_RX, -1), ry: () => snap(dice.ry + 180, REST_RY, 1), duration: 0.8, ease: "power2.out", onUpdate: renderDice }, 0.7)
+          .add(keyVisual, 0.62);
+      }
+
+      // Where the player and his dice settle on the end card.
+      const CAST_END = { x: 4, y: 132, scale: 0.92, dice: { x: 60, y: 234 } };
+
+      // The player and his dice step out of the game layer so they survive the dive into the card.
+      function parkCast() {
+        stay.append(mascotPos, diceShadow, diceView);
+        castFx = stay;
+      }
+
+      function settleCast() {
+        G.diceRest = CAST_END.dice;
+        G.mouth = { x: CAST_END.x + 79.9 * CAST_END.scale, y: CAST_END.y + 50.2 * CAST_END.scale };
+      }
+
+      function keyVisual() {
+        banner.classList.add("done");
+        const endFx = document.getElementById("endFx");
+        drawWaves(document.getElementById("endWaves"), "#e0a800", 0.4);
+        gsap.set(["#lockup", "#endLogo", "#heroCard", "#endSticker", "#cta"], { autoAlpha: 0 });
+
+        const tl = gsap.timeline();
+        tl.to("#endWaves", { opacity: 1, duration: 0.8 }, 0)
+          .fromTo("#endGlow", { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 0)
+          .fromTo("#rays", { autoAlpha: 0, scale: 0.2, rotation: -60 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power3.out" }, 0)
+          .fromTo("#lockup", { autoAlpha: 0, scale: 2.2, rotation: -8 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.28, ease: "power4.in" }, 0.25)
+          .fromTo("#panel", { x: 0 }, { x: 2.5, duration: 0.04, yoyo: true, repeat: 5, ease: "sine.inOut", immediateRender: false }, 0.53)
+          .fromTo("#lockup", { scaleX: 1, scaleY: 1 }, { keyframes: [{ scaleX: 1.07, scaleY: 0.94, duration: 0.12, ease: "power2.out" }, { scaleX: 1, scaleY: 1, duration: 0.8, ease: "elastic.out(1, 0.4)" }], immediateRender: false }, 0.53)
+          .add(() => burst(endFx, 130, 44, 0.9), 0.51)
+          .fromTo("#endLogo", { autoAlpha: 0, y: -24, rotation: 12 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.7, ease: "back.out(2.2)" }, 0.45)
+          .fromTo("#heroCard", { autoAlpha: 0, scale: 0.3, rotation: 10 }, { autoAlpha: 1, scale: 1, rotation: -2, duration: 0.7, ease: "back.out(1.8)" }, 0.7)
+          .fromTo("#heroDots i", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(3)", stagger: 0.06 }, 1.05)
+          .to("#heroDots i:first-child", { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.out" }, 1.35)
+          .fromTo("#cta", { autoAlpha: 0, y: 30, scaleX: 0.6 }, { autoAlpha: 1, y: 0, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 1.0)
+          // One more roll on the card: the sticker lands with the six.
+          .add(blow(), 1.25)
+          .add(throwDice(), 1.6)
+          .fromTo("#endSticker", { autoAlpha: 0, scale: 2.6, rotation: -30 }, { autoAlpha: 1, scale: 1, rotation: 7, duration: 0.26, ease: "power4.in" }, 2.3)
+          .to("#heroCard", { y: 3, duration: 0.06, ease: "power2.out", yoyo: true, repeat: 1 }, 2.56)
+          .add(() => burst(endFx, 244, 118, 0.7), 2.55)
+          .add(hop(10), 2.55)
+          .add(flare(1.6), 2.55)
+          .to("#shine", { x: 210, duration: 0.7, ease: "power2.inOut" }, 2.7)
+          .add(keyVisualIdle, 3.4);
+      }
+
+      function keyVisualIdle() {
+        twinkles(document.getElementById("endFx"), [[130, 40, 24, "#ffffff"], [22, 16, 12, PINK], [292, 92, 12, "#ffffff"], [100, 112, 10, PINK], [292, 176, 12, "#ffffff"], [104, 236, 10, PINK]]);
+        gsap.to("#rays", { rotation: 360, duration: 40, ease: "none", repeat: -1 });
+        gsap.to("#endGlow", { scale: 1.1, opacity: 0.75, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#lockup", { y: -4, rotation: -1.2, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#heroCard", { rotation: 0, y: -2, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#endSticker", { rotation: 3, scale: 1.06, duration: 1.05, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.timeline({ repeat: -1, repeatDelay: 1.9 })
+          .set("#shine", { x: -60 })
+          .to("#shine", { x: 210, duration: 0.7, ease: "power2.inOut" })
+          .to("#cta", { scale: 1.05, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1 }, 0.3);
+        // He keeps rolling: every throw lands on six.
+        const roll = () => {
+          gsap.timeline({ onComplete: () => gsap.delayedCall(2.6, roll) })
+            .add(blow(), 0)
+            .add(throwDice(), 0.35)
+            .add(flare(1.2), 1.3)
+            .to("#endSticker", { y: -8, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1 }, 1.3);
+        };
+        gsap.delayedCall(1.4, roll);
+        rotateOffers();
+      }
+
+      let offerActive = 0;
+      function rotateOffers() {
+        const hero = document.getElementById("heroCard");
+        const offers = hero.querySelectorAll(".hslot");
+        const hd = hero.querySelectorAll("#heroDots i");
+        const swap = () => {
+          const cur = offerActive;
+          const nxt = (cur + 1) % offers.length;
+          offerActive = nxt;
+          gsap.timeline({ onComplete: () => gsap.delayedCall(2.2, swap) })
+            .to(offers[cur], { y: -18, scaleY: 0.45, scaleX: 1.12, autoAlpha: 0, filter: "blur(3px)", duration: 0.28, ease: "power3.in" }, 0)
+            .to(hero, { scaleX: 1.05, scaleY: 0.9, duration: 0.12, ease: "power2.out" }, 0.18)
+            .to(hero, { scaleX: 1, scaleY: 1, duration: 0.65, ease: "elastic.out(1, 0.4)" }, 0.3)
+            .fromTo(offers[nxt], { autoAlpha: 0, y: 20, scaleY: 1.45, scaleX: 0.82, filter: "blur(3px)" }, { autoAlpha: 1, y: 0, scaleY: 1, scaleX: 1, filter: "blur(0px)", duration: 0.75, ease: "elastic.out(1, 0.5)" }, 0.24)
+            .to(hd[cur], { width: 5, backgroundColor: "rgba(230, 0, 126, 0.25)", duration: 0.3, ease: "power2.inOut" }, 0.2)
+            .to(hd[nxt], { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.inOut" }, 0.2)
+            .to("#endSticker", { y: -7, skewX: -8, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1 }, 0.26);
+        };
+        gsap.delayedCall(2.2, swap);
+      }
+
+      banner.addEventListener("pointerdown", () => {
+        if (ended) {
+          if (banner.classList.contains("done")) window.open(clickTag, "_blank");
+          return;
+        }
+        if (!G.ready) return;
+        userTapped = true;
+        hideHint();
+        next();
+      });
+
+      /* --- Intro: the board slides onto the table, tokens drop in, the player pops up --- */
+      function intro() {
+        layout();
+        gsap.set([...lines.slice(1), ...slots, "#dots"], { autoAlpha: 0 });
+        const firstWords = lines[0].textContent.trim().split(/\s+/);
+        lines[0].innerHTML = "<span>" + firstWords.map((w) => `<span class="w">${w}</span>`).join(" ") + "</span>";
+        drawWaves(document.getElementById("waves"), "#ffffff", 0.14);
+        gsap.to("#glow", { scale: 1.08, opacity: 0.8, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
+
+        busy = true;
+        const tl = gsap.timeline();
+        beatTl = tl;
+        tl.from("#bg", { scale: 1.15, duration: 2.4, ease: "power2.out" }, 0)
+          .from("#waves", { opacity: 0, duration: 1.2 }, 0)
+          .fromTo("#board", { autoAlpha: 1, x: 120, rotation: 14, scale: 0.9 }, { x: 0, rotation: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 0.1)
+          .fromTo("#logo", { autoAlpha: 1, scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.7, ease: "elastic.out(1, 0.5)" }, 0.4);
+        pawns.forEach((p, i) => {
+          const at = 0.55 + (p.key === "pink" ? 0.35 : 0) + (i % 4) * 0.05 + (p.key === "pink" ? 0 : Math.floor(i / 4) * 0.04);
+          tl.set(p.el, { visibility: "visible" }, at)
+            .fromTo(p.el.firstChild, { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "power2.in" }, at)
+            .fromTo(p.el.firstChild, { scaleY: 0.7, scaleX: 1.25 }, { scaleY: 1, scaleX: 1, duration: 0.45, ease: "elastic.out(1, 0.45)", immediateRender: false }, at + 0.32);
+        });
+        tl.fromTo(mascot, { autoAlpha: 1, y: 70 }, { y: 0, duration: 0.5, ease: "back.out(1.6)" }, 0.75)
+          .to(mascot, { scaleY: 0.88, scaleX: 1.08, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1 }, 1.17)
+          .add(flare(), 1.1)
+          .set([diceView, diceShadow], { autoAlpha: 1 }, 1.05)
+          .fromTo(dice, { h: 70 }, { h: 0, duration: 0.45, ease: "bounce.out", onUpdate: renderDice }, 1.05)
+          .fromTo(bubble, { autoAlpha: 0, scale: 0 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 1.3)
+          .fromTo(lines[0].querySelectorAll(".w"), { autoAlpha: 0, filter: "blur(6px)", y: 4 }, { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 0.16, stagger: 0.07, ease: "power3.out" }, 1.45)
+          .call(() => (G.ready = true), null, 1.6)
+          .call(afterBeat, null, 2.1);
+      }
+
+      function stillEnd() {
+        layout();
+        gsap.set("#end", { autoAlpha: 1 });
+        banner.classList.add("done");
+        ended = true;
+        gsap.set(["#mascot", "#diceView", "#diceShadow"], { autoAlpha: 1 });
+        parkCast();
+        settleCast();
+        gsap.set(mascotPos, { x: CAST_END.x, y: CAST_END.y, scale: CAST_END.scale, transformOrigin: "0 0" });
+        Object.assign(dice, { gx: G.diceRest.x, gy: G.diceRest.y, h: 0 });
+        renderDice();
+      }
+
+      Promise.all([
+        new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r))),
+        document.fonts ? document.fonts.ready : Promise.resolve()
+      ]).then(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) stillEnd();
+        else intro();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=728,height=90" />
+    <title>Skitto · Xtraaa Khatir Rickshaw Delivery · 728x90</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@800&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 728px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 728px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background: #fde917 url(assets/bg.png) 0 0 / 728px 90px no-repeat;
+        font-family: "Baloo Da 2", sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .a {
+        position: absolute;
+        display: block;
+        backface-visibility: hidden;
+      }
+      .hide {
+        visibility: hidden;
+      }
+
+      /* --- Two counter-drifting layers of contour lines; each tile is one wavelength pair so the loop is seamless --- */
+      .waves {
+        left: 0;
+        top: 13px;
+        width: 968px;
+        height: 64px;
+        z-index: 1;
+        pointer-events: none;
+      }
+      #wavesA { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.75' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0 8 Q15 4.5 30 8 T60 8 T90 8 T120 8'/%3E%3Cpath d='M0 24 Q15 20.5 30 24 T60 24 T90 24 T120 24'/%3E%3Cpath d='M0 40 Q15 36.5 30 40 T60 40 T90 40 T120 40'/%3E%3Cpath d='M0 56 Q15 52.5 30 56 T60 56 T90 56 T120 56'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 64px repeat-x; opacity: 0.55; }
+      #wavesB { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M0 16 Q15 11 30 16 T60 16 T90 16 T120 16'/%3E%3Cpath d='M0 32 Q15 27 30 32 T60 32 T90 32 T120 32'/%3E%3Cpath d='M0 48 Q15 43 30 48 T60 48 T90 48 T120 48'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 64px repeat-x; opacity: 0.6; left: -120px; }
+
+      /* --- Delivered elements --- */
+      #logo  { left: 622px; top: 9px;  width: 60px;  height: 32.3px; z-index: 3; transform-origin: 50% 100%; }
+      #xk    { left: 10px;  top: 11px; width: 150px; height: 66.5px; z-index: 3; transform-origin: 50% 100%; }
+      #glint {
+        left: 10px; top: 11px; width: 150px; height: 66.5px; z-index: 4; overflow: hidden; pointer-events: none;
+        -webkit-mask: url(assets/extra-khatir.png) 0 0 / 100% 100% no-repeat;
+        mask: url(assets/extra-khatir.png) 0 0 / 100% 100% no-repeat;
+      }
+      #glint i, #cshine i {
+        position: absolute; top: -20px; left: 0; width: 30px; height: 130px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+        transform: skewX(-22deg) translateX(-60px);
+      }
+      #manei { left: 174px; top: 19px; width: 92px; height: 26.2px; z-index: 3; transform-origin: 50% 100%; }
+      #beshi { left: 164px; top: 37px; width: 136px; height: 27.2px; z-index: 3; clip-path: inset(0 100% 0 0); transform-origin: 50% 100%; }
+
+      #card {
+        left: 312px; top: 19px; width: 136px; height: 52px; z-index: 6;
+        background: #fff; border: 2.5px solid #f9018d; border-radius: 12px;
+        box-shadow: 0 3px 0 #3926a7;
+        transform-origin: 50% 100%;
+      }
+      #card .offer {
+        position: absolute; left: 50%; top: 50%;
+        transform-origin: 50% 50%;
+      }
+      #o1 { width: 108px; }
+      #o2 { width: 118px; }
+      #o3 { width: 103px; }
+      #o4 { width: 108px; }
+
+      /* --- Rickshaw: #rk rides, #rkJolt bumps and brakes, #rkBody bobs while pedalling --- */
+      #rk { left: 0; top: 9px; width: 106.2px; height: 72.9px; z-index: 5; will-change: transform; }
+      #rkScale { position: absolute; left: 0; top: 0; width: 118px; height: 81px; transform: scale(0.9); transform-origin: 0 0; }
+      #rkJolt, #rkBody { position: absolute; inset: 0; }
+      #rkJolt { transform-origin: 101px 76px; }
+      .rkLayer { position: absolute; left: 0; top: 0; width: 118px; height: 81px; overflow: visible; }
+      #shadow {
+        position: absolute; left: 2px; top: 74px; width: 116px; height: 8px; border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(90, 40, 0, 0.32), rgba(90, 40, 0, 0));
+      }
+      .sl { position: absolute; height: 2px; border-radius: 2px; background: #f9018d; transform-origin: 100% 50%; opacity: 0; }
+
+      #pass { position: absolute; left: 19px; top: 13px; width: 32px; height: 23.2px; transform-origin: 50% 100%; }
+      #passFlip { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      #passFlip img { position: absolute; }
+      #mBody { left: 0; top: 0; width: 32px; height: 23.2px; }
+      #mLines { left: 26px; top: -7px; width: 8.5px; height: 7.4px; transform-origin: 0% 100%; opacity: 0; }
+
+      #ringFx { position: absolute; left: 82px; top: 22px; width: 16px; height: 14px; opacity: 0; }
+
+      .puff {
+        position: absolute; top: 0; left: 0; width: 12px; height: 12px; border-radius: 50%; z-index: 4; pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 30%, rgba(255, 255, 255, 0) 72%);
+      }
+
+      /* --- Bell bubbles --- */
+      .bub {
+        z-index: 8; padding: 3px 8px 1px 7px; border-radius: 10px 10px 10px 2px;
+        background: #fff; border: 2px solid #f9018d; box-shadow: 0 2px 0 #3926a7;
+        color: #f9018d; font: 800 12px/1 "Baloo Da 2", sans-serif; white-space: nowrap;
+        display: flex; align-items: center; gap: 3px; transform-origin: 0% 100%;
+      }
+      .bub svg { width: 11px; height: 11px; margin-top: -2px; transform-origin: 50% 15%; }
+      #bubIntro { left: 8px; top: 4px; }
+      #bub { left: 540px; top: 2px; }
+
+      /* --- CTA --- */
+      #cta { left: 590px; top: 43px; width: 124px; height: 33.6px; z-index: 6; transform-origin: 50% 60%; }
+      #ctaIn { position: absolute; inset: 0; transform-origin: 50% 70%; }
+      #ctaIn img { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #ctaRing { position: absolute; inset: 1px; border-radius: 9px; border: 2px solid #f9018d; opacity: 0; pointer-events: none; }
+      #cshine {
+        position: absolute; inset: 0; overflow: hidden;
+        -webkit-mask: url(assets/cta.png) 0 0 / 100% 100% no-repeat;
+        mask: url(assets/cta.png) 0 0 / 100% 100% no-repeat;
+      }
+
+      .spk {
+        position: absolute; z-index: 7; width: 12px; height: 12px; background: #fff; pointer-events: none;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        filter: drop-shadow(0 0 1px #f9018d);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 728x90 -->
+    <div id="banner" aria-label="Skitto Xtraaa Khatir">
+      <div id="wavesA" class="a waves"></div>
+      <div id="wavesB" class="a waves"></div>
+
+      <img id="logo" class="a hide" src="assets/logo-pink.png" alt="skitto by grameenphone" />
+      <img id="xk" class="a hide" src="assets/extra-khatir.png" alt="eXtraaa Khatir" />
+      <div id="glint" class="a"><i></i></div>
+      <img id="manei" class="a hide" src="assets/copy-manei.png" alt="স্কিটো মানেই" />
+      <img id="beshi" class="a" src="assets/copy-beshi.png" alt="Khatir-টা একটু বেশীই" />
+
+      <div id="card" class="a hide">
+        <img id="o4" class="offer" src="assets/offer-4.png" alt="50GB + 600min, 30 days, TK 598" />
+        <img id="o1" class="offer" src="assets/offer-1.png" alt="85TK cashback, unlimited internet, TK 849" />
+        <img id="o2" class="offer" src="assets/offer-2.png" alt="60TK cashback, 70GB, TK 849" />
+        <img id="o3" class="offer" src="assets/offer-3.png" alt="70TK cashback, 60GB + 600min, TK 699" />
+      </div>
+
+      <div id="rk" class="a">
+        <div id="rkScale">
+        <i class="sl" style="left: -22px; top: 32px; width: 20px"></i>
+        <i class="sl" style="left: -30px; top: 46px; width: 26px"></i>
+        <i class="sl" style="left: -20px; top: 60px; width: 18px"></i>
+        <div id="shadow"></div>
+        <div id="rkJolt">
+          <div id="rkBody">
+            <svg class="rkLayer" viewBox="0 0 118 81" aria-hidden="true">
+              <g id="wR" stroke="#2b2420" stroke-width="0.5" stroke-linecap="round"></g>
+              <g id="wF" stroke="#2b2420" stroke-width="0.5" stroke-linecap="round"></g>
+            </svg>
+            <img class="rkLayer" src="assets/rickshaw.png" alt="Rickshaw" />
+            <svg class="rkLayer" viewBox="0 0 118 81" aria-hidden="true">
+              <circle cx="17.6" cy="62.3" r="2.3" fill="#1f1b18" />
+              <circle cx="17.6" cy="62.3" r="0.9" fill="#e9e4dc" />
+            </svg>
+            <div id="pass">
+              <div id="passFlip">
+                <img id="mBody" src="assets/mascot-body.png" alt="Skitto mascot" />
+                <img id="mLines" src="assets/mascot-lines.png" alt="" />
+              </div>
+            </div>
+            <svg id="ringFx" viewBox="0 0 16 14" aria-hidden="true">
+              <path d="M3 3 Q0 7 3 11 M13 3 Q16 7 13 11" fill="none" stroke="#f9018d" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div id="bubIntro" class="a bub hide"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5v3l1.5 2h-13L3 10V7a5 5 0 0 1 5-5z" fill="#fde917" stroke="#3926a7" stroke-width="1.4" /><circle cx="8" cy="14" r="1.6" fill="#3926a7" /></svg>ট্রিং ট্রিং!</div>
+      <div id="bub" class="a bub hide"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5v3l1.5 2h-13L3 10V7a5 5 0 0 1 5-5z" fill="#fde917" stroke="#3926a7" stroke-width="1.4" /><circle cx="8" cy="14" r="1.6" fill="#3926a7" /></svg>ট্রিং ট্রিং!</div>
+
+      <div id="cta" class="a hide">
+        <div id="ctaRing"></div>
+        <div id="ctaIn">
+          <img src="assets/cta.png" alt="খাতির নাও" />
+          <div id="cshine"><i></i></div>
+        </div>
+      </div>
+
+      <i class="spk hide" style="left: 146px; top: 8px"></i>
+      <i class="spk hide" style="left: 14px; top: 60px; width: 9px; height: 9px"></i>
+      <i class="spk hide" style="left: 442px; top: 12px; width: 10px; height: 10px"></i>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://www.skitto.com/";
+
+      /* ================================================================
+         STORY: "ট্রিং ট্রিং!" rings from off-screen, then Mama pedals the
+         rickshaw across the strip with the Skitto mascot riding in the back.
+         As they pass each spot, the mascot tosses that piece of the ad out
+         of the seat: (thrown up by a pothole) the eXtraaa Khatir lockup, then
+         "স্কিটো মানেই", while "Khatir-টা একটু বেশীই" unrolls behind the
+         rickshaw, then the offer card. Mama brakes, the mascot lurches and
+         throws the logo forward over Mama's head, the bell rings and the CTA
+         pops under the logo. In the end frame the mascot keeps
+         turning round and throwing the next offer into the card.
+         ================================================================ */
+      gsap.config({ force3D: true });
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+      const banner = $("#banner");
+
+      /* --- Ride --- */
+      const X0 = -130;
+      const XP = 458;
+      const D = 3.6;
+      const T0 = 0.55;
+      const WHEEL_R = 13.7; // in unscaled rickshaw units, like HUBS
+      const RK_S = 0.9; // #rkScale
+      const SEAT = { x: 36 * RK_S, y: 9 + 30 * RK_S }; // mascot seat: x rickshaw-local, y in the banner
+      const HUBS = { wR: [17.6, 62.3], wF: [101.2, 62.9] };
+
+      const xAt = (t) => X0 + (XP - X0) * (1 - Math.pow(1 - Math.min(1, Math.max(0, t / D)), 2));
+      const tAtX = (x) => T0 + D * (1 - Math.sqrt(1 - Math.min(0.999, (x - X0) / (XP - X0))));
+      const vAt = (t) => (t <= 0 || t >= D ? 0 : ((XP - X0) * 2 * (1 - t / D)) / D);
+
+      // Bottom-centre of each delivered element, so tosses land on their feet.
+      const SLOT = {
+        logo: { x: 652, y: 41.3 },
+        xk: { x: 85, y: 77.5 },
+        manei: { x: 220, y: 45.2 },
+        card: { x: 380, y: 71 },
+      };
+      const BESHI = { left: 164, width: 136 };
+      const WAVE_TILE = 120;
+
+      const ride = { x: X0 };
+      let rideTw;
+
+      /* --- Spokes --- */
+      Object.entries(HUBS).forEach(([id, [cx, cy]]) => {
+        const g = document.getElementById(id);
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 8;
+          const dx = Math.cos(a) * WHEEL_R;
+          const dy = Math.sin(a) * WHEEL_R;
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("x1", cx - dx);
+          l.setAttribute("y1", cy - dy);
+          l.setAttribute("x2", cx + dx);
+          l.setAttribute("y2", cy + dy);
+          g.appendChild(l);
+        }
+      });
+
+      function render() {
+        const x = ride.x;
+        const t = rideTw ? rideTw.time() : 0;
+        const v = vAt(t);
+        const spin = (((x - X0) / (WHEEL_R * RK_S)) * 180) / Math.PI;
+        gsap.set("#rk", { x });
+        Object.entries(HUBS).forEach(([id, [cx, cy]]) => {
+          document.getElementById(id).setAttribute("transform", `rotate(${spin.toFixed(2)} ${cx} ${cy})`);
+        });
+        gsap.set("#wavesA", { x: -(((x - X0) * 0.35) % WAVE_TILE) });
+        gsap.set("#wavesB", { x: ((x - X0) * 0.12) % WAVE_TILE });
+        const k = Math.min(1, v / 260);
+        gsap.set("#rkBody", { y: Math.sin(t * 26) * 0.9 * k });
+        gsap.set(".sl", { opacity: 0.85 * k, scaleX: 0.4 + 0.6 * k });
+        const p = Math.min(1, Math.max(0, (x - 2 - BESHI.left) / BESHI.width));
+        $("#beshi").style.clipPath = p >= 1 ? "none" : `inset(-6px ${(100 - p * 100).toFixed(2)}% -6px 0)`;
+      }
+
+      /* --- Dust from the rear wheel while moving --- */
+      let lastPuff = 0;
+      gsap.ticker.add((time) => {
+        if (!rideTw || !rideTw.isActive()) return;
+        const v = vAt(rideTw.time());
+        if (v < 45 || time - lastPuff < 0.1) return;
+        lastPuff = time;
+        puff(ride.x + 9, 77, Math.min(1, v / 260));
+      });
+
+      function puff(x, y, k = 1) {
+        const p = document.createElement("i");
+        p.className = "puff";
+        banner.appendChild(p);
+        gsap.fromTo(
+          p,
+          { x: x - 6, y: y - 6, scale: 0.4, opacity: 0.8 * k },
+          { x: `-=${10 + 10 * k}`, y: `-=${4 + Math.random() * 5}`, scale: 1.3 + k, opacity: 0, duration: 0.7, ease: "sine.out", onComplete: () => p.remove() }
+        );
+      }
+
+      function dustBurst(x, y, n = 5) {
+        for (let i = 0; i < n; i++) {
+          const p = document.createElement("i");
+          p.className = "puff";
+          banner.appendChild(p);
+          const dir = i % 2 ? 1 : -1;
+          gsap.fromTo(
+            p,
+            { x: x - 6, y: y - 6, scale: 0.5, opacity: 0.9 },
+            { x: `+=${dir * (6 + Math.random() * 14)}`, y: `-=${3 + Math.random() * 8}`, scale: 1.6, opacity: 0, duration: 0.6, ease: "power2.out", onComplete: () => p.remove() }
+          );
+        }
+      }
+
+      function sparkBurst(x, y, n = 6) {
+        for (let i = 0; i < n; i++) {
+          const s = document.createElement("i");
+          s.className = "spk";
+          banner.appendChild(s);
+          const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+          const r = 16 + Math.random() * 14;
+          gsap.fromTo(
+            s,
+            { x: x - 6, y: y - 6, scale: 0, rotation: 0 },
+            { x: x - 6 + Math.cos(a) * r, y: y - 6 + Math.sin(a) * r * 0.6, scale: 0.4 + Math.random() * 0.5, rotation: 90, duration: 0.45, ease: "power2.out" }
+          );
+          gsap.to(s, { scale: 0, opacity: 0, duration: 0.3, delay: 0.4, ease: "sine.in", onComplete: () => s.remove() });
+        }
+      }
+
+      /* --- The mascot throws an element from the seat to its slot --- */
+      function toss(tl, sel, slot, at, { dur = 0.62, apex = 30, spin = -30, from = 0.3, hop = true } = {}) {
+        const sx = xAt(at - T0) + SEAT.x;
+        const dx = sx - slot.x;
+        const dy = SEAT.y - slot.y;
+        const top = apex - slot.y; // apex: banner y the element's feet reach at the top of the throw
+        tl.set(sel, { x: dx, y: dy, scale: from, rotation: spin, autoAlpha: 0 }, at)
+          .to(sel, { autoAlpha: 1, duration: 0.12, ease: "none" }, at)
+          .to(sel, { x: 0, rotation: 0, scale: 1, duration: dur, ease: "power1.out" }, at)
+          .to(sel, { keyframes: [{ y: top, duration: dur * 0.45, ease: "power2.out" }, { y: 0, duration: dur * 0.55, ease: "power2.in" }] }, at)
+          .to(sel, { scaleX: 1.14, scaleY: 0.84, duration: 0.08, ease: "power1.out" }, at + dur)
+          .to(sel, { scaleX: 1, scaleY: 1, duration: 0.55, ease: "elastic.out(1, 0.45)" }, at + dur + 0.08);
+        if (!hop) return at + dur;
+        tl.to("#pass", { keyframes: [{ y: -5, rotation: -14, duration: 0.12, ease: "power2.out" }, { y: 0, rotation: 0, duration: 0.3, ease: "back.out(2)" }] }, at - 0.04);
+        return at + dur;
+      }
+
+      function flareLines(tl, at) {
+        tl.fromTo("#mLines", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.15, ease: "back.out(3)", immediateRender: false }, at).to(
+          "#mLines",
+          { opacity: 0, duration: 0.3, ease: "sine.in" },
+          at + 0.55
+        );
+      }
+
+      function ring(tl, bubSel, at) {
+        tl.fromTo(bubSel, { autoAlpha: 0, scale: 0.4, y: 6 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(2.2)", immediateRender: false }, at)
+          .fromTo(`${bubSel} svg`, { rotation: -22 }, { rotation: 22, duration: 0.09, yoyo: true, repeat: 7, ease: "sine.inOut", immediateRender: false }, at)
+          .to(`${bubSel} svg`, { rotation: 0, duration: 0.2, ease: "sine.out" }, at + 0.72)
+          .fromTo(bubSel, { x: -1 }, { x: 1, duration: 0.05, yoyo: true, repeat: 7, ease: "none", immediateRender: false }, at + 0.05)
+          .to(bubSel, { x: 0, duration: 0.05 }, at + 0.45)
+          .to(bubSel, { autoAlpha: 0, y: -5, scale: 0.9, duration: 0.35, ease: "power2.in" }, at + 1.45);
+        return tl;
+      }
+
+      function bellFx(tl, at) {
+        tl.fromTo("#ringFx", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.25, duration: 0.18, ease: "power2.out", repeat: 3, yoyo: true, immediateRender: false }, at).to(
+          "#ringFx",
+          { opacity: 0, duration: 0.15 },
+          at + 0.75
+        );
+      }
+
+      /* --- Main timeline --- */
+      function build() {
+        gsap.set("#card .offer", { xPercent: -50, yPercent: -50 });
+        gsap.set(["#o1", "#o2", "#o3"], { autoAlpha: 0 });
+        gsap.set("#card", { rotation: -3 });
+        gsap.set("#mLines", { opacity: 0 });
+        render();
+
+        const tl = gsap.timeline();
+
+        // The bell rings before the rickshaw is in view.
+        ring(tl, "#bubIntro", 0.05);
+        tl.to("#bubIntro", { autoAlpha: 0, x: -10, duration: 0.25, ease: "power2.in", overwrite: false }, T0 + 0.55);
+
+        rideTw = gsap.fromTo(ride, { x: X0 }, { x: XP, duration: D, ease: "power2.out", onUpdate: render, immediateRender: false });
+        tl.add(rideTw, T0);
+
+        // 1. Pothole: the rickshaw jolts, the mascot is thrown up with the lockup
+        const tb = tAtX(SLOT.xk.x + 30);
+        tl.to("#rkJolt", { keyframes: [{ y: -5, rotation: -3, duration: 0.1, ease: "power2.out" }, { y: 0, rotation: 0, duration: 0.4, ease: "bounce.out" }] }, tb);
+        tl.call(() => dustBurst(xAt(tb - T0) + 15, 79, 6), null, tb);
+        tl.to("#pass", { keyframes: [{ y: -24, rotation: -30, duration: 0.28, ease: "power2.out" }, { y: 0, rotation: 0, duration: 0.3, ease: "power2.in" }, { scaleY: 0.8, scaleX: 1.15, duration: 0.06 }, { scaleY: 1, scaleX: 1, duration: 0.4, ease: "elastic.out(1, 0.4)" }] }, tb);
+        flareLines(tl, tb + 0.05);
+        const xkLand = toss(tl, "#xk", SLOT.xk, tb + 0.04, { dur: 0.8, apex: 50, spin: -40, from: 0.2, hop: false });
+        tl.call(() => sparkBurst(SLOT.xk.x, 40, 8), null, xkLand);
+        tl.fromTo("#glint i", { x: -60 }, { x: 200, duration: 0.8, ease: "sine.inOut", immediateRender: false }, xkLand + 0.15);
+
+        // 2. "স্কিটো মানেই" thrown out; "Khatir-টা একটু বেশীই" unrolls behind the rickshaw (render)
+        toss(tl, "#manei", SLOT.manei, tAtX(SLOT.manei.x + 24), { apex: 22 });
+
+        // 3. Offer card
+        const cardLand = toss(tl, "#card", SLOT.card, tAtX(SLOT.card.x + 14), { dur: 0.7, apex: 40, spin: 25 });
+        tl.call(() => sparkBurst(SLOT.card.x, 44, 6), null, cardLand);
+
+        // 4. Brake: the rickshaw rocks forward, the mascot lurches, dust from the front wheel
+        const tp = T0 + D - 0.3;
+        tl.to("#rkJolt", { keyframes: [{ rotation: 2.4, duration: 0.25, ease: "power2.out" }, { rotation: -0.8, duration: 0.3, ease: "sine.inOut" }, { rotation: 0, duration: 0.35, ease: "sine.out" }] }, tp);
+        tl.to("#pass", { keyframes: [{ x: 5, rotation: 16, duration: 0.22, ease: "power2.out" }, { x: 0, rotation: 0, duration: 0.5, ease: "elastic.out(1, 0.5)" }] }, tp);
+        tl.call(() => dustBurst(XP + 91, 80, 4), null, tp);
+        flareLines(tl, tp + 0.05);
+
+        // 5. The mascot throws the logo forward over Mama's head, then the bell and the CTA
+        toss(tl, "#logo", SLOT.logo, tp + 0.7, { dur: 0.6, apex: 24, spin: 30 });
+        const tr = tp + 1.25;
+        ring(tl, "#bub", tr);
+        bellFx(tl, tr);
+        tl.fromTo("#cta", { autoAlpha: 0, scale: 0.3, y: 10 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.75, ease: "elastic.out(1, 0.55)", immediateRender: false }, tr + 0.25);
+        tl.fromTo("#cshine i", { x: -60 }, { x: 180, duration: 0.8, ease: "sine.inOut", immediateRender: false }, tr + 0.9);
+        tl.fromTo(".spk.hide", { autoAlpha: 0, scale: 0, rotation: -45 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.45, stagger: 0.18, ease: "back.out(1.8)", immediateRender: false }, tr + 0.6);
+
+        tl.call(startIdle, null, tr + 1.8);
+        return tl;
+      }
+
+      /* --- End frame: idle loops and the offer throw --- */
+      const offers = ["#o4", "#o1", "#o2", "#o3"];
+      let cur = 0;
+      let swaps = 0;
+
+      function startIdle() {
+        // Background keeps drifting from wherever the ride left it.
+        const ax = gsap.getProperty("#wavesA", "x");
+        const bx = gsap.getProperty("#wavesB", "x");
+        gsap.fromTo("#wavesA", { x: ax }, { x: ax - WAVE_TILE, duration: 9, ease: "none", repeat: -1 });
+        gsap.fromTo("#wavesB", { x: bx }, { x: bx + WAVE_TILE, duration: 14, ease: "none", repeat: -1 });
+
+        gsap.to("#xk", { y: -2, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#mBody", { y: -1, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.fromTo(".spk.hide", { scale: 1 }, { scale: 0.3, opacity: 0.4, duration: 0.9, stagger: 0.35, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        // A ripple of attention that runs left to right across the message, then rests.
+        gsap
+          .timeline({ repeat: -1, repeatDelay: 3.4, delay: 1.2 })
+          .to("#xk", { keyframes: [{ scaleX: 1.08, scaleY: 0.9, duration: 0.12, ease: "power2.out" }, { scaleX: 0.96, scaleY: 1.06, duration: 0.12, ease: "sine.inOut" }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: "elastic.out(1, 0.4)" }] }, 0)
+          .fromTo("#glint i", { x: -60 }, { x: 200, duration: 0.8, ease: "sine.inOut" }, 0.05)
+          .call(() => sparkBurst(SLOT.xk.x + 55, 16, 4), null, 0.1)
+          .to("#manei", { keyframes: [{ y: -3, skewX: -8, duration: 0.14, ease: "power2.out" }, { y: 0, skewX: 0, duration: 0.5, ease: "elastic.out(1, 0.4)" }] }, 0.32)
+          .to("#beshi", { keyframes: [{ y: -3, skewX: -8, duration: 0.14, ease: "power2.out" }, { y: 0, skewX: 0, duration: 0.5, ease: "elastic.out(1, 0.4)" }] }, 0.44)
+          .to("#logo", { keyframes: [{ y: -4, rotation: -4, duration: 0.18, ease: "power2.out" }, { y: 0, rotation: 0, duration: 0.22, ease: "power2.in" }, { scaleX: 1.08, scaleY: 0.9, duration: 0.07 }, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1, 0.45)" }] }, 0.75);
+
+        startCtaIdle();
+        gsap.delayedCall(0.6, throwOffer);
+      }
+
+      /* --- CTA: a floating button that does a jelly "boing" with a ring and a shine; hover lifts it and gets the mascot excited --- */
+      let ctaIdle;
+      let ctaReady = false;
+
+      function ringPulse(at, tl) {
+        return tl.fromTo("#ctaRing", { opacity: 0.9, scaleX: 1, scaleY: 1 }, { opacity: 0, scaleX: 1.12, scaleY: 1.45, duration: 0.7, ease: "power2.out", immediateRender: false }, at);
+      }
+
+      function startCtaIdle() {
+        ctaReady = true;
+        gsap.to("#cta", { y: -2, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        ctaIdle = gsap.timeline({ repeat: -1, repeatDelay: 2.4, delay: 0.4 });
+        ctaIdle
+          .to("#ctaIn", { scaleX: 1.1, scaleY: 0.86, duration: 0.12, ease: "power2.out" }, 0)
+          .to("#ctaIn", { scaleX: 0.95, scaleY: 1.08, duration: 0.12, ease: "sine.inOut" }, 0.12)
+          .to("#ctaIn", { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1, 0.35)" }, 0.24)
+          .fromTo("#cshine i", { x: -60 }, { x: 180, duration: 0.75, ease: "sine.inOut", immediateRender: false }, 0.3);
+        ringPulse(0.12, ctaIdle);
+        ringPulse(0.42, ctaIdle);
+      }
+
+      $("#cta").addEventListener("mouseenter", () => {
+        if (!ctaReady) return;
+        ctaIdle.pause();
+        gsap.to("#ctaIn", { scaleX: 1.09, scaleY: 1.09, y: -2, rotation: -2, filter: "brightness(1.08)", duration: 0.45, ease: "back.out(3)", overwrite: "auto" });
+        gsap.fromTo("#cshine i", { x: -60 }, { x: 180, duration: 0.55, ease: "power2.out" });
+        ringPulse(0, gsap.timeline());
+        gsap.to("#pass", { keyframes: [{ y: -7, rotation: 10, duration: 0.15, ease: "power2.out" }, { y: 0, rotation: 0, duration: 0.4, ease: "back.out(2.5)" }] });
+        const t = gsap.timeline();
+        flareLines(t, 0);
+      });
+
+      $("#cta").addEventListener("mouseleave", () => {
+        if (!ctaReady) return;
+        gsap.to("#ctaIn", { scaleX: 1, scaleY: 1, y: 0, rotation: 0, filter: "brightness(1)", duration: 0.5, ease: "elastic.out(1, 0.45)", overwrite: "auto", onComplete: () => ctaIdle.restart(true) });
+      });
+
+      function throwOffer() {
+        const out = offers[cur];
+        cur = (cur + 1) % offers.length;
+        const inn = offers[cur];
+        swaps++;
+
+        // Seat position relative to the card centre.
+        const dx = XP + SEAT.x - SLOT.card.x;
+        const dy = SEAT.y - 45;
+        const tl = gsap.timeline({ onComplete: () => gsap.delayedCall(1.9, throwOffer) });
+
+        // turn round to face the card and wind up
+        tl.to("#passFlip", { scaleX: -1, duration: 0.18, ease: "power2.inOut" }, 0)
+          .to("#pass", { rotation: 10, duration: 0.18, ease: "power2.out" }, 0.18)
+          .to("#pass", { keyframes: [{ y: -6, rotation: -14, duration: 0.14, ease: "power2.out" }, { y: 0, rotation: 0, duration: 0.35, ease: "back.out(2)" }] }, 0.36);
+
+        // old offer is squeezed up and out
+        tl.to(out, { yPercent: -110, scaleY: 0.3, autoAlpha: 0, duration: 0.25, ease: "power2.in" }, 0.36);
+
+        // new offer flies from the seat into the card
+        tl.set(inn, { x: dx, y: dy, yPercent: -50, scale: 0.3, rotation: -30, scaleY: 0.3, autoAlpha: 0 }, 0.4)
+          .to(inn, { autoAlpha: 1, duration: 0.1 }, 0.4)
+          .to(inn, { x: 0, scale: 1, scaleY: 1, rotation: 0, duration: 0.55, ease: "power1.out" }, 0.4)
+          .to(inn, { keyframes: [{ y: dy - 26, duration: 0.24, ease: "power2.out" }, { y: 0, duration: 0.31, ease: "power2.in" }] }, 0.4);
+
+        // card swallows it
+        tl.to("#card", { scaleX: 1.07, scaleY: 0.88, duration: 0.08, ease: "power1.out" }, 0.95)
+          .to("#card", { scaleX: 1, scaleY: 1, duration: 0.55, ease: "elastic.out(1, 0.4)" }, 1.03)
+          .call(() => sparkBurst(SLOT.card.x + 50, 22, 4), null, 0.95)
+          .set(out, { yPercent: -50, scaleY: 1 }, 1.0);
+
+        // turn back
+        tl.to("#passFlip", { scaleX: 1, duration: 0.18, ease: "power2.inOut" }, 1.25);
+        flareLines(tl, 1.0);
+
+        if (swaps % 2 === 0) {
+          ring(tl, "#bub", 1.35);
+          bellFx(tl, 1.35);
+        }
+      }
+
+      banner.addEventListener("click", () => {
+        window.open(clickTag, "_blank");
+      });
+
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+        window.mainTl = build();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skitto · Stretch the Xtraaa · 300×250</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Baloo+Da+2:wght@600;800&family=Anek+Bangla:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#6A2BD9;--gold:#FFB627;--ink:#1A0B2E;--paper:#FFF7EC;--lilac:#E9DFFF;--chili:#FF5A36}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#EDE8F3;font-family:'Anybody',sans-serif}
+#ad{position:relative;width:300px;height:250px;overflow:hidden;background:var(--purple);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#ad.dragging{cursor:grabbing}
+.bn{font-family:'Baloo Da 2',sans-serif}
+#mark{position:absolute;left:18px;top:14px;color:var(--paper);font-weight:900;font-size:17px;letter-spacing:-0.02em;font-variation-settings:'wdth' 110}
+#word{position:absolute;left:18px;top:78px;font-size:58px;font-weight:900;line-height:1;white-space:nowrap;color:var(--paper);font-variation-settings:'wdth' 100}
+#word .L{display:inline-block}
+#aaa{display:inline-block;color:var(--gold);transform-origin:0 60%}
+#grip{position:absolute;top:96px;left:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 3px var(--ink);opacity:0}
+#hint{position:absolute;left:20px;top:152px;color:var(--lilac);font-size:16px;font-weight:600;display:flex;gap:6px;align-items:center}
+#hand{position:absolute;left:0;top:0;width:34px;height:40px;pointer-events:none;opacity:0}
+.tok{position:absolute;left:0;top:0;padding:5px 14px;border-radius:999px;font-weight:800;font-size:16px;white-space:nowrap;opacity:0}
+#t1{background:var(--gold);color:var(--ink)}#t2{background:var(--paper);color:var(--ink)}#t3{background:var(--chili);color:var(--paper)}
+#end{position:absolute;inset:0;background:var(--ink);clip-path:circle(0px at 150px 125px)}
+#l1,#l2{position:absolute;left:20px;font-size:30px;font-weight:800;line-height:1.25;color:var(--gold)}
+#l1{top:22px}#l2{top:60px}
+.w{display:inline-block}
+#tag{position:absolute;left:20px;bottom:22px;color:var(--lilac);font-size:11px;font-weight:700;line-height:1.3;font-variation-settings:'wdth' 120}
+#cta{position:absolute;left:20px;top:118px;background:var(--gold);color:var(--ink);border-radius:999px;padding:6px 18px;font-size:16px;font-weight:800}
+#endmark{position:absolute;right:18px;bottom:18px;color:var(--paper);font-weight:900;font-size:26px;letter-spacing:-0.02em;font-variation-settings:'wdth' 110}
+#replay{font:600 13px 'Anybody',sans-serif;border:0;border-radius:999px;padding:8px 16px;background:var(--ink);color:var(--paper);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ad" aria-label="skitto Xtraaa Khatir ad">
+  <div id="mark">skitto</div>
+  <div id="word"><span class="L">X</span><span class="L">t</span><span class="L">r</span><span id="aaa">aaa</span></div>
+  <div id="grip"></div>
+  <div id="hint" class="bn"><span>ধরে টানুন</span><span>→</span></div>
+  <svg id="hand" viewBox="0 0 34 40" aria-hidden="true"><path d="M12 3c2 0 3 1.5 3 3.5V18l2-.5c1.6-.4 3 .6 3.2 2l.3.2c1.5-.5 3 .4 3.3 1.8 1.5-.4 3 .5 3.2 2l.5 7c.2 4-3 7.5-7 7.5h-5c-2.5 0-4.6-1.3-5.8-3.4L4 25c-.8-1.4-.2-3 1.3-3.5 1.1-.4 2.3 0 3 .9L9 24V6.5C9 4.5 10 3 12 3z" fill="#FFF7EC" stroke="#1A0B2E" stroke-width="2"/></svg>
+  <div class="tok bn" id="t1">+ ডেটা</div>
+  <div class="tok bn" id="t2">+ মিনিট</div>
+  <div class="tok bn" id="t3">+ ক্যাশব্যাক</div>
+  <div id="end">
+    <div id="l1" class="bn">যত টানবেন,</div>
+    <div id="l2" class="bn">তত খাতির।</div>
+    <div id="cta" class="bn">অ্যাপে দেখুন</div>
+    <div id="tag">Xtraaa Khatir.<br>Always Guaranteed.</div>
+    <div id="endmark">skitto</div>
+  </div>
+</div>
+<button id="replay" onclick="location.reload()">Replay</button>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+/* MOTION SPEC — Skitto · Stretch the Xtraaa · 300×250 in-banner
+LOOK: ground #6A2BD9 purple; ink #FFF7EC; accent #FFB627 gold on the "aaa" only; end ground #1A0B2E.
+  TYPE: Anybody 900 58px (wdth 100→150 while pulled) for the brand word; Baloo Da 2 800 30px Bangla headline; Anybody 700 11px tagline.
+  Stand-ins: "skitto" wordmark in Anybody (swap for real logo); extras are generic labels (swap for real pack names).
+PERSONALITY: Playful (springy, 20–30% overshoot).
+EASES: arrive expo.out / back.out(1.6); pull power2.inOut; snap elastic.out(1,0.28); exits power3.in; flood power2.inOut.
+SIGNATURE MOVE: the release — the stretched "aaa" snaps back with an elastic wobble and flings three extras out of its tip, which land with weight (~4.6 s auto, or on the user's release).
+BEATS:
+  intro   0.00  0.70  letters land per-letter (expo.out), "aaa" drops in last (back.out)
+  hook    0.80  1.40  "aaa" creeps right by itself, wdth 100→150, scaleX 1→1.45, past nothing yet; hint words blur in
+  idle    2.20  ...   if no touch for 1.2 s: hand shows, auto-pull 1→3.1 (power2.inOut, 1.1 s)
+  release user/auto   snap s→1 elastic.out(1,0.28) 1.1 s; tokens flung on computed arcs (g = 900 px/s²), squash on landing
+  end     +1.9 after release: iris flood from the grip point (0.55 s power2.inOut), words blur in, CTA back.out(1.8), hold
+Stops animating at end frame (< 12 s). End frame works alone as the backup image.
+*/
+const AD=document.getElementById('ad'), AAA=document.getElementById('aaa'), GRIP=document.getElementById('grip'), HAND=document.getElementById('hand');
+const T={intro:0, hook:0.8, idleWait:1.2, pull:1.1, snap:1.1, toEnd:1.9};
+const st={s:1,wd:100};
+let aaaLeft=0, aaaW=0, released=false, touched=false, autoTl=null;
+
+function render(){
+  AAA.style.fontVariationSettings=`'wdth' ${st.wd}`;
+  gsap.set(AAA,{scaleX:st.s});
+  const w=AAA.offsetWidth; // width at current wdth, before scale
+  gsap.set(GRIP,{x:aaaLeft+w*st.s+6});
+}
+function measure(){
+  const r=AAA.getBoundingClientRect(), a=AD.getBoundingClientRect();
+  aaaLeft=r.left-a.left; aaaW=r.width;
+}
+function words(el){const t=el.textContent.trim().split(/\s+/);el.innerHTML=t.map(w=>'<span class="w">'+w+'</span>').join(' ');return el.querySelectorAll('.w');}
+
+function start(){
+  measure();
+  const hintW=words(document.querySelector('#hint span'));
+  const tl=gsap.timeline();
+  tl.addLabel('intro',T.intro)
+    .from('#mark',{y:-24,autoAlpha:0,duration:0.5,ease:'expo.out'},0)
+    .from('#word .L',{y:-70,autoAlpha:0,duration:0.55,ease:'back.out(1.6)',stagger:0.05},0.05)
+    .from(AAA,{y:-90,autoAlpha:0,duration:0.6,ease:'back.out(1.4)'},0.3)
+    .addLabel('hook',T.hook)
+    .to(st,{wd:150,s:1.45,duration:1.4,ease:'power2.inOut',onUpdate:render},'hook')
+    .to(GRIP,{autoAlpha:1,scale:1,duration:0.3,ease:'back.out(2)'},'hook+=0.9')
+    .from(hintW,{autoAlpha:0,filter:'blur(6px)',duration:0.25,stagger:0.08},'hook+=0.5')
+    .from('#hint > span:last-child',{x:-8,autoAlpha:0,duration:0.3,ease:'power2.out'},'hook+=0.8')
+    .add(()=>{ if(!touched) autoTl=gsap.delayedCall(T.idleWait,autoPull); });
+  render();
+}
+
+function autoPull(){
+  if(touched||released) return;
+  const gx=gsap.getProperty(GRIP,'x');
+  gsap.set(HAND,{x:gx-6,y:100,autoAlpha:0});
+  const tl=gsap.timeline({onComplete:()=>release(true)});
+  tl.to(HAND,{autoAlpha:1,y:96,duration:0.3,ease:'power2.out'})
+    .to(st,{s:3.1,duration:T.pull,ease:'power2.inOut',onUpdate:()=>{render();gsap.set(HAND,{x:gsap.getProperty(GRIP,'x')-6});}},'+=0.1')
+    .to(HAND,{autoAlpha:0,duration:0.2},'+=0.05');
+}
+
+// pointer drag
+let sx=0, s0=1;
+AD.addEventListener('pointerdown',e=>{
+  if(released) return;
+  touched=true; if(autoTl) autoTl.kill(); gsap.killTweensOf(st); gsap.killTweensOf(HAND); gsap.set(HAND,{autoAlpha:0});
+  AD.classList.add('dragging'); AD.setPointerCapture(e.pointerId);
+  sx=e.clientX; s0=st.s; st.wd=150; gsap.to(GRIP,{autoAlpha:1,scale:1.15,duration:0.1});
+});
+AD.addEventListener('pointermove',e=>{
+  if(!AD.classList.contains('dragging')) return;
+  const dx=e.clientX-sx;
+  st.s=Math.max(0.8, s0+3.2*(1-Math.exp(-Math.max(dx,-40)/150))*(dx>=0?1:0.3)); // rubber band
+  render();
+});
+AD.addEventListener('pointerup',()=>{
+  if(!AD.classList.contains('dragging')) return;
+  AD.classList.remove('dragging'); gsap.to(GRIP,{scale:1,duration:0.15});
+  if(st.s>1.9) release(false); else gsap.to(st,{s:1.45,duration:0.7,ease:'elastic.out(1,0.4)',onUpdate:render});
+});
+
+function release(){
+  if(released) return; released=true;
+  const tipX=gsap.getProperty(GRIP,'x'), tipY=96;
+  const tl=gsap.timeline();
+  tl.addLabel('snap')
+    .to(st,{s:1,wd:100,duration:T.snap,ease:'elastic.out(1,0.28)',onUpdate:render},'snap')
+    .to(GRIP,{autoAlpha:0,scale:0.4,duration:0.25,ease:'power3.in'},'snap')
+    .to('#hint',{autoAlpha:0,y:6,duration:0.25,ease:'power3.in'},'snap')
+    .to('#word',{y:-30,scale:0.72,transformOrigin:'0% 50%',duration:0.6,ease:'power3.inOut'},'snap+=0.35');
+  // tokens: computed ballistic arcs from the tip, g = 900 px/s^2
+  const g=900, land=[[22,150,-6],[104,190,5],[136,138,-3]];
+  ['#t1','#t2','#t3'].forEach((id,i)=>{
+    const el=document.querySelector(id); const [lx,ly,rot]=land[i];
+    const t=0.62+i*0.06, x0=Math.min(tipX,250)-40, y0=tipY-12;
+    const vy=(ly-y0-0.5*g*t*t)/t; // initial vertical velocity so it lands at ly after t
+    const apexT=Math.max(0.05,-vy/g), apexY=y0+vy*apexT+0.5*g*apexT*apexT;
+    gsap.set(el,{x:x0,y:y0,autoAlpha:0,rotation:0,scale:0.4});
+    tl.to(el,{autoAlpha:1,scale:1,duration:0.12},'snap+=0.08'+'')
+      .to(el,{x:lx,duration:t,ease:'none'},'snap+=0.08')
+      .to(el,{keyframes:[{y:apexY,duration:apexT,ease:'power2.out'},{y:ly,duration:t-apexT,ease:'power2.in'}]},'snap+=0.08')
+      .to(el,{rotation:rot,duration:t,ease:'power1.out'},'snap+=0.08')
+      .to(el,{scaleY:0.78,scaleX:1.15,duration:0.08,ease:'power2.out',transformOrigin:'50% 100%'},'snap+='+(0.08+t))
+      .to(el,{scaleY:1,scaleX:1,duration:0.45,ease:'elastic.out(1,0.4)'},'snap+='+(0.16+t));
+  });
+  // end frame: iris from the grip point
+  const end=document.getElementById('end');
+  const w1=words(document.getElementById('l1')), w2=words(document.getElementById('l2'));
+  gsap.set([w1,w2,'#cta','#tag','#endmark'],{autoAlpha:0});
+  tl.addLabel('end','snap+='+T.toEnd)
+    .fromTo(end,{clipPath:`circle(0px at ${Math.min(tipX,280)}px ${tipY}px)`},{clipPath:`circle(420px at ${Math.min(tipX,280)}px ${tipY}px)`,duration:0.55,ease:'power2.inOut'},'end')
+    .fromTo(w1,{autoAlpha:0,filter:'blur(6px)'},{autoAlpha:1,filter:'blur(0px)',duration:0.14,stagger:0.08},'end+=0.4')
+    .fromTo(w2,{autoAlpha:0,filter:'blur(6px)'},{autoAlpha:1,filter:'blur(0px)',duration:0.14,stagger:0.08},'end+=0.62')
+    .fromTo('#cta',{autoAlpha:0,scale:0.6},{autoAlpha:1,scale:1,duration:0.5,ease:'back.out(1.8)',transformOrigin:'0% 50%'},'end+=1.1')
+    .fromTo('#tag',{autoAlpha:0,y:8},{autoAlpha:1,y:0,duration:0.45,ease:'expo.out'},'end+=1.3')
+    .fromTo('#endmark',{autoAlpha:0,x:20},{autoAlpha:1,x:0,duration:0.5,ease:'expo.out'},'end+=1.4');
+  window.__tl2=tl;
+}
+document.fonts.ready.then(start);
+</script>
+</body>
+</html>

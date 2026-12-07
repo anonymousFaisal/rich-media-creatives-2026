@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skitto · ছক্কা Guaranteed · 300×250</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#F9018D;--pink-deep:#B8005F;--purple:#6A1FD0;--purple-deep:#33096E;--yellow:#FDE917;--cyan:#19AAF8;--ink:#17120E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#E8E4DE;font-family:"Baloo Da 2",sans-serif}
+#ad{position:relative;width:300px;height:250px;overflow:hidden;border-radius:8px;background:url(assets/bg.png) 0 0/300px 250px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.a{position:absolute;display:block}
+img.a{backface-visibility:hidden}
+
+/* camera rig: everything inside #cam is filmed by a virtual camera (x/y/scale) */
+#cam{position:absolute;left:0;top:0;width:300px;height:250px;transform-origin:0 0;will-change:transform}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(60,0,30,.35));z-index:3}
+
+#chip{left:10px;top:10px;width:58px;height:30px;border-radius:15px;background:#fff;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;z-index:30}
+#chip img{width:41px;height:22px}
+
+#manei{left:105px;top:42px;width:89px;height:30px;z-index:4;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+#xt{left:155px;top:39px;width:85px;height:34px;z-index:4;transform-origin:30% 60%}
+
+.sq{top:116px;width:30px;height:30px;background:#fff;border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px 0 var(--pink-deep)}
+#home{left:224px;top:102px;width:58px;height:58px;border:2.5px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--pink-deep);
+  background:conic-gradient(from 45deg,var(--yellow) 0 25%,var(--purple) 0 50%,var(--cyan) 0 75%,#fff 0);display:grid;place-items:center;z-index:2}
+#home b{width:30px;height:30px;border-radius:50%;background:var(--pink);border:2px solid var(--ink);display:grid;place-items:center}
+#home b svg{width:16px;height:16px}
+#rays{left:183px;top:61px;width:140px;height:140px;border-radius:50%;z-index:1;
+  background:repeating-conic-gradient(rgba(255,255,255,.55) 0 9deg,rgba(255,255,255,0) 9deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+#pawn{left:20px;top:103px;width:22px;height:30px;transform-origin:50% 100%;z-index:5;filter:drop-shadow(0 2px 0 rgba(90,0,45,.45))}
+#dice{left:123px;top:166px;width:54px;height:54px;background:#fff;border:2.5px solid var(--ink);border-radius:13px;box-shadow:0 4px 0 var(--ink);cursor:pointer;z-index:6}
+.face{position:absolute;inset:0}.face i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.face.six i{background:var(--pink)}
+#ring{left:120px;top:163px;width:60px;height:60px;border-radius:50%;border:3px solid #fff;z-index:5}
+#hint{left:0;right:0;top:226px;text-align:center;font:700 13px/1 "Baloo Da 2";color:#fff;text-shadow:0 1px 0 rgba(90,0,45,.5);z-index:4}
+.cf{position:absolute;left:250px;top:128px;width:6px;height:9px;border-radius:1px;z-index:7}
+
+#flood{inset:0;z-index:10;background:radial-gradient(circle at 50% 42%,#7C2BE6,#4A0FA6 60%,var(--purple-deep));clip-path:circle(0px at 150px 125px)}
+#end{position:absolute;inset:0;z-index:12;pointer-events:none}
+#extra{left:38px;top:38px;width:124px;height:92px;transform-origin:50% 70%}
+#khatir{left:150px;top:88px;width:123px;height:42px}
+#glint{left:38px;top:38px;width:124px;height:92px;overflow:hidden;-webkit-mask:url(assets/extra.png) center/contain no-repeat;mask:url(assets/extra.png) center/contain no-repeat}
+#glint i{position:absolute;top:-20px;left:0;width:26px;height:140px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+#tk{left:80px;top:140px;width:154px;height:50px;background:var(--yellow);border:2px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);display:grid;place-items:center}
+#tk img{width:139px;height:38px}
+#d2{left:26px;top:146px;width:38px;height:38px;background:#fff;border:2px solid var(--ink);border-radius:9px;box-shadow:0 3px 0 var(--ink)}
+#d2 i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+#cta{left:80px;top:198px;width:140px;height:38px;border-radius:19px;background:var(--pink);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);
+  color:#fff;font:800 17px/1 "Baloo Da 2";display:flex;align-items:center;justify-content:center;padding-top:3px;overflow:hidden;pointer-events:auto;cursor:pointer}
+#cshine{position:absolute;top:-10px;left:0;width:26px;height:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg)}
+.spk{position:absolute;width:12px;height:12px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+
+#hand{position:absolute;left:0;top:0;width:36px;height:43px;pointer-events:none;z-index:40;opacity:0;visibility:hidden;transform-origin:45% 5%}
+#ad.user #hand{display:none!important}
+#replay{font:700 13px system-ui,sans-serif;padding:7px 15px;border-radius:20px;border:1.5px solid #17120E;background:#fff;cursor:pointer}
+.note{font:500 12px system-ui,sans-serif;color:#6b645c}
+</style>
+</head>
+<body>
+
+<div id="ad" aria-label="Skitto Ludo banner">
+  <div id="cam">
+    <div id="rays" class="a"></div>
+    <div class="sq a" style="left:16px"></div><div class="sq a" style="left:50px"></div><div class="sq a" style="left:84px"></div>
+    <div class="sq a" style="left:118px"></div><div class="sq a" style="left:152px"></div><div class="sq a" style="left:186px"></div>
+    <div id="home" class="a"><b><svg viewBox="0 0 16 16"><path d="M8 1.5l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.1 4.1 13.3l.9-4.3-3.3-3 4.4-.5z" fill="#FDE917" stroke="#17120E" stroke-width="1.1" stroke-linejoin="round"/></svg></b></div>
+    <svg id="pawn" class="a" viewBox="0 0 22 30"><path d="M11 2a5 5 0 0 1 3 9l3 12h3v5H2v-5h3l3-12a5 5 0 0 1 3-9z" fill="#FDE917" stroke="#17120E" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="6" r="1.6" fill="#fff"/></svg>
+    <div id="ring" class="a"></div>
+    <div id="dice" class="a" aria-label="Roll the dice"></div>
+    <div id="hint" class="a">ডাইস ছুঁয়ে দেখো</div>
+  </div>
+  <div id="vig"></div>
+  <img id="manei" class="a" src="assets/skitto-manei.png" alt="স্কিটো মানেই">
+  <img id="xt" class="a" src="assets/xtraaa.png" alt="Xtraaa!">
+
+  <div id="flood" class="a"></div>
+  <div id="end">
+    <img id="extra" class="a" src="assets/extra.png" alt="eXtraaa">
+    <div id="glint" class="a"><i></i></div>
+    <img id="khatir" class="a" src="assets/khatir.png" alt="Khatir">
+    <div id="d2" class="a"></div>
+    <div id="tk" class="a"><img src="assets/offer.png" alt="50GB + 600 min, 30 days, Tk 598"></div>
+    <div id="cta" class="a">খাতির নাও →<i id="cshine"></i></div>
+    <i class="spk" style="left:160px;top:40px"></i><i class="spk" style="left:262px;top:76px;width:9px;height:9px"></i><i class="spk" style="left:36px;top:110px;width:9px;height:9px"></i>
+  </div>
+  <div id="chip" class="a"><img src="assets/logo.png" alt="skitto by grameenphone"></div>
+  <svg id="hand" viewBox="0 0 40 48"><path d="M14 5 a4 4 0 0 1 8 0 v15 l1.5 -.8 a3.6 3.6 0 0 1 6.2 2 l1 -.4 a3.6 3.6 0 0 1 6.2 2.6 v8.6 c0 8 -5 13 -13 13 h-2.4 c-6 0 -9 -3 -12 -8 l-5.4 -9.4 a3.6 3.6 0 0 1 6.2 -3.6 l3.7 4.4z" fill="#fff" stroke="#17120E" stroke-width="2" stroke-linejoin="round"/><path d="M22 20 v6 M29.7 21.2 v5 M36.9 23.4 v4" stroke="#17120E" stroke-width="1.4" stroke-linecap="round"/></svg>
+</div>
+
+<button id="replay">&#8635; Replay</button>
+<div class="note">300×250 · tap the dice (or wait — it plays itself)</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+/* ================================================================
+   MOTION SPEC — Skitto "ছক্কা Guaranteed" in-banner 300×250
+   ----------------------------------------------------------------
+   LOOK: client assets as supplied — bg.png (pink gradient), logo.png (on a
+   white pill so the pink logo reads on pink), skitto-manei.png, xtraaa.png,
+   extra.png + khatir.png (end lockup), offer.png (on a yellow ticket so the
+   black type reads on purple). Board, pawn, dice, rays, confetti drawn in code
+   in brand colours: pink #F9018D, purple #6A1FD0, yellow #FDE917, GP cyan
+   #19AAF8, ink outlines. Hint/CTA type: Baloo Da 2 700-800.
+   PERSONALITY: Playful but cinematic — film language on top of the game.
+   CAMERA: #cam is a virtual camera (x/y/scale, origin 0 0). camTo(fx,fy,s)
+   frames point (fx,fy) at the centre: x = 150 − s·fx, y = 125 − s·fy.
+   Moves are long sine/power2 inOut so the camera lags the action like a
+   handheld operator; a soft vignette sits over the board.
+   EASES BY ROLE: arrive = back.out(1.6-1.8)/expo.out, gravity = power2.in,
+   camera = power2.inOut / sine.inOut, push-in before a cut = power2.in,
+   iris = power2.out, settle = elastic.out(1,0.45).
+   SIGNATURE MOVE: camera pushes in (1.22×) on the dice → 3D tumble (rotationX/Y with
+   face swaps every 90°, motion blur) → lands on 6 → "Xtraaa!" slams in →
+   camera tracks the pawn's six hops → pushes INTO the home square → iris
+   match-cut to the purple end card.
+   BEATS
+   0.05 logo pill · .15 "স্কিটো মানেই" · .3 squares rise · .6 home spins in
+   .75 pawn drops · .9 dice tumbles in · 1.5 ready + hint
+   2.0 ghost tap · 2.72 ACT: push-in 1.3× on dice · tumble .85 s · land + ring
+   +1.0 pull back · "Xtraaa!" slams beside "স্কিটো মানেই" (which slides left)
+   +1.35 six hops, camera pans with the pawn at 1.15× · home: rays + confetti
+   push into home (2.4×, power2.in) → iris from centre → end card:
+   eXtraaa drops in, Khatir slides under, glint, offer ticket, 6-dice, CTA.
+   ~9.0 end frame (backup image)
+   ================================================================ */
+gsap.config({force3D:true});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ad=$('#ad');let tl;
+const HT=(x,y)=>({x:x-16,y:y-2});
+const cam=(fx,fy,s)=>({x:150-s*fx,y:125-s*fy,scale:s});
+
+// dice faces
+const P=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],G=[8,19.5,31];
+const dice=$('#dice');
+for(let n=1;n<=6;n++){const f=document.createElement('div');f.className='face'+(n===6?' six':'');
+  f.innerHTML=P[n].map(k=>`<i style="left:${G[k%3]}px;top:${G[Math.floor(k/3)]}px"></i>`).join('');dice.appendChild(f);}
+$('#d2').innerHTML=P[6].map(k=>`<i style="left:${[6,13.5,21][k%3]}px;top:${[6,13.5,21][Math.floor(k/3)]}px"></i>`).join('');
+const faces=$$('#dice .face'),sq=$$('.sq'),pawn=$('#pawn');
+function face(t,n,at){t.set(faces,{autoAlpha:0},at).set(faces[n-1],{autoAlpha:1},at);}
+
+// confetti
+const cols=['#FDE917','#6A1FD0','#19AAF8','#fff','#F9018D'];
+for(let i=0;i<22;i++){const c=document.createElement('i');c.className='cf';c.style.background=cols[i%5];$('#cam').appendChild(c);}
+
+function ghostTap(t,x,y,at){
+  t.fromTo('#hand',{autoAlpha:0,...HT(x+50,y+60),rotation:20,scale:1},{autoAlpha:1,...HT(x,y),rotation:0,duration:.6,ease:'power3.out',immediateRender:false},at)
+   .to('#hand',{scale:.82,duration:.1,ease:'power2.in'},at+.66)
+   .to('#hand',{scale:1,duration:.25,ease:'back.out(2)'},at+.76)
+   .to('#hand',{autoAlpha:0,...HT(x+26,y+34),duration:.35,ease:'power2.in'},at+1.05);
+  return at+.72;
+}
+function act(){if(!tl)return;const t=tl.time();if(t<tl.labels.ready||t>=tl.labels.act-.001)return;ad.classList.add('user');tl.seek('act').play();}
+
+function build(){
+  gsap.set(faces,{autoAlpha:0});gsap.set(faces[2],{autoAlpha:1});
+  gsap.set(['#xt','#ring','#rays','.cf','#extra','#khatir','#tk','#d2','#cta','.spk'],{autoAlpha:0});
+  gsap.set('#cam',cam(150,125,1));
+  const t=gsap.timeline({paused:true});
+
+  // ---- scene 1: the board assembles
+  t.fromTo('#chip',{x:-80},{x:0,duration:.6,ease:'expo.out'},.05);
+  t.fromTo('#manei',{autoAlpha:0,scale:.85,filter:'blur(6px)'},{autoAlpha:1,scale:1,filter:'blur(0px)',duration:.55,ease:'power3.out'},.15);
+  t.fromTo('#cam',cam(150,140,1.12),{...cam(150,125,1),duration:1.6,ease:'power2.out'},0);       // slow settle, like a crane down
+  t.fromTo(sq,{y:24,autoAlpha:0,rotation:-14},{y:0,autoAlpha:1,rotation:0,duration:.5,stagger:.055,ease:'back.out(1.7)'},.3);
+  t.fromTo('#home',{scale:0,rotation:-140},{scale:1,rotation:0,duration:.65,ease:'back.out(1.6)'},.6);
+  t.fromTo(pawn,{y:-120},{y:0,duration:.32,ease:'power2.in'},.75)
+   .to(pawn,{scaleY:.7,scaleX:1.25,duration:.06,ease:'power1.out'},1.07)
+   .to(pawn,{scaleY:1,scaleX:1,duration:.55,ease:'elastic.out(1,0.45)'},1.13);
+  t.fromTo(dice,{x:170,y:-30,rotation:300},{x:0,y:0,rotation:0,duration:.85,ease:'back.out(1.25)'},.9);
+  [5,2,4,1,3].forEach((n,k)=>face(t,n,.93+k*.12));
+  t.fromTo('#hint',{autoAlpha:0,y:6},{autoAlpha:1,y:0,duration:.4,ease:'power3.out'},1.5);
+  t.addLabel('ready',1.5);
+  const a=ghostTap(t,150,192,2.0);
+  t.addLabel('act',a);
+
+  // ---- scene 2: push in, tumble, six
+  t.to('#hint',{autoAlpha:0,duration:.25},a);
+  t.to('#cam',{...cam(150,176,1.22),duration:.6,ease:'power2.inOut'},a);
+  t.to(dice,{y:-28,scale:1.1,duration:.22,ease:'power2.out'},a)
+   .to(dice,{rotationY:720,rotationX:360,transformPerspective:420,duration:.85,ease:'power1.inOut'},a)
+   .fromTo(dice,{filter:'blur(0px)'},{filter:'blur(1.4px)',duration:.12,ease:'none',immediateRender:false},a+.12)
+   .to(dice,{filter:'blur(0px)',duration:.15,ease:'none'},a+.66)
+   .to(dice,{y:0,scale:1,duration:.26,ease:'power2.in'},a+.6)
+   .to(dice,{scaleY:.82,scaleX:1.14,duration:.07,ease:'power1.out'},a+.86)
+   .to(dice,{scaleY:1,scaleX:1,duration:.5,ease:'elastic.out(1,0.45)'},a+.93);
+  [1,4,2,5,3,1,4,2].forEach((n,k)=>face(t,n,a+.06+k*.1));face(t,6,a+.84);
+  t.fromTo('#ring',{scale:.3,autoAlpha:1},{scale:1.9,autoAlpha:0,duration:.55,ease:'power2.out',immediateRender:false},a+.86);
+  t.to('#cam',{...cam(150,128,1),duration:.6,ease:'power2.inOut'},a+1.0);
+  t.to('#manei',{x:-45,duration:.5,ease:'power3.out'},a+1.0);
+  t.fromTo('#xt',{autoAlpha:0,scale:2.2,rotation:-14},{autoAlpha:1,scale:1,rotation:-4,duration:.24,ease:'power4.in'},a+1.08)
+   .to('#xt',{rotation:0,duration:.6,ease:'elastic.out(1,0.45)'},a+1.32);
+
+  // ---- scene 3: six hops, camera tracks the pawn
+  let h=a+1.4;
+  const hopStart=h;
+  for(let i=1;i<=6;i++){
+    const last=i===6,dx=last?222:34*i,d=last?.44:.25,lift=last?36:15;
+    t.to(pawn,{x:dx,duration:d,ease:'none'},h)
+     .to(pawn,{y:-lift,scaleY:1.12,scaleX:.92,duration:d/2,ease:'power2.out'},h)
+     .to(pawn,{y:0,scaleY:1,scaleX:1,duration:d/2,ease:'power2.in'},h+d/2)
+     .fromTo(pawn,{scaleY:.78,scaleX:1.18},{scaleY:1,scaleX:1,duration:.32,ease:'elastic.out(1,0.5)',immediateRender:false},h+d);
+    if(!last) t.fromTo(sq[i],{backgroundColor:'#FFFFFF',y:0},{backgroundColor:'#FFC2E2',y:3,duration:.09,yoyo:true,repeat:1,ease:'power1.out',immediateRender:false},h+d);
+    h+=d+.03;
+  }
+  t.to('#cam',{...cam(95,132,1.15),duration:.5,ease:'sine.inOut'},hopStart-.1)
+   .to('#cam',{...cam(215,132,1.15),duration:h-hopStart-.2,ease:'sine.inOut'},hopStart+.4);
+
+  // home: rays + confetti
+  t.to('#home',{scale:1.2,duration:.12,ease:'power2.out'},h).to('#home',{scale:1,duration:.45,ease:'back.out(3)'},h+.12);
+  t.fromTo('#rays',{autoAlpha:0,scale:.4,rotation:0},{autoAlpha:1,scale:1,rotation:60,duration:.9,ease:'power2.out'},h);
+  $$('.cf').forEach((c,i)=>{const ang=-Math.PI*(.1+.8*(i/21)),v=60+((i*29)%50);
+    t.set(c,{autoAlpha:1},h).to(c,{keyframes:[{x:Math.cos(ang)*v,y:Math.sin(ang)*v,rotation:(i%2?1:-1)*200,duration:.35,ease:'power2.out'},
+      {x:Math.cos(ang)*v*1.3,y:Math.sin(ang)*v+70,rotation:(i%2?1:-1)*520,autoAlpha:0,duration:.7,ease:'power2.in'}]},h);});
+
+  // ---- cut: push into home → iris to the end card
+  const p=h+.55;
+  t.to('#cam',{...cam(253,131,2.4),duration:.5,ease:'power2.in'},p);
+  t.fromTo('#flood',{clipPath:'circle(0px at 150px 125px)'},{clipPath:'circle(210px at 150px 125px)',duration:.5,ease:'power2.out'},p+.38);
+
+  // ---- scene 4: end card
+  const e=p+.75;
+  t.fromTo('#extra',{autoAlpha:0,scale:1.5,filter:'blur(8px)',rotation:-8},{autoAlpha:1,scale:1,filter:'blur(0px)',rotation:0,duration:.6,ease:'back.out(1.5)'},e);
+  t.fromTo('#khatir',{autoAlpha:0,x:34},{autoAlpha:1,x:0,duration:.55,ease:'power3.out'},e+.28);
+  t.fromTo('#glint i',{x:-40},{x:160,duration:.9,ease:'sine.inOut'},e+.75);
+  t.fromTo('#tk',{autoAlpha:0,y:24,rotation:-4},{autoAlpha:1,y:0,rotation:-2,duration:.6,ease:'back.out(1.6)'},e+.6);
+  t.fromTo('#d2',{autoAlpha:0,scale:0,rotation:-200},{autoAlpha:1,scale:1,rotation:-12,duration:.6,ease:'back.out(1.7)'},e+.8);
+  t.fromTo('#cta',{autoAlpha:0,y:50},{autoAlpha:1,y:0,duration:.7,ease:'expo.out'},e+.95);
+  t.fromTo('.spk',{autoAlpha:0,scale:0,rotation:-45},{autoAlpha:1,scale:1,rotation:0,duration:.4,stagger:.18,ease:'back.out(1.8)'},e+1.1)
+   .to('.spk',{autoAlpha:0,scale:0,rotation:45,duration:.4,stagger:.18,ease:'sine.in'},e+1.7);
+  t.fromTo('#extra',{scale:1},{scale:1.05,duration:.32,yoyo:true,repeat:1,ease:'sine.inOut',immediateRender:false},e+1.9);
+  t.fromTo('#cshine',{x:-40},{x:170,duration:.85,ease:'sine.inOut'},e+2.1);
+  return t;
+}
+
+dice.addEventListener('pointerdown',act);
+$('#replay').addEventListener('click',()=>location.reload());
+document.fonts.ready.then(()=>{tl=build();tl.play();});
+</script>
+</body>
+</html>

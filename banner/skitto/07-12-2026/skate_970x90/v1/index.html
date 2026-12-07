@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <meta name="ad.size" content="width=970,height=90" />
+    <title>Skitto · Xtraaa Khatir Skate · 970x90</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 970px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        background-color: #ffffff;
+      }
+
+      #banner {
+        width: 970px; /* # BANNER SIZE */
+        height: 90px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #2c1d8f;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font-family: "Baloo Da 2", sans-serif;
+      }
+
+      #banner img {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+        -webkit-user-drag: none;
+      }
+
+      .hide { visibility: hidden; }
+      .layer { position: absolute; left: 0; top: 0; width: 970px; height: 90px; pointer-events: none; }
+
+      /* --- Full-bleed game world --- */
+      #stage { position: absolute; left: 0; top: 0; width: 970px; height: 90px; overflow: hidden; z-index: 1; }
+      #stage .win { position: absolute; left: 0; top: 0; width: 970px; height: 90px; pointer-events: none; }
+      #bg { z-index: 0; }
+      #waves { z-index: 0; }
+      #game { display: block; z-index: 1; }
+      #vignette { z-index: 2; background: radial-gradient(80% 170% at 50% 35%, rgba(255, 170, 0, 0) 60%, rgba(255, 140, 0, 0.16) 100%); }
+
+      /* --- Side tabs: Skitto pill stickers that hug the banner edges, with a halftone print and an offset shadow --- */
+      .tab { position: absolute; top: -3px; height: 96px; border: 3px solid #ffffff; pointer-events: none; z-index: 6; }
+      #tabL {
+        left: -3px;
+        width: 146px;
+        border-radius: 0 48px 48px 0;
+        background: radial-gradient(rgba(255, 255, 255, 0.16) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, linear-gradient(170deg, #ff3d9e 0%, #e6007e 55%, #b8006a 100%);
+        box-shadow: 4px 0 0 #3926a7, 7px 0 12px rgba(40, 10, 90, 0.25);
+      }
+      #tabR {
+        left: 792px;
+        width: 181px;
+        border-radius: 48px 0 0 48px;
+        background: radial-gradient(rgba(255, 255, 255, 0.1) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, linear-gradient(170deg, #4b37cc 0%, #3926a7 55%, #241680 100%);
+        box-shadow: -4px 0 0 #e6007e, -7px 0 12px rgba(40, 10, 90, 0.25);
+      }
+
+      /* Meter: the 3D "eXtraaa" wordmark, one more "a" per pickup, stretching out of its tab over the game. */
+      #word {
+        position: absolute;
+        left: 12px;
+        top: 6px;
+        width: 320px;
+        height: 66px;
+        z-index: 8;
+        transform-origin: 0 0;
+      }
+      #extr { left: 0; top: 0; width: 57.3px; height: 63.8px; z-index: 1; transform-origin: 30% 60%; }
+      #word .aaa { left: 0; top: 11.3px; width: 36.5px; height: 23.5px; transform-origin: 0% 100%; }
+      #tip { z-index: 30; }
+      #word.onTab { filter: drop-shadow(1.5px 0 0 #ffffff) drop-shadow(-1.5px 0 0 #ffffff) drop-shadow(0 1.5px 0 #ffffff) drop-shadow(0 -1.5px 0 #ffffff) drop-shadow(0 2px 0 #3926a7); }
+      #word.onYellow { filter: drop-shadow(1px 0 0 #e6007e) drop-shadow(-1px 0 0 #e6007e) drop-shadow(0 1px 0 #e6007e) drop-shadow(0 -1px 0 #e6007e) drop-shadow(0 1px 0 #3926a7); }
+
+      #pips { position: absolute; left: 16px; top: 75px; display: flex; gap: 4px; z-index: 8; pointer-events: none; }
+      #pips i {
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 255, 255, 0.7);
+        background: rgba(57, 38, 167, 0.35);
+      }
+      #pips i.on { background: #ffe600; border-color: #ffffff; box-shadow: 0 0 6px rgba(255, 230, 0, 0.8); }
+
+      #logo { left: 857px; top: 8px; width: 72px; z-index: 8; }
+      #sideCta { left: 831px; top: 46px; width: 124px; z-index: 8; }
+
+      /* Opening iris: a pink card with a hole that starts on the skater and opens onto the world. */
+      #cover {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        border: 3px solid #ffffff;
+        box-shadow: 0 0 0 2000px #e6007e;
+        z-index: 15;
+        pointer-events: none;
+      }
+
+      #hint {
+        position: absolute;
+        left: 612px;
+        top: 6px;
+        z-index: 7;
+        pointer-events: none;
+      }
+      #hint .pill {
+        position: relative;
+        display: block;
+        padding: 2px 13px 0;
+        border-radius: 999px;
+        background: #e6007e;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.35;
+        box-shadow: 0 2px 0 #a4005a, 0 4px 10px rgba(80, 0, 40, 0.25);
+        white-space: nowrap;
+      }
+      #banner #hintHand { position: absolute; right: -9px; top: 9px; width: 20px; height: 20px; transform-origin: 40% 10%; }
+
+      #fx { z-index: 9; }
+      #fx .flyer { left: 0; top: 0; width: 22px; }
+      .spark { position: absolute; left: 0; top: 0; }
+      .dot { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; }
+
+      #flyCard { left: 0; top: 0; width: 150px; z-index: 32; }
+
+      /* --- End frame: the prize bursts open into the whole banner --- */
+      #end { z-index: 20; }
+      #endBack { position: absolute; inset: 0; background: #e6007e; }
+      .wipe { position: absolute; inset: 0; clip-path: circle(0px at 50% 50%); }
+      #irisRing { position: absolute; left: 0; top: 0; width: 0; height: 0; border: 3px solid #ffffff; border-radius: 50%; }
+      #wipeA { background: radial-gradient(rgba(255, 255, 255, 0.12) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, #3926a7; }
+      #wipeB { background: radial-gradient(rgba(255, 255, 255, 0.16) 1.1px, rgba(255, 255, 255, 0) 1.5px) 0 0 / 7px 7px, #e6007e; }
+      #panel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 970px;
+        height: 90px;
+        border: 3px solid #e6007e;
+        border-radius: 10px;
+        background: linear-gradient(170deg, #fff200 0%, #ffe600 45%, #fbb93b 100%);
+        overflow: hidden;
+        clip-path: circle(0px at 50% 50%);
+      }
+      #endWaves { opacity: 0; }
+      #endGlow {
+        position: absolute;
+        left: -20px;
+        top: -45px;
+        width: 380px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 100%);
+      }
+      #rays {
+        position: absolute;
+        left: -30px;
+        top: -155px;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.34) 0deg 8deg, rgba(255, 255, 255, 0) 8deg 22.5deg);
+        -webkit-mask-image: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, 0) 100%);
+        mask-image: radial-gradient(closest-side, #000 15%, rgba(0, 0, 0, 0) 100%);
+      }
+      #lockup { left: 80px; top: 5px; width: 181px; z-index: 3; transform-origin: 8% 60%; }
+      #endLogo { left: 852px; top: 19px; width: 96px; z-index: 4; }
+
+      #heroCard {
+        position: absolute;
+        left: 290px;
+        top: 16px;
+        width: 214px;
+        height: 58px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #fff6fb 100%);
+        border: 2px solid #e6007e;
+        box-shadow: 0 3px 0 #b3005f, 0 8px 14px rgba(150, 0, 80, 0.22);
+        z-index: 5;
+      }
+      #heroCard .slot {
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #banner #heroCard .slot img { position: static; }
+      #heroCard .o1 { width: 162px; }
+      #heroCard .o2 { width: 134px; }
+      #heroCard .o3 { width: 140px; }
+      #heroCard .o4 { width: 140px; }
+      #heroDots {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 5px;
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+      }
+      #heroDots i {
+        display: block;
+        width: 5px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(230, 0, 126, 0.25);
+      }
+      #sticker { left: 466px; top: 3px; width: 58px; z-index: 6; }
+
+      #cta {
+        position: absolute;
+        left: 552px;
+        top: 20px;
+        width: 184px;
+        height: 50px;
+        z-index: 5;
+        cursor: pointer;
+        pointer-events: auto;
+        overflow: hidden;
+        border-radius: 12px;
+      }
+      #cta img { left: 0; top: 0; width: 184px; }
+      #shine {
+        position: absolute;
+        top: -10px;
+        left: 0;
+        width: 30px;
+        height: 70px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+        transform: translateX(-60px) skewX(-20deg);
+      }
+      #endMascot { left: 14px; top: 8px; width: 58px; z-index: 6; transform-origin: 50% 100%; }
+      #endFx { z-index: 8; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #shine { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Hidden validator anchor for interactive ad clickTag compliance -->
+    <a href="javascript:void(window.open(clickTag))" style="display: none" aria-hidden="true"></a>
+
+    <!-- # BANNER SIZE: 970x90 -->
+    <div id="banner" aria-label="Skitto Xtraaa Khatir — ট্যাপ করে লাফ দাও, খাতির কালেক্ট করো">
+      <div id="stage">
+        <img id="bg" class="win" src="assets/sky.jpg" alt="" />
+        <svg id="waves" class="win" viewBox="0 0 970 90" aria-hidden="true"></svg>
+        <canvas id="game" class="win" width="1940" height="180"></canvas>
+        <div id="vignette" class="win"></div>
+      </div>
+
+      <div id="tabL" class="tab"></div>
+      <div id="tabR" class="tab"></div>
+
+      <div id="word" class="hide onTab">
+        <img id="extr" src="assets/word-extr.png" alt="Extraaa" />
+        <img id="tip" class="aaa" src="assets/word-aaa.png" alt="" />
+      </div>
+      <div id="pips" class="hide"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <img id="logo" class="hide" src="assets/logo-white.png" alt="Skitto" />
+      <img id="sideCta" class="hide" src="assets/cta.png" alt="খাতির নাও" />
+
+      <div id="hint" class="hide">
+        <span class="pill">ট্যাপ করে লাফ দাও<img id="hintHand" src="assets/hand.svg" alt="" /></span>
+      </div>
+
+      <div id="fx" class="layer"></div>
+      <div id="cover"></div>
+      <img id="flyCard" class="hide" src="assets/prize.png" alt="" />
+
+      <div id="end" class="layer hide">
+        <div id="endBack" class="hide"></div>
+        <div id="irisRing"></div>
+        <div id="wipeA" class="wipe"></div>
+        <div id="wipeB" class="wipe"></div>
+        <div id="panel">
+          <svg id="endWaves" class="layer" viewBox="0 0 970 90" aria-hidden="true"></svg>
+          <div id="endGlow" class="hide"></div>
+          <div id="rays" class="hide"></div>
+        </div>
+        <img id="lockup" class="hide" src="assets/extra-khatir.png" alt="Extraaa Khatir" />
+        <img id="endLogo" class="hide" src="assets/logo-pink.png" alt="Skitto" />
+        <div id="heroCard" class="hide">
+          <div class="slot"><img class="o1" src="assets/offer-1.png" alt="85TK Cashback, Unlimited Internet, TK 849" /></div>
+          <div class="slot hide"><img class="o2" src="assets/offer-2.png" alt="60TK Cashback, 70GB, TK 849" /></div>
+          <div class="slot hide"><img class="o3" src="assets/offer-3.png" alt="70TK Cashback, 60GB + 600min, TK 699" /></div>
+          <div class="slot hide"><img class="o4" src="assets/offer-4.png" alt="50GB + 600min, 30 Days, TK 598" /></div>
+          <div id="heroDots"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <img id="sticker" class="hide" src="assets/sticker-xtraaa.png" alt="Xtraaa!" />
+        <div id="cta" class="hide" role="button" aria-label="খাতির নাও">
+          <img src="assets/cta.png" alt="খাতির নাও" />
+          <div id="shine"></div>
+        </div>
+        <img id="endMascot" class="hide" src="assets/mascot.png" alt="" />
+        <div id="endFx" class="layer"></div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var clickTag = "https://www.skitto.com/";
+
+      const banner = document.getElementById("banner");
+      const word = document.getElementById("word");
+      const tip = document.getElementById("tip");
+      const fx = document.getElementById("fx");
+      const pips = gsap.utils.toArray("#pips i");
+      const cv = document.getElementById("game");
+      const ctx = cv.getContext("2d");
+      const C2D = CanvasRenderingContext2D.prototype;
+      if (!C2D.roundRect) C2D.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+
+      /* --- Tunables --- */
+      const W = 970, H = 90, DPR = 2, DT = 1 / 120; // # BANNER SIZE
+      const GAME_X = 0, GW = W;   // The game world runs under both tabs
+      const TAB_R = 792;          // Left edge of the right tab (clicks there open the landing page)
+      const ROAD_TOP = 68;      // Top edge of the road strip
+      const ROAD = 84;          // Wheel contact line
+      const MX = 300;           // Skater x, clear of the fully grown meter word
+      const M_H = 58, M_W = M_H * (190 / 256);
+      const M_FOOT = M_H * (18 / 256);  // Transparent padding below the wheels in mascot.png
+      const M_WHEEL_X = -2.7;           // Wheel centre sits left of the image centre
+      const OB_S = 1.15;                // Obstacle drawing scale
+      const SPEED = 300, K = SPEED / 165, GRAV = 900, V0 = 244, JUMP_LEAD = 66;
+      const START = GW - MX + 30; // First pickup sits just past the right edge while waiting for the first tap
+      const course = (x) => START + (x - 330) * K;
+      const FINISH = course(1960), RAMP_LEN = 64, RAMP_H = 14, LAUNCH_V = 160;
+      const CARD_X = FINISH + 30, CARD_HY = 50;
+      const ICON_H = 28, POP_PX = 13;
+      const PRIZE_W = 80, PRIZE_H = 32, FLY_W = 150;
+      const HINT_AT = 2.1, AUTO_START = 6, AUTO_RESUME = 5;
+      const IRIS_Y = 54;  // Iris centre: the skater's chest
+      const PINK = "#e6007e", NAVY = "#3926a7", YELLOW = "#ffe600";
+
+      // Meter word geometry (px inside #word): "aaa" rests at X0 and each pickup pushes the tip out by PITCH.
+      const METER = { left: 12, top: 6, x0: 49, pitch: 19.5, aaaW: 36.5, aaaTop: 11.3, aaaH: 23.5 };
+      const SLOT_COUNT = 10;
+
+      // End frame
+      const LOCKUP_PAD = 12 / 544;
+      const STAR_POINT = [183.7, 21.4];
+      const OFFER_HOLD = 2.2;
+      const TWINKLES = [[STAR_POINT[0], STAR_POINT[1], 22, "#ffffff"], [72, 12, 10, PINK], [272, 12, 10, "#ffffff"], [530, 80, 10, PINK], [760, 10, 10, "#ffffff"], [806, 76, 10, PINK], [956, 12, 10, "#ffffff"]];
+
+      /* --- Course: 8 Khatir icons, 3 kinds of obstacle, then a ramp up to the prize --- */
+      const COURSE = [
+        { t: "item", x: course(330), air: 0 },
+        { t: "cone", x: course(560) }, { t: "item", x: course(560), air: 1 },
+        { t: "item", x: course(770), air: 0 },
+        { t: "barrier", x: course(970) }, { t: "item", x: course(970), air: 1 },
+        { t: "bump", x: course(1180) }, { t: "item", x: course(1180), air: 1 },
+        { t: "item", x: course(1360), air: 0 },
+        { t: "cone", x: course(1540) }, { t: "item", x: course(1540), air: 1 },
+        { t: "barrier", x: course(1740) }, { t: "item", x: course(1740), air: 1 }
+      ];
+      const DIMS = { cone: { w: 18, h: 24 }, barrier: { w: 38, h: 24 }, bump: { w: 44, h: 9 } };
+
+      /* --- Images --- */
+      const IMG = {};
+      const load = (k, src) =>
+        new Promise((r) => {
+          const im = new Image();
+          im.onload = im.onerror = r;
+          im.src = src;
+          IMG[k] = im;
+        });
+      const ICONS = ["movie", "music", "ent", "travel"];
+      const imagesReady = Promise.all([
+        load("city", "assets/city.png"),
+        load("road", "assets/road.jpg"),
+        load("mascot", "assets/mascot.png"),
+        load("prize", "assets/prize.png"),
+        ...ICONS.map((n) => load(n, `assets/icon-${n}.png`))
+      ]);
+
+      const CITY_H = 40, FAR_H = 46, ROAD_H = 30;
+      const LAYER = {};
+
+      function offscreen(w, h) {
+        const c = document.createElement("canvas");
+        c.width = Math.round(w * DPR);
+        c.height = Math.round(h * DPR);
+        return [c, c.getContext("2d")];
+      }
+
+      // Grade every asset once at load so the flat city, the asphalt and the 3D characters share one warm palette.
+      function buildLayers() {
+        const tint = (img, h, wash, mode = "source-atop") => {
+          const w = (img.width / img.height) * h;
+          const [c, x] = offscreen(w, h);
+          x.drawImage(img, 0, 0, c.width, c.height);
+          x.globalCompositeOperation = mode;
+          x.fillStyle = wash;
+          x.fillRect(0, 0, c.width, c.height);
+          if (mode !== "source-atop") {
+            x.globalCompositeOperation = "destination-in";
+            x.drawImage(img, 0, 0, c.width, c.height);
+          }
+          return { c, w, h };
+        };
+        LAYER.far = tint(IMG.city, FAR_H, "rgba(255, 222, 236, 0.8)");
+        LAYER.near = tint(IMG.city, CITY_H, "rgba(255, 244, 222, 0.36)");
+        LAYER.road = tint(IMG.road, ROAD_H, "rgba(74, 52, 140, 0.55)", "screen");
+      }
+
+      /* --- State --- */
+      let seed = 11;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const mod = (a, n) => ((a % n) + n) % n;
+      const groundAt = (d) => (d > FINISH - RAMP_LEN && d <= FINISH ? ((d - (FINISH - RAMP_LEN)) / RAMP_LEN) * RAMP_H : 0);
+
+      let OBST = [], ITEMS = [], parts = [], card = null, game = {}, inFlight = 0;
+      const meter = { count: 0, D: 0 };
+
+      function resetState() {
+        seed = 11;
+        let n = 0;
+        OBST = COURSE.filter((o) => o.t !== "item").map((o) => ({ ...o, ...DIMS[o.t], hit: false, kx: 0, ky: 0, kvx: 0, kvy: 0, kr: 0, kvr: 0 }));
+        ITEMS = COURSE.filter((o) => o.t === "item").map((o) => ({ ...o, hy: o.air ? 56 : 26, got: false, icon: ICONS[n++ % 4], ph: rnd() * 6 }));
+        card = { x: CARD_X, hy: CARD_HY, got: false };
+        parts = [];
+        inFlight = 0;
+        meter.count = 0;
+        meter.D = 0;
+        game = {
+          state: "ready", time: 0, dist: 0, scroll: 0, enter: -(MX + 60), h: 0, vy: 0, slow: 1, speedScale: 1,
+          pitch: 0, wobA: 0, wobV: 0, sq: 0, sqV: 0, jumpReq: 0, interacted: false, lastTap: -99,
+          auto: true, hitT: 0, shake: 0, dustT: 0, launched: false
+        };
+      }
+
+      /* --- Particles --- */
+      function dust(x, n, spread, y = ROAD) {
+        for (let i = 0; i < n; i++) {
+          parts.push({ type: "dot", x, y: y - 1, vx: (-0.4 - rnd()) * spread, vy: -(14 + rnd() * 34), life: 0, max: 0.4 + rnd() * 0.25, r: 1.3 + rnd() * 1.6, col: "rgba(255, 255, 255, 0.9)" });
+        }
+      }
+
+      function sparkle(x, y, n, cols) {
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + rnd() * 0.4;
+          const s = 50 + rnd() * 60;
+          parts.push({ type: "dot", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, life: 0, max: 0.45 + rnd() * 0.2, r: 1.3 + rnd() * 1.4, col: cols[i % cols.length], g: 0.4 });
+        }
+      }
+
+      function pop(x, y, text, fill, stroke) {
+        parts.push({ type: "txt", x, y, vx: SPEED - 30, vy: -30, life: 0, max: 0.85, text, fill, stroke });
+      }
+
+      /* --- Simulation --- */
+      const scrX = (wx) => wx - game.dist + MX;
+
+      function collect(it) {
+        it.got = true;
+        const sy = ROAD - it.hy;
+        parts.push({ type: "ring", x: it.x, y: sy, vx: 0, vy: 0, life: 0, max: 0.4 });
+        sparkle(it.x, sy, 10, [PINK, "#ffffff", YELLOW]);
+        flyToMeter(it.icon, GAME_X + scrX(it.x), sy);
+      }
+
+      // The icon leaves the game window and flies over the panel into the tip of the meter word.
+      function flyToMeter(icon, x0, y0) {
+        inFlight++;
+        const slot = meter.count + inFlight;
+        const x1 = METER.left + METER.x0 + slot * METER.pitch + METER.aaaW / 2;
+        const y1 = METER.top + METER.aaaTop + METER.aaaH / 2;
+        const el = document.createElement("img");
+        el.className = "flyer";
+        el.src = `assets/icon-${icon}.png`;
+        el.alt = "";
+        fx.appendChild(el);
+        const w = 22;
+        const p = { k: 0 };
+        const place = () => {
+          const e = p.k * p.k * (3 - 2 * p.k);
+          const s = 1 - 0.35 * e;
+          gsap.set(el, { x: x0 + (x1 - x0) * e - w / 2, y: y0 + (y1 - y0) * e - Math.sin(Math.PI * p.k) * 22 - w / 2, scale: s, rotation: -20 * e });
+        };
+        place();
+        gsap.to(p, {
+          k: 1, duration: 0.55, ease: "none", onUpdate: place,
+          onComplete: () => {
+            el.remove();
+            inFlight--;
+            meterAdd();
+          }
+        });
+      }
+
+      function hitObstacle(o) {
+        const g = game;
+        o.hit = true;
+        g.slow = o.t === "bump" ? 0.7 : 0.5;
+        g.wobV -= o.t === "bump" ? 5 : 9;
+        g.hitT = 0.5;
+        g.shake = 0.18;
+        if (o.t === "cone") {
+          o.kvx = 230 + SPEED - 165; o.kvy = 170; o.kvr = 15;
+        } else if (o.t === "barrier") {
+          o.kvx = 120 + SPEED - 165; o.kvy = 100; o.kvr = 7;
+        } else {
+          g.vy = 170;
+          g.h += 0.5;
+        }
+        dust(o.x, 6, 80);
+        pop(o.x - 6, ROAD - 56, "উফ্!", "#ffffff", NAVY);
+      }
+
+      function step(dt) {
+        const g = game;
+        g.time += dt;
+        if (g.state === "ready" && g.time >= AUTO_START) g.state = "play";
+        if (g.state !== "ready" && g.state !== "play" && g.state !== "outro") return;
+
+        // While waiting for the first tap the scenery scrolls but the course holds still.
+        g.slow += (1 - g.slow) * Math.min(1, dt * 1.5);
+        const spd = SPEED * g.slow * g.speedScale;
+        const prev = g.dist;
+        g.scroll += spd * dt;
+        if (g.state !== "ready") g.dist += spd * dt;
+
+        const ground = groundAt(g.dist);
+        const grounded = g.h <= ground + 0.5 && g.vy <= 0;
+
+        if (g.state === "play") {
+          const auto = !g.interacted || g.time - g.lastTap > AUTO_RESUME;
+          if (auto !== g.auto) {
+            g.auto = auto;
+            if (auto) showHint();
+          }
+          if (auto) {
+            const ob = OBST.find((o) => !o.hit && o.x - g.dist > -10);
+            if (ob && ob.x - g.dist <= JUMP_LEAD && grounded) g.jumpReq = 0.1;
+          }
+
+          if (g.jumpReq > 0) {
+            if (grounded && g.dist < FINISH - RAMP_LEN - 10) {
+              g.vy = V0;
+              g.jumpReq = 0;
+              g.sqV += 2.4;
+              dust(g.dist - 8, 4, 50);
+            } else {
+              g.jumpReq -= dt;
+            }
+          }
+        }
+
+        // Leaving the top of the ramp throws the skater up to the prize.
+        if (!g.launched && prev < FINISH && g.dist >= FINISH && g.h <= RAMP_H + 1) {
+          g.launched = true;
+          g.vy = LAUNCH_V;
+          g.h = RAMP_H;
+          g.sqV += 2.6;
+          sparkle(g.dist, ROAD - RAMP_H, 12, [PINK, YELLOW, "#ffffff"]);
+        }
+
+        const groundNow = groundAt(g.dist);
+        if (g.h > groundNow + 0.01 || g.vy > 0) {
+          g.vy -= GRAV * dt;
+          g.h += g.vy * dt;
+          if (g.h <= groundNow && g.vy < 0) {
+            const imp = -g.vy;
+            g.h = groundNow;
+            g.vy = 0;
+            g.sqV -= imp * 0.0115;
+            dust(g.dist - 11, 4, 70);
+            dust(g.dist + 11, 3, 35);
+          }
+        } else {
+          g.h = groundNow;
+        }
+
+        if (g.state === "play") {
+          for (const o of OBST) {
+            if (!o.hit && Math.abs(o.x - g.dist) < o.w / 2 + 6 && g.h < o.h - 6) hitObstacle(o);
+          }
+          // Air icons sit above the obstacles and only count when the skater actually jumps for them.
+          for (const it of ITEMS) {
+            if (!it.got && Math.abs(it.x - g.dist) < 22 && (it.air ? g.h > 8 : g.h < it.hy + 4)) collect(it);
+          }
+          const cardHit = Math.abs(card.x - g.dist) < 26 && g.launched;
+          if (!card.got && (cardHit || g.dist >= CARD_X + 16)) grabCard();
+        }
+
+        // Spring dynamics: lean, wobble and squash.
+        const onRamp = groundNow > 0 && g.vy === 0;
+        const target = onRamp ? -0.22 : -Math.max(-0.3, Math.min(0.3, g.vy * 0.0012));
+        g.pitch += (target - g.pitch) * Math.min(1, dt * 12);
+        g.wobV += (-170 * g.wobA - 8 * g.wobV) * dt;
+        g.wobA += g.wobV * dt;
+        g.sqV += (-320 * g.sq - 15 * g.sqV) * dt;
+        g.sq += g.sqV * dt;
+        g.hitT = Math.max(0, g.hitT - dt);
+        g.shake = Math.max(0, g.shake - dt);
+
+        for (const o of OBST) {
+          if (o.kvx) {
+            o.ka = (o.ka || 0) + dt;
+            o.kx += o.kvx * dt;
+            o.ky += o.kvy * dt;
+            o.kvy -= 760 * dt;
+            o.kr += o.kvr * dt;
+          }
+        }
+
+        g.dustT -= dt;
+        if (g.dustT <= 0 && grounded) {
+          g.dustT = 0.13;
+          parts.push({ type: "dot", x: g.dist - 13, y: ROAD - 2, vx: -45 - rnd() * 25, vy: -8 - rnd() * 10, life: 0, max: 0.35, r: 1.2 + rnd(), col: "rgba(255, 255, 255, 0.8)" });
+        }
+
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          p.life += dt;
+          if (p.life > p.max) {
+            parts.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.type === "dot") p.vy += 220 * (p.g || 1) * dt;
+        }
+      }
+
+      /* --- Canvas renderers --- */
+      // Obstacles share the icons' glossy 3D treatment (body gradient, top-left highlight, navy outline)
+      // and are pre-rendered once as stickers with a white keyline so they read clearly against the road.
+      function coneShape(c) {
+        const body = new Path2D();
+        body.moveTo(-8, 0);
+        body.lineTo(-2.4, -22);
+        body.quadraticCurveTo(0, -24.5, 2.4, -22);
+        body.lineTo(8, 0);
+        body.closePath();
+        const g = c.createLinearGradient(-8, 0, 8, 0);
+        g.addColorStop(0, "#ff6ab8");
+        g.addColorStop(0.45, PINK);
+        g.addColorStop(1, "#9c0056");
+        c.fillStyle = g;
+        c.fill(body);
+        c.save();
+        c.clip(body);
+        const sg = c.createLinearGradient(-8, 0, 8, 0);
+        sg.addColorStop(0, "#ffffff");
+        sg.addColorStop(1, "#f0cfe2");
+        c.fillStyle = sg;
+        c.fillRect(-10, -9.5, 20, 3.8);
+        c.fillRect(-10, -16.5, 20, 3.2);
+        c.fillStyle = "rgba(255, 255, 255, 0.55)";
+        c.beginPath();
+        c.moveTo(-5.6, -1);
+        c.lineTo(-1.9, -20);
+        c.lineTo(-0.6, -20);
+        c.lineTo(-3.8, -1);
+        c.fill();
+        c.restore();
+        c.strokeStyle = NAVY;
+        c.lineWidth = 1.2;
+        c.lineJoin = "round";
+        c.stroke(body);
+        const bg = c.createLinearGradient(0, -2.5, 0, 1.5);
+        bg.addColorStop(0, "#6a55e0");
+        bg.addColorStop(1, "#24167a");
+        c.fillStyle = bg;
+        c.beginPath();
+        c.roundRect(-10.5, -2.4, 21, 4, 1.8);
+        c.fill();
+        c.stroke();
+      }
+
+      function barrierShape(c, on) {
+        c.lineCap = "round";
+        c.strokeStyle = "#24167a";
+        c.lineWidth = 3.4;
+        c.beginPath();
+        c.moveTo(-13, 0); c.lineTo(-9, -15);
+        c.moveTo(13, 0); c.lineTo(9, -15);
+        c.stroke();
+        c.strokeStyle = "#6a55e0";
+        c.lineWidth = 1.4;
+        c.stroke();
+        c.save();
+        c.beginPath();
+        c.roundRect(-17, -24, 34, 11, 3);
+        c.clip();
+        c.fillStyle = "#ffffff";
+        c.fillRect(-17, -24, 34, 11);
+        c.fillStyle = PINK;
+        for (let i = -3; i < 4; i++) {
+          c.beginPath();
+          c.moveTo(i * 9 - 2, -13);
+          c.lineTo(i * 9 + 3, -13);
+          c.lineTo(i * 9 + 12, -24);
+          c.lineTo(i * 9 + 7, -24);
+          c.fill();
+        }
+        const gl = c.createLinearGradient(0, -24, 0, -13);
+        gl.addColorStop(0, "rgba(255, 255, 255, 0.6)");
+        gl.addColorStop(0.45, "rgba(255, 255, 255, 0)");
+        gl.addColorStop(1, "rgba(60, 0, 50, 0.22)");
+        c.fillStyle = gl;
+        c.fillRect(-17, -24, 34, 11);
+        c.restore();
+        c.strokeStyle = NAVY;
+        c.lineWidth = 1.3;
+        c.beginPath();
+        c.roundRect(-17, -24, 34, 11, 3);
+        c.stroke();
+        c.fillStyle = on ? YELLOW : "#c99a00";
+        c.beginPath();
+        c.arc(0, -27, 2.8, 0, 7);
+        c.fill();
+        c.lineWidth = 1;
+        c.stroke();
+      }
+
+      function bumpShape(c) {
+        const hump = new Path2D();
+        hump.moveTo(-20, 3);
+        hump.quadraticCurveTo(0, -15, 20, 3);
+        hump.closePath();
+        c.save();
+        c.clip(hump);
+        for (let i = -4; i < 5; i++) {
+          c.fillStyle = i % 2 ? YELLOW : NAVY;
+          c.fillRect(i * 7 - 4, -10, 7, 14);
+        }
+        const g = c.createLinearGradient(0, -7, 0, 3);
+        g.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+        g.addColorStop(0.5, "rgba(255, 255, 255, 0)");
+        g.addColorStop(1, "rgba(30, 10, 60, 0.3)");
+        c.fillStyle = g;
+        c.fillRect(-20, -10, 40, 14);
+        c.restore();
+        c.strokeStyle = NAVY;
+        c.lineWidth = 1.2;
+        c.stroke(hump);
+      }
+
+      const SPRITE = { w: 60, h: 56, ox: 30, oy: 46, line: 2 };
+      function obstacleSprite(shape) {
+        const [base, b] = offscreen(SPRITE.w, SPRITE.h);
+        b.setTransform(DPR * OB_S, 0, 0, DPR * OB_S, SPRITE.ox * DPR, SPRITE.oy * DPR);
+        shape(b);
+        const [tint, t] = offscreen(SPRITE.w, SPRITE.h);
+        t.drawImage(base, 0, 0);
+        t.globalCompositeOperation = "source-in";
+        t.fillStyle = "#ffffff";
+        t.fillRect(0, 0, tint.width, tint.height);
+        const [out, o] = offscreen(SPRITE.w, SPRITE.h);
+        const d = SPRITE.line * DPR;
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          o.drawImage(tint, Math.cos(a) * d, Math.sin(a) * d);
+        }
+        o.drawImage(base, 0, 0);
+        return out;
+      }
+
+      function buildObstacles() {
+        LAYER.cone = obstacleSprite(coneShape);
+        LAYER.barrierOn = obstacleSprite((c) => barrierShape(c, true));
+        LAYER.barrierOff = obstacleSprite((c) => barrierShape(c, false));
+        LAYER.bump = obstacleSprite(bumpShape);
+      }
+
+      function drawObstacle(o, x) {
+        const c = ctx;
+        const base = o.t === "bump" ? ROAD : ROAD + 2.4;
+        c.save();
+        c.globalAlpha = o.ka ? Math.max(0, 1 - o.ka / 0.55) : 1;
+        if (!o.kvx && !o.hit) {
+          // Pulsing warning glow on the asphalt, then a firm contact shadow.
+          const pulse = 0.55 + 0.45 * Math.sin(game.time * 7 + o.x * 0.01);
+          const rx = o.w * 0.95 + 6;
+          const gl = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+          gl.addColorStop(0, `rgba(255, 230, 0, ${0.55 * pulse})`);
+          gl.addColorStop(1, "rgba(255, 230, 0, 0)");
+          c.save();
+          c.translate(x, ROAD + 2);
+          c.scale(1, 0.28);
+          c.fillStyle = gl;
+          c.beginPath();
+          c.arc(0, 0, rx, 0, 7);
+          c.fill();
+          c.restore();
+          c.fillStyle = "rgba(25, 10, 60, 0.45)";
+          c.beginPath();
+          c.ellipse(x, ROAD + 3, o.w * 0.62, 2.4, 0, 0, 7);
+          c.fill();
+        }
+        const img = o.t === "barrier" ? (Math.sin(game.time * 9) > 0 ? LAYER.barrierOn : LAYER.barrierOff) : LAYER[o.t];
+        c.translate(x + o.kx, base - o.ky);
+        c.rotate(o.kr);
+        c.drawImage(img, -SPRITE.ox, -SPRITE.oy, SPRITE.w, SPRITE.h);
+        if (img === LAYER.barrierOn) {
+          const ly = -27 * OB_S;
+          const lg = c.createRadialGradient(0, ly, 0, 0, ly, 10);
+          lg.addColorStop(0, "rgba(255, 230, 0, 0.85)");
+          lg.addColorStop(1, "rgba(255, 230, 0, 0)");
+          c.fillStyle = lg;
+          c.beginPath();
+          c.arc(0, ly, 10, 0, 7);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawRamp(sx) {
+        const c = ctx;
+        const x0 = sx - RAMP_LEN;
+        const ramp = new Path2D();
+        ramp.moveTo(x0, ROAD + 3);
+        ramp.lineTo(sx, ROAD - RAMP_H);
+        ramp.lineTo(sx, ROAD + 3);
+        ramp.closePath();
+        c.save();
+        const g = c.createLinearGradient(0, ROAD - RAMP_H, 0, ROAD + 3);
+        g.addColorStop(0, "#ff5aaa");
+        g.addColorStop(1, "#b30062");
+        c.fillStyle = g;
+        c.fill(ramp);
+        c.clip(ramp);
+        c.fillStyle = "rgba(255, 230, 0, 0.9)";
+        for (let i = 0; i < RAMP_LEN / 8 + 1; i++) {
+          c.beginPath();
+          c.moveTo(x0 + i * 8, ROAD + 3);
+          c.lineTo(x0 + i * 8 + 3.5, ROAD + 3);
+          c.lineTo(x0 + i * 8 + 11.5, ROAD - RAMP_H - 2);
+          c.lineTo(x0 + i * 8 + 8, ROAD - RAMP_H - 2);
+          c.fill();
+        }
+        c.restore();
+        c.strokeStyle = "rgba(255, 255, 255, 0.8)";
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(x0 + 2, ROAD + 2);
+        c.lineTo(sx - 1, ROAD - RAMP_H + 1);
+        c.stroke();
+        c.strokeStyle = NAVY;
+        c.lineWidth = 1.1;
+        c.lineJoin = "round";
+        c.stroke(ramp);
+      }
+
+      function drawItem(it, x, t) {
+        const c = ctx;
+        const y = ROAD - it.hy + Math.sin(t * 4 + it.ph) * 1.6;
+        const gr = ICON_H * 0.7;
+        const g = c.createRadialGradient(x, y, 2, x, y, gr);
+        g.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+        g.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, gr, 0, 7);
+        c.fill();
+        const im = IMG[it.icon];
+        const h = ICON_H, w = (im.width / im.height) * h;
+        c.save();
+        c.translate(x, y);
+        c.rotate(Math.sin(t * 3 + it.ph) * 0.1);
+        c.drawImage(im, -w / 2, -h / 2, w, h);
+        c.restore();
+      }
+
+      function drawCard(x, t) {
+        const c = ctx;
+        const y = ROAD - card.hy + Math.sin(t * 3) * 1.8;
+        c.save();
+        c.translate(x, y);
+        c.rotate(t * 0.8);
+        for (let i = 0; i < 10; i++) {
+          c.fillStyle = i % 2 ? "rgba(255, 255, 255, 0.7)" : "rgba(230, 0, 126, 0.28)";
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.arc(0, 0, 50, (i / 10) * Math.PI * 2, (i / 10) * Math.PI * 2 + 0.3);
+          c.fill();
+        }
+        c.restore();
+        const g = c.createRadialGradient(x, y, 4, x, y, 36);
+        g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        g.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, 36, 0, 7);
+        c.fill();
+        c.save();
+        c.translate(x, y);
+        c.rotate(-0.1 + Math.sin(t * 2.4) * 0.08);
+        const s = 1 + Math.sin(t * 6) * 0.05;
+        c.scale(s, s);
+        c.drawImage(IMG.prize, -PRIZE_W / 2, -PRIZE_H / 2, PRIZE_W, PRIZE_H);
+        c.restore();
+      }
+
+      function render() {
+        const g = game;
+        const c = ctx;
+        const shake = g.shake > 0 ? Math.sin(g.time * 90) * 1.6 * (g.shake / 0.18) : 0;
+
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, cv.width, cv.height);
+        c.setTransform(DPR, 0, 0, DPR, 0, shake * DPR);
+
+        // Far skyline, washed into a warm pink haze
+        const far = LAYER.far;
+        const fo = mod(g.scroll * 0.14, far.w);
+        for (let x = -fo; x < GW; x += far.w) c.drawImage(far.c, x, ROAD_TOP - 4 - far.h, far.w + 0.5, far.h);
+
+        // Near skyline, lightly hazed so the playable layer stays the most saturated thing on screen
+        const near = LAYER.near;
+        const co = mod(g.scroll * 0.4, near.w);
+        for (let x = -co; x < GW; x += near.w) c.drawImage(near.c, x, ROAD_TOP + 2 - near.h, near.w + 0.5, near.h);
+        const haze = c.createLinearGradient(0, ROAD_TOP - 22, 0, ROAD_TOP);
+        haze.addColorStop(0, "rgba(255, 246, 228, 0)");
+        haze.addColorStop(1, "rgba(255, 246, 228, 0.42)");
+        c.fillStyle = haze;
+        c.fillRect(0, ROAD_TOP - 22, GW, 22);
+
+        // Pavement edge + lifted, navy-tinted road
+        const road = LAYER.road;
+        const ro = mod(g.scroll, road.w);
+        for (let x = -ro; x < GW; x += road.w) c.drawImage(road.c, x, ROAD_TOP, road.w + 0.5, ROAD_H);
+        c.fillStyle = "#f7e7c6";
+        c.fillRect(0, ROAD_TOP - 2.5, GW, 3.5);
+        c.fillStyle = "#d9bf93";
+        c.fillRect(0, ROAD_TOP + 1, GW, 1.2);
+        const sheen = c.createLinearGradient(0, ROAD_TOP + 2, 0, ROAD_TOP + 10);
+        sheen.addColorStop(0, "rgba(255, 255, 255, 0.16)");
+        sheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+        c.fillStyle = sheen;
+        c.fillRect(0, ROAD_TOP + 2, GW, 8);
+
+        const rx = scrX(FINISH);
+        if (rx > -20 && rx < GW + RAMP_LEN + 20) drawRamp(rx);
+
+        for (const o of OBST) {
+          const x = scrX(o.x);
+          if (x < -60 || x > GW + 60) continue;
+          drawObstacle(o, x);
+        }
+        for (const it of ITEMS) {
+          if (it.got) continue;
+          const x = scrX(it.x);
+          if (x < -30 || x > GW + 30) continue;
+          drawItem(it, x, g.time);
+        }
+        if (!card.got) {
+          const x = scrX(card.x);
+          if (x < GW + 60) drawCard(x, g.time);
+        }
+
+        // The hint ducks out of the way while an air icon or the prize floats underneath it.
+        const hl = hintPill.offsetLeft + hintBox.offsetLeft - 18, hr = hl + hintPill.offsetWidth + 46 + SPEED * 0.25;
+        const under = (wx) => { const sx = GAME_X + scrX(wx); return sx > hl && sx < hr; };
+        const duck = ITEMS.some((it) => !it.got && it.air && under(it.x)) || (!card.got && under(card.x));
+        if (duck !== hintDucked) {
+          hintDucked = duck;
+          gsap.to(hintPill, { opacity: duck ? 0 : 1, duration: 0.2, ease: "power2.out", overwrite: true });
+        }
+
+        // Skater
+        const px = MX + g.enter;
+        const gr = groundAt(g.dist);
+        const bob = g.h <= gr + 0.5 ? Math.sin(g.time * 38) * 0.4 : 0;
+        const air = g.h - gr;
+        const lift = Math.min(1, air / 40);
+        const shX = px + M_WHEEL_X, shY = ROAD + 0.5 - gr;
+        const ellipse = (rx, ry, inner, a) => {
+          const sh = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+          sh.addColorStop(0, `rgba(30, 10, 70, ${a})`);
+          sh.addColorStop(inner, `rgba(30, 10, 70, ${a * 0.6})`);
+          sh.addColorStop(1, "rgba(30, 10, 70, 0)");
+          c.save();
+          c.translate(shX, shY);
+          c.scale(1, ry / rx);
+          c.fillStyle = sh;
+          c.beginPath();
+          c.arc(0, 0, rx, 0, 7);
+          c.fill();
+          c.restore();
+        };
+        ellipse(21.5 * (1 - lift * 0.55), 3.6 * (1 - lift * 0.4), 0.5, 0.42 * (1 - lift * 0.6));
+        if (lift < 1) ellipse(15, 1.8, 0.7, 0.55 * (1 - lift));
+        const blink = g.hitT > 0 && Math.floor(g.hitT * 14) % 2 === 0;
+        c.save();
+        c.globalAlpha = blink ? 0.45 : 1;
+        c.translate(px, ROAD - g.h + bob);
+        c.rotate(g.pitch + g.wobA * 0.12);
+        const sq = Math.max(-0.22, Math.min(0.14, g.sq));
+        c.scale(1 - sq * 0.5, 1 + sq);
+        c.drawImage(IMG.mascot, -M_W / 2, -M_H + M_FOOT, M_W, M_H);
+        c.restore();
+
+        // Particles
+        for (const p of parts) {
+          const x = scrX(p.x);
+          const k = p.life / p.max;
+          if (p.type === "dot") {
+            c.globalAlpha = 1 - k;
+            c.fillStyle = p.col;
+            c.beginPath();
+            c.arc(x, p.y, p.r, 0, 7);
+            c.fill();
+          } else if (p.type === "ring") {
+            c.globalAlpha = 1 - k;
+            c.strokeStyle = "#ffffff";
+            c.lineWidth = 2.6 * (1 - k) + 0.6;
+            c.beginPath();
+            c.arc(x, p.y, 12 + k * 16, 0, 7);
+            c.stroke();
+          } else if (p.type === "txt") {
+            c.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+            const s = k < 0.15 ? 0.6 + (k / 0.15) * 0.5 : 1.1 - Math.min(0.1, (k - 0.15) * 0.5);
+            c.save();
+            c.translate(x, p.y);
+            c.scale(s, s);
+            c.font = `800 ${POP_PX}px "Baloo Da 2", sans-serif`;
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.lineJoin = "round";
+            c.lineWidth = POP_PX * 0.3;
+            c.strokeStyle = p.stroke;
+            c.strokeText(p.text, 0, 0);
+            c.fillStyle = p.fill;
+            c.fillText(p.text, 0, 0);
+            c.restore();
+          }
+          c.globalAlpha = 1;
+        }
+      }
+
+      /* --- Meter word --- */
+      let slots = [];
+      function buildSlots() {
+        slots.forEach((el) => el.remove());
+        slots = [];
+        for (let k = 0; k < SLOT_COUNT; k++) {
+          const el = tip.cloneNode();
+          el.removeAttribute("id");
+          el.style.zIndex = 2 + k;
+          el.style.visibility = "hidden";
+          word.insertBefore(el, tip);
+          slots.push(el);
+        }
+      }
+
+      function renderMeter() {
+        const tipX = METER.x0 + meter.D;
+        slots.forEach((el, k) => {
+          const sx = METER.x0 + k * METER.pitch;
+          if (sx >= tipX - 0.5) {
+            el.style.visibility = "hidden";
+            return;
+          }
+          el.style.visibility = "visible";
+          gsap.set(el, { x: sx });
+        });
+        gsap.set(tip, { x: tipX });
+      }
+
+      function tipCenter() {
+        return [METER.left + METER.x0 + meter.D + METER.aaaW / 2, METER.top + METER.aaaTop + METER.aaaH / 2];
+      }
+
+      function meterAdd() {
+        meter.count++;
+        const target = meter.count * METER.pitch;
+        gsap.killTweensOf(meter);
+        gsap.timeline()
+          .to(meter, { D: target + 6, duration: 0.14, ease: "power2.out", onUpdate: renderMeter })
+          .to(meter, { D: target, duration: 0.7, ease: "elastic.out(1, 0.4)", onUpdate: renderMeter });
+        gsap.fromTo(tip, { scaleX: 1.25, scaleY: 0.8 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: "elastic.out(1, 0.4)" });
+        gsap.fromTo("#extr", { rotation: -6 }, { rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" });
+        const pip = pips[meter.count - 1];
+        if (pip) {
+          pip.classList.add("on");
+          gsap.fromTo(pip, { scale: 1.8 }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" });
+        }
+        const [x, y] = tipCenter();
+        burst(fx, x + METER.pitch, y, gsap.timeline(), 0, 0.34);
+      }
+
+      /* --- Shared effects --- */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function starSVG(size, fill) {
+        const s = document.createElementNS(SVG_NS, "svg");
+        s.setAttribute("viewBox", "0 0 100 100");
+        s.setAttribute("width", size);
+        s.setAttribute("height", size);
+        s.innerHTML = `<path d="M50 0 L55 43 L100 50 L55 57 L50 100 L45 57 L0 50 L45 43 Z" fill="${fill}"/>`;
+        s.classList.add("spark");
+        s.style.marginLeft = s.style.marginTop = -size / 2 + "px";
+        return s;
+      }
+
+      function burst(container, x, y, tl, at, size = 1) {
+        const star = starSVG(64 * size, PINK);
+        const star2 = starSVG(34 * size, "#ffffff");
+        container.append(star, star2);
+        gsap.set([star, star2], { x, y, scale: 0, rotation: -40 });
+        tl.to(star, { scale: 1.3, rotation: 30, duration: 0.35, ease: "back.out(2)" }, at)
+          .to(star, { scale: 0, rotation: 80, duration: 0.35, ease: "power2.in" }, at + 0.35)
+          .to(star2, { scale: 1, rotation: 20, duration: 0.3, ease: "back.out(2)" }, at + 0.05)
+          .to(star2, { scale: 0, duration: 0.3, ease: "power2.in" }, at + 0.3);
+        const colors = [PINK, "#7b2ff7", "#ffffff", YELLOW, "#ff5aa8"];
+        const dots = [];
+        for (let i = 0; i < 12; i++) {
+          const d = document.createElement("div");
+          d.className = "dot";
+          d.style.background = colors[i % colors.length];
+          container.appendChild(d);
+          dots.push(d);
+          const a = (i / 12) * Math.PI * 2 + 0.3;
+          const r = (30 + (i % 3) * 14) * size;
+          gsap.set(d, { x, y, scale: 0.4 + (i % 3) * 0.3 });
+          tl.to(d, { x: x + Math.cos(a) * r * 1.3, y: y + Math.sin(a) * r * 0.8, duration: 0.6, ease: "expo.out" }, at)
+            .to(d, { scale: 0, duration: 0.3, ease: "power2.in" }, at + 0.35);
+        }
+        tl.add(() => [star, star2, ...dots].forEach((n) => n.remove()), at + 0.75);
+      }
+
+      function twinkles(container, points, delay) {
+        points.forEach(([x, y, size, color], i) => {
+          const s = starSVG(size, color);
+          container.appendChild(s);
+          gsap.set(s, { x, y, scale: 0 });
+          gsap.timeline({ repeat: -1, repeatDelay: 1.4 + (i % 3) * 0.5, delay: delay + i * 0.37 })
+            .to(s, { scale: 1, rotation: 45, duration: 0.35, ease: "back.out(2.5)" })
+            .to(s, { scale: 0, rotation: 90, duration: 0.35, ease: "power2.in" }, "+=0.15");
+        });
+      }
+
+      // Two counter-drifting layers of contour lines; each drift is exactly one wavelength so the loop is seamless.
+      function drawWaves(svg, color, opacity, w) {
+        svg.innerHTML = "";
+        const outer = document.createElementNS(SVG_NS, "g");
+        outer.setAttribute("transform", `rotate(-6 ${w / 2} ${H / 2})`);
+        svg.appendChild(outer);
+        const segments = Math.ceil((w + 400) / 44);
+        [
+          { offset: 0, op: opacity, dir: -1, dur: 9 },
+          { offset: 8, op: opacity * 0.55, dir: 1, dur: 13 }
+        ].forEach((L) => {
+          const g = document.createElementNS(SVG_NS, "g");
+          for (let i = 0; i < (H + 120) / 16; i++) {
+            const y = -60 + i * 16 + L.offset;
+            const amp = 4 + ((i * 7 + L.offset) % 4);
+            let d = `M-200 ${y} q 22 ${-amp} 44 0`;
+            for (let s = 0; s < segments; s++) d += " t 44 0";
+            const p = document.createElementNS(SVG_NS, "path");
+            p.setAttribute("d", d);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", color);
+            p.setAttribute("stroke-width", "1.2");
+            p.setAttribute("stroke-opacity", L.op);
+            g.appendChild(p);
+          }
+          outer.appendChild(g);
+          gsap.fromTo(g, { x: 0 }, { x: 88 * L.dir, duration: L.dur, ease: "none", repeat: -1 });
+          gsap.to(g, { y: 3 * L.dir, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        });
+      }
+
+      /* --- Intro & hint --- */
+      function intro() {
+        gsap.set(["#word", "#pips", "#logo", "#sideCta"], { autoAlpha: 1 });
+        meter.D = 78;
+        renderMeter();
+        game.enter = 0;
+
+        // Iris: peek at the skater, he hops, then the hole throws open onto the whole street.
+        const cover = document.getElementById("cover");
+        const iris = { r: 0 };
+        const setCover = () => gsap.set(cover, { left: MX - iris.r, top: IRIS_Y - iris.r, width: iris.r * 2, height: iris.r * 2 });
+        setCover();
+        gsap.timeline()
+          .to(iris, { r: 40, duration: 0.45, ease: "back.out(2.2)", onUpdate: setCover }, 0.1)
+          .add(() => { game.vy = 200; game.sqV += 2.4; }, 0.4)
+          .to(iris, { r: W, duration: 0.6, ease: "power3.in", onUpdate: setCover }, 0.85)
+          .set(cover, { autoAlpha: 0 }, 1.45)
+          .from("#tabL", { x: -160, duration: 0.7, ease: "elastic.out(1, 0.75)" }, 1.25)
+          .from("#tabR", { x: 190, duration: 0.7, ease: "elastic.out(1, 0.75)" }, 1.3)
+          .fromTo(word, { y: -80 }, { y: 0, duration: 0.45, ease: "power3.in" }, 1.35)
+          .to("#extr", { scaleX: 1.12, scaleY: 0.84, duration: 0.08, ease: "power2.out" }, 1.8)
+          .to("#extr", { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1, 0.35)" }, 1.88)
+          .to(meter, { D: 0, duration: 1.1, ease: "elastic.out(1, 0.38)", onUpdate: renderMeter }, 1.75)
+          .from(pips, { scale: 0, duration: 0.35, ease: "back.out(3)", stagger: 0.05 }, 1.9)
+          .fromTo("#logo", { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.5)" }, 1.55)
+          .fromTo("#sideCta", { autoAlpha: 0, y: 16, scaleX: 0.6 }, { autoAlpha: 1, y: 0, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 1.7);
+        gsap.to("#sideCta", { scale: 1.05, duration: 0.25, ease: "power2.out", yoyo: true, repeat: -1, repeatDelay: 2.2, delay: 3.2 });
+      }
+
+      let hintTl = null, hintDucked = false;
+      const hintBox = document.getElementById("hint");
+      const hintPill = hintBox.querySelector(".pill");
+      function showHint() {
+        if ((game.state !== "play" && game.state !== "ready") || !game.auto) return;
+        if (hintTl) hintTl.kill();
+        gsap.set("#hint", { autoAlpha: 0, scale: 0.6, y: 4 });
+        hintTl = gsap.timeline()
+          .to("#hint", { autoAlpha: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2)" })
+          .to("#hintHand", { y: 3, scale: 0.84, duration: 0.16, ease: "power2.in", repeat: -1, yoyo: true, repeatDelay: 0.3 }, "+=0.05");
+      }
+
+      function hideHint() {
+        if (hintTl) hintTl.kill();
+        hintTl = null;
+        gsap.to("#hint", { autoAlpha: 0, scale: 0.85, duration: 0.18, ease: "power3.in" });
+      }
+
+      /* --- Outro: the caught prize hangs in slow motion, then an iris (white ring, navy, pink, yellow)
+         opens out of it into the end frame, and the prize lands on the card as the "Xtraaa!" sticker. --- */
+      const IRIS_GAP = 13;
+      function setIris(x, y, r) {
+        [["wipeA", 0], ["wipeB", IRIS_GAP], ["panel", IRIS_GAP * 2]].forEach(([id, lag]) => {
+          document.getElementById(id).style.clipPath = `circle(${Math.max(0, r - lag)}px at ${x}px ${y}px)`;
+        });
+        const rr = r + 3;
+        gsap.set("#irisRing", { left: x - rr, top: y - rr, width: rr * 2, height: rr * 2 });
+      }
+
+      function grabCard() {
+        const g = game;
+        card.got = true;
+        g.state = "outro";
+        hideHint();
+
+        const cx = GAME_X + scrX(card.x);
+        const cy = ROAD - card.hy;
+        const fly = document.getElementById("flyCard");
+        const sticker = document.getElementById("sticker");
+        const [tx, ty] = tipCenter();
+        const tl = gsap.timeline();
+
+        const fh = FLY_W * (PRIZE_H / PRIZE_W);
+        const hx = cx + 100, hy = H / 2;
+        gsap.set(fly, { autoAlpha: 1, x: cx - FLY_W / 2, y: cy - fh / 2, scale: PRIZE_W / FLY_W, rotation: -6, transformOrigin: "50% 50%" });
+
+        tl.to(g, { speedScale: 0.2, duration: 0.35, ease: "power2.out" }, 0)
+          .to(meter, { D: meter.D + 24, duration: 0.25, ease: "power2.out", onUpdate: renderMeter }, 0)
+          .to(meter, { D: 0, duration: 1.0, ease: "elastic.out(1, 0.32)", onUpdate: renderMeter }, 0.25)
+          .to(tip, { scaleX: 1.15, scaleY: 0.88, duration: 0.1, yoyo: true, repeat: 1, ease: "power2.out" }, 0.3)
+          .to("#pips", { autoAlpha: 0, duration: 0.3 }, 0.3);
+        burst(fx, tx + 24, ty, tl, 0.05, 0.55);
+        sparkle(card.x, cy, 16, [PINK, YELLOW, "#ffffff"]);
+
+        // The prize pops clear of the skater and winds up.
+        tl.to(fly, { x: hx - FLY_W / 2, y: hy - fh / 2, scale: 0.7, rotation: 4, duration: 0.45, ease: "back.out(1.8)" }, 0)
+          .to(fly, { scaleX: 0.62, scaleY: 0.76, rotation: -3, duration: 0.12, ease: "power2.in" }, 0.42)
+          .to(fly, { scaleX: 0.9, scaleY: 0.9, rotation: 0, duration: 0.5, ease: "back.out(2)" }, 0.54);
+
+        const iris = { r: 0 };
+        const reach = Math.hypot(Math.max(hx, W - hx), H / 2) + IRIS_GAP * 2 + 12;
+        setIris(hx, hy, 0);
+        tl.set("#end", { autoAlpha: 1 }, 0.54)
+          .to(iris, { r: reach, duration: 0.7, ease: "power2.in", onUpdate: () => setIris(hx, hy, iris.r) }, 0.54)
+          .set(word, { zIndex: 40 }, 0.54)
+          .add(() => word.classList.replace("onTab", "onYellow"), 0.98)
+          .add(keyVisual, 1.0)
+          .set(["#endBack"], { autoAlpha: 1 }, 1.26)
+          .set("#irisRing", { autoAlpha: 0 }, 1.26)
+          .add(() => (game.state = "done"), 1.26);
+
+        // ...then lands on the card spot; the offer card springs out from under it.
+        const sw = sticker.offsetWidth, sh = sticker.offsetHeight;
+        tl.to(fly, { x: sticker.offsetLeft + sw / 2 - FLY_W / 2, y: sticker.offsetTop + sh / 2 - fh / 2, scale: (sw * 1.15) / FLY_W, rotation: 8, duration: 0.45, ease: "back.in(1.4)" }, 1.15)
+          .set(sticker, { autoAlpha: 1, rotation: 8 }, 1.6)
+          .to(fly, { autoAlpha: 0, duration: 0.1 }, 1.6)
+          .fromTo(sticker, { scale: 1.3 }, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.4)" }, 1.6)
+          .add(() => burst(document.getElementById("endFx"), sticker.offsetLeft + sw / 2, sticker.offsetTop + sh / 2, gsap.timeline(), 0, 0.6), 1.6);
+      }
+
+      /* --- End frame --- */
+      function keyVisual() {
+        banner.classList.add("done");
+        const hero = document.getElementById("heroCard");
+        const endFx = document.getElementById("endFx");
+        const lockup = document.getElementById("lockup");
+        const extr = document.getElementById("extr");
+        const pad = lockup.offsetWidth * LOCKUP_PAD;
+        drawWaves(document.getElementById("endWaves"), "#e0a800", 0.38, W);
+
+        const tl = gsap.timeline();
+        tl.to("#endWaves", { opacity: 1, duration: 0.8 }, 0)
+          .fromTo("#endGlow", { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 0)
+          .fromTo("#rays", { autoAlpha: 0, scale: 0.2, rotation: -60 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power3.out" }, 0)
+          // The meter word glides onto the lockup's own "eXtraaa", hands over, and "Khatir" stretches out of it.
+          .to(word, { x: lockup.offsetLeft + pad - METER.left, y: lockup.offsetTop + pad - METER.top, scale: (lockup.offsetHeight - 2 * pad) / extr.offsetHeight, duration: 0.6, ease: "power3.inOut" }, 0)
+          .fromTo(lockup, { autoAlpha: 0, clipPath: "inset(-20% 42.8% -20% -20%)" }, { autoAlpha: 1, duration: 0.12, ease: "none" }, 0.56)
+          .set(word, { autoAlpha: 0 }, 0.68)
+          .to(lockup, { clipPath: "inset(-20% -20% -20% -20%)", duration: 0.55, ease: "power3.out" }, 0.62)
+          .fromTo(lockup, { scaleX: 1, scaleY: 1 }, { keyframes: [{ scaleX: 1.07, scaleY: 0.94, duration: 0.14, ease: "power2.out" }, { scaleX: 1, scaleY: 1, duration: 0.8, ease: "elastic.out(1, 0.4)" }] }, 0.62)
+          .add(() => burst(endFx, STAR_POINT[0], STAR_POINT[1], gsap.timeline(), 0, 0.8), 0.55)
+          .fromTo("#endLogo", { autoAlpha: 0, y: -24, rotation: 12 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.7, ease: "back.out(2.2)" }, 0.45)
+          .fromTo(hero, { autoAlpha: 0, scale: 0.3, rotation: 10 }, { autoAlpha: 1, scale: 1, rotation: -2, duration: 0.7, ease: "back.out(1.8)" }, 0.75)
+          .fromTo("#heroDots i", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(3)", stagger: 0.06 }, 1.1)
+          .to("#heroDots i:first-child", { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.out" }, 1.4)
+          .fromTo("#cta", { autoAlpha: 0, y: 30, scaleX: 0.6 }, { autoAlpha: 1, y: 0, scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 1.0)
+          .fromTo("#endMascot", { autoAlpha: 1, x: -90, rotation: 0 }, { x: 0, duration: 0.65, ease: "power3.out" }, 1.15)
+          .to("#endMascot", { rotation: -10, duration: 0.18, ease: "power2.out" }, 1.65)
+          .to("#endMascot", { rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.35)" }, 1.83)
+          .to("#shine", { x: 230, duration: 0.7, ease: "power2.inOut" }, 1.7)
+          .add(keyVisualIdle, 2.4);
+      }
+
+      function keyVisualIdle() {
+        twinkles(document.getElementById("endFx"), TWINKLES, 0);
+        gsap.to("#rays", { rotation: 360, duration: 40, ease: "none", repeat: -1 });
+        gsap.to("#endGlow", { scale: 1.1, opacity: 0.75, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#lockup", { y: -3, rotation: -1.2, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#heroCard", { rotation: 0, y: -2, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#sticker", { rotation: 3, scale: 1.06, duration: 1.05, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to("#endLogo", { y: -2, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.timeline({ repeat: -1, repeatDelay: 1.9 })
+          .set("#shine", { x: -60 })
+          .to("#shine", { x: 230, duration: 0.7, ease: "power2.inOut" })
+          .to("#cta", { scale: 1.05, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1 }, 0.3);
+        gsap.timeline({ repeat: -1, repeatDelay: 2.4 })
+          .to("#endMascot", { y: -7, rotation: -8, duration: 0.25, ease: "power2.out" })
+          .to("#endMascot", { y: 0, rotation: 0, duration: 0.25, ease: "power2.in" })
+          .to("#endMascot", { scaleY: 0.9, scaleX: 1.06, duration: 0.07, ease: "power2.out" })
+          .to("#endMascot", { scaleY: 1, scaleX: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" });
+        rotateOffers();
+      }
+
+      /* --- Offer carousel: the current offer is squeezed up and out, the next springs in stretched --- */
+      function rotateOffers() {
+        const hero = document.getElementById("heroCard");
+        const offers = hero.querySelectorAll(".slot");
+        const dots = hero.querySelectorAll("#heroDots i");
+        let active = 0;
+        const swap = () => {
+          const cur = active;
+          const next = (cur + 1) % offers.length;
+          active = next;
+          gsap.timeline({ onComplete: () => gsap.delayedCall(OFFER_HOLD, swap) })
+            .to(offers[cur], { y: -10, scaleY: 0.5, scaleX: 1.12, autoAlpha: 0, filter: "blur(3px)", duration: 0.28, ease: "power3.in" }, 0)
+            .to(hero, { scaleX: 1.05, scaleY: 0.9, duration: 0.12, ease: "power2.out" }, 0.18)
+            .to(hero, { scaleX: 1, scaleY: 1, duration: 0.65, ease: "elastic.out(1, 0.4)" }, 0.3)
+            .fromTo(offers[next], { autoAlpha: 0, y: 12, scaleY: 1.35, scaleX: 0.86, filter: "blur(3px)" }, { autoAlpha: 1, y: 0, scaleY: 1, scaleX: 1, filter: "blur(0px)", duration: 0.75, ease: "elastic.out(1, 0.5)" }, 0.24)
+            .to(dots[cur], { width: 5, backgroundColor: "rgba(230, 0, 126, 0.25)", duration: 0.3, ease: "power2.inOut" }, 0.2)
+            .to(dots[next], { width: 14, backgroundColor: PINK, duration: 0.3, ease: "power2.inOut" }, 0.2)
+            .to("#sticker", { y: -7, skewX: -8, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1 }, 0.26);
+        };
+        gsap.delayedCall(OFFER_HOLD, swap);
+      }
+
+      /* --- Input --- */
+      function tap() {
+        const g = game;
+        if (g.state === "ready") g.state = "play";
+        if (g.state !== "play") return;
+        if (!g.interacted) g.interacted = true;
+        g.lastTap = g.time;
+        if (g.auto) {
+          g.auto = false;
+          hideHint();
+        }
+        g.jumpReq = 0.14;
+      }
+
+      banner.addEventListener("pointerdown", (e) => {
+        const panelHit = e.clientX - banner.getBoundingClientRect().left >= TAB_R;
+        if (game.state === "done" || panelHit) {
+          window.open(clickTag, "_blank");
+          return;
+        }
+        tap();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+          e.preventDefault();
+          tap();
+        }
+      });
+
+      /* --- Run --- */
+      function startRun() {
+        resetState();
+        drawWaves(document.getElementById("waves"), "#e0a800", 0.3, GW);
+        buildSlots();
+        renderMeter();
+        intro();
+        gsap.delayedCall(HINT_AT, showHint);
+      }
+
+      let acc = 0;
+      gsap.ticker.add((t, dms) => {
+        if (!game.state || game.state === "done") return;
+        acc += Math.min(dms / 1000, 0.05);
+        while (acc >= DT) {
+          step(DT);
+          acc -= DT;
+        }
+        render();
+      });
+
+      Promise.all([
+        imagesReady,
+        new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r))),
+        document.fonts ? document.fonts.ready : Promise.resolve()
+      ]).then(() => {
+        buildLayers();
+        buildObstacles();
+        startRun();
+      });
+    </script>
+  </body>
+</html>
