@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skitto · আর একটু নাও! · Floating 250×450</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Baloo+Da+2:wght@600;800&family=Anek+Bangla:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* LOOK — swap these for a new vibe */
+  --bg:#FFE01A;        /* Skitto yellow (to confirm with brand) */
+  --bg-light:#FFF08A;
+  --ink:#17120E;
+  --accent:#FF5A36;    /* chili */
+  --purple:#6A2BD9;    /* stamp ink */
+  --cream:#FFF6DE;
+  --f-en:"Anybody",system-ui,sans-serif;
+  --f-bn:"Baloo Da 2","Anek Bangla",sans-serif;
+  --f-bn-body:"Anek Bangla","Baloo Da 2",sans-serif;
+  --hard:3px 3px 0 var(--ink); /* cut-out sticker shadow */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#E8E4DE;font-family:var(--f-en)}
+
+#ad{position:relative;width:250px;height:450px;border-radius:14px;overflow:hidden;background:var(--bg);
+  box-shadow:0 22px 44px -14px rgba(50,30,0,.38),0 2px 6px rgba(0,0,0,.12);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#scene{position:absolute;inset:0}
+.abs{position:absolute}
+
+#light{left:-60px;top:90px;width:370px;height:330px;border-radius:50%;
+  background:radial-gradient(closest-side,var(--bg-light),rgba(255,240,138,0));pointer-events:none}
+#table{left:0;right:0;top:340px;bottom:0;background-color:var(--cream);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(255,90,54,.5) 0 5px,transparent 5px 21px),
+    repeating-linear-gradient(0deg,rgba(255,90,54,.5) 0 5px,transparent 5px 21px);
+  border-top:2px solid var(--ink)}
+#grain{inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#logo{left:14px;top:9px;font:900 23px/1 var(--f-en);font-variation-settings:"wdth" 78;letter-spacing:-.03em;color:var(--ink)}
+#logo i{font-style:normal;color:var(--accent)}
+#close{right:9px;top:9px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(23,18,14,.14);display:grid;place-items:center;cursor:pointer;z-index:20}
+#close svg{width:10px;height:10px}
+
+#nani{left:11px;top:44px;width:48px;height:48px}
+#bubble{left:68px;top:42px;width:170px;height:56px;background:#fff;border:2px solid var(--ink);border-radius:15px;box-shadow:var(--hard);transform-origin:0% 60%}
+#bubble::before{content:"";position:absolute;left:-10px;top:20px;border:7px solid transparent;border-right:9px solid var(--ink)}
+#bubble::after{content:"";position:absolute;left:-6px;top:22px;border:5px solid transparent;border-right:7px solid #fff}
+.bl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 8px 0;
+  font:800 16.5px/1.22 var(--f-bn);color:var(--ink)}
+.w{display:inline-block;white-space:nowrap}
+
+#plate{left:40px;top:342px;width:170px;height:30px;transform-origin:50% 55%}
+#pshadow{left:46px;top:358px;width:158px;height:20px;border-radius:50%;background:rgba(60,20,0,.22);filter:blur(3px);transform-origin:50% 0%}
+#stack{left:40px;top:150px;width:170px;height:222px;transform-origin:50% 93%}
+.item{position:absolute;left:50%;transform-origin:50% 100%}
+.item svg{display:block;width:100%;height:100%;overflow:visible}
+
+.chip{font:800 12.5px/1 var(--f-en);font-variation-settings:"wdth" 82;color:#fff;background:var(--accent);
+  padding:5px 8px 4px;border-radius:20px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);white-space:nowrap;z-index:5}
+
+#steam{left:85px;top:118px;width:80px;height:84px;overflow:visible;transform-origin:50% 100%}
+
+#hl{left:0;right:0;top:100px;text-align:center;pointer-events:none}
+#x{font:900 48px/.95 var(--f-en);font-variation-settings:"wdth" 118;letter-spacing:-.025em;color:var(--ink)}
+#x .lt{display:inline-block}
+.mask{display:inline-block;overflow:hidden;padding:0 4px 2px;margin-top:-2px}
+#k{display:inline-block;font:900 44px/1 var(--f-en);font-variation-settings:"wdth" 96;letter-spacing:-.02em;color:var(--accent);
+  -webkit-text-stroke:0}
+#stamp{left:126px;top:186px;padding:4px 7px 3px;border:2.5px solid var(--purple);border-radius:5px;color:var(--purple);background:rgba(255,255,255,.45);
+  font:800 10.5px/1.12 var(--f-en);font-variation-settings:"wdth" 80;letter-spacing:.09em;text-align:center;z-index:6}
+#stamp::after{content:"";position:absolute;inset:2px;border:1px solid var(--purple);border-radius:3px;opacity:.6}
+
+#offer{left:0;right:0;top:222px;text-align:center;font:700 14.5px/1.35 var(--f-bn-body);color:var(--ink);z-index:4}
+#offer .l2{font-size:13.5px;font-weight:600}
+#offer .price{background:var(--ink);color:var(--bg);padding:1px 7px 0;border-radius:5px;font-weight:700;font-size:15px}
+
+#btn{left:16px;right:16px;top:390px;height:44px;border:2px solid var(--ink);border-radius:22px;background:var(--ink);cursor:pointer;
+  box-shadow:0 4px 0 #000;overflow:hidden;z-index:10}
+.btl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:2px;font:800 16.5px/1 var(--f-bn);color:var(--bg);pointer-events:none}
+.btl.cta{color:#fff;font-size:18px}
+#shine{left:0;top:-10px;width:40px;height:70px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);pointer-events:none}
+
+#hand{left:150px;top:410px;width:40px;height:48px;pointer-events:none;z-index:15;transform-origin:45% 5%}
+#ad.user #hand{display:none!important}
+
+#replay{font:700 13px var(--f-en);padding:8px 16px;border-radius:20px;border:1.5px solid #17120E;background:#fff;cursor:pointer}
+.note{font:500 12px var(--f-en);color:#6b645c}
+</style>
+</head>
+<body>
+
+<div id="ad" aria-label="Skitto floating ad">
+ <div id="scene">
+  <div id="light" class="abs"></div>
+  <div id="table" class="abs"></div>
+
+  <div id="logo" class="abs">skitto<i>.</i></div>
+  <button id="close" class="abs" aria-label="Close ad"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" stroke="#17120E" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+
+  <!-- Host (nani) — drawn stand-in -->
+  <svg id="nani" class="abs" viewBox="0 0 48 48">
+   <defs><clipPath id="nc"><circle cx="24" cy="24" r="22"/></clipPath></defs>
+   <circle cx="24" cy="24" r="22" fill="#FF5A36"/>
+   <g clip-path="url(#nc)">
+    <path d="M4 48 q20 -16 40 0z" fill="#fff"/>
+    <path d="M4 48 q20 -16 40 0" fill="none" stroke="#6A2BD9" stroke-width="3"/>
+    <rect x="20" y="32" width="8" height="7" fill="#C98B5E"/>
+    <circle cx="24" cy="7.5" r="5.5" fill="#F3EFE7" stroke="#17120E" stroke-width="1.4"/>
+    <ellipse cx="24" cy="19" rx="13.5" ry="11.5" fill="#F3EFE7"/>
+    <ellipse cx="24" cy="25.5" rx="11" ry="12" fill="#C98B5E" stroke="#17120E" stroke-width="1.4"/>
+    <path d="M12.6 23 q11.4 -13 22.8 0 q-3 -8.5 -11.4 -8.5 q-8.4 0 -11.4 8.5z" fill="#F3EFE7" stroke="#17120E" stroke-width="1.2"/>
+    <circle cx="19.3" cy="26" r="3.6" fill="none" stroke="#17120E" stroke-width="1.3"/>
+    <circle cx="28.7" cy="26" r="3.6" fill="none" stroke="#17120E" stroke-width="1.3"/>
+    <path d="M22.9 26h2.2" stroke="#17120E" stroke-width="1.3"/>
+    <circle cx="19.3" cy="26.3" r="1.1" fill="#17120E"/><circle cx="28.7" cy="26.3" r="1.1" fill="#17120E"/>
+    <circle cx="16.5" cy="31" r="2.2" fill="#FF8A7A" opacity=".55"/><circle cx="31.5" cy="31" r="2.2" fill="#FF8A7A" opacity=".55"/>
+    <path d="M20 32 q4 3.6 8 0" fill="none" stroke="#17120E" stroke-width="1.4" stroke-linecap="round"/>
+   </g>
+   <circle cx="24" cy="24" r="22" fill="none" stroke="#17120E" stroke-width="2"/>
+  </svg>
+
+  <div id="bubble" class="abs">
+   <div class="bl">আর একটু নাও!</div>
+   <div class="bl">না খেলে কিন্তু রাগ করবো!</div>
+   <div class="bl">এটা তো নিতেই হবে!</div>
+   <div class="bl">একদম শেষ, প্রমিস!</div>
+   <div class="bl">খাতিরের কোনো শেষ নাই!</div>
+  </div>
+
+  <!-- steam (forms the headline) -->
+  <svg id="steam" class="abs" viewBox="0 0 80 84" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+   <path d="M22 82 C12 66 32 56 22 40 C14 28 28 18 22 6"/>
+   <path d="M40 82 C30 62 50 52 40 34 C32 20 46 12 40 2"/>
+   <path d="M58 82 C48 66 68 56 58 40 C50 28 64 18 58 6"/>
+  </svg>
+
+  <div id="pshadow" class="abs"></div>
+  <!-- steel thala — drawn stand-in -->
+  <svg id="plate" class="abs" viewBox="0 0 170 30">
+   <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F8FA"/><stop offset="1" stop-color="#9AA3AD"/></linearGradient></defs>
+   <ellipse cx="85" cy="15" rx="83" ry="13" fill="url(#pg)" stroke="#17120E" stroke-width="2"/>
+   <ellipse cx="85" cy="13.5" rx="64" ry="8" fill="#D6DCE2" stroke="#8C949D" stroke-width="1"/>
+   <path d="M30 9 q30 -6 60 -6" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"/>
+  </svg>
+
+  <div id="stack" class="abs">
+   <!-- 0: rosogolla pair -->
+   <div class="item" style="width:90px;height:46px;margin-left:-45px;bottom:14px">
+    <svg viewBox="0 0 90 46">
+     <defs><radialGradient id="rg" cx=".38" cy=".32" r=".72"><stop offset="0" stop-color="#FFFFFB"/><stop offset=".62" stop-color="#F6EBD2"/><stop offset="1" stop-color="#DCC79B"/></radialGradient></defs>
+     <ellipse cx="45" cy="40" rx="41" ry="6" fill="#F0B94A" stroke="#17120E" stroke-width="1.6"/>
+     <circle cx="27" cy="23" r="19" fill="url(#rg)" stroke="#17120E" stroke-width="2"/>
+     <circle cx="63" cy="23" r="19" fill="url(#rg)" stroke="#17120E" stroke-width="2"/>
+     <ellipse cx="20" cy="15" rx="5" ry="3" fill="#fff" transform="rotate(-30 20 15)"/>
+     <ellipse cx="56" cy="15" rx="5" ry="3" fill="#fff" transform="rotate(-30 56 15)"/>
+    </svg>
+   </div>
+   <!-- 1: jilapi -->
+   <div class="item" style="width:100px;height:36px;margin-left:-50px;bottom:56px">
+    <svg viewBox="0 0 100 36">
+     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <defs><path id="jp" d="M27 18 a2 2 0 0 1 4 0 a4 4 0 0 1 -8 0 a6 6 0 0 1 12 0 a8 8 0 0 1 -16 0 a10 10 0 0 1 20 0 C47 30 55 30 63 18 a10 10 0 0 1 20 0 a8 8 0 0 1 -16 0 a6 6 0 0 1 12 0 a4 4 0 0 1 -8 0 a2 2 0 0 1 4 0"/></defs>
+      <use href="#jp" stroke="#17120E" stroke-width="10"/>
+      <use href="#jp" stroke="#EE7C12" stroke-width="6.5"/>
+      <use href="#jp" stroke="#FFC25E" stroke-width="1.8" stroke-dasharray="5 9"/>
+     </g>
+    </svg>
+   </div>
+   <!-- 2: bhapa pitha pair -->
+   <div class="item" style="width:80px;height:42px;margin-left:-40px;bottom:88px">
+    <svg viewBox="0 0 80 42">
+     <g id="pt">
+      <path d="M2 13 v17 a17 6.5 0 0 0 34 0 v-17" fill="#FFF7E8" stroke="#17120E" stroke-width="2"/>
+      <ellipse cx="19" cy="13" rx="17" ry="6.5" fill="#FFFBF2" stroke="#17120E" stroke-width="2"/>
+      <ellipse cx="19" cy="12.5" rx="9" ry="3.3" fill="#7B3F14"/>
+      <ellipse cx="16.5" cy="11.6" rx="3" ry="1" fill="#B5652A"/>
+      <circle cx="9" cy="24" r="1" fill="#E3D2B2"/><circle cx="27" cy="27" r="1" fill="#E3D2B2"/><circle cx="18" cy="31" r="1" fill="#E3D2B2"/>
+     </g>
+     <use href="#pt" x="42"/>
+    </svg>
+   </div>
+   <!-- 3: samosa -->
+   <div class="item" style="width:76px;height:46px;margin-left:-38px;bottom:126px">
+    <svg viewBox="0 0 76 46">
+     <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBC560"/><stop offset="1" stop-color="#D9862A"/></linearGradient></defs>
+     <path d="M9 41 L38 5 L67 41 Q38 47 9 41Z" fill="url(#sg)" stroke="#17120E" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M38 6 L34 42" stroke="#B4661C" stroke-width="1.6" opacity=".8"/>
+     <path d="M13 40 Q38 45 63 40" stroke="#B4661C" stroke-width="1.6" stroke-dasharray="2 4" fill="none"/>
+     <path d="M30 18 L23 28" stroke="#FFE6A8" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+   </div>
+  </div>
+
+  <div class="chip abs" style="left:170px;top:316px">+50GB</div>
+  <div class="chip abs" style="left:6px;top:284px">+600 MIN</div>
+  <div class="chip abs" style="left:174px;top:248px">+50GB</div>
+  <div class="chip abs" style="left:10px;top:208px">+600 MIN</div>
+
+  <div id="hl" class="abs">
+   <div id="x"><span class="lt">X</span><span class="lt">t</span><span class="lt">r</span><span class="lt">a</span><span class="lt">a</span><span class="lt">a</span></div>
+   <div class="mask"><span id="k">Khatir</span></div>
+  </div>
+  <div id="stamp" class="abs">ALWAYS<br>GUARANTEED</div>
+
+  <div id="offer" class="abs">
+   <div class="l1"><span class="w">100GB</span> <span class="w">+</span> <span class="w">1200 মিনিট</span></div>
+   <div class="l2"><span class="w">৩০ দিন</span> <span class="w">·</span> <span class="w">মাত্র</span> <span class="w price">৮৯৮৳</span></div>
+  </div>
+
+  <button id="btn" class="abs" aria-label="Skitto">
+   <span class="btl">না না, আর লাগবে না</span>
+   <span class="btl">সত্যি, পেট ভরা!</span>
+   <span class="btl">আর পারবো না...</span>
+   <span class="btl cta">খাতির নাও →</span>
+   <span id="shine" class="abs"></span>
+  </button>
+
+  <svg id="hand" class="abs" viewBox="0 0 40 48">
+   <path d="M14 5 a4 4 0 0 1 8 0 v15 l1.5 -.8 a3.6 3.6 0 0 1 6.2 2 l1 -.4 a3.6 3.6 0 0 1 6.2 2.6 v8.6 c0 8 -5 13 -13 13 h-2.4 c-6 0 -9 -3 -12 -8 l-5.4 -9.4 a3.6 3.6 0 0 1 6.2 -3.6 l3.7 4.4z" fill="#fff" stroke="#17120E" stroke-width="2" stroke-linejoin="round"/>
+   <path d="M22 20 v6 M29.7 21.2 v5 M36.9 23.4 v4" stroke="#17120E" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>
+
+  <div id="grain" class="abs"></div>
+ </div>
+</div>
+
+<button id="replay">↻ Replay</button>
+<div class="note">Tap “না না…” to refuse — or wait, it plays itself.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script>
+/* ================================================================
+   MOTION SPEC — Skitto "আর একটু নাও!" floating ad, 250×450
+   ----------------------------------------------------------------
+   LOOK
+   - Ground: Skitto yellow #FFE01A (to confirm) + soft radial light #FFF08A
+     behind the stack; grain overlay 22% multiply.
+   - Table: cream #FFF6DE with chili gamcha checks (5px bars / 21px, 50%).
+   - Ink #17120E. Accent chili #FF5A36 (chips, "Khatir", final CTA).
+     Purple #6A2BD9 only on the GUARANTEED stamp.
+   - Medium: cut-out sticker illustration — 2px ink outlines,
+     hard 3px/3px/0 ink shadows on bubble & chips.
+   - TYPE: EN display Anybody 900 (wdth 118 "Xtraaa" 48px, wdth 96 "Khatir"
+     44px, wdth 80 stamp 10.5px). BN display Baloo Da 2 800 16.5px
+     (bubble, button). BN body Anek Bangla 600-700 13.5-14.5px (offer).
+     Skitto brand fonts not found → stand-ins from brand library.
+   PERSONALITY: Playful — springs 0.3-0.5 damping, 20-30% overshoot.
+   EASES BY ROLE
+   - arrive: back.out(1.5-2.2) for props, expo.out for type/button
+   - falling food: power2.in (gravity, computed: t = sqrt(2h / g), g = 2400 px/s²)
+   - impact settle: elastic.out(1,0.42); tower wobble elastic.out(1,0.3)
+   - text swaps: blur 6px → 0, 0.13 s out / 0.2 s in
+   - exit/press: power2.in
+   SIGNATURE MOVE: the khatir tower — every refusal drops another sweet
+   that lands with squash, compresses the ones below and sends the whole
+   tower into a decaying wobble. Second hit: GUARANTEED stamp slams and
+   the tower wobbles from the impact.
+   BEATS (auto-play version; user taps jump to the next "tap" label)
+   0.00  intro    floater pops in, table rises, thala slides in, nani + bubble
+                  "আর একটু নাও!", rosogolla drops (+50GB), button rises (1.5)
+   2.80  ghost1   hint hand arrives, presses at 3.75
+   3.75  tap1     "সত্যি, পেট ভরা!" / nani: "না খেলে কিন্তু রাগ করবো!" → jilapi (+600 MIN)
+   5.70  tap2     "আর পারবো না..." / "এটা তো নিতেই হবে!" → bhapa pitha (+50GB)
+   7.65  tap3     "একদম শেষ, প্রমিস!" → samosa (+600 MIN)
+   9.00  reveal   chips out, steam rises → "Xtraaa / Khatir", tower shrinks,
+                  stamp slam (10.75), offer (11.1), button → CTA "খাতির নাও →" (11.35)
+   ~12.7 end frame (works as backup image)
+   ================================================================ */
+const T = { GHOST1: 2.8, STEP: 1.95, CONTACT: 0.95, REVEAL_GAP: 1.35, G: 2400 };
+const LV = [ {b:14,h:46}, {b:56,h:36}, {b:88,h:42}, {b:126,h:46} ]; // item bottom/height inside #stack
+const STACK_TOP = 150, STACK_H = 222;
+
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const ad = $('#ad'), items = $$('.item'), chips = $$('.chip'), bub = $$('.bl'), btl = $$('.btl');
+
+// split Bangla lines by WORD only (never by character)
+bub.forEach(el => { el.innerHTML = '<span>' + el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ') + '</span>'; });
+
+let tl, userMode = false, waitTimer = null;
+
+/* ---------- building blocks ---------- */
+function wobble(amp, upto = 3){
+  const t = gsap.timeline();
+  t.to('#stack', {rotation: amp, duration: .09, ease: 'power2.out'})
+   .to('#stack', {rotation: 0, duration: 1.35, ease: 'elastic.out(1,0.3)'});
+  // follow-through: higher sweets lag a little
+  items.forEach((el, j) => {
+    if (!j || j > upto) return;
+    t.to(el, {rotation: amp * .45 * j / 3, duration: .12, ease: 'power2.out'}, .04 * j)
+     .to(el, {rotation: 0, duration: 1.1, ease: 'elastic.out(1,0.35)'}, .04 * j + .12);
+  });
+  return t;
+}
+
+function fall(i){
+  const el = items[i];
+  const topY = STACK_TOP + STACK_H - LV[i].b - LV[i].h;
+  const dist = topY + LV[i].h + 30;                 // start fully above the frame
+  const dur  = Math.sqrt(2 * dist / T.G);           // computed gravity fall
+  const dir  = i % 2 ? 1 : -1;
+  const t = gsap.timeline();
+  t.fromTo(el, {y: -dist, rotation: dir * -26, autoAlpha: 1}, {y: 0, rotation: 0, duration: dur, ease: 'power2.in'});
+  t.to(el, {scaleY: .7, scaleX: 1.24, duration: .06, ease: 'power1.out'}, dur);
+  t.to(el, {scaleY: 1, scaleX: 1, duration: .6, ease: 'elastic.out(1,0.42)'}, dur + .06);
+  const below = items.slice(0, i);
+  if (below.length) t.fromTo(below, {scaleY: 1}, {scaleY: .9, duration: .07, yoyo: true, repeat: 1, ease: 'power1.out', immediateRender: false}, dur);
+  t.add(wobble(dir * (2.5 + i), i), dur + .02);
+  t.fromTo(chips[i], {scale: 0, rotation: dir * -30, autoAlpha: 0},
+                     {scale: 1, rotation: dir * 6, autoAlpha: 1, duration: .45, ease: 'back.out(2.4)'}, dur + .1);
+  return t;
+}
+
+function say(n){
+  const t = gsap.timeline();
+  t.to(bub.filter((_, k) => k !== n), {autoAlpha: 0, filter: 'blur(6px)', duration: .13, ease: 'power2.in'}, 0);
+  t.fromTo('#bubble', {scale: 1}, {scale: 1.1, duration: .1, ease: 'power2.out', immediateRender: false}, 0)
+   .to('#bubble', {scale: 1, duration: .5, ease: 'back.out(3)'}, .1);
+  t.fromTo(bub[n], {autoAlpha: 0, filter: 'blur(6px)', y: 4}, {autoAlpha: 1, filter: 'blur(0px)', y: 0, duration: .2, ease: 'power3.out', immediateRender: false}, .12);
+  // nani insists: quick head shake
+  t.fromTo('#nani', {rotation: 0}, {rotation: -9, duration: .07, ease: 'sine.out', immediateRender: false}, 0)
+   .to('#nani', {rotation: 9, duration: .12, repeat: 2, yoyo: true, ease: 'sine.inOut'}, .07)
+   .to('#nani', {rotation: 0, duration: .25, ease: 'back.out(2)'});
+  return t;
+}
+
+function press(){
+  return gsap.timeline()
+    .to('#btn', {scale: .93, y: 3, duration: .07, ease: 'power2.in'})
+    .to('#btn', {scale: 1, y: 0, duration: .45, ease: 'back.out(3)'});
+}
+
+function label(n){
+  const t = gsap.timeline();
+  t.to(btl.filter((_, k) => k !== n), {autoAlpha: 0, filter: 'blur(6px)', duration: .13, ease: 'power2.in'}, 0);
+  t.fromTo(btl[n], {autoAlpha: 0, filter: 'blur(6px)'}, {autoAlpha: 1, filter: 'blur(0px)', duration: .18, ease: 'power3.out', immediateRender: false}, .13);
+  return t;
+}
+
+function tapSeg(i){
+  const t = gsap.timeline();
+  t.add(press(), 0);
+  if (i < 3) t.add(label(i), .05);
+  t.add(say(i), .08);
+  t.add(fall(i), .2);
+  return t;
+}
+
+function ghost(first){
+  const t = gsap.timeline();
+  if (first) t.fromTo('#hand', {autoAlpha: 0, x: 70, y: 60, rotation: 22}, {autoAlpha: 1, x: 0, y: 0, rotation: 0, duration: .6, ease: 'power3.out'});
+  else       t.to('#hand', {x: 0, y: 0, rotation: 0, autoAlpha: 1, duration: .6, ease: 'power2.inOut'});
+  t.to('#hand', {scale: .84, y: 3, duration: .1, ease: 'power2.in'}, .85)
+   .to('#hand', {scale: 1, y: 0, duration: .25, ease: 'back.out(2)'})
+   .to('#hand', {x: 26, y: 32, rotation: 10, duration: .45, ease: 'power2.out'}, 1.3);
+  return t;
+}
+
+function intro(){
+  const t = gsap.timeline();
+  t.fromTo('#ad', {y: 70, scale: .86, rotation: 4, autoAlpha: 0}, {y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: .6, ease: 'back.out(1.5)'}, 0);
+  t.fromTo('#table', {yPercent: 100}, {yPercent: 0, duration: .5, ease: 'expo.out'}, .12);
+  t.fromTo(['#logo', '#close'], {autoAlpha: 0, y: -8}, {autoAlpha: 1, y: 0, duration: .35, stagger: .06, ease: 'power3.out'}, .25);
+  t.fromTo(['#plate', '#pshadow'], {x: 210}, {x: 0, duration: .55, ease: 'power3.out'}, .3);
+  t.fromTo('#plate', {rotation: 18}, {rotation: 0, duration: .55, ease: 'power3.out'}, .3);
+  t.fromTo('#plate', {rotation: 0}, {rotation: -3, duration: .08, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false}, .85);
+  t.fromTo('#nani', {scale: 0, rotation: -40}, {scale: 1, rotation: 0, duration: .45, ease: 'back.out(2)'}, .45);
+  t.fromTo('#bubble', {scale: 0, autoAlpha: 0}, {scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(1.8)'}, .6);
+  t.fromTo(bub[0].querySelectorAll('.w'), {autoAlpha: 0, filter: 'blur(6px)', y: 4},
+           {autoAlpha: 1, filter: 'blur(0px)', y: 0, duration: .16, stagger: .08, ease: 'power3.out'}, .78);
+  t.add(fall(0), .95);
+  t.fromTo('#btn', {y: 80}, {y: 0, duration: .6, ease: 'expo.out'}, 1.5);
+  t.fromTo(btl[0], {autoAlpha: 0, filter: 'blur(6px)'}, {autoAlpha: 1, filter: 'blur(0px)', duration: .2, ease: 'power3.out'}, 1.75);
+  return t;
+}
+
+function toCTA(){
+  return gsap.timeline()
+    .to('#btn', {scaleX: .9, scaleY: 1.06, duration: .12, ease: 'power2.in'}, 0)
+    .to(btl[2], {autoAlpha: 0, filter: 'blur(6px)', duration: .12, ease: 'power2.in'}, 0)
+    .to('#btn', {backgroundColor: '#FF5A36', duration: .25, ease: 'power2.inOut'}, .08)
+    .fromTo(btl[3], {autoAlpha: 0, filter: 'blur(6px)'}, {autoAlpha: 1, filter: 'blur(0px)', duration: .18, ease: 'power3.out', immediateRender: false}, .14)
+    .to('#btn', {scaleX: 1, scaleY: 1, duration: .55, ease: 'elastic.out(1,0.5)'}, .12);
+}
+
+function reveal(){
+  const t = gsap.timeline();
+  const paths = $$('#steam path');
+  paths.forEach(p => { const L = p.getTotalLength(); gsap.set(p, {strokeDasharray: L, strokeDashoffset: L}); });
+  t.to(chips, {scale: 0, autoAlpha: 0, duration: .2, stagger: .05, ease: 'power3.in'}, 0);
+  t.to('#hand', {autoAlpha: 0, duration: .2}, 0);
+  // steam rises off the tower and turns into the headline
+  t.fromTo('#steam', {autoAlpha: 0, y: 0, scale: 1, filter: 'blur(0px)'}, {autoAlpha: 1, y: -44, duration: 1.1, ease: 'sine.out'}, .1);
+  t.to(paths, {strokeDashoffset: 0, duration: .7, stagger: .1, ease: 'sine.out'}, .1);
+  t.to('#steam', {autoAlpha: 0, scale: 1.35, filter: 'blur(5px)', duration: .4, ease: 'power2.in'}, .75);
+  t.add(say(4), .3);
+  t.to(['#stack', '#plate', '#pshadow'], {scale: .56, duration: .7, ease: 'power2.inOut'}, .45);
+  t.fromTo('#x .lt', {autoAlpha: 0, y: 16, scale: .7, filter: 'blur(8px)'},
+           {autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: .5, stagger: .045, ease: 'expo.out'}, .72);
+  t.fromTo('#k', {yPercent: 108}, {yPercent: 0, duration: .5, ease: 'expo.out'}, 1.02);
+  // hold, then the stamp
+  t.fromTo('#stamp', {scale: 2.6, autoAlpha: 0, rotation: -22}, {scale: 1, autoAlpha: 1, rotation: -7, duration: .2, ease: 'power4.in'}, 1.75);
+  t.fromTo('#scene', {x: 0}, {x: 2.5, duration: .04, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false}, 1.95);
+  t.add(wobble(4), 1.95);
+  t.fromTo('#offer .w', {autoAlpha: 0, filter: 'blur(6px)', y: 5},
+           {autoAlpha: 1, filter: 'blur(0px)', y: 0, duration: .25, stagger: .07, ease: 'power3.out'}, 2.1);
+  t.add(toCTA(), 2.35);
+  t.fromTo('#shine', {x: -60}, {x: 260, duration: .75, ease: 'power2.inOut'}, 3.0);
+  return t;
+}
+
+function waitUser(i){
+  if (!userMode) return;
+  tl.pause();
+  clearTimeout(waitTimer);
+  waitTimer = setTimeout(() => { ad.classList.remove('user'); tl.play(); }, 4500); // nobody taps → host carries on
+}
+
+/* ---------- master timeline ---------- */
+function build(){
+  gsap.set([...items, ...chips, '#steam', '#hand', '#stamp'], {autoAlpha: 0});
+  gsap.set([bub[1], bub[2], bub[3], bub[4], btl[1], btl[2], btl[3]], {autoAlpha: 0});
+  gsap.set('#offer .w', {autoAlpha: 0});
+
+  tl = gsap.timeline({paused: true});
+  tl.add(intro(), 0);
+  let t = T.GHOST1;
+  for (let i = 1; i <= 3; i++){
+    tl.addLabel('ghost' + i, t);
+    tl.call(waitUser, [i], t);
+    tl.add(ghost(i === 1), t);
+    tl.addLabel('tap' + i, t + T.CONTACT);
+    tl.add(tapSeg(i), t + T.CONTACT);
+    t += T.STEP;
+  }
+  const r = tl.labels.tap3 + T.REVEAL_GAP;
+  tl.addLabel('reveal', r);
+  tl.add(reveal(), r);
+  return tl;
+}
+
+/* ---------- interaction ---------- */
+$('#btn').addEventListener('pointerdown', () => {
+  if (tl.time() >= tl.labels.reveal + 2.3){ window.open('https://www.skitto.com', '_blank'); return; }
+  let next = 0;
+  for (let i = 1; i <= 3; i++){ if (tl.time() < tl.labels['tap' + i] - .001){ next = i; break; } }
+  if (!next || tl.time() < 1.6) return;
+  if (next > 1 && tl.time() < tl.labels['tap' + (next - 1)] + .75) return; // let the last sweet land
+  userMode = true;
+  ad.classList.add('user');
+  clearTimeout(waitTimer);
+  tl.seek('tap' + next).play();
+});
+
+$('#close').addEventListener('click', () => {
+  clearTimeout(waitTimer);
+  tl.pause();
+  gsap.to('#ad', {autoAlpha: 0, scale: .9, y: 24, duration: .25, ease: 'power3.in'});
+});
+
+$('#replay').addEventListener('click', () => {
+  clearTimeout(waitTimer);
+  userMode = false;
+  ad.classList.remove('user');
+  gsap.killTweensOf('#ad');
+  tl.restart();
+});
+
+document.fonts.ready.then(() => { build(); tl.play(); });
+</script>
+</body>
+</html>
