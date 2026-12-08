@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ad.size" content="width=300,height=250">
+<title>Jet · দাগের নিচে গল্প · 300x250</title>
+<meta name="claude:search" content="An interactive 300x250 in-banner ad mock for Jet detergent. The viewer rubs a curry stain off a green sweater; colour floods back into a sunlit room, a pink stitched heart sews itself on, then the Bangla headline, product packs and CTA land. A rich-media scratch-to-reveal display banner built with GSAP.">
+<!-- Stand-in note: Baloo Da 2 (chip/CTA) is a stand-in UI font; all other art is supplied brand assets. -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --w:300px; --h:250px;
+    --jet-yellow:#FFE600;
+    --jet-purple:#7A2A8C;
+    --jet-blue:#2B3990;
+    --thread:#E8378F;          /* love-thread pink, from footer gradient end */
+    --stain:176,104,22;        /* turmeric-curry, rgb */
+    --ui-font:"Baloo Da 2", "Hind Siliguri", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#ece9e4;font-family:var(--ui-font)}
+  #ad{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:#3a2c22;cursor:default;
+      -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+  #ad *{position:absolute}
+
+  /* scene = everything that lives "in the photo" so it pushes in together */
+  #scene{inset:0;transform-origin:30% 50%}
+  #bg{left:0;top:0;width:300px;height:250px}
+  #stain{left:0;top:0;width:300px;height:250px;mix-blend-mode:multiply}
+  #stitch{left:0;top:0;width:300px;height:250px;overflow:visible;pointer-events:none}
+  #sun{left:0;top:0;width:300px;height:250px;pointer-events:none;mix-blend-mode:screen;opacity:0;
+       background:linear-gradient(100deg,rgba(255,200,120,0) 30%,rgba(255,214,150,.75) 48%,rgba(255,240,200,.95) 52%,rgba(255,200,120,0) 70%)}
+  .glint{width:12px;height:12px;pointer-events:none;opacity:0}
+  #hit{left:0;top:0;width:300px;height:250px;cursor:grab}
+  #hit:active{cursor:grabbing}
+
+  #logo{left:5px;top:3px;width:52px;height:53.5px;background:url(assets/jet-logo.png) center/contain no-repeat}
+  #lion{right:5px;top:4px;width:38px;height:39.6px;background:url(assets/lion.png) center/contain no-repeat}
+
+  /* copy, sliced into its 4 lines (line 4 split into "তার যত্নে" + "জেট") */
+  #copy{left:163px;top:46px;width:130px;height:83.7px}
+  .ln{display:block;height:auto}
+
+  #packs{left:178px;top:126px;width:114px;height:116.9px;transform-origin:50% 100%}
+  #packs img{position:relative;width:100%;height:100%;display:block}
+  #pshadow{left:186px;top:231px;width:100px;height:10px;border-radius:50%;
+           background:radial-gradient(closest-side,rgba(40,20,10,.55),rgba(40,20,10,0));opacity:0}
+  #footer{left:0;bottom:0;width:300px;height:13px;background:url(assets/footer.png) center/100% 100% no-repeat}
+
+  #chip{left:12px;top:168px;height:22px;padding:0 10px 0 8px;border-radius:11px;background:var(--jet-purple);
+        color:#fff;font-size:11.5px;font-weight:800;line-height:22px;white-space:nowrap;display:flex;align-items:center;gap:5px;
+        box-shadow:0 3px 8px rgba(40,10,50,.35);pointer-events:none}
+  #chip i{position:relative;display:block;width:8px;height:8px;border-radius:50%;background:var(--jet-yellow)}
+  #chip span{position:relative;display:block;padding-top:1px}
+  #hand{left:0;top:0;width:26px;height:30px;pointer-events:none;opacity:0}
+
+  /* end frame: the master KV (square) at 250x250, sides filled by a blurred copy of itself */
+  #kvwrap{left:0;top:0;width:300px;height:250px;overflow:hidden;opacity:0}
+  #kvblur{left:-15px;top:-40px;width:330px;height:330px;background:url(assets/kv-blur.jpg) center/cover;filter:blur(10px) saturate(1.1) brightness(.92)}
+  #kv{left:25px;top:0;width:250px;height:250px;box-shadow:0 0 14px rgba(30,15,5,.45)}
+  #kvfoot{left:0;bottom:0;width:300px;height:13px;background:url(assets/footer.png) center/100% 100% no-repeat}
+  #cta{left:10px;top:213px;height:21px;padding:0 11px;border-radius:11px;background:var(--jet-yellow);color:var(--jet-blue);
+       font-size:11.5px;font-weight:800;line-height:22px;white-space:nowrap;overflow:hidden;box-shadow:0 3px 8px rgba(30,20,60,.35);
+       border:1.5px solid #fff;cursor:pointer}
+  #cta b{position:relative;font-weight:800}
+  #cta .shine{top:-4px;left:-30px;width:18px;height:30px;transform:skewX(-20deg);
+              background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0))}
+
+  .bub{width:10px;height:10px;border-radius:50%;pointer-events:none;
+       background:radial-gradient(circle at 32% 30%,#fff 0 12%,rgba(190,230,255,.55) 32%,rgba(150,110,220,.22) 68%,rgba(255,255,255,.75) 96%,rgba(255,255,255,0) 100%)}
+  #drop{left:0;top:0;width:9px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+        background:radial-gradient(circle at 35% 35%,rgb(230,170,70),rgb(var(--stain)));opacity:0}
+
+  #replay{font:600 12px/1 system-ui,sans-serif;padding:7px 14px;border-radius:16px;border:1px solid #bbb;background:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="ad" aria-label="Jet: যে কাপড়ে মিশে আছে ভালোবাসা, তার যত্নে জেট">
+  <div id="scene">
+    <img id="bg" src="assets/bg.jpg" alt="">
+    <canvas id="stain" width="600" height="500"></canvas>
+    <svg id="stitch" viewBox="0 0 300 250">
+      <defs>
+        <mask id="heartMask" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="250">
+          <path id="heartReveal" d="" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        </mask>
+      </defs>
+      <!-- thread shadow + running stitch, revealed by the mask as the needle sews -->
+      <path id="heartShadow" d="" fill="none" stroke="rgba(60,30,30,.35)" stroke-width="1.8" stroke-dasharray="3.2 2.2" stroke-linecap="round" mask="url(#heartMask)" transform="translate(.5,.8)"/>
+      <path id="heart" d="" fill="none" stroke="var(--thread)" stroke-width="1.8" stroke-dasharray="3.2 2.2" stroke-linecap="round" mask="url(#heartMask)"/>
+      <g id="needle" opacity="0">
+        <circle r="5" fill="rgba(255,230,120,.45)"/>
+        <circle r="1.9" fill="#fff"/>
+      </g>
+    </svg>
+    <div id="sun"></div>
+    <svg class="glint" id="g1" viewBox="-6 -6 12 12"><path d="M0-6L1 -1 6 0 1 1 0 6-1 1-6 0-1-1Z" fill="#fff"/></svg>
+    <svg class="glint" id="g2" viewBox="-6 -6 12 12"><path d="M0-6L1 -1 6 0 1 1 0 6-1 1-6 0-1-1Z" fill="#fff"/></svg>
+    <svg class="glint" id="g3" viewBox="-6 -6 12 12"><path d="M0-6L1 -1 6 0 1 1 0 6-1 1-6 0-1-1Z" fill="#fff"/></svg>
+  </div>
+
+  <div id="drop"></div>
+  <div id="fx"></div>
+  <div id="hit"></div>
+
+  <div id="copy">
+    <img class="ln" id="l1" src="assets/copy-l1.png" alt="যে কাপড়ে">
+    <img class="ln" id="l2" src="assets/copy-l2.png" alt="মিশে আছে">
+    <img class="ln" id="l3" src="assets/copy-l3.png" alt="ভালোবাসা">
+    <img class="ln" id="l4a" src="assets/copy-l4a.png" alt="তার যত্নে">
+    <img class="ln" id="l4b" src="assets/copy-l4b.png" alt="জেট">
+  </div>
+
+  <div id="pshadow"></div>
+  <div id="packs"><img src="assets/packs.png" alt="Jet Classic ও Jet Aroma+"></div>
+  <div id="footer"></div>
+  <div id="logo"></div>
+  <div id="lion"></div>
+
+  <div id="chip"><i></i><span>ঘষে দাগ তুলুন</span></div>
+  <svg id="hand" viewBox="0 0 26 30">
+    <path d="M9 2.5c1.4 0 2.4 1 2.4 2.4v8.3l1-.1c.2-1.2 1.1-2 2.3-2 1.1 0 2 .7 2.3 1.7.4-.5 1.1-.8 1.8-.8 1.1 0 2 .7 2.3 1.7.4-.3.9-.5 1.5-.5 1.3 0 2.4 1.1 2.4 2.4v5.6c0 4.6-3.4 8.3-8.3 8.3h-1.3c-2.6 0-4.6-1-6.1-3.1L3.6 19.6c-.8-1.1-.6-2.6.5-3.4 1-.7 2.3-.6 3.1.2l-.6-.6V4.9C6.6 3.5 7.6 2.5 9 2.5z"
+          fill="#fff" stroke="#2b2140" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+
+  <div id="kvwrap"><div id="kvblur"></div><img id="kv" src="assets/kv.jpg" alt="Jet KV: যে কাপড়ে মিশে আছে ভালোবাসা, তার যত্নে জেট"><div id="kvfoot"></div></div>
+
+  <div id="cta"><div class="shine"></div><b>আরও জানুন ›</b></div>
+</div>
+
+<button id="replay" type="button">↻ Replay</button>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/MotionPathPlugin.min.js"></script>
+<script>
+/* ============================================================================
+MOTION SPEC · Jet "দাগের নিচে গল্প" (A story under the stain) · 300x250 in-banner
+----------------------------------------------------------------------------
+LOOK
+  Medium: warm sunlit lifestyle photo (supplied BG) that starts DULL (saturate .5,
+          brightness .9) and floods back to full colour + window sun-sweep on reward.
+  Ink/brand: Jet yellow #FFE600, Jet purple #7A2A8C, Jet blue #2B3990.
+  Accent: love-thread pink #E8378F (only on the stitched heart).
+  Stain: turmeric curry rgb(176,104,22), multiply-blended onto the sweater.
+  Type: headline + footer are supplied PNGs (brand lettering). UI type (chip, CTA):
+        Baloo Da 2 800, 11.5px. Brand UI font not researched (stand-in). Reason: rounded heavy
+        Bangla echoes the bubbly Jet mnemonic and the rounded headline lettering;
+        shortlisted vs Anek Bangla 700 (too techy) and Hind Siliguri 700 (too plain).
+  Bubbles: radial-gradient soap bubbles (white rim, cyan/violet body).
+PERSONALITY  Playful-warm: springs 15-25% overshoot on product/logo, soft long tails on light.
+EASES BY ROLE
+  arrive  expo.out / back.out(1.6-2.4)   move  power2.inOut   exit  power3.in
+  gravity power2.in (drop)               settle elastic.out(1,.5)
+SIGNATURE MOVE  Stain dissolves into bubbles -> room floods with colour and sun ->
+                a pink running-stitch heart sews itself onto the sweater (needle light),
+                then the needle zips to the headline and "writes" it in.
+BEATS (intro is time-based; reward starts when the user has cleaned >= 55%,
+       or auto-demo starts at IDLE_AUTO if nobody touches the ad)
+  intro  0.00  scene push-in 1.08->1 over 14s (sine.inOut, ambient)
+         0.05  Jet logo pop  0.6s back.out(2.2) + 6 satellite bubbles
+         0.20  curry drop falls 0.38s power2.in -> splat at 0.58 (stain scale .3->1, expo.out .35) + 5 droplets
+         0.45  Lion badge drop 0.5s back.out(1.6)
+         0.95  chip mask-reveal 0.45s expo.out; hand fades in and rubs (sine.inOut, 0.32s legs)
+  idle   IDLE_AUTO (6.0s) -> auto-demo: hand rubs a zig-zag and cleans the stain itself
+  reward r+0.00 stain fades .35 + 16 bubbles burst; chip/hand exit .2 power3.in
+         r+0.10 colour flood .7 power2.inOut; sun sweep 1.1 power2.inOut
+         r+0.35 heart stitch 0.95 power1.inOut (needle on the same path); 3 glints
+         r+1.30 needle arcs to headline 0.38 power2.inOut
+         r+1.62 lines 1-3 wipe-in .38 expo.out (blur 4->0), 0.16 apart
+         r+2.18 "তার যত্নে" wipe .34;  r+2.40 "জেট" slam 0.5 back.out(2.4) + 2px scene shake
+         r+2.80 packs arc in from right .7 power2.out -> squash .1 -> settle elastic
+         r+3.55 footer rises .35 expo.out; r+3.75 CTA grows .4 expo.out; r+4.5 one shine sweep
+         r+5.30 KV END FRAME: heart swells .18, then iris opens from the heart .7 power2.inOut;
+                KV settles 1.12->1 (1.1 expo.out); CTA re-lands back.out(2); one shine at r+6.5
+  end frame: master KV (250x250 centred, blurred-KV side fills) + CTA. Same KV closes every Jet creative.
+============================================================================ */
+gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin);
+
+const T = { IDLE_AUTO: 6.0, CLEAN_DONE: 0.55, BRUSH: 15 };     // brush radius in canvas px (2x)
+const STAIN = { x: 164, y: 246, r: 44 };                        // canvas coords (600x500) = sweater chest
+const HEART_C = { x: 82, y: 123 };                              // display coords (300x250)
+const LOOK = { dullSat: .5, dullBri: .9, fullSat: 1.08, fullBri: 1.04 };
+
+const $ = s => document.querySelector(s);
+const ad = $('#ad'), scene = $('#scene'), bg = $('#bg'), cvs = $('#stain'), ctx = cvs.getContext('2d', { willReadFrequently: true });
+const fx = $('#fx'), hand = $('#hand'), chip = $('#chip'), needle = $('#needle');
+
+/* ---------- copy lines: copy.png (590x380) pre-split into 5 PNGs, placed at their bbox, shown at 130 wide ---------- */
+const K = 130 / 590;
+const SL = { l1: [40, 12, 400, 92], l2: [30, 92, 431, 177], l3: [24, 189, 401, 254], l4a: [18, 274, 333, 368], l4b: [340, 245, 572, 368] };
+for (const id in SL) {
+  const [x0, y0, x1, y1] = SL[id];
+  Object.assign($('#' + id).style, { left: x0 * K + 'px', top: y0 * K + 'px', width: (x1 - x0) * K + 'px', height: (y1 - y0) * K + 'px' });
+}
+
+/* ---------- heart path (display coords) ---------- */
+const heartD = (() => {
+  const s = 1.55, cx = HEART_C.x, cy = HEART_C.y, p = (x, y) => `${(cx + x * s).toFixed(2)},${(cy + y * s).toFixed(2)}`;
+  // starts at the bottom tip, sews up the left lobe, over the top, down the right lobe back to the tip
+  return `M${p(0, 9)} C${p(-6, 4)} ${p(-13, -1)} ${p(-12, -7)} C${p(-11, -12)} ${p(-4, -13)} ${p(0, -7)} C${p(4, -13)} ${p(11, -12)} ${p(12, -7)} C${p(13, -1)} ${p(6, 4)} ${p(0, 9)}`;
+})();
+['#heart', '#heartShadow', '#heartReveal'].forEach(s => $(s).setAttribute('d', heartD));
+
+/* ---------- stain painting ---------- */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let stainBase = 1;
+function paintStain() {
+  seed = 7; ctx.clearRect(0, 0, 600, 500);
+  const [r, g, b] = getComputedStyle(document.documentElement).getPropertyValue('--stain').split(',').map(Number);
+  // body: overlapping soft blobs
+  for (let i = 0; i < 22; i++) {
+    const a = rnd() * Math.PI * 2, d = rnd() * STAIN.r * .55, rr = STAIN.r * (.35 + rnd() * .4);
+    const x = STAIN.x + Math.cos(a) * d * 1.25, y = STAIN.y + Math.sin(a) * d * .85;
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, `rgba(${r},${g},${b},.55)`); gr.addColorStop(.7, `rgba(${r},${g},${b},.35)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
+  }
+  // darker tide-line rim
+  ctx.strokeStyle = `rgba(${r - 50},${g - 40},${b},.35)`; ctx.lineWidth = 2.2; ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const a = i / 40 * Math.PI * 2, rr = STAIN.r * (.78 + .14 * Math.sin(a * 3 + 1) + .06 * Math.sin(a * 7));
+    const x = STAIN.x + Math.cos(a) * rr * 1.15, y = STAIN.y + Math.sin(a) * rr * .82;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+  // splatter droplets
+  for (let i = 0; i < 7; i++) {
+    const a = rnd() * Math.PI * 2, d = STAIN.r * (1.05 + rnd() * .5), rr = 2.5 + rnd() * 4.5;
+    ctx.fillStyle = `rgba(${r},${g},${b},.6)`; ctx.beginPath();
+    ctx.arc(STAIN.x + Math.cos(a) * d * 1.2, STAIN.y + Math.sin(a) * d * .85, rr, 0, 7); ctx.fill();
+  }
+  stainBase = countStain();
+}
+function countStain() {
+  const x = STAIN.x - STAIN.r * 2, y = STAIN.y - STAIN.r * 1.6, d = ctx.getImageData(x, y, STAIN.r * 4, STAIN.r * 3.2).data;
+  let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 25) n++; return Math.max(n, 1);
+}
+function eraseAt(x, y) {
+  ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+  const gr = ctx.createRadialGradient(x, y, 0, x, y, T.BRUSH);
+  gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.6, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, T.BRUSH, 0, 7); ctx.fill(); ctx.restore();
+}
+
+/* ---------- bubbles (pooled DOM) ---------- */
+function bubble(x, y, { size = 4 + Math.random() * 8, rise = 18 + Math.random() * 26, spread = 14, dur = .6 + Math.random() * .5, delay = 0 } = {}) {
+  const b = document.createElement('div'); b.className = 'bub'; fx.appendChild(b);
+  gsap.set(b, { x: x - size / 2, y: y - size / 2, width: size, height: size, scale: 0, opacity: 1 });
+  const dx = (Math.random() - .5) * spread * 2;
+  gsap.timeline({ delay, onComplete: () => b.remove() })
+    .to(b, { scale: 1, duration: .18, ease: 'back.out(2)' })
+    .to(b, { x: `+=${dx}`, y: `-=${rise}`, duration: dur, ease: 'sine.out' }, 0)
+    .to(b, { scale: 1.35, opacity: 0, duration: .12, ease: 'power2.in' }, dur - .05);     // pop
+}
+
+/* ---------- scene filter (dull -> full colour) ---------- */
+const look = { sat: LOOK.dullSat, bri: LOOK.dullBri };
+const applyLook = () => bg.style.filter = `saturate(${look.sat}) brightness(${look.bri})`;
+
+/* ---------- state + pointer rubbing ---------- */
+let state = 'intro', last = null, moves = 0, idleCall, autoTl, rewardTl;
+function toCanvas(e) {
+  const r = cvs.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * 600, y: (e.clientY - r.top) / r.height * 500, dx: e.clientX - ad.getBoundingClientRect().left, dy: e.clientY - ad.getBoundingClientRect().top };
+}
+function scrub(p) {
+  if (last) {                                     // interpolate so fast swipes leave no gaps
+    const n = Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 6);
+    for (let i = 1; i <= n; i++) eraseAt(last.x + (p.x - last.x) * i / n, last.y + (p.y - last.y) * i / n);
+  } else eraseAt(p.x, p.y);
+  last = p;
+  if (Math.hypot(p.x - STAIN.x, p.y - STAIN.y) < STAIN.r * 1.6 && Math.random() < .55) bubble(p.dx, p.dy, { rise: 10 + Math.random() * 18, size: 3 + Math.random() * 6 });
+  if (++moves % 5 === 0 && 1 - countStain() / stainBase >= T.CLEAN_DONE) reward();
+}
+const hit = $('#hit');
+hit.addEventListener('pointerdown', e => {
+  if (state !== 'ready' && state !== 'intro') return;
+  state = 'rubbing'; clearTimeout(idleCall); if (autoTl) autoTl.kill(); hideHint();
+  hit.setPointerCapture(e.pointerId); last = null; scrub(toCanvas(e));
+});
+hit.addEventListener('pointermove', e => { if (state === 'rubbing' && e.buttons) scrub(toCanvas(e)); });
+hit.addEventListener('pointerup', () => { last = null; if (state === 'rubbing') { state = 'ready'; armIdle(2.5); } });
+
+function hideHint() {
+  gsap.killTweensOf(hand);
+  gsap.to(hand, { opacity: 0, scale: .8, duration: .18, ease: 'power3.in' });
+}
+function armIdle(sec) { clearTimeout(idleCall); idleCall = setTimeout(() => state === 'ready' && autoDemo(), sec * 1000); }
+
+/* ---------- hint (attract) ---------- */
+let hintTl;
+function startHint() {
+  const hx = HEART_C.x - 4, hy = HEART_C.y + 2;
+  gsap.set(hand, { x: hx, y: hy + 14, opacity: 0, scale: .85, transformOrigin: '40% 10%' });
+  hintTl = gsap.timeline()
+    .to(hand, { opacity: 1, y: hy, scale: 1, duration: .35, ease: 'back.out(1.8)' })
+    .to(hand, { x: hx + 14, duration: .32, ease: 'sine.inOut', yoyo: true, repeat: 5 })
+    .to(hand, { opacity: .0, duration: .25, ease: 'power2.in' });
+}
+
+/* ---------- auto-demo (nobody touched the ad) ---------- */
+function autoDemo() {
+  if (state !== 'ready') return;
+  state = 'auto'; last = null;
+  const pts = [[-40, -26], [34, -20], [-36, -6], [38, 2], [-34, 14], [36, 22], [-20, 30], [24, -32], [0, 0]];
+  const toDisp = (x, y) => ({ x: (STAIN.x + x) / 2, y: (STAIN.y + y) / 2 });
+  const p0 = toDisp(pts[0][0], pts[0][1]);
+  gsap.set(hand, { x: p0.x - 6, y: p0.y - 2, opacity: 0, scale: .9 });
+  const pos = { i: 0 };
+  autoTl = gsap.timeline()
+    .to(hand, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(2)' })
+    .to(pos, { i: pts.length - 1, duration: 1.9, ease: 'sine.inOut', onUpdate() {
+        const k = Math.floor(pos.i), f = pos.i - k, a = pts[k], b = pts[Math.min(k + 1, pts.length - 1)];
+        const x = STAIN.x + a[0] + (b[0] - a[0]) * f, y = STAIN.y + a[1] + (b[1] - a[1]) * f;
+        gsap.set(hand, { x: x / 2 - 6, y: y / 2 - 2 });
+        scrub({ x, y, dx: x / 2, dy: y / 2 });
+      } })
+    .add(() => { if (state === 'auto') reward(); });
+}
+
+/* ---------- INTRO ---------- */
+const intro = gsap.timeline({ paused: true });
+function buildIntro() {
+  intro.clear();
+  intro.addLabel('intro')
+    .fromTo(scene, { scale: 1.08 }, { scale: 1, duration: 14, ease: 'sine.inOut' }, 0)                 // ambient push-in
+    .fromTo('#logo', { scale: 0, rotation: -24 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2.2)' }, .05)
+    .add(() => { for (let i = 0; i < 6; i++) bubble(31, 30, { size: 4 + Math.random() * 7, rise: 14 + Math.random() * 16, spread: 26, dur: .55 + Math.random() * .35 }); }, .25)
+    // curry drop: gravity in, squash on impact
+    .fromTo('#drop', { x: HEART_C.x + 6, y: -16, opacity: 1, scaleY: 1.3 }, { x: HEART_C.x - 4, y: HEART_C.y - 6, duration: .38, ease: 'power2.in' }, .2)
+    .to('#drop', { scaleY: .4, scaleX: 1.8, opacity: 0, duration: .08, ease: 'power2.out' }, .58)
+    .fromTo(cvs, { opacity: 0, scale: .3, transformOrigin: `${STAIN.x / 2}px ${STAIN.y / 2}px` }, { opacity: 1, scale: 1, duration: .35, ease: 'expo.out' }, .58)
+    .add(() => { for (let i = 0; i < 5; i++) splash(); }, .58)
+    .fromTo('#lion', { y: -50 }, { y: 0, duration: .5, ease: 'back.out(1.6)' }, .45)
+    .fromTo(chip, { clipPath: 'inset(0 100% 0 0 round 11px)', x: -6 }, { clipPath: 'inset(0 0% 0 0 round 11px)', x: 0, duration: .45, ease: 'expo.out' }, .95)
+    .add(() => { state = 'ready'; startHint(); armIdle(T.IDLE_AUTO - 1.0); }, 1.0);
+}
+function splash() {
+  const d = document.createElement('div'); fx.appendChild(d);
+  const s = 2 + Math.random() * 2.5, a = -Math.PI * (.15 + Math.random() * .7), v = 14 + Math.random() * 12;
+  Object.assign(d.style, { width: s + 'px', height: s + 'px', borderRadius: '50%', background: 'rgb(176,104,22)' });
+  gsap.set(d, { x: HEART_C.x - 4, y: HEART_C.y - 4 });
+  gsap.timeline({ onComplete: () => d.remove() })
+    .to(d, { x: `+=${Math.cos(a) * v * 1.4}`, duration: .32, ease: 'power1.out' }, 0)
+    .to(d, { y: `+=${Math.sin(a) * v}`, duration: .16, ease: 'power2.out' }, 0)
+    .to(d, { y: `+=${v * .9}`, duration: .16, ease: 'power2.in' }, .16)
+    .to(d, { opacity: 0, duration: .1 }, .26);
+}
+
+/* ---------- REWARD ---------- */
+function reward() {
+  if (state === 'done') return;
+  state = 'done'; clearTimeout(idleCall); if (hintTl) hintTl.kill();
+  if (autoTl) autoTl.kill();
+  hit.style.pointerEvents = 'none';
+  const hp = { x: HEART_C.x, y: HEART_C.y + 9 * 1.55 };
+  const copyStart = { x: 166, y: 52 };
+
+  rewardTl = gsap.timeline()
+    .addLabel('clean')
+    .to(cvs, { opacity: 0, duration: .35, ease: 'power2.out' }, 0)
+    .add(() => { for (let i = 0; i < 16; i++) bubble(HEART_C.x + (Math.random() - .5) * 46, HEART_C.y + (Math.random() - .5) * 34, { size: 4 + Math.random() * 9, rise: 26 + Math.random() * 30, dur: .7 + Math.random() * .5, delay: Math.random() * .2 }); }, 0)
+    .to([chip, hand], { opacity: 0, y: '+=8', duration: .2, ease: 'power3.in' }, 0)
+
+    .addLabel('flood', .1)
+    .to(look, { sat: LOOK.fullSat, bri: LOOK.fullBri, duration: .7, ease: 'power2.inOut', onUpdate: applyLook }, 'flood')
+    .fromTo('#sun', { xPercent: 70, opacity: 0 }, { xPercent: -80, duration: 1.1, ease: 'power2.inOut' }, 'flood')
+    .to('#sun', { opacity: .8, duration: .35, ease: 'sine.out', yoyo: true, repeat: 1, repeatDelay: .4 }, 'flood')
+
+    .addLabel('stitch', .35)
+    .set(needle, { opacity: 1 }, 'stitch')
+    .fromTo('#heartReveal', { drawSVG: '0%' }, { drawSVG: '100%', duration: .95, ease: 'power1.inOut' }, 'stitch')
+    .to(needle, { motionPath: { path: '#heart', align: '#heart', alignOrigin: [.5, .5] }, duration: .95, ease: 'power1.inOut' }, 'stitch')
+    .fromTo(['#g1', '#g2', '#g3'], { opacity: 1, scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: .3, ease: 'back.out(2.5)', stagger: { each: .12, yoyo: true, repeat: 1 } }, 'stitch+=.25')
+    .fromTo('#heart', { scale: 1, transformOrigin: '50% 50%' }, { scale: 1.12, duration: .14, ease: 'power2.out', yoyo: true, repeat: 1 }, 'stitch+=.95')
+
+    .addLabel('needleOut', 1.3)
+    .to(needle, { motionPath: { path: [{ x: hp.x, y: hp.y }, { x: 130, y: 40 }, { x: copyStart.x, y: copyStart.y }], curviness: 1.4 }, duration: .38, ease: 'power2.inOut' }, 'needleOut')
+    .to(needle, { opacity: 0, duration: .15, ease: 'power2.in' }, 'needleOut+=.35')
+
+    .addLabel('copy', 1.62)
+    .fromTo(['#l1', '#l2', '#l3'], { clipPath: 'inset(0 100% 0 0)', x: -8, filter: 'blur(4px)' }, { clipPath: 'inset(0 0% 0 0)', x: 0, filter: 'blur(0px)', duration: .38, ease: 'expo.out', stagger: .16 }, 'copy')
+    .fromTo('#l4a', { clipPath: 'inset(0 100% 0 0)', x: -8 }, { clipPath: 'inset(0 0% 0 0)', x: 0, duration: .34, ease: 'expo.out' }, 'copy+=.56')
+    .fromTo('#l4b', { opacity: 0, scale: 2.4, rotation: -14, transformOrigin: '40% 60%' }, { opacity: 1, scale: 1, rotation: 0, duration: .5, ease: 'back.out(2.4)' }, 'copy+=.78')
+    .to(scene, { x: 2, duration: .04, ease: 'none', yoyo: true, repeat: 3 }, 'copy+=.9')
+    .add(() => { for (let i = 0; i < 5; i++) bubble(268, 116, { size: 3 + Math.random() * 6, rise: 12 + Math.random() * 14, spread: 20 }); }, 'copy+=.9')
+
+    .addLabel('packs', 2.8)
+    .fromTo('#packs', { x: 150, y: -40, rotation: 18, opacity: 1 }, { motionPath: { path: [{ x: 150, y: -40 }, { x: 40, y: -36 }, { x: 0, y: 0 }], curviness: 1.2 }, rotation: 0, duration: .7, ease: 'power2.out' }, 'packs')
+    .fromTo('#pshadow', { opacity: 0, scaleX: .4 }, { opacity: 1, scaleX: 1, duration: .7, ease: 'power2.out' }, 'packs')
+    .to('#packs', { scaleY: .93, scaleX: 1.04, duration: .1, ease: 'power2.out' }, 'packs+=.7')
+    .to('#packs', { scaleY: 1, scaleX: 1, duration: .55, ease: 'elastic.out(1,.5)' }, 'packs+=.8')
+
+    .addLabel('end', 3.55)
+    .fromTo('#footer', { yPercent: 110 }, { yPercent: 0, duration: .35, ease: 'expo.out' }, 'end')
+    .fromTo('#cta', { clipPath: 'inset(0 100% 0 0 round 11px)', opacity: 1, scale: .9 }, { clipPath: 'inset(0 0% 0 0 round 11px)', scale: 1, duration: .4, ease: 'expo.out' }, 'end+=.2')
+    .fromTo('#cta .shine', { x: 0 }, { x: 150, duration: .6, ease: 'power2.inOut' }, 'end+=.95')
+
+    // KV end frame: iris opens from the stitched heart (hold the animated layout ~1s first)
+    .addLabel('kv', 'end+=1.75')
+    .to(['#heart', '#heartShadow'], { scale: 1.25, duration: .18, ease: 'power2.out', transformOrigin: '50% 50%' }, 'kv')
+    .fromTo('#kvwrap', { opacity: 1, clipPath: `circle(0px at ${HEART_C.x}px ${HEART_C.y}px)` },
+                       { clipPath: `circle(400px at ${HEART_C.x}px ${HEART_C.y}px)`, duration: .7, ease: 'power2.inOut' }, 'kv+=.1')
+    .fromTo('#kv', { scale: 1.12, transformOrigin: '26% 49%' }, { scale: 1, duration: 1.1, ease: 'expo.out' }, 'kv+=.1')
+    .fromTo('#cta', { scale: .85 }, { scale: 1, duration: .45, ease: 'back.out(2)' }, 'kv+=.75')
+    .fromTo('#cta .shine', { x: 0 }, { x: 150, duration: .6, ease: 'power2.inOut', immediateRender: false }, 'kv+=1.3');
+}
+
+/* ---------- reset / start ---------- */
+function resetAll() {
+  [intro, rewardTl, autoTl, hintTl].forEach(t => t && t.kill && t !== intro && t.kill());
+  clearTimeout(idleCall); fx.innerHTML = '';
+  state = 'intro'; last = null; moves = 0; hit.style.pointerEvents = '';
+  look.sat = LOOK.dullSat; look.bri = LOOK.dullBri; applyLook();
+  gsap.set(['#l1', '#l2', '#l3', '#l4a'], { clipPath: 'inset(0 100% 0 0)' });
+  gsap.set(['#l4b', '#packs', '#pshadow', '#cta', '#drop', needle, hand, '#sun', '.glint'], { opacity: 0 });
+  gsap.set('#footer', { yPercent: 110 });
+  gsap.set('#kvwrap', { opacity: 0 }); gsap.set(['#heart', '#heartShadow'], { scale: 1 });
+  gsap.set(chip, { opacity: 1, y: 0, clipPath: 'inset(0 100% 0 0 round 11px)' });
+  gsap.set('#heartReveal', { drawSVG: '0%' });
+  gsap.set(scene, { x: 0 });
+  gsap.set('#g1', { x: HEART_C.x - 30, y: HEART_C.y - 22 });
+  gsap.set('#g2', { x: HEART_C.x + 18, y: HEART_C.y - 4 });
+  gsap.set('#g3', { x: HEART_C.x - 14, y: HEART_C.y + 22 });
+  paintStain(); cvs.style.opacity = 0;
+  buildIntro(); intro.restart();
+}
+$('#replay').addEventListener('click', resetAll);
+$('#cta').addEventListener('click', e => { e.stopPropagation(); /* clickTag goes here in production */ });
+
+document.fonts.ready.then(resetAll);
+</script>
+</body>
+</html>
