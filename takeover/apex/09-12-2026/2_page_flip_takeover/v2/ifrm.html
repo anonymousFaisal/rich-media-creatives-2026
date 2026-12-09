@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Apex Eid Hawa — Interactive Wind Peel Takeover</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw; /* # SIZE */
+        height: 100vh; /* # SIZE */
+        overflow: hidden;
+        background: transparent;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      /* ============ TAKEOVER WORLD (revealed under the curling page) ============ */
+      #ad {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        overflow: hidden;
+        pointer-events: none;
+        visibility: hidden;
+        clip-path: polygon(0 0, 0 0, 0 0);
+        background: radial-gradient(circle at 70% 42%, #8e060d 0%, #4a0206 58%, #1c0003 100%);
+        perspective: 1400px;
+      }
+
+      #bg-wrap {
+        position: absolute;
+        inset: -6%;
+        width: 112%;
+        height: 112%;
+        will-change: transform;
+      }
+
+      .bg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      #bg-desktop { display: block; }
+      #bg-mobile { display: none; }
+
+      .fx-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #fx-back { z-index: 2; }        /* silk ribbons + far bokeh (behind the KV) */
+      #particles { z-index: 8; }      /* wind-carried particles that write the KV */
+      #fx-front { z-index: 9; }       /* out-of-focus foreground bokeh */
+
+      /* cinematic vignette that relaxes as the world opens up */
+      #atmo {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 62% 48%, transparent 38%, rgba(12, 0, 2, 0.78) 100%);
+      }
+
+      /* film grain */
+      #grain {
+        position: absolute;
+        inset: -50%;
+        width: 200%;
+        height: 200%;
+        z-index: 10;
+        pointer-events: none;
+        opacity: 0.07;
+        mix-blend-mode: overlay;
+        animation: grainShift 0.9s steps(6) infinite;
+      }
+      @keyframes grainShift {
+        0% { transform: translate(0, 0); }
+        17% { transform: translate(-6%, 4%); }
+        33% { transform: translate(5%, -7%); }
+        50% { transform: translate(-3%, 9%); }
+        67% { transform: translate(8%, 2%); }
+        83% { transform: translate(-9%, -4%); }
+        100% { transform: translate(0, 0); }
+      }
+
+      /* ============ THE PINWHEEL (one object: peeks under the corner, rides the gust, docks in the KV) ============ */
+      #corner-pw {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 150px;
+        height: 150px;
+        z-index: 7;
+        pointer-events: none;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+      }
+
+      #corner-stick {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 10px;
+        height: 240px;
+        margin-left: -5px;
+        transform-origin: 50% 0%;
+        transform: rotate(12deg);
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+      }
+
+      .wheel-stack {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .wheel-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+      }
+
+      .wheel-main { filter: drop-shadow(0 10px 20px rgba(10, 0, 2, 0.55)); }
+      .wheel-ghost {
+        opacity: 0;
+        filter: blur(2.5px) saturate(1.18);
+      }
+
+      #spin-cue {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 170px;
+        height: 170px;
+        z-index: 11;
+        pointer-events: none;
+        visibility: hidden;
+        transform-origin: 50% 50%;
+      }
+      #spin-cue svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #spin-cue .cue-ring {
+        animation: cueRotate 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+        transform-origin: 85px 85px;
+      }
+      @keyframes cueRotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      /* ============ HERO KV STAGE — every text sits on its own depth layer ============ */
+      #stage {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      #copy1-wrap,
+      #mnemonic-wrap,
+      #copy2-wrap {
+        position: absolute;
+        will-change: transform;
+      }
+
+      #copy1,
+      #copy2 {
+        display: block;
+        width: 100%;
+        height: auto;
+        visibility: hidden;
+        will-change: transform, opacity, filter;
+      }
+      #copy1 { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.52)); }
+      #copy2 { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.54)); }
+
+      #hero-halo {
+        position: absolute;
+        left: 76.2%;
+        top: -21%;
+        width: 52%;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        z-index: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 214, 138, 0.42) 0%, rgba(235, 58, 36, 0.18) 42%, rgba(220, 30, 25, 0) 72%);
+        filter: blur(18px);
+        transform: translate(-50%, -50%);
+      }
+
+      #hero-pw {
+        position: absolute;
+        left: 76.2%;
+        top: -21%;
+        width: 38%;
+        aspect-ratio: 1 / 1;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        visibility: hidden;
+        cursor: pointer;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      #hero-stick {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6.2%;
+        height: 145%;
+        transform: translateX(-50%) rotate(28deg);
+        transform-origin: 50% 0%;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.48));
+        pointer-events: none;
+      }
+
+      /* the logo floats on a nearer depth layer than its pinwheel */
+      #mnemonic-layer {
+        position: relative;
+        z-index: 2;
+        will-change: transform;
+      }
+
+      #mnemonic-box {
+        position: relative;
+        width: 100%;
+        visibility: hidden;
+        transform-origin: 40% 60%;
+        will-change: transform, opacity, filter;
+      }
+
+      #mnemonic {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.6));
+      }
+
+      #mnemonic-glint {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: screen;
+        -webkit-mask-image: url("./without-wheel-mnemonic.png");
+        -webkit-mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-image: url("./without-wheel-mnemonic.png");
+        mask-size: 100% 100%;
+        mask-repeat: no-repeat;
+        background: linear-gradient(108deg, transparent 30%, rgba(255, 240, 200, 0.45) 47%, rgba(255, 224, 146, 0.8) 51%, transparent 66%);
+        background-size: 250% 100%;
+        background-position: 145% 0;
+      }
+
+      #cta-wrap {
+        position: absolute;
+        left: 50%;
+        bottom: 4.5%;
+        transform: translateX(-50%);
+        z-index: 12;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      #cta-btn {
+        display: block;
+        width: min(14vw, 195px); /* # SIZE */
+        cursor: pointer;
+        pointer-events: auto;
+        filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.52));
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      }
+      #cta-btn img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      #cta-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        filter: drop-shadow(0 16px 32px rgba(226, 28, 36, 0.55));
+      }
+
+      /* ============ CURLING PAGE (WebGL2) + SHADOW LAYER + CORNER HIT TARGET ============ */
+      #peel,
+      #leak {
+        position: fixed;
+        inset: 0;
+        width: 100vw; /* # SIZE */
+        height: 100vh; /* # SIZE */
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #leak { z-index: 19; }
+      #peel { z-index: 20; }
+
+      #hit {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        width: 170px;
+        height: 170px;
+        z-index: 30;
+        touch-action: none;
+        cursor: grab;
+      }
+      #hit:active { cursor: grabbing; }
+
+      /* ============ DESKTOP LAYOUT (matches KV1.png) ============ */
+      @media (min-width: 769px) and (min-aspect-ratio: 1/1) {
+        #bg-desktop { display: block; }
+        #bg-mobile { display: none; }
+        #copy1-wrap {
+          left: 10%;
+          top: 19%;
+          width: min(32vw, 560px); /* # SIZE */
+        }
+        #mnemonic-wrap {
+          left: 40.5%;
+          top: 34.5%;
+          width: min(44.5vw, 770px); /* # SIZE */
+        }
+        #copy2-wrap {
+          left: 55.5%;
+          top: 76.5%;
+          width: min(33.5vw, 575px); /* # SIZE */
+        }
+      }
+
+      /* ============ MOBILE / PORTRAIT LAYOUT (matches KV-2.png) ============ */
+      @media (max-width: 768px), (max-aspect-ratio: 1/1) {
+        #bg-desktop { display: none; }
+        #bg-mobile { display: block; }
+        #copy1-wrap {
+          left: 50%;
+          top: 30%;
+          width: min(78vw, 420px); /* # SIZE */
+          transform: translateX(-50%);
+        }
+        #mnemonic-wrap {
+          left: 50%;
+          top: 52.5%;
+          width: min(88vw, 480px); /* # SIZE */
+          transform: translateX(-50%);
+        }
+        #copy2-wrap {
+          left: 50%;
+          top: 78.5%;
+          width: min(88vw, 480px); /* # SIZE */
+          transform: translateX(-50%);
+        }
+        #cta-wrap { bottom: 3%; }
+        #cta-btn {
+          width: min(42vw, 175px); /* # SIZE */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ad">
+      <div id="bg-wrap">
+        <img id="bg-desktop" class="bg-layer" src="./BG.png" alt="" />
+        <img id="bg-mobile" class="bg-layer" src="./Back.png" alt="" />
+      </div>
+      <canvas id="fx-back" class="fx-canvas"></canvas>
+      <div id="atmo"></div>
+
+      <div id="stage">
+        <div id="copy1-wrap">
+          <img id="copy1" src="./COPY.png" alt="ধেয়ে আসছে..." />
+        </div>
+
+        <div id="mnemonic-wrap">
+          <div id="hero-halo"></div>
+          <div id="hero-pw" title="Tap to spin the Eid Hawa pinwheel">
+            <img id="hero-stick" src="./Stam.png" alt="" />
+            <div class="wheel-stack">
+              <img id="hpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="Apex Pinwheel" />
+            </div>
+          </div>
+          <div id="mnemonic-layer">
+            <div id="mnemonic-box">
+              <img id="mnemonic" src="./without-wheel-mnemonic.png" alt="Apex ঈদ হাওয়া" />
+              <div id="mnemonic-glint"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="copy2-wrap">
+          <img id="copy2" src="./Copy2.png" alt="আপনি তৈরি তো?" />
+        </div>
+      </div>
+
+      <div id="corner-pw">
+        <img id="corner-stick" src="./Stam.png" alt="" />
+        <div class="wheel-stack">
+          <img id="cpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="cpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="cpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="Apex Pinwheel" />
+        </div>
+      </div>
+
+      <canvas id="particles" class="fx-canvas"></canvas>
+      <canvas id="fx-front" class="fx-canvas"></canvas>
+      <div id="grain"></div>
+
+      <div id="cta-wrap">
+        <a id="cta-btn" href="https://www.apex4u.com/" target="_blank" rel="noopener noreferrer">
+          <img src="./button.png" alt="রেডি থাকলে ক্লিক করুন" />
+        </a>
+      </div>
+
+      <div id="spin-cue">
+        <svg viewBox="0 0 170 170">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFE6B5" stop-opacity="0" />
+              <stop offset="65%" stop-color="#FFD480" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <g class="cue-ring">
+            <path d="M 85 14 A 71 71 0 0 1 154 70" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-linecap="round" />
+            <polygon points="154,70 147,64 158,61" fill="#FFF4DC" />
+            <path d="M 85 156 A 71 71 0 0 1 16 100" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-linecap="round" />
+            <polygon points="16,100 23,106 12,109" fill="#FFF4DC" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <canvas id="leak"></canvas>
+    <canvas id="peel"></canvas>
+    <div id="hit" aria-label="Spin the pinwheel to reveal"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const ad = $("#ad");
+        const peelCv = $("#peel");
+        const leakCv = $("#leak");
+        const lctx = leakCv.getContext("2d");
+        const backCv = $("#fx-back");
+        const partCv = $("#particles");
+        const frontCv = $("#fx-front");
+        const fctx = frontCv.getContext("2d");
+        const cornerPw = $("#corner-pw");
+        const heroPw = $("#hero-pw");
+        const hit = $("#hit");
+
+        const PI = Math.PI;
+        const PHI0 = Math.atan2(-0.8, -1); // fold normal: bottom-right corner -> top-left
+        const OFF = 10000;
+        const WIND = [-0.89, -0.455]; // direction the Eid breeze travels
+        let W = innerWidth;
+        let H = innerHeight;
+        let dpr = Math.min(2, devicePixelRatio || 1);
+        let SC = 1;
+
+        const P = { s: 0, R: 12, amp: 0, ang: 0, sh: 1, spin: 2.2, wind: 0.2, burst: 0, glow: 0, lift: 0 };
+        const state = { done: false, revealed: false, flying: false, par: 0 };
+        const spin = { a: 0, w: 0, user: 0 };
+        const pointer = { nx: 0, ny: 0, tx: 0, ty: 0 };
+        let tl;
+
+        function makeProgram(c, vs, fs) {
+          const sh = (type, src) => {
+            const s = c.createShader(type);
+            c.shaderSource(s, src);
+            c.compileShader(s);
+            if (!c.getShaderParameter(s, c.COMPILE_STATUS)) throw new Error(c.getShaderInfoLog(s));
+            return s;
+          };
+          const p = c.createProgram();
+          c.attachShader(p, sh(c.VERTEX_SHADER, vs));
+          c.attachShader(p, sh(c.FRAGMENT_SHADER, fs));
+          c.linkProgram(p);
+          if (!c.getProgramParameter(p, c.LINK_STATUS)) throw new Error(c.getProgramInfoLog(p));
+          return p;
+        }
+        const uniforms = (c, p, names) => names.reduce((o, n) => ((o[n] = c.getUniformLocation(p, n)), o), {});
+
+        /* =====================================================================
+           1. PAGE CURL GEOMETRY — straight cylinder fold (shared by mesh, clip, shadow)
+           ===================================================================== */
+        const noise = (t) => Math.sin(t * 2.1) * 0.52 + Math.sin(t * 3.7 + 1.1) * 0.3 + Math.sin(t * 7.9 + 0.4) * 0.18;
+        const noise2 = (t) => Math.sin(t * 1.5 + 2.1) * 0.6 + Math.sin(t * 3.9 + 0.6) * 0.4;
+
+        function clipHalf(poly, f) {
+          const out = [];
+          const n = poly.length;
+          for (let i = 0; i < n; i++) {
+            const A = poly[i];
+            const B = poly[(i + 1) % n];
+            const fa = f(A);
+            const fb = f(B);
+            if (fa <= 0) out.push(A);
+            if ((fa <= 0) !== (fb <= 0)) {
+              const t = fa / (fa - fb);
+              out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+            }
+          }
+          return out;
+        }
+        function tracePoly(ctx, poly) {
+          ctx.moveTo(poly[0][0], poly[0][1]);
+          for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+          ctx.closePath();
+        }
+
+        const G = {};
+        function computeGeometry() {
+          const nt = gsap.ticker.time;
+          const s = Math.max(0, (P.s + P.amp * noise(nt)) * SC);
+          const phi = PHI0 + P.ang + 0.04 * noise2(nt * 0.85);
+          const n = [Math.cos(phi), Math.sin(phi)];
+          const t = [-n[1], n[0]];
+          const u = (p) => (p[0] - W) * n[0] + (p[1] - H) * n[1];
+          const v = (p) => (p[0] - W) * t[0] + (p[1] - H) * t[1];
+          const rect = [[0, 0], [W, 0], [W, H], [0, H]];
+          const vs = rect.map(v);
+          const f = 2.6 * Math.max(W, H);
+          let R = P.R * SC * (1 + 0.07 * noise2(nt * 1.5 + 2.4));
+          R = Math.max(1.5, Math.min(R, s * 0.42, f * 0.16));
+          Object.assign(G, { s, n, t, u, v, rect, vMin: Math.min(...vs) - 40, vMax: Math.max(...vs) + 40, R, f, lift: peelGL.ok ? P.lift : 0 });
+        }
+        function project(x, y, z) {
+          if (!G.lift) return [x, y];
+          const k = G.f / (G.f - z * G.lift);
+          return [W / 2 + (x - W / 2) * k, H / 2 + (y - H / 2) * k];
+        }
+        function mapPt(p) {
+          const a = G.s - G.u(p);
+          if (a <= 0) return p;
+          const vv = G.v(p);
+          const R = G.R;
+          const th = a / R;
+          let pn, z;
+          if (th < PI) { pn = G.s - R * Math.sin(th); z = R * (1 - Math.cos(th)); }
+          else { pn = G.s + (a - PI * R); z = 2 * R; }
+          return project(W + G.n[0] * pn + G.t[0] * vv, H + G.n[1] * pn + G.t[1] * vv, z);
+        }
+        function flapOutline() {
+          const region = clipHalf(G.rect, (p) => G.u(p) - G.s + (PI / 2) * G.R);
+          if (region.length < 3) return null;
+          const out = [];
+          for (let i = 0; i < region.length; i++) {
+            const A = region[i], B = region[(i + 1) % region.length];
+            for (let k = 0; k < 16; k++) {
+              const q = k / 16;
+              out.push(mapPt([A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q]));
+            }
+          }
+          return out;
+        }
+        function revealLine() {
+          const pn = G.s - G.R;
+          return [G.vMin, G.vMax].map((vv) => project(W + G.n[0] * pn + G.t[0] * vv, H + G.n[1] * pn + G.t[1] * vv, G.R));
+        }
+
+        /* =====================================================================
+           2. WEBGL2 PAPER — the classic lit curl (smooth per-pixel), lifting
+              toward the camera only once the gust takes the page
+           ===================================================================== */
+        const peelGL = { ok: false };
+        const GRID_A = 180, GRID_V = 4, A_SPLIT = 0.82;
+        function initPeelGL() {
+          const c = peelCv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
+          if (!c) return false;
+          const S = A_SPLIT.toFixed(2), S1 = (1 - A_SPLIT).toFixed(2);
+          const vs = `#version 300 es
+            precision highp float;
+            in vec2 aGrid;
+            uniform vec2 uRes, uC, uN, uT;
+            uniform float uS, uR, uALo, uAMid, uAHi, uVMin, uVMax, uF, uLift;
+            out vec2 vPage; out float vK; out float vTh; out float vFlat;
+            void main() {
+              float t = aGrid.x;
+              float a = t < ${S} ? mix(uALo, uAMid, t / ${S}) : mix(uAMid, uAHi, (t - ${S}) / ${S1});
+              float v = mix(uVMin, uVMax, aGrid.y);
+              vPage = uC + uN * (uS - a) + uT * v;
+              vK = a - 1.5707963 * uR;
+              float th = a / uR;
+              float pn; float z;
+              if (th < 3.14159265) { pn = uS - uR * sin(th); z = uR * (1.0 - cos(th)); }
+              else { pn = uS + (a - 3.14159265 * uR); z = 2.0 * uR; }
+              vTh = min(th, 3.14159265);
+              vFlat = max(0.0, a - 3.14159265 * uR);
+              vec2 P = uC + uN * pn + uT * v;
+              vec2 ctr = uRes * 0.5;
+              P = ctr + (P - ctr) * (uF / (uF - z * uLift));
+              vec2 clip = P / uRes * 2.0 - 1.0;
+              gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+            }`;
+          const fs = `#version 300 es
+            precision highp float;
+            in vec2 vPage; in float vK; in float vTh; in float vFlat;
+            uniform vec2 uRes;
+            out vec4 o;
+            float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float vnoise(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+                f.y
+              );
+            }
+            void main() {
+              if (vK < 0.0) discard;
+              float e = min(min(vPage.x, vPage.y), min(uRes.x - vPage.x, uRes.y - vPage.y));
+              if (e < -1.0) discard;
+              float ew = max(fwidth(vPage.x), fwidth(vPage.y)) + 1e-3;
+              float alpha = clamp(e / ew + 0.5, 0.0, 1.0);
+
+              // Matte uncoated paper diffuse shading (no glossy plastic specular stripe)
+              float cosTerm = max(0.0, -cos(vTh));
+              float diffuse = pow(cosTerm, 0.55);
+              float k = 0.62 + 0.345 * diffuse;
+              float bounce = (1.0 - cosTerm) * 0.32;
+              if (vFlat > 0.0) {
+                float fd = clamp(vFlat / 340.0, 0.0, 1.0);
+                k = mix(0.965, 0.905, fd);
+                bounce = mix(0.05, 0.0, fd);
+              }
+              // Multi-scale paper fiber & tooth texture (breaks up smooth plastic look)
+              float fine = hash(floor(vPage)) - 0.5;
+              float fiber = vnoise(vPage * vec2(0.28, 0.14)) - 0.5;
+              float pulp = vnoise(vPage * 0.055) - 0.5;
+              float tooth = fine * 0.038 + fiber * 0.032 + pulp * 0.022;
+
+              vec3 basePaper = vec3(242.0, 236.0, 226.0) / 255.0;
+              vec3 col = basePaper * (k + tooth) + vec3(34.0, 7.0, -4.0) / 255.0 * bounce;
+              // Soft matte cut-paper edge (no harsh glossy rim)
+              col = mix(col, vec3(0.96, 0.94, 0.90), (1.0 - smoothstep(0.0, 1.3, e)) * 0.18 * step(0.001, vFlat));
+              o = vec4(min(col, vec3(0.985)) * alpha, alpha);
+            }`;
+          try {
+            const prog = makeProgram(c, vs, fs);
+            const verts = [];
+            for (let j = 0; j <= GRID_V; j++) for (let i = 0; i <= GRID_A; i++) verts.push(i / GRID_A, j / GRID_V);
+            const idx = [];
+            for (let j = 0; j < GRID_V; j++)
+              for (let i = 0; i < GRID_A; i++) {
+                const a = j * (GRID_A + 1) + i, b = a + 1, cc = a + GRID_A + 1, d = cc + 1;
+                idx.push(a, b, cc, b, d, cc);
+              }
+            const vao = c.createVertexArray();
+            c.bindVertexArray(vao);
+            c.bindBuffer(c.ARRAY_BUFFER, c.createBuffer());
+            c.bufferData(c.ARRAY_BUFFER, new Float32Array(verts), c.STATIC_DRAW);
+            const loc = c.getAttribLocation(prog, "aGrid");
+            c.enableVertexAttribArray(loc);
+            c.vertexAttribPointer(loc, 2, c.FLOAT, false, 0, 0);
+            c.bindBuffer(c.ELEMENT_ARRAY_BUFFER, c.createBuffer());
+            c.bufferData(c.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), c.STATIC_DRAW);
+            const U = uniforms(c, prog, ["uRes", "uC", "uN", "uT", "uS", "uR", "uALo", "uAMid", "uAHi", "uVMin", "uVMax", "uF", "uLift"]);
+            Object.assign(peelGL, { ok: true, c, prog, vao, U, count: idx.length });
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function drawFlapGL() {
+          const { c, U } = peelGL;
+          c.viewport(0, 0, peelCv.width, peelCv.height);
+          c.clearColor(0, 0, 0, 0);
+          c.clear(c.COLOR_BUFFER_BIT);
+          const aLo = (PI * G.R) / 2;
+          const aHi = G.s;
+          if (G.s < 0.6 || aHi <= aLo) return;
+          const aMid = Math.min(aHi, PI * G.R * 1.02);
+          c.useProgram(peelGL.prog);
+          c.bindVertexArray(peelGL.vao);
+          c.enable(c.BLEND);
+          c.blendFunc(c.ONE, c.ONE_MINUS_SRC_ALPHA);
+          c.uniform2f(U.uRes, W, H);
+          c.uniform2f(U.uC, W, H);
+          c.uniform2f(U.uN, G.n[0], G.n[1]);
+          c.uniform2f(U.uT, G.t[0], G.t[1]);
+          c.uniform1f(U.uS, G.s);
+          c.uniform1f(U.uR, G.R);
+          c.uniform1f(U.uALo, aLo);
+          c.uniform1f(U.uAMid, Math.max(aLo + 0.01, aMid));
+          c.uniform1f(U.uAHi, Math.max(aMid + 0.02, aHi));
+          c.uniform1f(U.uVMin, G.vMin);
+          c.uniform1f(U.uVMax, G.vMax);
+          c.uniform1f(U.uF, G.f);
+          c.uniform1f(U.uLift, G.lift);
+          c.drawElements(c.TRIANGLES, peelGL.count, c.UNSIGNED_SHORT, 0);
+        }
+
+        // 2D fallback flap (no WebGL2)
+        let pctx2d = null;
+        function paperShade(k, bounce = 0) {
+          return `rgb(${Math.min(255, Math.round(247 * k + bounce * 42))},${Math.min(255, Math.round(241 * k + bounce * 8))},${Math.min(255, Math.round(234 * k - bounce * 6))})`;
+        }
+        function drawFlap2D() {
+          const ctx = pctx2d;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          if (G.s < 0.6) return;
+          const { u, s, R } = G;
+          const band = (lo, hi) => clipHalf(clipHalf(G.rect, (p) => u(p) - hi), (p) => lo - u(p));
+          const N = 28, a0 = (PI * R) / 2, da = a0 / N;
+          ctx.lineWidth = 0.65;
+          for (let i = 0; i < N; i++) {
+            const a1 = a0 + i * da, a2 = a1 + da;
+            const p = band(s - a2, s - a1);
+            if (p.length < 3) continue;
+            const th = (a1 + a2) / 2 / R;
+            const cosTerm = Math.max(0, -Math.cos(th));
+            const k = 0.54 + 0.44 * Math.pow(cosTerm, 0.72) + 0.13 * Math.exp(-(((th - 2.48) / 0.19) ** 2));
+            ctx.fillStyle = ctx.strokeStyle = paperShade(k, Math.max(0, 1 - cosTerm) * 0.45);
+            ctx.beginPath();
+            tracePoly(ctx, p.map(mapPt));
+            ctx.fill();
+            ctx.stroke();
+          }
+          const flat = clipHalf(G.rect, (p) => u(p) - (s - PI * R)).map(mapPt);
+          if (flat.length > 2) {
+            ctx.fillStyle = paperShade(0.98, 0.04);
+            ctx.beginPath();
+            tracePoly(ctx, flat);
+            ctx.fill();
+          }
+        }
+
+        function renderPeel() {
+          if (state.done) return;
+          computeGeometry();
+          const { s } = G;
+          hit.style.width = hit.style.height = Math.min(320, Math.max(140, s / 0.68 + 54)) + "px";
+          lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          lctx.clearRect(0, 0, W, H);
+
+          const [Q1, Q2] = revealLine();
+          const side = (p) => (Q2[0] - Q1[0]) * (p[1] - Q1[1]) - (Q2[1] - Q1[1]) * (p[0] - Q1[0]);
+          const sgn = Math.sign(side([W, H])) || 1;
+          const rev = G.s > G.R + 0.5 ? clipHalf(G.rect, (p) => -side(p) * sgn) : [];
+          ad.style.clipPath = rev.length > 2 ? "polygon(" + rev.map((p) => p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px").join(",") + ")" : "polygon(0 0,0 0,0 0)";
+
+          if (peelGL.ok) drawFlapGL();
+          else if (pctx2d) drawFlap2D();
+          if (s <= G.R + 0.5) return;
+
+          // a breath of warm light escaping from under the corner
+          if (P.glow > 0.01) {
+            const lg = lctx.createRadialGradient(W, H, s * 0.25, W, H, s * 1.5 + 70);
+            lg.addColorStop(0, `rgba(255, 176, 120, ${(0.12 * P.glow).toFixed(3)})`);
+            lg.addColorStop(0.45, `rgba(214, 36, 36, ${(0.05 * P.glow).toFixed(3)})`);
+            lg.addColorStop(1, "rgba(214, 36, 36, 0)");
+            lctx.fillStyle = lg;
+            lctx.fillRect(0, 0, W, H);
+          }
+
+          // contact occlusion on the world side of the roll
+          const len = Math.hypot(Q2[0] - Q1[0], Q2[1] - Q1[1]) || 1;
+          const nx = (-(Q2[1] - Q1[1]) / len) * sgn, ny = ((Q2[0] - Q1[0]) / len) * sgn;
+          const AO = 18 + G.R * 1.15;
+          const band = clipHalf(clipHalf(G.rect, (p) => -side(p) * sgn), (p) => (side(p) * sgn) / len - AO);
+          if (band.length > 2) {
+            const g = lctx.createLinearGradient(Q1[0], Q1[1], Q1[0] + nx * AO, Q1[1] + ny * AO);
+            g.addColorStop(0, "rgba(16,0,2,.6)");
+            g.addColorStop(0.45, "rgba(16,0,2,.2)");
+            g.addColorStop(1, "rgba(16,0,2,0)");
+            lctx.fillStyle = g;
+            lctx.beginPath();
+            tracePoly(lctx, band);
+            lctx.fill();
+          }
+
+          // soft cast shadow of the flap, widening as it lifts
+          const outline = flapOutline();
+          if (outline) {
+            const lift = G.R * (1 + G.lift);
+            lctx.save();
+            lctx.shadowColor = `rgba(28,6,6,${(0.32 * P.sh).toFixed(3)})`;
+            lctx.shadowBlur = (9 + lift * 0.45) * dpr;
+            lctx.shadowOffsetX = (OFF + 2 + lift * 0.12) * dpr;
+            lctx.shadowOffsetY = (4 + lift * 0.2) * dpr;
+            lctx.translate(-OFF, 0);
+            lctx.fillStyle = "#000";
+            lctx.beginPath();
+            tracePoly(lctx, outline);
+            lctx.fill();
+            lctx.restore();
+          }
+        }
+
+        function finishPeel() {
+          state.done = true;
+          peelCv.style.display = "none";
+          leakCv.style.display = "none";
+          ad.style.clipPath = "none";
+          ad.style.pointerEvents = "auto";
+          hit.style.display = "none";
+        }
+
+        function sEnd() {
+          const n = [Math.cos(PHI0 + 0.14), Math.sin(PHI0 + 0.14)];
+          const uTL = -(W * n[0] + H * n[1]);
+          return (uTL + 175 * SC * 2.4 + 180) / SC;
+        }
+
+        /* =====================================================================
+           3. ATMOSPHERE (WebGL2): flowing silk ribbons + lens bokeh, behind the KV.
+              The ribbons echo the satin swooshes in the key visual.
+           ===================================================================== */
+        const back = { ok: false };
+        const RIB_U = 220, RIB_W = 6;
+        const ribbons = [
+          // normalized control points (x/W, y/H), from bottom-right to top-left
+          { p: [[1.18, 0.98], [0.78, 0.62], [0.46, 0.12], [-0.18, 0.02]], w: 0.07, amp: 0.035, twist: 2.6, seed: 0.3, col: [0.95, 0.16, 0.12] },
+          { p: [[1.16, 0.78], [0.82, 0.66], [0.34, 0.46], [-0.18, 0.2]], w: 0.045, amp: 0.03, twist: 3.2, seed: 1.7, col: [1.0, 0.36, 0.2] },
+          { p: [[1.1, 1.16], [0.7, 0.98], [0.28, 0.62], [-0.16, 0.48]], w: 0.06, amp: 0.028, twist: 2.2, seed: 2.9, col: [0.85, 0.1, 0.1] },
+        ].map((r) => ({ ...r, head: 0, tail: 0, alpha: 0 }));
+        const bokeh = [];
+        function seedBokeh() {
+          bokeh.length = 0;
+          for (let i = 0; i < 46; i++) {
+            const big = Math.random() < 0.25;
+            bokeh.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: (big ? 7 + Math.random() * 9 : 1.6 + Math.random() * 3.2) * SC,
+              a: big ? 0.05 + Math.random() * 0.07 : 0.12 + Math.random() * 0.22,
+              sp: 0.3 + Math.random() * 0.8,
+              ph: Math.random() * 6.28,
+              warm: Math.random(),
+            });
+          }
+        }
+
+        function initBack() {
+          const c = backCv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
+          if (!c) return;
+          try {
+            const rvs = `#version 300 es
+              precision highp float;
+              in vec2 aUV;
+              uniform vec2 uRes, uP0, uP1, uP2, uP3, uPar;
+              uniform float uTime, uWidth, uAmp, uTwist, uSeed;
+              out float vU; out float vW; out float vC;
+              vec2 bez(float t) { float m = 1.0 - t; return m*m*m*uP0 + 3.0*m*m*t*uP1 + 3.0*m*t*t*uP2 + t*t*t*uP3; }
+              void main() {
+                float u = aUV.x, w = aUV.y;
+                vec2 p = bez(u);
+                vec2 d = normalize(bez(min(u + 0.003, 1.0)) - bez(max(u - 0.003, 0.0)));
+                vec2 nr = vec2(-d.y, d.x);
+                p += nr * (sin(u * 5.0 - uTime * 0.8 + uSeed * 3.1) * uAmp + sin(u * 11.0 + uTime * 1.1 + uSeed) * uAmp * 0.35);
+                float tw = uTwist * sin(u * 4.0 - uTime * 0.55 + uSeed * 2.0) + uSeed;
+                float c = cos(tw);
+                float hw = uWidth * pow(sin(3.14159 * u), 0.6) * (0.75 + 0.25 * sin(u * 7.0 + uTime * 0.6 + uSeed));
+                p += nr * w * hw * c + uPar;
+                vU = u; vW = w; vC = c;
+                vec2 clip = p / uRes * 2.0 - 1.0;
+                gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+              }`;
+            const rfs = `#version 300 es
+              precision highp float;
+              in float vU; in float vW; in float vC;
+              uniform float uHead, uTail, uAlpha; uniform vec3 uCol;
+              out vec4 o;
+              void main() {
+                float vis = smoothstep(uTail, uTail + 0.12, vU) * (1.0 - smoothstep(uHead - 0.18, uHead, vU));
+                float aw = abs(vW);
+                float edge = smoothstep(0.7, 1.0, aw);
+                float sheen = pow(1.0 - abs(vC), 2.2);
+                float body = 0.08 + 0.42 * sheen + 0.5 * edge * (0.35 + 0.65 * abs(vC));
+                body *= 1.0 - smoothstep(0.94, 1.0, aw);
+                vec3 col = mix(uCol, vec3(1.0, 0.8, 0.56), clamp(sheen * 0.75 + edge * 0.35, 0.0, 1.0));
+                float a = body * vis * uAlpha;
+                o = vec4(col * a, a);
+              }`;
+            const bvs = `#version 300 es
+              precision highp float;
+              in vec4 aB; in float aWarm;
+              uniform vec2 uRes, uPar; uniform float uDpr;
+              out float vA; out float vWarm; out float vR;
+              void main() {
+                vec2 p = aB.xy + uPar;
+                vec2 clip = p / uRes * 2.0 - 1.0;
+                gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+                gl_PointSize = aB.z * 2.0 * uDpr;
+                vA = aB.w; vWarm = aWarm; vR = aB.z;
+              }`;
+            const bfs = `#version 300 es
+              precision highp float;
+              in float vA; in float vWarm; in float vR;
+              out vec4 o;
+              void main() {
+                vec2 q = gl_PointCoord * 2.0 - 1.0;
+                float d = length(q);
+                float soft = vR > 6.0 ? 0.25 : 0.7;
+                float disc = 1.0 - smoothstep(1.0 - soft, 1.0, d);
+                float rim = smoothstep(0.55, 0.92, d) * disc * (vR > 6.0 ? 0.6 : 0.0);
+                vec3 col = mix(vec3(1.0, 0.42, 0.34), vec3(1.0, 0.86, 0.62), vWarm);
+                float a = (disc * 0.6 + rim) * vA;
+                o = vec4(col * a, a);
+              }`;
+            const rprog = makeProgram(c, rvs, rfs);
+            const bprog = makeProgram(c, bvs, bfs);
+
+            const verts = [];
+            for (let j = 0; j <= RIB_W; j++) for (let i = 0; i <= RIB_U; i++) verts.push(i / RIB_U, (j / RIB_W) * 2 - 1);
+            const idx = [];
+            for (let j = 0; j < RIB_W; j++)
+              for (let i = 0; i < RIB_U; i++) {
+                const a = j * (RIB_U + 1) + i, b = a + 1, cc = a + RIB_U + 1, d = cc + 1;
+                idx.push(a, b, cc, b, d, cc);
+              }
+            const rvao = c.createVertexArray();
+            c.bindVertexArray(rvao);
+            c.bindBuffer(c.ARRAY_BUFFER, c.createBuffer());
+            c.bufferData(c.ARRAY_BUFFER, new Float32Array(verts), c.STATIC_DRAW);
+            const rl = c.getAttribLocation(rprog, "aUV");
+            c.enableVertexAttribArray(rl);
+            c.vertexAttribPointer(rl, 2, c.FLOAT, false, 0, 0);
+            c.bindBuffer(c.ELEMENT_ARRAY_BUFFER, c.createBuffer());
+            c.bufferData(c.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), c.STATIC_DRAW);
+
+            const bvao = c.createVertexArray();
+            c.bindVertexArray(bvao);
+            const bbuf = c.createBuffer();
+            c.bindBuffer(c.ARRAY_BUFFER, bbuf);
+            c.bufferData(c.ARRAY_BUFFER, 46 * 5 * 4, c.DYNAMIC_DRAW);
+            const l1 = c.getAttribLocation(bprog, "aB");
+            const l2 = c.getAttribLocation(bprog, "aWarm");
+            c.enableVertexAttribArray(l1);
+            c.vertexAttribPointer(l1, 4, c.FLOAT, false, 20, 0);
+            c.enableVertexAttribArray(l2);
+            c.vertexAttribPointer(l2, 1, c.FLOAT, false, 20, 16);
+            c.bindVertexArray(null);
+
+            Object.assign(back, {
+              ok: true, c, rprog, bprog, rvao, bvao, bbuf, rcount: idx.length, bdata: new Float32Array(46 * 5),
+              RU: uniforms(c, rprog, ["uRes", "uP0", "uP1", "uP2", "uP3", "uPar", "uTime", "uWidth", "uAmp", "uTwist", "uSeed", "uHead", "uTail", "uAlpha", "uCol"]),
+              BU: uniforms(c, bprog, ["uRes", "uPar", "uDpr"]),
+            });
+          } catch (_) {}
+        }
+
+        const flow = { t: 0 };
+        function renderBack(dt, par) {
+          const speed = 1 + P.wind * 1.5 + P.burst * 5;
+          flow.t += dt * (0.6 + P.wind * 0.8 + P.burst * 2.2);
+          for (const b of bokeh) {
+            b.x += WIND[0] * b.sp * speed * dt * 22 * SC;
+            b.y += (WIND[1] * b.sp * speed * 22 * SC + Math.sin(flow.t + b.ph) * 4) * dt;
+            if (b.x < -40) { b.x = W + 30; b.y = Math.random() * H * 1.2; }
+            if (b.y < -40) { b.y = H + 30; b.x = Math.random() * W * 1.2; }
+          }
+          if (!back.ok) return;
+          const { c } = back;
+          c.viewport(0, 0, backCv.width, backCv.height);
+          c.clearColor(0, 0, 0, 0);
+          c.clear(c.COLOR_BUFFER_BIT);
+          c.enable(c.BLEND);
+          c.blendFunc(c.ONE, c.ONE);
+
+          c.useProgram(back.rprog);
+          c.bindVertexArray(back.rvao);
+          const R = back.RU;
+          c.uniform2f(R.uRes, W, H);
+          c.uniform2f(R.uPar, -par[0] * 10, -par[1] * 7);
+          c.uniform1f(R.uTime, flow.t);
+          for (const r of ribbons) {
+            if (r.alpha <= 0.001 || r.head <= r.tail) continue;
+            c.uniform2f(R.uP0, r.p[0][0] * W, r.p[0][1] * H);
+            c.uniform2f(R.uP1, r.p[1][0] * W, r.p[1][1] * H);
+            c.uniform2f(R.uP2, r.p[2][0] * W, r.p[2][1] * H);
+            c.uniform2f(R.uP3, r.p[3][0] * W, r.p[3][1] * H);
+            c.uniform1f(R.uWidth, r.w * Math.min(W, H));
+            c.uniform1f(R.uAmp, r.amp * H);
+            c.uniform1f(R.uTwist, r.twist);
+            c.uniform1f(R.uSeed, r.seed);
+            c.uniform1f(R.uHead, r.head);
+            c.uniform1f(R.uTail, r.tail);
+            c.uniform1f(R.uAlpha, r.alpha);
+            c.uniform3f(R.uCol, r.col[0], r.col[1], r.col[2]);
+            c.drawElements(c.TRIANGLES, back.rcount, c.UNSIGNED_SHORT, 0);
+          }
+
+          const d = back.bdata;
+          bokeh.forEach((b, i) => {
+            d[i * 5] = b.x;
+            d[i * 5 + 1] = b.y;
+            d[i * 5 + 2] = b.r;
+            d[i * 5 + 3] = b.a * (0.65 + 0.35 * Math.sin(flow.t * 1.3 + b.ph)) * (1 + P.burst * 0.8);
+            d[i * 5 + 4] = b.warm;
+          });
+          c.useProgram(back.bprog);
+          c.bindVertexArray(back.bvao);
+          c.bindBuffer(c.ARRAY_BUFFER, back.bbuf);
+          c.bufferSubData(c.ARRAY_BUFFER, 0, d);
+          c.uniform2f(back.BU.uRes, W, H);
+          c.uniform2f(back.BU.uPar, -par[0] * 6, -par[1] * 4);
+          c.uniform1f(back.BU.uDpr, dpr);
+          c.drawArrays(c.POINTS, 0, bokeh.length);
+        }
+
+        // ribbons stream in on the wind (head leads, tail follows), then linger as a soft drift
+        function streamRibbons(dur = 1.6, linger = 0.42) {
+          ribbons.forEach((r, i) => {
+            gsap.killTweensOf(r);
+            gsap.timeline({ delay: i * 0.14 })
+              .set(r, { head: 0, tail: 0, alpha: 0 })
+              .to(r, { alpha: 1, duration: 0.35, ease: "sine.out" }, 0)
+              .to(r, { head: 1.2, duration: dur, ease: "power2.inOut" }, 0)
+              .to(r, { tail: 0.25 + i * 0.08, duration: dur * 1.3, ease: "power2.inOut" }, dur * 0.35)
+              .to(r, { alpha: linger, duration: 1.6, ease: "sine.inOut" }, dur * 0.7);
+          });
+        }
+        function gustRibbons() {
+          ribbons.forEach((r, i) => {
+            gsap.timeline({ delay: i * 0.1 })
+              .to(r, { alpha: 0.9, duration: 0.6, ease: "sine.out" })
+              .to(r, { alpha: 0.42, duration: 2.2, ease: "sine.inOut" });
+          });
+        }
+
+        // foreground lens bokeh (2D, nearest depth layer)
+        const front = [];
+        const blob = (() => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 128;
+          const g = c.getContext("2d");
+          const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+          gr.addColorStop(0, "rgba(255,210,170,1)");
+          gr.addColorStop(0.55, "rgba(255,150,120,0.55)");
+          gr.addColorStop(1, "rgba(255,120,100,0)");
+          g.fillStyle = gr;
+          g.fillRect(0, 0, 128, 128);
+          return c;
+        })();
+        function seedFront() {
+          front.length = 0;
+          for (let i = 0; i < 7; i++) {
+            front.push({ x: Math.random() * W, y: Math.random() * H, r: (40 + Math.random() * 90) * SC, a: 0.035 + Math.random() * 0.06, sp: 0.6 + Math.random() * 0.9, ph: Math.random() * 6 });
+          }
+        }
+        function renderFront(dt, par) {
+          fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fctx.clearRect(0, 0, W, H);
+          fctx.globalCompositeOperation = "lighter";
+          const speed = 1 + P.wind * 1.4 + P.burst * 5;
+          for (const b of front) {
+            b.x += WIND[0] * b.sp * speed * dt * 40 * SC;
+            b.y += WIND[1] * b.sp * speed * dt * 40 * SC;
+            if (b.x < -b.r * 2) { b.x = W + b.r; b.y = Math.random() * H * 1.3; }
+            if (b.y < -b.r * 2) { b.y = H + b.r; b.x = Math.random() * W * 1.3; }
+            const x = b.x - par[0] * 46, y = b.y - par[1] * 32;
+            fctx.globalAlpha = b.a * (0.7 + 0.3 * Math.sin(flow.t + b.ph));
+            fctx.drawImage(blob, x - b.r, y - b.r, b.r * 2, b.r * 2);
+          }
+          fctx.globalAlpha = 1;
+          fctx.globalCompositeOperation = "source-over";
+        }
+
+        function makeGrain() {
+          const c = document.createElement("canvas");
+          c.width = c.height = 160;
+          const g = c.getContext("2d");
+          const d = g.createImageData(160, 160);
+          for (let i = 0; i < d.data.length; i += 4) {
+            const v = Math.random() * 255;
+            d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+            d.data[i + 3] = 255;
+          }
+          g.putImageData(d, 0, 0);
+          $("#grain").style.backgroundImage = `url(${c.toDataURL()})`;
+        }
+
+        /* =====================================================================
+           4. WIND-WRITTEN KV: each artwork is carried in as thousands of
+              particles of its own pixels (flying from the bottom-right on the
+              breeze, some sweeping past the lens), then resolves into the
+              crisp artwork.
+           ===================================================================== */
+        const PT = { ok: false, groups: [], samples: {} };
+        function initParticles() {
+          const c = partCv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+          if (!c) return;
+          try {
+            const vs = `#version 300 es
+              precision highp float;
+              in vec2 aTarget; in vec3 aStart; in vec4 aColor; in vec3 aTime;
+              uniform float uT, uFade, uPt, uF, uDpr; uniform vec2 uRes, uDir;
+              out vec4 vCol; out float vBlur; out float vGlow;
+              void main() {
+                float k = clamp((uT - aTime.x) / aTime.y, 0.0, 1.0);
+                float e = 1.0 - pow(1.0 - k, 3.0);
+                vec2 perp = vec2(-uDir.y, uDir.x);
+                vec2 p = mix(aStart.xy, aTarget, e);
+                float arc = sin(k * 3.14159);
+                p += perp * sin(aTime.z * 37.0 + k * 3.5) * (40.0 + 90.0 * aTime.z) * arc * (1.0 - e * 0.5);
+                float z = aStart.z * (1.0 - e);
+                float s = uF / (uF - z);
+                vec2 ctr = uRes * 0.5;
+                p = ctr + (p - ctr) * s;
+                vec2 clip = p / uRes * 2.0 - 1.0;
+                gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+                vBlur = clamp(abs(s - 1.0) * 2.2 + (1.0 - e) * 0.35, 0.0, 1.0);
+                gl_PointSize = max(1.0, uPt * s * uDpr * (1.0 + vBlur * 1.8));
+                vCol = aColor;
+                vCol.a *= smoothstep(0.0, 0.18, k) * uFade / (1.0 + vBlur * 2.5);
+                vGlow = 1.0 - e;
+              }`;
+            const fs = `#version 300 es
+              precision highp float;
+              in vec4 vCol; in float vBlur; in float vGlow;
+              out vec4 o;
+              void main() {
+                vec2 q = gl_PointCoord * 2.0 - 1.0;
+                float d = dot(q, q);
+                if (d > 1.0) discard;
+                float soft = mix(1.0 - smoothstep(0.55, 1.0, d), exp(-d * 3.0), vBlur);
+                vec3 col = mix(vCol.rgb, vec3(1.0, 0.72, 0.42), vGlow * 0.28) * (1.0 + vGlow * 0.22);
+                float a = vCol.a * soft;
+                o = vec4(min(col, vec3(1.0)) * a, a);
+              }`;
+            const prog = makeProgram(c, vs, fs);
+            Object.assign(PT, {
+              ok: true, c, prog,
+              U: uniforms(c, prog, ["uT", "uFade", "uPt", "uF", "uDpr", "uRes", "uDir"]),
+              L: ["aTarget", "aStart", "aColor", "aTime"].map((n) => c.getAttribLocation(prog, n)),
+            });
+          } catch (_) {}
+        }
+
+        // sample the artwork once (normalized), so the reveal itself never hitches
+        function sampleArt(key, img, maxPts) {
+          try {
+            const r = img.getBoundingClientRect();
+            const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+            const cv = document.createElement("canvas");
+            cv.width = w;
+            cv.height = h;
+            const g = cv.getContext("2d", { willReadFrequently: true });
+            g.drawImage(img, 0, 0, w, h);
+            const data = g.getImageData(0, 0, w, h).data;
+            let step = 2;
+            let pts;
+            do {
+              pts = [];
+              for (let y = 0; y < h; y += step)
+                for (let x = 0; x < w; x += step) {
+                  const i = (Math.floor(y) * w + Math.floor(x)) * 4;
+                  const a = data[i + 3] / 255;
+                  if (a < 0.45) continue;
+                  pts.push([(x + Math.random() * step * 0.4) / w, (y + Math.random() * step * 0.4) / h, data[i] / 255, data[i + 1] / 255, data[i + 2] / 255, a]);
+                }
+              step += 0.5;
+            } while (pts.length > maxPts);
+            PT.samples[key] = { pts, step: step - 0.5, w };
+          } catch (err) {
+            PT.samples[key] = null; // tainted canvas etc. -> fall back to focus pull
+          }
+        }
+
+        function spawnGroup(key, img, spread = 1) {
+          const S = PT.samples[key];
+          if (!PT.ok || !S) return null;
+          const r = img.getBoundingClientRect();
+          const scale = r.width / S.w;
+          const n = S.pts.length;
+          const arr = new Float32Array(n * 12);
+          const f = 2.6 * Math.max(W, H);
+          const perp = [-WIND[1], WIND[0]];
+          let maxEnd = 0;
+          const ends = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            const [nx, ny, cr, cg, cb, ca] = S.pts[i];
+            const tx = r.left + nx * r.width, ty = r.top + ny * r.height;
+            const dist = (0.35 + Math.random() * 0.75) * Math.max(W, H) * 0.6 * spread;
+            const side = (Math.random() - 0.5) * H * 0.55;
+            const sx = tx - WIND[0] * dist + perp[0] * side;
+            const sy = ty - WIND[1] * dist + perp[1] * side;
+            const zr = Math.random();
+            const sz = zr < 0.12 ? f * (0.25 + Math.random() * 0.35) : -f * Math.random() * 0.5; // a few sweep past the lens
+            const delay = (1 - nx) * 0.6 + Math.random() * 0.35;
+            const dur = 1.05 + Math.random() * 0.65;
+            const o = i * 12;
+            arr[o] = tx; arr[o + 1] = ty;
+            arr[o + 2] = sx; arr[o + 3] = sy; arr[o + 4] = sz;
+            arr[o + 5] = cr; arr[o + 6] = cg; arr[o + 7] = cb; arr[o + 8] = ca;
+            arr[o + 9] = delay; arr[o + 10] = dur; arr[o + 11] = Math.random();
+            ends[i] = delay + dur;
+            if (ends[i] > maxEnd) maxEnd = ends[i];
+          }
+          const sorted = Array.from(ends).sort((a, b) => a - b);
+          const land = sorted[Math.floor(n * 0.82)] || maxEnd;
+
+          const c = PT.c;
+          const vao = c.createVertexArray();
+          c.bindVertexArray(vao);
+          const buf = c.createBuffer();
+          c.bindBuffer(c.ARRAY_BUFFER, buf);
+          c.bufferData(c.ARRAY_BUFFER, arr, c.STATIC_DRAW);
+          const sizes = [2, 3, 4, 3];
+          let off = 0;
+          PT.L.forEach((loc, k) => {
+            c.enableVertexAttribArray(loc);
+            c.vertexAttribPointer(loc, sizes[k], c.FLOAT, false, 48, off);
+            off += sizes[k] * 4;
+          });
+          c.bindVertexArray(null);
+          const grp = { vao, buf, n, t0: gsap.ticker.time, fade: 1, pt: S.step * scale * 1.45, land };
+          delete PT.samples[key];
+          PT.groups.push(grp);
+          return grp;
+        }
+
+        function renderParticles() {
+          if (!PT.ok || !PT.groups.length) return;
+          const c = PT.c;
+          c.viewport(0, 0, partCv.width, partCv.height);
+          c.clearColor(0, 0, 0, 0);
+          c.clear(c.COLOR_BUFFER_BIT);
+          c.useProgram(PT.prog);
+          c.enable(c.BLEND);
+          c.blendFunc(c.ONE, c.ONE_MINUS_SRC_ALPHA);
+          const U = PT.U;
+          c.uniform2f(U.uRes, W, H);
+          c.uniform2f(U.uDir, WIND[0], WIND[1]);
+          c.uniform1f(U.uF, 2.6 * Math.max(W, H));
+          c.uniform1f(U.uDpr, dpr);
+          const now = gsap.ticker.time;
+          for (const g of PT.groups) {
+            c.uniform1f(U.uT, now - g.t0);
+            c.uniform1f(U.uFade, g.fade);
+            c.uniform1f(U.uPt, g.pt);
+            c.bindVertexArray(g.vao);
+            c.drawArrays(c.POINTS, 0, g.n);
+          }
+        }
+
+        // particles converge -> the crisp artwork resolves out of them
+        function reveal(key, el, img, shadow = "") {
+          const grp = spawnGroup(key, img);
+          const resolve = (dur) =>
+            gsap.fromTo(el, { autoAlpha: 0, scale: 1.015, filter: `blur(5px) ${shadow}` }, { autoAlpha: 1, scale: 1, filter: `blur(0px) ${shadow}`, duration: dur, ease: "sine.out", clearProps: "filter" });
+          if (!grp) {
+            // cinematic focus pull fallback
+            gsap.fromTo(el, { autoAlpha: 0, scale: 1.08, filter: `blur(14px) ${shadow}` }, { autoAlpha: 1, scale: 1, filter: `blur(0px) ${shadow}`, duration: 1.5, ease: "power3.out", clearProps: "filter" });
+            return 1.5;
+          }
+          gsap.delayedCall(grp.land - 0.25, () => {
+            resolve(0.75);
+            gsap.to(grp, {
+              fade: 0,
+              duration: 0.9,
+              delay: 0.15,
+              ease: "sine.in",
+              onComplete: () => {
+                PT.groups.splice(PT.groups.indexOf(grp), 1);
+                PT.c.deleteBuffer(grp.buf);
+                PT.c.deleteVertexArray(grp.vao);
+                if (!PT.groups.length) {
+                  PT.c.clearColor(0, 0, 0, 0);
+                  PT.c.clear(PT.c.COLOR_BUFFER_BIT);
+                  partCv.style.display = "none";
+                }
+              },
+            });
+          });
+          return grp.land;
+        }
+
+        /* =====================================================================
+           5. LAYOUT, SPIN, MULTI-LAYER DEPTH PARALLAX
+           ===================================================================== */
+        function placeCorner() {
+          const cx = W - 68 * SC;
+          const cy = H - 76 * SC;
+          const s = (130 * SC) / 150;
+          gsap.set(cornerPw, { x: cx - 75, y: cy - 75, scale: s, rotation: 0, autoAlpha: 1 });
+          gsap.set("#spin-cue", { x: cx - 85, y: cy - 85, scale: s * 0.94 });
+        }
+
+        function resize() {
+          W = innerWidth;
+          H = innerHeight;
+          dpr = Math.min(2, devicePixelRatio || 1);
+          for (const cv of [peelCv, leakCv, backCv, partCv, frontCv]) {
+            cv.width = Math.round(W * dpr);
+            cv.height = Math.round(H * dpr);
+          }
+          SC = Math.min(1.65, Math.max(0.95, Math.sqrt(W * H) / 600));
+          if (!state.done) {
+            if (!state.flying) placeCorner();
+            renderPeel();
+          }
+        }
+
+        function playMnemonicGlint(delay = 0) {
+          gsap.timeline({ delay })
+            .set("#mnemonic-glint", { opacity: 0.85, backgroundPosition: "145% 0" })
+            .to("#mnemonic-glint", { backgroundPosition: "-45% 0", duration: 1.5, ease: "power2.inOut" })
+            .set("#mnemonic-glint", { opacity: 0 });
+        }
+
+        function breeze(strength = 1) {
+          gustRibbons();
+          gsap.timeline()
+            .to(P, { spin: 4 + 6 * strength, wind: 0.5 + 0.4 * strength, burst: 0.3 * strength, duration: 0.9, ease: "power2.out" })
+            .to(P, { spin: 2.3, wind: 0.2, burst: 0, duration: 2.8, ease: "power2.inOut" });
+          playMnemonicGlint(0.3);
+        }
+
+        function startLivingAmbience() {
+          state.revealed = true;
+          gsap.to(state, { par: 1, duration: 3, ease: "sine.inOut" });
+          (function scheduleBreeze() {
+            gsap.delayedCall(6 + Math.random() * 2.5, () => {
+              breeze(0.8);
+              scheduleBreeze();
+            });
+          })();
+          gsap.to("#hero-halo", { scale: 1.12, opacity: 0.78, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        }
+
+        const els = {};
+        ["cpw-main", "cpw-g1", "cpw-g2", "hpw-main", "hpw-g1", "hpw-g2", "bg-wrap", "stage", "copy1-wrap", "mnemonic-wrap", "mnemonic-layer", "copy2-wrap"].forEach((id) => (els[id] = document.getElementById(id)));
+
+        // depth of each layer: further layers barely move, nearer ones move more; each floats on its own rhythm
+        const LAYERS = [
+          { id: "copy1-wrap", d: 14, fl: 2.2, ph: 0.0, centered: true },
+          { id: "mnemonic-wrap", d: 22, fl: 2.6, ph: 1.9, centered: true },
+          { id: "mnemonic-layer", d: 12, fl: 1.6, ph: 3.4, centered: false }, // logo rides closer than its pinwheel
+          { id: "copy2-wrap", d: 30, fl: 3.0, ph: 4.6, centered: true },
+        ];
+
+        function tick() {
+          const dt = Math.min(0.05, gsap.ticker.deltaRatio() / 60);
+          const now = gsap.ticker.time;
+
+          if (spin.user > 0) spin.user -= dt;
+          else spin.w += (P.spin - spin.w) * Math.min(1, dt * 2.4);
+          spin.a += spin.w * dt;
+          const deg = spin.a * 57.2958;
+          const g = Math.max(0, Math.min(0.55, (Math.abs(spin.w) - 5.5) / 17));
+          const dir = Math.sign(spin.w || 1);
+          const mainRot = `rotate(${deg.toFixed(2)}deg)`;
+          const g1Rot = `rotate(${(deg - 11.5 * dir).toFixed(2)}deg)`;
+          const g2Rot = `rotate(${(deg - 23 * dir).toFixed(2)}deg)`;
+          for (const p of ["cpw", "hpw"]) {
+            els[p + "-main"].style.transform = mainRot;
+            els[p + "-g1"].style.transform = g1Rot;
+            els[p + "-g2"].style.transform = g2Rot;
+            els[p + "-g1"].style.opacity = g.toFixed(3);
+            els[p + "-g2"].style.opacity = (g * 0.55).toFixed(3);
+          }
+
+          // slow camera drift + pointer
+          const autoX = Math.sin(now * 0.31) * 0.45 + Math.sin(now * 0.73) * 0.12;
+          const autoY = Math.cos(now * 0.24) * 0.35;
+          pointer.nx += (pointer.tx * 0.8 + autoX - pointer.nx) * Math.min(1, dt * 2.2);
+          pointer.ny += (pointer.ty * 0.8 + autoY - pointer.ny) * Math.min(1, dt * 2.2);
+          const px = pointer.nx * state.par;
+          const py = pointer.ny * state.par;
+
+          if (state.revealed) {
+            const isMobile = W <= 768 || H > W;
+            const m = isMobile ? 0.6 : 1;
+            els["bg-wrap"].style.transform = `translate3d(${(-px * 16 * m).toFixed(2)}px, ${(-py * 11 * m).toFixed(2)}px, 0) scale(1.02)`;
+            els["stage"].style.transform = `rotateY(${(px * 2.4).toFixed(3)}deg) rotateX(${(-py * 1.8).toFixed(3)}deg)`;
+            for (const L of LAYERS) {
+              const fx = Math.sin(now * 0.5 + L.ph) * L.fl * state.par;
+              const fy = Math.cos(now * 0.42 + L.ph * 1.3) * L.fl * state.par;
+              const x = (px * L.d * m + fx).toFixed(2);
+              const y = (py * L.d * 0.7 * m + fy).toFixed(2);
+              els[L.id].style.transform = isMobile && L.centered ? `translate3d(calc(-50% + ${x}px), ${y}px, 0)` : `translate3d(${x}px, ${y}px, 0)`;
+            }
+          }
+
+          renderBack(dt, [px, py]);
+          renderFront(dt, [px, py]);
+          renderParticles();
+          renderPeel();
+        }
+
+        /* =====================================================================
+           6. THE PINWHEEL RIDES THE GUST: corner -> its place in the KV
+           ===================================================================== */
+        function flyPinwheel(dur) {
+          state.flying = true;
+          gsap.set(heroPw, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: 0, scale: 1 });
+          const r = heroPw.getBoundingClientRect();
+          const tx = r.left + r.width / 2, ty = r.top + r.height / 2, ts = r.width / 150;
+          const sx = gsap.getProperty(cornerPw, "x") + 75, sy = gsap.getProperty(cornerPw, "y") + 75;
+          const ss = gsap.getProperty(cornerPw, "scale");
+          const c1 = [sx - W * 0.06, sy - H * 0.5];
+          const c2 = [tx + W * 0.26, ty - H * 0.32];
+          const o = { t: 0 };
+          const bez = (a, b, c, d, t) => {
+            const m = 1 - t;
+            return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d;
+          };
+          const ease = gsap.parseEase("sine.inOut");
+          return gsap.timeline()
+            .to(o, {
+              t: 1,
+              duration: dur,
+              ease: "power2.inOut",
+              onUpdate() {
+                const t = o.t;
+                gsap.set(cornerPw, { x: bez(sx, c1[0], c2[0], tx, t) - 75, y: bez(sy, c1[1], c2[1], ty, t) - 75, scale: ss + (ts - ss) * ease(t), rotation: -16 * Math.sin(t * PI) });
+              },
+            })
+            .to("#corner-stick", { rotation: 28, height: 217.5, width: 9.3, marginLeft: -4.65, duration: dur, ease: "sine.inOut" }, 0)
+            .call(() => {
+              gsap.set(heroPw, { autoAlpha: 1 });
+              gsap.set(cornerPw, { autoAlpha: 0 });
+              state.flying = false;
+              gsap.fromTo(heroPw, { rotation: -3 }, { rotation: 0, duration: 1.2, ease: "sine.out" });
+            });
+        }
+
+        /* =====================================================================
+           7. MASTER TIMELINE
+              ACT 1  a breeze gets under the page corner
+              ACT 2  invite: the corner lifts, the pinwheel spins, "spin me"
+              ACT 3  the gust: page lifts toward camera and rolls off; silk ribbons
+                     stream through; the pinwheel rides the wind
+              ACT 4  the wind writes the KV: copy 1 -> pinwheel plants ->
+                     mnemonic -> copy 2 -> CTA; layers settle into depth
+           ===================================================================== */
+        function buildTimeline() {
+          tl = gsap.timeline({ paused: true });
+          gsap.set(".bg-layer", { scale: 1.14 });
+          gsap.set(["#copy1", "#mnemonic-box", "#hero-pw", "#copy2", "#cta-wrap"], { autoAlpha: 0 });
+          gsap.set(heroPw, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+          gsap.set("#cta-wrap", { xPercent: -50, x: 0 });
+
+          /* ACT 1 */
+          tl.fromTo(P, { s: 0, amp: 0, R: 12, ang: 0, sh: 1, spin: 2.2, wind: 0.2, burst: 0, glow: 0, lift: 0 }, { s: 26, amp: 4.5, glow: 0.6, duration: 0.9, ease: "sine.inOut" }, 0)
+            .to(P, { s: 15, spin: 1.9, duration: 0.5, ease: "sine.inOut" }, 0.9)
+            .to(P, { s: 50, amp: 6, ang: 0.03, spin: 4.2, glow: 0.9, duration: 0.75, ease: "sine.inOut" }, 1.4)
+
+            /* ACT 2 */
+            .addLabel("invite", 2.15)
+            .to(P, { s: 150, R: 30, amp: 7, ang: -0.04, spin: 9, wind: 0.5, duration: 0.95, ease: "power3.out" }, "invite")
+            .to(P, { s: 132, spin: 5, duration: 1.1, ease: "sine.inOut" }, "invite+=0.95")
+            .to(P, { s: 146, ang: 0.02, spin: 7, duration: 0.9, ease: "sine.inOut" }, "invite+=2.05")
+            .fromTo("#spin-cue", { autoAlpha: 0 }, { autoAlpha: 0.9, duration: 0.55, ease: "power3.out" }, "invite+=0.5")
+            .to("#spin-cue", { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, "invite+=2.8")
+
+            /* ACT 3 */
+            .addLabel("flip", "invite+=3.05")
+            .to("#spin-cue", { autoAlpha: 0, duration: 0.12 }, "flip")
+            .to(P, { s: 118, amp: 2, R: 24, glow: 1.1, duration: 0.3, ease: "power2.inOut" }, "flip")
+            .to(P, { spin: 34, wind: 1, burst: 1, duration: 0.6, ease: "power2.in" }, "flip")
+            .addLabel("blow", "flip+=0.3")
+            .to(P, { lift: 1, duration: 0.7, ease: "sine.in" }, "blow")
+            .to(P, { s: () => sEnd(), amp: 0, ang: 0.14, duration: 1.35, ease: "power2.in" }, "blow")
+            .to(P, { R: 175, sh: 1.5, duration: 1.35, ease: "power1.in" }, "blow")
+            .to(P, { glow: 0, duration: 0.6, ease: "sine.out" }, "blow")
+            .call(() => streamRibbons(1.7), null, "blow+=0.15")
+            .to(".bg-layer", { scale: 1.0, duration: 4.2, ease: "power3.out" }, "blow+=0.2")
+            .to("#atmo", { opacity: 0.5, duration: 3.2, ease: "sine.inOut" }, "blow+=0.4")
+            .add(() => flyPinwheel(1.6), "blow+=0.5")
+            .call(finishPeel, null, "blow+=1.37")
+
+            /* ACT 4 */
+            .addLabel("post", "blow+=1.0")
+            .call(() => reveal("copy1", $("#copy1"), $("#copy1"), "drop-shadow(0 12px 24px rgba(0,0,0,0.52))"), null, "post")
+            .to(P, { spin: 3, wind: 0.35, burst: 0.25, duration: 1.6, ease: "power2.out" }, "post+=0.4")
+            .call(() => reveal("mnemonic", $("#mnemonic-box"), $("#mnemonic")), null, "post+=1.0")
+            .to("#hero-halo", { opacity: 0.62, duration: 1.4, ease: "sine.out" }, "post+=1.2")
+            .call(() => playMnemonicGlint(0), null, "post+=3.0")
+            .call(() => reveal("copy2", $("#copy2"), $("#copy2"), "drop-shadow(0 12px 24px rgba(0,0,0,0.54))"), null, "post+=2.1")
+            .to(P, { spin: 2.3, wind: 0.2, burst: 0, duration: 2.4, ease: "power2.out" }, "post+=2.4")
+            .fromTo("#cta-wrap", { autoAlpha: 0, y: 16, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out", clearProps: "filter" }, "post+=4.1")
+            .call(startLivingAmbience, null, "post+=4.3");
+        }
+
+        /* =====================================================================
+           8. INTERACTION: spin the corner pinwheel to call the gust early
+           ===================================================================== */
+        let drag = null;
+        function triggerFlip() {
+          if (state.done || !tl || tl.time() >= tl.labels.flip) return;
+          tl.pause();
+          gsap.to("#spin-cue", { autoAlpha: 0, duration: 0.12, overwrite: "auto" });
+          gsap.to(P, { s: Math.max(P.s, 118), amp: 3, R: 26, ang: 0.02, duration: 0.14, ease: "power1.out", onComplete: () => tl.play("flip+=0.1") });
+        }
+        function pAngle(e) {
+          const r = cornerPw.getBoundingClientRect();
+          return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+        }
+        hit.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          hit.setPointerCapture(e.pointerId);
+          drag = { a: pAngle(e), t: performance.now(), spun: 0 };
+        });
+        hit.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          const a = pAngle(e);
+          const now = performance.now();
+          let d = a - drag.a;
+          if (d > PI) d -= 2 * PI;
+          if (d < -PI) d += 2 * PI;
+          const dt = Math.max(8, now - drag.t) / 1000;
+          spin.w = gsap.utils.clamp(-46, 46, d / dt);
+          spin.user = 0.4;
+          drag.spun += Math.abs(d);
+          drag.a = a;
+          drag.t = now;
+          P.s = Math.min(200, P.s + Math.abs(d) * 14);
+          if (drag.spun > 3.2) {
+            drag = null;
+            triggerFlip();
+          }
+        });
+        hit.addEventListener("pointerup", () => {
+          if (!drag) return;
+          const tap = drag.spun < 0.3;
+          drag = null;
+          if (tap) {
+            spin.w = 28;
+            spin.user = 0.65;
+          }
+          triggerFlip();
+        });
+        heroPw.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (!state.revealed) return;
+          spin.w = Math.min(42, spin.w + 22);
+          spin.user = 0.75;
+          breeze(1);
+        });
+        window.addEventListener("pointermove", (e) => {
+          pointer.tx = (e.clientX / Math.max(1, W) - 0.5) * 2;
+          pointer.ty = (e.clientY / Math.max(1, H) - 0.5) * 2;
+        });
+        addEventListener("resize", () => {
+          resize();
+          seedFront();
+        });
+
+        window.addEventListener("load", () => {
+          if (!initPeelGL()) pctx2d = peelCv.getContext("2d");
+          initBack();
+          initParticles();
+          makeGrain();
+          resize();
+          seedBokeh();
+          seedFront();
+          // layout is final here (nothing transformed yet), so sample the artwork once
+          sampleArt("copy1", $("#copy1"), 9000);
+          sampleArt("mnemonic", $("#mnemonic"), 16000);
+          sampleArt("copy2", $("#copy2"), 9000);
+          buildTimeline();
+          tick();
+          gsap.ticker.add(tick);
+          heroPw.style.pointerEvents = "auto";
+          requestAnimationFrame(() => {
+            ad.style.visibility = "visible";
+            peelCv.style.visibility = "visible";
+            leakCv.style.visibility = "visible";
+            gsap.delayedCall(0.45, () => tl.play(0));
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

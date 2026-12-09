@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>Apex Eid Hawa — Interactive Wind Peel Takeover</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      /* ============ TAKEOVER WORLD (revealed under the peeling page) ============ */
+      #ad {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        overflow: hidden;
+        pointer-events: none;
+        clip-path: polygon(0 0, 0 0, 0 0);
+        background: radial-gradient(circle at 70% 42%, #8e060d 0%, #4a0206 58%, #1c0003 100%);
+        perspective: 1200px;
+      }
+
+      #bg-wrap {
+        position: absolute;
+        inset: -5%;
+        width: 110%;
+        height: 110%;
+        will-change: transform;
+      }
+
+      .bg-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      #bg-desktop {
+        display: block;
+      }
+      #bg-mobile {
+        display: none;
+      }
+
+      #atmo {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 46%, rgba(16, 0, 2, 0.6) 100%);
+      }
+
+      /* Subtle single-direction warm gold wind motes (WebGPU + 2D fallback) */
+      #fx {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* Prominent, sculptural single-path SVG wind streams (bottom-right -> top-left) */
+      #wind-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 4;
+        pointer-events: none;
+        overflow: visible;
+      }
+
+      /* ============ CORNER PINWHEEL + STAND (unified, sweeps off with gust) ============ */
+      #corner-pw {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 150px;
+        height: 150px;
+        z-index: 7;
+        pointer-events: none;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+      }
+
+      #corner-stick {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 10px;
+        height: 240px;
+        margin-left: -5px;
+        transform-origin: 50% 0%;
+        transform: rotate(12deg);
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+      }
+
+      .wheel-stack {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .wheel-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+      }
+
+      .wheel-main {
+        filter: drop-shadow(0 10px 20px rgba(10, 0, 2, 0.55));
+      }
+
+      .wheel-ghost {
+        opacity: 0;
+        filter: blur(2.5px) saturate(1.18);
+      }
+
+      /* Minimal rotating wind-arc spin cue */
+      #spin-cue {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 170px;
+        height: 170px;
+        z-index: 9;
+        pointer-events: none;
+        opacity: 0;
+        transform-origin: 50% 50%;
+      }
+
+      #spin-cue svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      #spin-cue .cue-ring {
+        animation: cueRotate 3s linear infinite;
+        transform-origin: 85px 85px;
+      }
+
+      @keyframes cueRotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      /* ============ HERO KV STAGE (3D Depth Parallax) ============ */
+      #stage {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      /* Copy 1: "ধেয়ে আসছে..." */
+      #copy1-wrap {
+        position: absolute;
+        will-change: transform;
+      }
+
+      #copy1 {
+        display: block;
+        width: 100%;
+        height: auto;
+        opacity: 0;
+        visibility: hidden;
+        filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.52));
+        will-change: transform, opacity, filter;
+      }
+
+      /* Mnemonic + Perfectly Docked Hero Pinwheel & Stick (100% locked together) */
+      #mnemonic-wrap {
+        position: absolute;
+        will-change: transform;
+      }
+
+      #hero-halo {
+        position: absolute;
+        left: 76.2%;
+        top: -21%;
+        width: 52%;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        z-index: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle,
+          rgba(255, 214, 138, 0.42) 0%,
+          rgba(235, 58, 36, 0.18) 42%,
+          rgba(220, 30, 25, 0) 72%
+        );
+        filter: blur(18px);
+        transform: translate(-50%, -50%);
+      }
+
+      /* Hero Pinwheel + Stand sits directly behind without-wheel-mnemonic.png */
+      #hero-pw {
+        position: absolute;
+        left: 76.2%;
+        top: -21%;
+        width: 38%;
+        aspect-ratio: 1 / 1;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        opacity: 0;
+        visibility: hidden;
+        cursor: pointer;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      /* Wooden stick anchored directly at exact center (50%, 50%) of the hero wheel */
+      #hero-stick {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6.2%;
+        height: 145%;
+        transform: translateX(-50%) rotate(28deg);
+        transform-origin: 50% 0%;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.48));
+        pointer-events: none;
+      }
+
+      #mnemonic-box {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        opacity: 0;
+        visibility: hidden;
+        transform-origin: 55% 55%;
+        will-change: transform, opacity, filter;
+      }
+
+      #mnemonic {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.6));
+      }
+
+      #mnemonic-glint {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: screen;
+        -webkit-mask-image: url("./assets/without-wheel-mnemonic.png");
+        -webkit-mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-image: url("./assets/without-wheel-mnemonic.png");
+        mask-size: 100% 100%;
+        mask-repeat: no-repeat;
+        background: linear-gradient(
+          108deg,
+          transparent 28%,
+          rgba(255, 240, 200, 0.58) 47%,
+          rgba(255, 224, 146, 0.9) 51%,
+          transparent 68%
+        );
+        background-size: 250% 100%;
+        background-position: 145% 0;
+      }
+
+      /* Copy 2: "আপনি তৈরি তো?" */
+      #copy2-wrap {
+        position: absolute;
+        will-change: transform;
+      }
+
+      #copy2 {
+        display: block;
+        width: 100%;
+        height: auto;
+        opacity: 0;
+        visibility: hidden;
+        filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.54));
+        will-change: transform, opacity, filter;
+      }
+
+      /* Refined CTA */
+      #cta-wrap {
+        position: absolute;
+        left: 50%;
+        bottom: 4.5%;
+        transform: translateX(-50%);
+        z-index: 9;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      #cta-btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 30px;
+        border-radius: 999px;
+        text-decoration: none;
+        color: #fffaf0;
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, rgba(220, 24, 34, 0.94), rgba(140, 8, 16, 0.96));
+        border: 1px solid rgba(255, 222, 165, 0.52);
+        box-shadow:
+          0 12px 30px rgba(0, 0, 0, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.34);
+        cursor: pointer;
+        pointer-events: auto;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      }
+
+      #cta-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -120%;
+        width: 75%;
+        height: 100%;
+        background: linear-gradient(105deg, transparent, rgba(255, 242, 210, 0.36), transparent);
+        animation: ctaSheen 4.5s ease-in-out infinite;
+      }
+
+      @keyframes ctaSheen {
+        0%, 64% { left: -120%; }
+        100% { left: 160%; }
+      }
+
+      #cta-btn:hover {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow:
+          0 16px 36px rgba(226, 28, 36, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+
+      /* ============ PAPER PEEL & CORNER HIT TARGET ============ */
+      #peel {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 20;
+        pointer-events: none;
+      }
+
+      #leak {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 19;
+        pointer-events: none;
+      }
+
+      #hit {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        width: 170px;
+        height: 170px;
+        z-index: 30;
+        touch-action: none;
+        cursor: grab;
+      }
+      #hit:active {
+        cursor: grabbing;
+      }
+
+      #replay {
+        position: fixed;
+        left: 18px;
+        bottom: 18px;
+        z-index: 40;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 224, 180, 0.25);
+        background: rgba(24, 3, 6, 0.55);
+        backdrop-filter: blur(10px);
+        color: rgba(255, 245, 230, 0.9);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition: background 0.22s ease, transform 0.22s ease;
+      }
+      #replay:hover {
+        background: rgba(190, 18, 28, 0.85);
+        transform: scale(1.04);
+      }
+
+      /* ============ DESKTOP LAYOUT (matches KV1.png) ============ */
+      @media (min-width: 769px) and (min-aspect-ratio: 1/1) {
+        #bg-desktop { display: block; }
+        #bg-mobile { display: none; }
+        #copy1-wrap {
+          left: 10%;
+          top: 19%;
+          width: min(32vw, 560px);
+        }
+        #mnemonic-wrap {
+          left: 40.5%;
+          top: 34.5%;
+          width: min(44.5vw, 770px);
+        }
+        #copy2-wrap {
+          left: 55.5%;
+          top: 76.5%;
+          width: min(33.5vw, 575px);
+        }
+      }
+
+      /* ============ MOBILE / PORTRAIT LAYOUT (matches KV-2.png) ============ */
+      @media (max-width: 768px), (max-aspect-ratio: 1/1) {
+        #bg-desktop { display: none; }
+        #bg-mobile { display: block; }
+        #copy1-wrap {
+          left: 50%;
+          top: 30%;
+          width: min(78vw, 420px);
+          transform: translateX(-50%);
+        }
+        #mnemonic-wrap {
+          left: 50%;
+          top: 52.5%;
+          width: min(88vw, 480px);
+          transform: translateX(-50%);
+        }
+        #copy2-wrap {
+          left: 50%;
+          top: 78.5%;
+          width: min(88vw, 480px);
+          transform: translateX(-50%);
+        }
+        #cta-wrap { bottom: 3%; }
+        #cta-btn {
+          padding: 10px 22px;
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ad">
+      <div id="bg-wrap">
+        <img id="bg-desktop" class="bg-layer" src="./assets/BG.png" alt="" />
+        <img id="bg-mobile" class="bg-layer" src="./assets/Back.png" alt="" />
+      </div>
+      <div id="atmo"></div>
+
+      <!-- Subtle single-direction golden wind motes -->
+      <canvas id="fx"></canvas>
+
+      <!-- Sculptural, clearly visible single-path wind gusts (bottom-right -> top-left) -->
+      <svg id="wind-svg">
+        <defs>
+          <filter id="windGlow" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="windGradBright" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#FFE0A3" stop-opacity="0" />
+            <stop offset="25%" stop-color="#FFD485" stop-opacity="0.88" />
+            <stop offset="65%" stop-color="#FFF5E2" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#FFF5E2" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="windGradSoft" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#FF9B6A" stop-opacity="0" />
+            <stop offset="30%" stop-color="#FFB87A" stop-opacity="0.55" />
+            <stop offset="70%" stop-color="#FFE8C2" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#FFE8C2" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <g filter="url(#windGlow)">
+          <path class="wind-line w-upper"></path>
+          <path class="wind-line w-upper"></path>
+          <path class="wind-line w-mid"></path>
+          <path class="wind-line w-mid"></path>
+          <path class="wind-line w-lower"></path>
+          <path class="wind-line w-lower"></path>
+        </g>
+      </svg>
+
+      <!-- CORNER PINWHEEL + STAND (peeks under corner, sweeps off with tear-off gust) -->
+      <div id="corner-pw">
+        <img id="corner-stick" src="./assets/Stam.png" alt="" />
+        <div class="wheel-stack">
+          <img id="cpw-g2" class="wheel-layer wheel-ghost" src="./assets/Wheel-Top.png" alt="" />
+          <img id="cpw-g1" class="wheel-layer wheel-ghost" src="./assets/Wheel-Top.png" alt="" />
+          <img id="cpw-main" class="wheel-layer wheel-main" src="./assets/Wheel-Top.png" alt="Apex Pinwheel" />
+        </div>
+      </div>
+
+      <!-- HERO KV STAGE (3D Depth Parallax + Wind-Carried Reveals) -->
+      <div id="stage">
+        <div id="copy1-wrap">
+          <img id="copy1" src="./assets/COPY.png" alt="ধেয়ে আসছে..." />
+        </div>
+
+        <div id="mnemonic-wrap">
+          <div id="hero-halo"></div>
+          <!-- Hero Pinwheel + Stand: 100% locked inside mnemonic-wrap behind the text -->
+          <div id="hero-pw" title="Tap to spin the Eid Hawa pinwheel">
+            <img id="hero-stick" src="./assets/Stam.png" alt="" />
+            <div class="wheel-stack">
+              <img id="hpw-g2" class="wheel-layer wheel-ghost" src="./assets/Wheel-Top.png" alt="" />
+              <img id="hpw-g1" class="wheel-layer wheel-ghost" src="./assets/Wheel-Top.png" alt="" />
+              <img id="hpw-main" class="wheel-layer wheel-main" src="./assets/Wheel-Top.png" alt="Apex Pinwheel" />
+            </div>
+          </div>
+
+          <div id="mnemonic-box">
+            <img id="mnemonic" src="./assets/without-wheel-mnemonic.png" alt="Apex ঈদ হাওয়া" />
+            <div id="mnemonic-glint"></div>
+          </div>
+        </div>
+
+        <div id="copy2-wrap">
+          <img id="copy2" src="./assets/Copy2.png" alt="আপনি তৈরি তো?" />
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div id="cta-wrap">
+        <a id="cta-btn" href="https://www.apex4u.com/" target="_blank" rel="noopener noreferrer">
+          <span>Explore apex4u.com</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <!-- Minimal spin cue -->
+      <div id="spin-cue">
+        <svg viewBox="0 0 170 170">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFE6B5" stop-opacity="0" />
+              <stop offset="65%" stop-color="#FFD480" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+          <g class="cue-ring">
+            <path d="M 85 14 A 71 71 0 0 1 154 70" fill="none" stroke="url(#arcGrad)" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="154,70 146,63 159,60" fill="#FFF4DC" />
+            <path d="M 85 156 A 71 71 0 0 1 16 100" fill="none" stroke="url(#arcGrad)" stroke-width="2.4" stroke-linecap="round" />
+            <polygon points="16,100 24,107 11,110" fill="#FFF4DC" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <canvas id="leak"></canvas>
+    <canvas id="peel"></canvas>
+    <div id="hit" aria-label="Spin pinwheel to reveal"></div>
+    <button id="replay" type="button">↻ Replay</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const ad = $("#ad");
+        const peelCv = $("#peel");
+        const pctx = peelCv.getContext("2d");
+        const leakCv = $("#leak");
+        const lctx = leakCv.getContext("2d");
+        const fxCv = $("#fx");
+        const cornerPw = $("#corner-pw");
+        const heroPw = $("#hero-pw");
+        const hit = $("#hit");
+
+        const PHI0 = Math.atan2(-0.8, -1);
+        const OFF = 10000;
+        let W = innerWidth;
+        let H = innerHeight;
+        let dpr = Math.min(2, devicePixelRatio || 1);
+        let SC = 1;
+
+        const P = { s: 0, R: 16, amp: 0, ang: 0, sh: 1, spin: 2.2, wind: 0.25, burst: 0 };
+        const state = { done: false, revealed: false };
+        const spin = { a: 0, w: 0, user: 0 };
+        const pointer = { nx: 0, ny: 0, tx: 0, ty: 0 };
+        let tl;
+
+        /* =====================================================================
+           1. CLEAN SINGLE-DIRECTION FINE GOLD MOTES (WebGPU + 2D fallback)
+           ===================================================================== */
+        const fx = {
+          mode: "none",
+          ready: false,
+          device: null,
+          context: null,
+          pipeline: null,
+          uniformBuf: null,
+          bindGroup: null,
+          count: 64,
+          c2d: null,
+          motes: [],
+        };
+
+        function initFallbackMotes() {
+          fx.motes = [];
+          for (let i = 0; i < 58; i++) {
+            fx.motes.push({
+              x: Math.random(),
+              y: Math.random(),
+              speed: 0.055 + Math.random() * 0.09,
+              size: 1.1 + Math.random() * 2.2,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.18 + Math.random() * 0.36,
+              warm: i % 3 !== 0,
+            });
+          }
+        }
+
+        async function initFX() {
+          initFallbackMotes();
+          if (navigator.gpu) {
+            try {
+              const adapter = await navigator.gpu.requestAdapter();
+              if (!adapter) throw new Error("No adapter");
+              const device = await adapter.requestDevice();
+              const context = fxCv.getContext("webgpu");
+              if (!context) throw new Error("No WebGPU context");
+              const format = navigator.gpu.getPreferredCanvasFormat();
+              context.configure({ device, format, alphaMode: "premultiplied" });
+
+              const count = fx.count;
+              const seeds = new Float32Array(count * 4);
+              for (let i = 0; i < count; i++) {
+                seeds[i * 4 + 0] = Math.random();
+                seeds[i * 4 + 1] = Math.random();
+                seeds[i * 4 + 2] = 0.5 + Math.random() * 0.9;
+                seeds[i * 4 + 3] = Math.random() * 6.28318;
+              }
+
+              const seedBuf = device.createBuffer({
+                size: seeds.byteLength,
+                usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+              });
+              device.queue.writeBuffer(seedBuf, 0, seeds);
+
+              const uniformBuf = device.createBuffer({
+                size: 32,
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+              });
+
+              const wgsl = /* wgsl */ `
+                struct Uniforms {
+                  time: f32,
+                  width: f32,
+                  height: f32,
+                  wind: f32,
+                  burst: f32,
+                  pad0: f32,
+                  pad1: f32,
+                  pad2: f32,
+                };
+                @group(0) @binding(0) var<uniform> U: Uniforms;
+                @group(0) @binding(1) var<storage, read> seeds: array<vec4<f32>>;
+
+                struct VSOut {
+                  @builtin(position) pos: vec4<f32>,
+                  @location(0) uv: vec2<f32>,
+                  @location(1) alpha: f32,
+                  @location(2) warm: f32,
+                };
+
+                @vertex
+                fn vs(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32) -> VSOut {
+                  var quad = array<vec2<f32>, 6>(
+                    vec2<f32>(-1.0, -1.0), vec2<f32>( 1.0, -1.0), vec2<f32>(-1.0,  1.0),
+                    vec2<f32>(-1.0,  1.0), vec2<f32>( 1.0, -1.0), vec2<f32>( 1.0,  1.0)
+                  );
+                  let q = quad[vid];
+                  let s = seeds[iid];
+
+                  let spd = s.z * (0.055 + U.wind * 0.095 + U.burst * 0.22);
+                  let t = U.time * spd;
+                  let px = fract(s.x - t * 0.88 + 100.0);
+                  let py = fract(s.y - t * 0.45 + sin(U.time * 0.9 + s.w) * 0.012 + 100.0);
+
+                  let r = mix(1.3, 3.0, fract(s.w * 2.7));
+                  let ndcC = vec2<f32>(px * 2.0 - 1.0, 1.0 - py * 2.0);
+                  let ndcO = vec2<f32>((q.x * r * 2.0) / max(1.0, U.width), -(q.y * r * 2.0) / max(1.0, U.height));
+
+                  var out: VSOut;
+                  out.pos = vec4<f32>(ndcC + ndcO, 0.0, 1.0);
+                  out.uv = q;
+                  let twinkle = 0.45 + 0.55 * sin(U.time * 2.0 + s.w);
+                  out.alpha = (0.2 + 0.25 * U.wind + 0.25 * U.burst) * twinkle;
+                  out.warm = select(0.0, 1.0, (iid % 3u) != 0u);
+                  return out;
+                }
+
+                @fragment
+                fn fs(in: VSOut) -> @location(0) vec4<f32> {
+                  let d = length(in.uv);
+                  if (d > 1.0) { discard; }
+                  let soft = pow(1.0 - d, 2.2);
+                  let col = mix(vec3<f32>(1.0, 0.95, 0.88), vec3<f32>(1.0, 0.82, 0.50), in.warm);
+                  let a = clamp(soft * in.alpha, 0.0, 0.68);
+                  return vec4<f32>(col * a, a);
+                }
+              `;
+
+              const module = device.createShaderModule({ code: wgsl });
+              const pipeline = device.createRenderPipeline({
+                layout: "auto",
+                vertex: { module, entryPoint: "vs" },
+                fragment: {
+                  module,
+                  entryPoint: "fs",
+                  targets: [
+                    {
+                      format,
+                      blend: {
+                        color: { srcFactor: "one", dstFactor: "one", operation: "add" },
+                        alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" },
+                      },
+                    },
+                  ],
+                },
+                primitive: { topology: "triangle-list" },
+              });
+
+              const bindGroup = device.createBindGroup({
+                layout: pipeline.getBindGroupLayout(0),
+                entries: [
+                  { binding: 0, resource: { buffer: uniformBuf } },
+                  { binding: 1, resource: { buffer: seedBuf } },
+                ],
+              });
+
+              fx.mode = "webgpu";
+              fx.device = device;
+              fx.context = context;
+              fx.pipeline = pipeline;
+              fx.uniformBuf = uniformBuf;
+              fx.bindGroup = bindGroup;
+              fx.ready = true;
+              return;
+            } catch (_) {}
+          }
+
+          fx.mode = "2d";
+          fx.c2d = fxCv.getContext("2d");
+          fx.ready = true;
+        }
+
+        const uArr = new Float32Array(8);
+        function renderFX(dt, now) {
+          if (!fx.ready) return;
+          if (fx.mode === "webgpu") {
+            uArr[0] = now;
+            uArr[1] = W;
+            uArr[2] = H;
+            uArr[3] = P.wind;
+            uArr[4] = P.burst;
+            fx.device.queue.writeBuffer(fx.uniformBuf, 0, uArr);
+            const enc = fx.device.createCommandEncoder();
+            const pass = enc.beginRenderPass({
+              colorAttachments: [
+                {
+                  view: fx.context.getCurrentTexture().createView(),
+                  clearValue: { r: 0, g: 0, b: 0, a: 0 },
+                  loadOp: "clear",
+                  storeOp: "store",
+                },
+              ],
+            });
+            pass.setPipeline(fx.pipeline);
+            pass.setBindGroup(0, fx.bindGroup);
+            pass.draw(6, fx.count);
+            pass.end();
+            fx.device.queue.submit([enc.finish()]);
+          } else if (fx.c2d) {
+            const g = fx.c2d;
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            g.clearRect(0, 0, W, H);
+            g.globalCompositeOperation = "lighter";
+
+            const mul = 0.7 + P.wind * 1.1 + P.burst * 2.4;
+            for (const m of fx.motes) {
+              m.x -= m.speed * 0.88 * mul * dt;
+              m.y -= m.speed * 0.45 * mul * dt;
+              if (m.x < -0.05) m.x += 1.1;
+              if (m.y < -0.05) m.y += 1.1;
+
+              const x = m.x * W;
+              const y = m.y * H + Math.sin(now * 1.1 + m.phase) * 5;
+              const a = m.alpha * (0.45 + 0.55 * Math.sin(now * 2.0 + m.phase));
+              const rgb = m.warm ? "255,212,132" : "255,244,225";
+              const grad = g.createRadialGradient(x, y, 0, x, y, m.size * 1.9);
+              grad.addColorStop(0, `rgba(${rgb},${a.toFixed(3)})`);
+              grad.addColorStop(1, `rgba(${rgb},0)`);
+              g.fillStyle = grad;
+              g.beginPath();
+              g.arc(x, y, m.size * 1.9, 0, Math.PI * 2);
+              g.fill();
+            }
+            g.globalCompositeOperation = "source-over";
+          }
+        }
+
+        /* =====================================================================
+           2. NOTICEABLE, SCULPTURAL SINGLE-PATH WIND GUSTS (bottom-right -> top-left)
+              Synced directly to each text element's wind-carried entrance
+           ===================================================================== */
+        function setupWindPaths() {
+          const specs = [
+            // Upper stream (carries "ধেয়ে আসছে...")
+            { y0: 0.48, y1: 0.14, c1y: 0.36, c2y: 0.26, w: 3.4, grad: "url(#windGradBright)", op: 0.88 },
+            { y0: 0.56, y1: 0.22, c1y: 0.44, c2y: 0.32, w: 2.0, grad: "url(#windGradSoft)", op: 0.65 },
+            // Center stream (carries "Apex ঈদ হাওয়া" + pinwheel)
+            { y0: 0.78, y1: 0.34, c1y: 0.66, c2y: 0.48, w: 4.4, grad: "url(#windGradBright)", op: 0.92 },
+            { y0: 0.86, y1: 0.42, c1y: 0.72, c2y: 0.56, w: 2.4, grad: "url(#windGradSoft)", op: 0.7 },
+            // Lower stream (carries "আপনি তৈরি তো?")
+            { y0: 1.02, y1: 0.66, c1y: 0.92, c2y: 0.78, w: 3.2, grad: "url(#windGradBright)", op: 0.82 },
+            { y0: 1.08, y1: 0.74, c1y: 0.98, c2y: 0.84, w: 1.8, grad: "url(#windGradSoft)", op: 0.58 },
+          ];
+
+          document.querySelectorAll("#wind-svg .wind-line").forEach((p, i) => {
+            const s = specs[i];
+            p.setAttribute(
+              "d",
+              `M${W + 120} ${H * s.y0} C${W * 0.72} ${H * s.c1y} ${W * 0.38} ${H * s.c2y} ${-140} ${H * s.y1}`
+            );
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", s.grad);
+            p.setAttribute("stroke-width", s.w);
+            p.setAttribute("stroke-linecap", "round");
+            p.setAttribute("opacity", s.op);
+            const L = p.getTotalLength();
+            p.dataset.L = L;
+            p.style.strokeDasharray = `${L * 0.3} ${L * 1.4}`;
+            p.style.strokeDashoffset = `${L * 0.35}`;
+          });
+        }
+
+        function fireWindBand(selector, duration = 0.95, stagger = 0.08) {
+          document.querySelectorAll(selector).forEach((p, i) => {
+            const L = +p.dataset.L || 1400;
+            gsap.fromTo(
+              p,
+              { strokeDashoffset: L * 0.35 },
+              {
+                strokeDashoffset: -L * 1.2,
+                duration: duration + i * 0.1,
+                delay: i * stagger,
+                ease: "power2.out",
+                overwrite: "auto",
+              }
+            );
+          });
+        }
+
+        /* =====================================================================
+           3. PHYSICAL 28-SEGMENT PAPER PEEL WITH CRIMSON BOUNCE LIGHT
+           ===================================================================== */
+        const grain = (() => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 128;
+          const g = c.getContext("2d");
+          const d = g.createImageData(128, 128);
+          for (let i = 0; i < d.data.length; i += 4) {
+            const v = 115 + Math.random() * 140;
+            d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+            d.data[i + 3] = 255;
+          }
+          g.putImageData(d, 0, 0);
+          return pctx.createPattern(c, "repeat");
+        })();
+
+        const noise = (t) => Math.sin(t * 2.1) * 0.52 + Math.sin(t * 3.7 + 1.1) * 0.3 + Math.sin(t * 7.9 + 0.4) * 0.18;
+        const noise2 = (t) => Math.sin(t * 1.5 + 2.1) * 0.6 + Math.sin(t * 3.9 + 0.6) * 0.4;
+
+        function clipHalf(poly, f) {
+          const out = [];
+          const n = poly.length;
+          for (let i = 0; i < n; i++) {
+            const A = poly[i];
+            const B = poly[(i + 1) % n];
+            const fa = f(A);
+            const fb = f(B);
+            if (fa <= 0) out.push(A);
+            if ((fa <= 0) !== (fb <= 0)) {
+              const t = fa / (fa - fb);
+              out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+            }
+          }
+          return out;
+        }
+
+        function addPoly(path, poly) {
+          path.moveTo(poly[0][0], poly[0][1]);
+          for (let i = 1; i < poly.length; i++) path.lineTo(poly[i][0], poly[i][1]);
+          path.closePath();
+        }
+
+        function fillPoly(ctx, poly, stroke) {
+          ctx.beginPath();
+          addPoly(ctx, poly);
+          ctx.fill();
+          if (stroke) ctx.stroke();
+        }
+
+        function paperShade(k, bounce = 0) {
+          const r = Math.min(255, Math.round(247 * k + bounce * 42));
+          const g = Math.min(255, Math.round(241 * k + bounce * 8));
+          const b = Math.min(255, Math.round(234 * k - bounce * 6));
+          return `rgb(${r},${g},${b})`;
+        }
+
+        function renderPeel() {
+          if (state.done) return;
+          const nt = gsap.ticker.time;
+          const s = Math.max(0, (P.s + P.amp * noise(nt)) * SC);
+          const phi = PHI0 + P.ang + 0.045 * noise2(nt * 0.85);
+          const n = [Math.cos(phi), Math.sin(phi)];
+          const R = Math.max(1.5, Math.min(P.R * SC * (1 + 0.08 * noise2(nt * 1.5 + 2.4)), s * 0.44));
+
+          hit.style.width = hit.style.height = Math.min(320, Math.max(140, s / 0.68 + 54)) + "px";
+
+          pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          pctx.clearRect(0, 0, W, H);
+          lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          lctx.clearRect(0, 0, W, H);
+
+          const rect = [
+            [0, 0],
+            [W, 0],
+            [W, H],
+            [0, H],
+          ];
+          const u = (p) => (p[0] - W) * n[0] + (p[1] - H) * n[1];
+          const band = (lo, hi) => clipHalf(clipHalf(rect, (p) => u(p) - hi), (p) => lo - u(p));
+          const pt = (k) => [W + n[0] * k, H + n[1] * k];
+          const map = (p) => {
+            const u0 = u(p);
+            const a = s - u0;
+            if (a <= 0) return p;
+            const up = a < Math.PI * R ? s - R * Math.sin(a / R) : s + a - Math.PI * R;
+            const d = up - u0;
+            return [p[0] + d * n[0], p[1] + d * n[1]];
+          };
+
+          const rev = clipHalf(rect, (p) => u(p) - (s - R));
+          ad.style.clipPath =
+            rev.length > 2
+              ? "polygon(" + rev.map((p) => p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px").join(",") + ")"
+              : "polygon(0 0,0 0,0 0)";
+          if (s < 0.6) return;
+
+          if (s < Math.min(W, H) * 0.55) {
+            const leakG = lctx.createRadialGradient(W - 10, H - 10, s * 0.35, W - 10, H - 10, s * 1.45 + 60);
+            leakG.addColorStop(0, "rgba(255, 196, 110, 0.16)");
+            leakG.addColorStop(0.45, "rgba(220, 38, 38, 0.08)");
+            leakG.addColorStop(1, "rgba(220, 38, 38, 0)");
+            lctx.fillStyle = leakG;
+            lctx.fillRect(0, 0, W, H);
+          }
+
+          let poly = band(s - R, s);
+          if (poly.length > 2) {
+            const a = pt(s);
+            const b = pt(s - R);
+            const g = pctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+            g.addColorStop(0, "rgba(24,8,6,0)");
+            g.addColorStop(0.5, "rgba(24,8,6,.11)");
+            g.addColorStop(1, "rgba(24,8,6,.44)");
+            pctx.fillStyle = g;
+            fillPoly(pctx, poly);
+          }
+
+          const AO = 20 + R * 1.1;
+          poly = band(s - R - AO, s - R);
+          if (poly.length > 2) {
+            const a = pt(s - R);
+            const b = pt(s - R - AO);
+            const g = pctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+            g.addColorStop(0, "rgba(18,0,2,.62)");
+            g.addColorStop(0.45, "rgba(18,0,2,.22)");
+            g.addColorStop(1, "rgba(18,0,2,0)");
+            pctx.fillStyle = g;
+            fillPoly(pctx, poly);
+          }
+
+          const flap = new Path2D();
+          const strips = [];
+          const N = 28;
+          const a0 = (Math.PI * R) / 2;
+          const da = a0 / N;
+          for (let i = 0; i < N; i++) {
+            const a1 = a0 + i * da;
+            const a2 = a1 + da;
+            const p = band(s - a2, s - a1);
+            if (p.length > 2) {
+              const mp = p.map(map);
+              strips.push([mp, (a1 + a2) / 2 / R]);
+              addPoly(flap, mp);
+            }
+          }
+          const flat = clipHalf(rect, (p) => u(p) - (s - Math.PI * R)).map(map);
+          if (flat.length > 2) addPoly(flap, flat);
+          if (!strips.length && flat.length < 3) return;
+
+          pctx.save();
+          pctx.shadowColor = "rgba(28,8,6," + (0.36 * P.sh).toFixed(3) + ")";
+          pctx.shadowBlur = (10 + R * 0.85) * dpr;
+          pctx.shadowOffsetX = (OFF + 2 + R * 0.16) * dpr;
+          pctx.shadowOffsetY = (4 + R * 0.28) * dpr;
+          pctx.translate(-OFF, 0);
+          pctx.fillStyle = "#000";
+          pctx.fill(flap);
+          pctx.restore();
+
+          pctx.lineWidth = 0.65;
+          for (const [mp, th] of strips) {
+            const cosTerm = Math.max(0, -Math.cos(th));
+            const specular = 0.13 * Math.exp(-(((th - 2.48) / 0.19) ** 2));
+            const k = 0.54 + 0.44 * Math.pow(cosTerm, 0.72) + specular;
+            const bounce = Math.max(0, 1 - cosTerm) * 0.45;
+            pctx.fillStyle = pctx.strokeStyle = paperShade(k, bounce);
+            fillPoly(pctx, mp, true);
+          }
+
+          if (flat.length > 2) {
+            const a = pt(s);
+            const b = pt(s + 320);
+            const g = pctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+            g.addColorStop(0, paperShade(1.0, 0.08));
+            g.addColorStop(0.6, paperShade(0.96, 0.03));
+            g.addColorStop(1, paperShade(0.91, 0.0));
+            pctx.fillStyle = g;
+            fillPoly(pctx, flat);
+          }
+
+          pctx.save();
+          pctx.globalAlpha = 0.055;
+          pctx.fillStyle = grain;
+          pctx.fill(flap);
+          pctx.restore();
+
+          if (flat.length > 2) {
+            pctx.strokeStyle = "rgba(255,248,238,.55)";
+            pctx.lineWidth = 0.9;
+            pctx.beginPath();
+            addPoly(pctx, flat);
+            pctx.stroke();
+          }
+        }
+
+        function finishPeel() {
+          state.done = true;
+          pctx.setTransform(1, 0, 0, 1, 0, 0);
+          pctx.clearRect(0, 0, peelCv.width, peelCv.height);
+          lctx.setTransform(1, 0, 0, 1, 0, 0);
+          lctx.clearRect(0, 0, leakCv.width, leakCv.height);
+          ad.style.clipPath = "none";
+          ad.style.pointerEvents = "auto";
+          hit.style.display = "none";
+          heroPw.style.pointerEvents = "auto";
+        }
+
+        /* =====================================================================
+           4. LAYOUT, SPIN PHYSICS & FULL 3D DEPTH PARALLAX ON TEXT + KV
+           ===================================================================== */
+        function placeCorner() {
+          const cx = W - 68 * SC;
+          const cy = H - 76 * SC;
+          const s = (130 * SC) / 150;
+          gsap.set(cornerPw, { x: cx - 75, y: cy - 75, scale: s, rotation: 0, opacity: 1 });
+          gsap.set("#spin-cue", { x: cx - 85, y: cy - 85, scale: s * 0.94 });
+        }
+
+        function resize() {
+          W = innerWidth;
+          H = innerHeight;
+          dpr = Math.min(2, devicePixelRatio || 1);
+          peelCv.width = Math.round(W * dpr);
+          peelCv.height = Math.round(H * dpr);
+          leakCv.width = Math.round(W * dpr);
+          leakCv.height = Math.round(H * dpr);
+          fxCv.width = Math.round(W * dpr);
+          fxCv.height = Math.round(H * dpr);
+          SC = Math.min(1.65, Math.max(0.95, Math.sqrt(W * H) / 600));
+
+          setupWindPaths();
+          if (!state.done) {
+            placeCorner();
+            renderPeel();
+          }
+        }
+
+        function playMnemonicGlint(delay = 0) {
+          gsap
+            .timeline({ delay })
+            .set("#mnemonic-glint", { opacity: 0.9, backgroundPosition: "145% 0" })
+            .to("#mnemonic-glint", { backgroundPosition: "-45% 0", duration: 1.2, ease: "power2.inOut" })
+            .set("#mnemonic-glint", { opacity: 0 });
+        }
+
+        function startLivingAmbience() {
+          state.revealed = true;
+
+          // Periodic visible single-direction Eid Hawa gust sweeping across the scene
+          function scheduleBreeze() {
+            gsap.delayedCall(4.2 + Math.random() * 1.6, () => {
+              fireWindBand("#wind-svg .wind-line", 1.05, 0.08);
+              gsap
+                .timeline()
+                .to(P, { spin: 9.5, wind: 0.88, burst: 0.4, duration: 0.75, ease: "power2.out" })
+                .to(P, { spin: 2.3, wind: 0.3, burst: 0, duration: 2.4, ease: "power2.inOut" });
+              // Gentle wind sway on text + mnemonic
+              gsap
+                .timeline()
+                .to(["#copy1", "#mnemonic-box", "#copy2"], { skewX: -2.5, x: -7, duration: 0.45, stagger: 0.05, ease: "power2.out" })
+                .to(["#copy1", "#mnemonic-box", "#copy2"], { skewX: 0, x: 0, duration: 1.4, stagger: 0.05, ease: "elastic.out(1, 0.55)" });
+              playMnemonicGlint(0.18);
+              scheduleBreeze();
+            });
+          }
+          scheduleBreeze();
+
+          gsap.to("#hero-halo", {
+            scale: 1.16,
+            opacity: 0.82,
+            duration: 3.0,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+          });
+        }
+
+        function tick() {
+          const dt = Math.min(0.05, gsap.ticker.deltaRatio() / 60);
+          const now = gsap.ticker.time;
+
+          if (spin.user > 0) {
+            spin.user -= dt;
+          } else {
+            spin.w += (P.spin - spin.w) * Math.min(1, dt * 2.4);
+          }
+          spin.a += spin.w * dt;
+
+          const deg = spin.a * 57.2958;
+          const sp = Math.abs(spin.w);
+          const g = Math.max(0, Math.min(0.55, (sp - 5.5) / 17));
+          const dir = Math.sign(spin.w || 1);
+
+          // Spin both corner wheel and hero wheel cleanly with motion blur ghosts
+          const mainRot = `rotate(${deg.toFixed(2)}deg)`;
+          const g1Rot = `rotate(${(deg - 11.5 * dir).toFixed(2)}deg)`;
+          const g2Rot = `rotate(${(deg - 23 * dir).toFixed(2)}deg)`;
+          const g1Op = g.toFixed(3);
+          const g2Op = (g * 0.55).toFixed(3);
+
+          $("#cpw-main").style.transform = mainRot;
+          $("#cpw-g1").style.transform = g1Rot;
+          $("#cpw-g2").style.transform = g2Rot;
+          $("#cpw-g1").style.opacity = g1Op;
+          $("#cpw-g2").style.opacity = g2Op;
+
+          $("#hpw-main").style.transform = mainRot;
+          $("#hpw-g1").style.transform = g1Rot;
+          $("#hpw-g2").style.transform = g2Rot;
+          $("#hpw-g1").style.opacity = g1Op;
+          $("#hpw-g2").style.opacity = g2Op;
+
+          // Full 3D depth parallax on background, stage, COPY 1, Mnemonic+Pinwheel, and COPY 2
+          const autoX = Math.sin(now * 0.6) * 0.16;
+          const autoY = Math.cos(now * 0.48) * 0.12;
+          pointer.nx += (pointer.tx + autoX - pointer.nx) * Math.min(1, dt * 4.5);
+          pointer.ny += (pointer.ty + autoY - pointer.ny) * Math.min(1, dt * 4.5);
+
+          if (state.revealed) {
+            const px = pointer.nx;
+            const py = pointer.ny;
+            const isMobile = W <= 768 || H > W;
+            $("#bg-wrap").style.transform = `translate3d(${(-px * 18).toFixed(1)}px, ${(-py * 13).toFixed(1)}px, 0) scale(1.03)`;
+            $("#stage").style.transform = `rotateY(${(px * 3.4).toFixed(2)}deg) rotateX(${(-py * 2.5).toFixed(2)}deg)`;
+            $("#copy1-wrap").style.transform = isMobile
+              ? `translate3d(calc(-50% + ${(px * 11).toFixed(1)}px), ${(py * 8).toFixed(1)}px, 0)`
+              : `translate3d(${(px * 14).toFixed(1)}px, ${(py * 10).toFixed(1)}px, 0)`;
+            $("#mnemonic-wrap").style.transform = isMobile
+              ? `translate3d(calc(-50% + ${(px * 16).toFixed(1)}px), ${(py * 11).toFixed(1)}px, 0)`
+              : `translate3d(${(px * 20).toFixed(1)}px, ${(py * 14).toFixed(1)}px, 0)`;
+            $("#copy2-wrap").style.transform = isMobile
+              ? `translate3d(calc(-50% + ${(px * 13).toFixed(1)}px), ${(py * 9).toFixed(1)}px, 0)`
+              : `translate3d(${(px * 17).toFixed(1)}px, ${(py * 12).toFixed(1)}px, 0)`;
+          }
+
+          renderFX(dt, now);
+          renderPeel();
+        }
+
+        /* =====================================================================
+           5. MASTER TIMELINE — WIND CARRIES EVERY TEXT & ELEMENT INTO PLACE
+           ===================================================================== */
+        function buildTimeline() {
+          tl = gsap.timeline({ paused: true });
+
+          gsap.set(".bg-layer", { scale: 1.09 });
+          gsap.set(["#copy1", "#mnemonic-box", "#hero-pw", "#copy2", "#cta-wrap"], { autoAlpha: 0 });
+
+          /* ACT 1: CORNER BREEZE TEASE */
+          tl.fromTo(
+            P,
+            { s: 0, amp: 0, R: 14, ang: 0, sh: 1, spin: 2.2, wind: 0.25, burst: 0 },
+            { s: 24, amp: 4.5, duration: 0.68, ease: "sine.inOut" },
+            0
+          )
+            .to(P, { s: 14, spin: 1.9, duration: 0.42, ease: "sine.inOut" }, 0.68)
+            .to(P, { s: 44, amp: 6, ang: 0.03, spin: 4.2, duration: 0.6, ease: "sine.inOut" }, 1.1)
+
+            /* ACT 2: INVITE SPIN */
+            .addLabel("invite", 1.75)
+            .to(P, { s: 148, R: 28, amp: 7.5, ang: -0.04, spin: 9.5, wind: 0.55, duration: 0.8, ease: "power3.out" }, "invite")
+            .to(P, { s: 128, spin: 5.2, duration: 1.1, ease: "sine.inOut" }, "invite+=0.8")
+            .to(P, { s: 140, ang: 0.02, spin: 7.0, duration: 0.9, ease: "sine.inOut" }, "invite+=1.9")
+            .fromTo("#spin-cue", { opacity: 0, scale: 0.78 }, { opacity: 0.92, scale: 1, duration: 0.5, ease: "power3.out" }, "invite+=0.45")
+            .to("#spin-cue", { opacity: 0, scale: 1.1, duration: 0.28, ease: "power2.in" }, "invite+=2.7")
+
+            /* ACT 3: FULL PAGE FLIP + CORNER PINWHEEL SWEPT OUT BY GUST */
+            .addLabel("flip", "invite+=2.95")
+            .to("#spin-cue", { opacity: 0, duration: 0.12 }, "flip")
+            .to(P, { s: 110, amp: 3, duration: 0.16, ease: "power1.inOut" }, "flip")
+            .to(P, { spin: 34, wind: 1.0, burst: 1.0, duration: 0.55, ease: "power2.in" }, "flip")
+            .call(() => fireWindBand("#wind-svg .wind-line", 0.9, 0.05), null, "flip+=0.15")
+            .to(
+              P,
+              { s: () => (W + H + 150 * SC * 2.6 + 110) / SC, ang: 0.1, amp: 0, duration: 0.96, ease: "power3.in" },
+              "flip+=0.16"
+            )
+            .to(P, { R: 148, sh: 1.75, duration: 0.96, ease: "power2.in" }, "flip+=0.16")
+            // Corner pinwheel + stick sweeps cleanly off with the gust instead of awkwardly floating mid-screen
+            .to(
+              cornerPw,
+              { x: "+=90", y: "+=110", rotation: 24, opacity: 0, duration: 0.55, ease: "power2.in" },
+              "flip+=0.42"
+            )
+            .call(finishPeel, null, "flip+=1.12");
+
+          /* ACT 4: POST-FLIP WIND-CARRIED REVEAL (starts strictly AFTER page peel clears!) */
+          tl.addLabel("postFlip", "flip+=1.15")
+            .to(".bg-layer", { scale: 1.01, duration: 1.8, ease: "power3.out" }, "postFlip")
+
+            // GUST 1 -> Carries "ধেয়ে আসছে..." from bottom-right with wind-shear skew & air cushion settle
+            .call(() => fireWindBand("#wind-svg .w-upper", 0.85, 0.08), null, "postFlip+=0.02")
+            .fromTo(
+              "#copy1",
+              {
+                autoAlpha: 0,
+                x: 210,
+                y: 55,
+                skewX: -16,
+                scale: 0.94,
+                filter: "blur(6px) drop-shadow(0 12px 24px rgba(0,0,0,0.52))",
+              },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                skewX: 0,
+                scale: 1,
+                filter: "blur(0px) drop-shadow(0 12px 24px rgba(0,0,0,0.52))",
+                duration: 0.88,
+                ease: "power3.out",
+              },
+              "postFlip+=0.08"
+            )
+
+            // GUST 2 -> Carries "Apex ঈদ হাওয়া" + Hero Pinwheel & Stand together on a strong central gust
+            .call(() => fireWindBand("#wind-svg .w-mid", 0.95, 0.08), null, "postFlip+=0.45")
+            .fromTo(
+              "#mnemonic-box",
+              {
+                autoAlpha: 0,
+                x: 240,
+                y: 72,
+                skewX: -14,
+                scale: 0.9,
+                filter: "blur(6px)",
+              },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                skewX: 0,
+                scale: 1,
+                filter: "blur(0px)",
+                duration: 0.95,
+                ease: "power3.out",
+              },
+              "postFlip+=0.52"
+            )
+            // Hero pinwheel + stand blooms smoothly out from behind Apex ঈদ হাওয়া right on the same gust
+            .fromTo(
+              "#hero-pw",
+              {
+                autoAlpha: 0,
+                x: 110,
+                y: 85,
+                rotation: -22,
+                scale: 0.72,
+              },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                rotation: 0,
+                scale: 1,
+                duration: 0.95,
+                ease: "back.out(1.35)",
+              },
+              "postFlip+=0.64"
+            )
+            .to("#hero-halo", { opacity: 0.68, duration: 0.85, ease: "power2.out" }, "postFlip+=0.85")
+            .call(() => playMnemonicGlint(0), null, "postFlip+=1.15")
+
+            // GUST 3 -> Carries "আপনি তৈরি তো?" from bottom-right with wind-shear settle
+            .call(() => fireWindBand("#wind-svg .w-lower", 0.9, 0.08), null, "postFlip+=0.98")
+            .fromTo(
+              "#copy2",
+              {
+                autoAlpha: 0,
+                x: 190,
+                y: 48,
+                skewX: -14,
+                scale: 0.95,
+                filter: "blur(5px) drop-shadow(0 12px 24px rgba(0,0,0,0.54))",
+              },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                skewX: 0,
+                scale: 1,
+                filter: "blur(0px) drop-shadow(0 12px 24px rgba(0,0,0,0.54))",
+                duration: 0.85,
+                ease: "power3.out",
+              },
+              "postFlip+=1.05"
+            )
+
+            // Wind settles smoothly into living ambient breeze
+            .to(P, { spin: 2.3, wind: 0.3, burst: 0, duration: 2.0, ease: "power2.out" }, "postFlip+=1.2")
+
+            // CTA & Replay
+            .fromTo(
+              "#cta-wrap",
+              { autoAlpha: 0, y: 20, scale: 0.94 },
+              { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, ease: "power3.out" },
+              "postFlip+=1.55"
+            )
+            .to(
+              "#replay",
+              {
+                opacity: 1,
+                duration: 0.35,
+                onStart: () => {
+                  $("#replay").style.pointerEvents = "auto";
+                },
+              },
+              "postFlip+=1.9"
+            )
+            .call(startLivingAmbience, null, "postFlip+=1.95");
+        }
+
+        /* =====================================================================
+           6. INTERACTIONS: SPIN CORNER PINWHEEL + TAP DOCKED HERO PINWHEEL
+           ===================================================================== */
+        let drag = null;
+        function triggerFlip() {
+          if (state.done || !tl || tl.time() >= tl.labels.flip) return;
+          tl.pause();
+          gsap.to("#spin-cue", { opacity: 0, duration: 0.12, overwrite: "auto" });
+          gsap.to(P, {
+            s: Math.max(P.s, 118),
+            amp: 3,
+            R: 26,
+            ang: 0.02,
+            duration: 0.14,
+            ease: "power1.out",
+            onComplete: () => tl.play("flip+=0.15"),
+          });
+        }
+
+        function pAngle(e) {
+          const r = cornerPw.getBoundingClientRect();
+          return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+        }
+
+        hit.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          hit.setPointerCapture(e.pointerId);
+          drag = { a: pAngle(e), t: performance.now(), spun: 0 };
+        });
+
+        hit.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          const a = pAngle(e);
+          const now = performance.now();
+          let d = a - drag.a;
+          if (d > Math.PI) d -= 2 * Math.PI;
+          if (d < -Math.PI) d += 2 * Math.PI;
+          const dt = Math.max(8, now - drag.t) / 1000;
+          spin.w = gsap.utils.clamp(-46, 46, d / dt);
+          spin.user = 0.4;
+          drag.spun += Math.abs(d);
+          drag.a = a;
+          drag.t = now;
+          P.s = Math.min(200, P.s + Math.abs(d) * 14);
+          if (drag.spun > 3.2) {
+            drag = null;
+            triggerFlip();
+          }
+        });
+
+        hit.addEventListener("pointerup", () => {
+          if (!drag) return;
+          const tap = drag.spun < 0.3;
+          drag = null;
+          if (tap) {
+            spin.w = 28;
+            spin.user = 0.65;
+          }
+          triggerFlip();
+        });
+
+        // Clicking the hero pinwheel summons a full-screen visible wind gust + text sway
+        heroPw.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (!state.done) return;
+          spin.w = Math.min(42, spin.w + 22);
+          spin.user = 0.75;
+          fireWindBand("#wind-svg .wind-line", 0.95, 0.06);
+          gsap.fromTo(P, { burst: 0.85, wind: 0.9 }, { burst: 0, wind: 0.3, duration: 1.8, ease: "power2.out", overwrite: "auto" });
+          gsap
+            .timeline()
+            .to(["#copy1", "#mnemonic-box", "#copy2"], { skewX: -3.5, x: -10, duration: 0.32, stagger: 0.04, ease: "power2.out" })
+            .to(["#copy1", "#mnemonic-box", "#copy2"], { skewX: 0, x: 0, duration: 1.3, stagger: 0.04, ease: "elastic.out(1, 0.5)" });
+          playMnemonicGlint(0.08);
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          pointer.tx = (e.clientX / Math.max(1, W) - 0.5) * 2;
+          pointer.ty = (e.clientY / Math.max(1, H) - 0.5) * 2;
+        });
+
+        $("#replay").addEventListener("click", () => location.reload());
+        addEventListener("resize", resize);
+
+        gsap.ticker.add(tick);
+
+        window.addEventListener("load", () => {
+          initFX();
+          resize();
+          buildTimeline();
+          renderPeel();
+          gsap.delayedCall(0.45, () => tl.play(0));
+        });
+      })();
+    </script>
+  </body>
+</html>
