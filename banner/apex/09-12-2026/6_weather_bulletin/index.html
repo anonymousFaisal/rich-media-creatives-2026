@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>6. সতর্ক সংকেত — Eid Weather Bulletin (300x250)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..100,500..800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --red: #d4141c;
+        --red-deep: #2a0205;
+        --gold: #ffcf6e;
+        --ink: #fff7ee;
+        --radar: #ff5a4a;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { margin: 0; width: 300px; height: 250px; overflow: hidden; background: #fff; }
+
+      /* # BANNER SIZE 300x250 */
+      #banner {
+        width: 300px;
+        height: 250px;
+        position: relative;
+        overflow: hidden;
+        background: #2b0003;
+        cursor: pointer;
+        font-family: "Anek Bangla", sans-serif;
+      }
+
+      /* ============ KV LAYER (final frame, same layout as concepts 1–5) ============ */
+      #bg { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; z-index: 0; }
+      #atmo { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 62% 48%, transparent 34%, rgba(12, 0, 2, 0.72) 100%); }
+      #fx { position: absolute; inset: 0; width: 300px; height: 250px; z-index: 2; pointer-events: none; }
+
+      #stage { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      #copy1 { position: absolute; left: 16px; top: 22px; width: 116px; visibility: hidden; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.52)); }
+      #mnemonic-wrap { position: absolute; left: 34px; top: 76px; width: 210px; }
+      #hero-pw { position: absolute; left: 76.2%; top: -21%; width: 37%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); z-index: 1; visibility: hidden; }
+      #hero-stick { position: absolute; left: 50%; top: 50%; width: 6.2%; height: 145%; transform: translateX(-50%) rotate(28deg); transform-origin: 50% 0%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
+      #mnemonic-box { position: relative; z-index: 2; width: 100%; visibility: hidden; }
+      #mnemonic { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.58)); }
+      #copy2 { position: absolute; left: 16px; bottom: 20px; width: 152px; visibility: hidden; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
+      #cta-wrap { position: absolute; right: 14px; bottom: 13px; z-index: 10; visibility: hidden; }
+      #cta-btn { display: block; width: 96px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52)); }
+      #cta-btn img { display: block; width: 100%; height: auto; }
+
+      .wheel-stack { position: absolute; inset: 0; }
+      .wheel-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; }
+      .wheel-main { filter: drop-shadow(0 6px 12px rgba(10, 0, 2, 0.55)); }
+      .wheel-ghost { opacity: 0; filter: blur(1.8px) saturate(1.18); }
+
+      /* ============ TV BULLETIN LAYER ============ */
+      #tv { position: absolute; inset: 0; z-index: 4; overflow: hidden; background: var(--red-deep); }
+      #tv-grid {
+        position: absolute;
+        inset: 0;
+        background:
+          repeating-linear-gradient(0deg, rgba(255, 130, 110, 0.045) 0 1px, transparent 1px 22px),
+          repeating-linear-gradient(90deg, rgba(255, 130, 110, 0.045) 0 1px, transparent 1px 22px),
+          radial-gradient(ellipse at 36% 52%, #4c0711 0%, #220104 74%, #140002 100%);
+      }
+      #radar-clip {
+        position: absolute;
+        left: 0;
+        top: 24px;
+        width: 194px;
+        height: 204px;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 80%, transparent 100%);
+      }
+      #sweep {
+        position: absolute;
+        left: 100.4px; top: 96.9px; /* Dhaka in radar-clip coords */
+        width: 240px; height: 240px;
+        margin: -120px 0 0 -120px;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, rgba(255, 95, 75, 0.34), rgba(255, 95, 75, 0) 56deg, transparent 360deg);
+      }
+      .ring { position: absolute; left: 100.4px; top: 96.9px; border: 1px solid rgba(255, 140, 120, 0.14); border-radius: 50%; transform: translate(-50%, -50%); }
+      #shock { position: absolute; left: 100.4px; top: 96.9px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1.8px solid var(--gold); border-radius: 50%; opacity: 0; }
+
+      #map { position: absolute; left: 0; top: 0; width: 300px; height: 250px; }
+      #bd, .bd-island { fill: rgba(255, 68, 56, 0.14); stroke: #ff8570; stroke-width: 1.05; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgba(255, 80, 60, 0.25)); }
+      .bd-island { stroke-width: 0.7; filter: none; }
+      .city circle { fill: var(--gold); }
+      .city text {
+        fill: #ffe8db;
+        font-size: 8px;
+        font-weight: 600;
+        font-family: "Anek Bangla", sans-serif;
+        paint-order: stroke;
+        stroke: rgba(28, 2, 5, 0.85);
+        stroke-width: 2.4px;
+        stroke-linejoin: round;
+      }
+      #dhaka-ping { fill: none; stroke: var(--gold); stroke-width: 1; }
+
+      #tv-canvas { position: absolute; inset: 0; width: 300px; height: 250px; pointer-events: none; }
+
+      /* Top bar — clean broadcast header */
+      #topbar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 300px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(90deg, rgba(16, 0, 2, 0.86), rgba(32, 2, 6, 0.72));
+        border-bottom: 1px solid rgba(255, 180, 140, 0.16);
+        z-index: 3;
+      }
+      #tag {
+        background: var(--red);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 11px;
+        line-height: 24px;
+        padding: 0 14px 0 9px;
+        font-stretch: 88%;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      }
+      #live {
+        margin-right: 9px;
+        font-size: 9px;
+        font-weight: 700;
+        color: #ffe8db;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        letter-spacing: 0.03em;
+      }
+      #live-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 6px #ff3b30; }
+
+      /* Signal panel — clean minimal broadcast HUD */
+      #panel {
+        position: absolute;
+        right: 10px;
+        top: 34px;
+        width: 98px;
+        padding: 9px 9px 10px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, rgba(22, 1, 4, 0.78), rgba(14, 0, 2, 0.88));
+        border: 1px solid rgba(255, 196, 140, 0.18);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+        z-index: 3;
+      }
+      .lbl { color: rgba(255, 212, 194, 0.78); font-size: 8.5px; font-weight: 600; line-height: 1.25; letter-spacing: 0.02em; }
+      #sig-box {
+        position: relative;
+        margin-top: 4px;
+        height: 58px;
+        border-radius: 5px;
+        border: 1.2px solid rgba(255, 207, 110, 0.78);
+        background: linear-gradient(180deg, #df1922, #a80a12);
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px rgba(0, 0, 0, 0.35);
+      }
+      #sig-strip { position: absolute; left: 0; top: 0; width: 100%; }
+      #sig-strip div { height: 58px; color: var(--ink); font-weight: 800; font-size: 46px; line-height: 62px; text-align: center; font-stretch: 82%; text-shadow: 0 2px 6px rgba(60, 0, 4, 0.55); }
+      #sig-name { margin-top: 5px; color: var(--gold); font-size: 9.5px; font-weight: 700; line-height: 1.2; text-align: center; }
+
+      .panel-div { height: 1px; background: rgba(255, 196, 140, 0.14); margin: 10px 0 8px; }
+      #speed { margin-top: 2px; color: var(--ink); font-size: 16px; font-weight: 800; line-height: 1.15; font-stretch: 84%; }
+      #speed small { font-size: 8.5px; font-weight: 500; color: rgba(255, 212, 194, 0.8); }
+      #joy-track { margin-top: 7px; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+      #joy-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold), #ff5a3c); transform-origin: 0 50%; transform: scaleX(0.18); border-radius: 999px; }
+
+      /* Ticker — sleeker & calmer */
+      #ticker {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 300px;
+        height: 22px;
+        background: #faf2ea;
+        border-top: 1px solid rgba(212, 20, 28, 0.35);
+        display: flex;
+        z-index: 3;
+        overflow: hidden;
+      }
+      #tick-tag { position: relative; z-index: 1; background: var(--red); color: var(--ink); font-size: 10px; font-weight: 800; line-height: 22px; padding: 0 8px; flex: none; }
+      #tick-run { position: relative; flex: 1; overflow: hidden; }
+      #tick-text { position: absolute; left: 0; top: 0; white-space: nowrap; color: #5b0208; font-size: 10.5px; font-weight: 700; line-height: 23px; }
+
+      /* Storm = the pinwheel seen on satellite. Sits above the TV so it can burst through it. */
+      #storm { position: absolute; left: 0; top: 0; width: 78px; height: 78px; z-index: 5; pointer-events: none; visibility: hidden; }
+      #storm-stick { position: absolute; left: 50%; top: 50%; width: 5px; height: 113px; margin-left: -2.5px; transform-origin: 50% 0%; transform: rotate(28deg); opacity: 0; }
+      #storm-halo { position: absolute; left: 50%; top: 50%; width: 170%; height: 170%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 230, 0.35) 0%, rgba(255, 200, 190, 0.12) 45%, transparent 70%); }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <!-- KV layer (hidden behind the TV until the storm bursts through) -->
+      <img id="bg" src="./In-banner-BG.png" alt="" />
+      <div id="atmo"></div>
+      <canvas id="fx" width="600" height="500"></canvas>
+
+      <!-- TV bulletin -->
+      <div id="tv">
+        <div id="tv-grid"></div>
+        <div id="radar-clip">
+          <div class="ring" style="width: 50px; height: 50px"></div>
+          <div class="ring" style="width: 110px; height: 110px"></div>
+          <div class="ring" style="width: 170px; height: 170px"></div>
+          <div class="ring" style="width: 230px; height: 230px"></div>
+          <div id="sweep"></div>
+          <div id="shock"></div>
+        </div>
+        <!-- Accurate Bangladesh map (Natural Earth 50m) -->
+        <svg id="map" viewBox="0 0 300 250">
+          <path id="bd" d="M61.2,175.0 L61.4,172.1 L61.2,169.3 L58.9,161.8 L57.5,158.0 L57.7,156.8 L57.6,156.3 L56.9,151.4 L55.9,148.4 L55.5,145.2 L57.7,140.6 L56.8,139.8 L54.2,139.2 L51.8,138.4 L51.2,137.2 L52.3,132.7 L51.1,130.9 L49.3,129.1 L48.7,128.4 L48.1,127.5 L47.3,125.2 L48.9,120.4 L51.1,114.9 L51.5,112.8 L51.9,109.1 L52.1,107.7 L51.8,106.3 L49.5,104.7 L45.3,104.0 L42.4,102.7 L40.7,100.7 L39.2,99.9 L37.4,100.5 L35.1,99.7 L33.2,97.6 L31.6,95.2 L31.8,94.0 L32.3,92.5 L35.3,86.2 L36.4,86.0 L39.0,87.2 L40.0,87.2 L41.7,84.7 L44.1,77.5 L47.5,77.6 L50.5,77.8 L52.5,78.2 L54.5,77.9 L56.6,77.4 L57.7,76.5 L58.4,75.3 L58.2,74.3 L55.6,73.0 L54.6,72.0 L53.9,69.1 L53.1,68.0 L48.1,67.9 L45.4,66.6 L44.0,65.4 L41.4,61.5 L38.2,58.6 L35.2,57.9 L34.0,57.0 L33.4,55.5 L33.8,53.4 L34.7,51.4 L35.3,49.2 L37.7,46.4 L40.6,43.9 L41.8,42.2 L43.6,40.4 L43.9,39.4 L43.5,38.2 L42.1,37.1 L41.1,36.8 L40.9,36.1 L41.6,34.2 L43.0,34.0 L45.9,35.7 L48.8,38.4 L50.6,40.9 L50.6,42.8 L51.8,43.1 L52.9,43.2 L54.8,44.1 L56.8,43.8 L58.1,44.3 L58.9,44.1 L59.2,43.0 L58.3,41.4 L57.6,40.2 L58.4,39.0 L59.3,38.8 L60.3,39.1 L61.7,40.1 L62.7,42.3 L62.9,45.6 L65.1,48.7 L68.1,50.8 L70.4,51.8 L73.2,52.5 L75.6,51.8 L76.8,49.7 L76.3,47.8 L76.6,46.1 L77.6,45.2 L79.1,45.3 L80.2,46.6 L83.5,53.8 L82.8,57.0 L83.5,65.8 L82.7,71.6 L82.8,72.9 L83.2,73.9 L83.8,74.3 L84.7,74.2 L88.7,75.3 L92.0,76.5 L95.8,77.7 L101.2,78.5 L104.6,78.2 L106.2,78.2 L109.6,78.5 L118.5,78.0 L125.8,77.9 L128.8,78.7 L131.2,79.0 L139.4,78.4 L147.6,78.1 L152.1,80.0 L156.9,83.0 L159.7,85.2 L160.2,86.5 L159.9,87.6 L158.9,88.2 L157.3,88.2 L153.4,86.8 L152.8,87.2 L152.8,90.2 L152.7,90.7 L151.9,93.4 L149.6,99.4 L149.1,102.1 L148.6,102.8 L148.0,103.2 L146.2,103.3 L144.8,103.7 L144.2,104.7 L143.3,106.7 L142.6,108.8 L141.7,109.4 L139.6,108.3 L138.3,108.5 L136.6,109.0 L135.0,110.1 L133.8,111.6 L132.5,112.1 L128.7,111.8 L127.9,112.0 L127.5,113.1 L127.1,114.4 L124.1,117.5 L122.9,122.4 L122.0,125.6 L122.1,128.1 L124.7,134.7 L126.5,143.2 L127.1,144.0 L127.7,144.3 L128.0,144.1 L127.9,142.3 L128.0,140.2 L128.9,139.7 L129.9,140.1 L130.9,142.0 L132.1,145.4 L133.3,146.7 L135.2,147.1 L137.4,146.3 L139.0,144.8 L139.7,143.1 L139.2,139.8 L139.1,137.4 L140.1,135.1 L143.8,131.6 L144.4,130.6 L144.1,127.6 L144.1,124.8 L145.6,124.7 L147.4,125.1 L149.8,123.7 L150.6,123.7 L151.6,125.2 L153.3,124.9 L154.5,130.9 L155.8,136.2 L155.8,138.8 L156.0,144.2 L156.6,148.7 L157.5,149.7 L158.6,152.0 L159.6,154.8 L160.3,156.3 L160.9,161.4 L161.5,165.0 L162.3,176.4 L162.7,178.6 L163.0,179.8 L163.0,190.2 L163.3,194.7 L164.2,198.4 L164.4,199.8 L163.5,200.9 L162.6,201.1 L161.7,199.3 L159.8,198.0 L156.9,196.5 L155.7,195.6 L154.2,195.9 L152.2,198.1 L151.3,200.2 L151.7,203.0 L152.4,205.9 L153.8,207.5 L153.9,209.3 L154.4,211.6 L155.2,213.7 L155.5,216.0 L155.0,216.0 L153.3,213.1 L151.8,209.9 L147.8,203.9 L146.5,193.1 L146.4,187.8 L143.7,181.6 L141.9,173.0 L141.1,170.7 L142.1,167.9 L142.2,166.9 L141.7,167.1 L140.3,168.6 L138.5,165.1 L137.3,162.0 L132.6,155.6 L131.3,152.8 L131.2,150.1 L129.2,152.8 L126.4,154.8 L123.6,157.7 L121.7,158.6 L115.8,159.1 L112.4,155.2 L107.5,145.6 L106.8,143.5 L107.5,137.8 L106.3,132.5 L106.3,129.7 L106.0,127.8 L105.1,128.2 L104.7,129.5 L104.9,131.5 L104.6,133.2 L100.3,132.8 L96.3,132.1 L99.8,134.9 L103.6,135.5 L105.6,138.1 L105.8,140.0 L105.7,142.2 L103.8,143.8 L102.0,144.7 L102.3,146.9 L104.5,149.4 L101.9,150.2 L101.2,151.8 L101.1,154.2 L102.4,156.4 L102.9,157.9 L102.6,159.4 L103.9,160.9 L105.7,164.2 L106.3,166.5 L105.5,169.8 L104.5,171.1 L102.8,172.3 L98.8,176.4 L96.9,181.1 L95.2,183.3 L93.1,183.7 L92.3,182.7 L90.6,181.5 L90.6,179.2 L91.1,177.4 L94.6,173.0 L92.7,173.6 L90.5,174.8 L87.2,177.2 L86.2,174.3 L85.5,171.5 L85.5,168.2 L88.1,163.2 L85.2,165.7 L84.3,168.8 L84.7,172.5 L84.3,175.1 L83.1,178.4 L81.6,180.5 L79.0,181.8 L77.9,183.8 L76.1,185.2 L76.1,182.3 L75.5,178.4 L73.7,169.2 L73.3,171.2 L74.2,176.9 L74.2,180.6 L72.8,183.6 L69.9,186.7 L67.8,187.1 L66.5,186.7 L64.6,184.7 L62.5,181.9 L62.1,177.5 L61.2,175.0 Z" />
+          <path class="bd-island" d="M111.0,175.1 L106.0,176.2 L103.4,175.9 L108.2,167.6 L108.0,163.9 L107.3,160.9 L104.8,158.5 L104.7,156.7 L103.6,154.4 L103.1,151.6 L105.7,150.7 L107.9,152.3 L108.2,153.2 L108.7,155.5 L109.8,157.8 L113.6,162.7 L113.5,165.6 L112.5,172.9 L111.0,175.1 Z" />
+          <path class="bd-island" d="M133.4,165.9 L132.1,166.8 L130.8,166.0 L129.2,162.9 L130.0,159.1 L130.5,158.5 L131.3,159.8 L132.4,162.5 L133.2,164.5 L133.4,165.9 Z" />
+          <path class="bd-island" d="M144.7,193.4 L143.0,193.6 L142.1,192.6 L142.5,191.3 L142.1,187.1 L143.5,186.6 L144.3,186.7 L144.7,187.9 L145.1,190.2 L144.7,193.4 Z" />
+          <path class="bd-island" d="M121.7,172.4 L118.7,174.6 L119.7,161.6 L121.9,166.4 L122.5,169.0 L121.7,172.4 Z" />
+          <g class="city" id="c-dhaka"><circle cx="100.4" cy="120.9" r="2.4" /><circle id="dhaka-ping" cx="100.4" cy="120.9" r="5" /><text x="105" y="118">ঢাকা</text></g>
+          <g class="city" id="c-ctg"><circle cx="139.9" cy="166.7" r="1.7" /><text x="145" y="169">চট্টগ্রাম</text></g>
+          <g class="city" id="c-khulna"><circle cx="75.3" cy="151.3" r="1.7" /><text x="48" y="154">খুলনা</text></g>
+          <g class="city" id="c-sylhet"><circle cx="142.4" cy="86.8" r="1.7" /><text x="140" y="74">সিলেট</text></g>
+        </svg>
+        <canvas id="tv-canvas" width="600" height="500"></canvas>
+
+        <div id="topbar">
+          <div id="tag">বিশেষ আবহাওয়া বার্তা</div>
+          <div id="live"><span id="live-dot"></span>সরাসরি</div>
+        </div>
+
+        <div id="panel">
+          <div class="lbl">বর্তমান সংকেত</div>
+          <div id="sig-box">
+            <div id="sig-strip"><div>৩</div><div>৭</div><div>১০</div></div>
+          </div>
+          <div id="sig-name">মহা আনন্দ সংকেত</div>
+          <div class="panel-div"></div>
+          <div class="lbl">হাওয়ার গতি</div>
+          <div id="speed"><span id="speed-num">৪০</span> <small>কি.মি./ঘণ্টা</small></div>
+          <div id="joy-track"><div id="joy-fill"></div></div>
+        </div>
+
+        <div id="ticker">
+          <div id="tick-tag">ব্রেকিং</div>
+          <div id="tick-run">
+            <div id="tick-text">ঈদ হাওয়া ধেয়ে আসছে… &nbsp;•&nbsp; সারাদেশে আনন্দের দমকা হাওয়া বইতে পারে &nbsp;•&nbsp; শহর থেকে গ্রাম, সবখানে নতুন জামা-জুতার উচ্ছ্বাস &nbsp;•&nbsp; সবাইকে তৈরি থাকার পরামর্শ &nbsp;•&nbsp;</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The storm (pinwheel on satellite) -->
+      <div id="storm">
+        <div id="storm-halo"></div>
+        <img id="storm-stick" src="./Stam.png" alt="" />
+        <div class="wheel-stack" id="storm-wheel">
+          <img id="spw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="spw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="spw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="" />
+        </div>
+      </div>
+
+      <!-- Final KV -->
+      <div id="stage">
+        <img id="copy1" src="./COPY.png" alt="ধেয়ে আসছে..." />
+        <div id="mnemonic-wrap">
+          <div id="hero-pw">
+            <img id="hero-stick" src="./Stam.png" alt="" />
+            <div class="wheel-stack">
+              <img id="hpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="" />
+            </div>
+          </div>
+          <div id="mnemonic-box"><img id="mnemonic" src="./without-wheel-mnemonic.png" alt="Apex ঈদ হাওয়া" /></div>
+        </div>
+        <img id="copy2" src="./Copy2.png" alt="আপনি তৈরি তো?" />
+      </div>
+
+      <div id="cta-wrap">
+        <a id="cta-btn" href="https://www.apex4u.com/" target="_blank" rel="noopener noreferrer"><img src="./button.png" alt="রেডি থাকলে ক্লিক করুন" /></a>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+      /* ================= MOTION SPEC =================
+       LOOK: Bangladeshi TV weather bulletin re-skinned in Apex red. Ground #2a0205 with an 18px radar grid,
+             ink #fff7ee, accent gold #ffcf6e (signal box border, city dots, shock ring only).
+             Medium: broadcast graphics (hard-edged bars, white ticker strip, radar sweep).
+       TYPE: Brand copy = supplied PNGs. UI text = Anek Bangla (Google Fonts) 500–800, wdth 80–85 for numbers.
+             Brand font: none on file for UI; Anek Bangla chosen to mimic condensed BD news-channel lower thirds
+             (shortlist: Anek Bangla / Noto Serif Bengali / Mina; Anek wins for its condensed width and heavy numerals).
+             Treatment: huge condensed signal numeral (54px) vs 9–12px labels; type on colour bands.
+       PERSONALITY: Energetic broadcast (snappy bars, hard roll on numbers) → Premium settle on the KV.
+       EASES: arrive expo.out / power3.out · travel power1.inOut + sine.out (arc) · burst power3.in · number roll back.out(1.6)
+       SIGNATURE MOVE: the satellite "storm" on the radar turns red, is revealed as the pinwheel, and bursts out of the TV
+                       straight at the viewer (4.7–5.6s), then lands in the KV.
+       BEATS:
+         bulletin   0.00  bar slam, map draw, ticker, storm appears at sea (grey satellite swirl)
+         approach   1.00  storm arcs north to Dhaka (3.6s); signal ৩→৭ (2.0s) →১০ (3.5s); speed + joy meters climb
+         landfall   4.60  storm reaches Dhaka, shock ring, camera shake; colour fully back to red
+         burst      4.85  storm zooms to fill frame (0.5s power3.in); TV glitches out under it
+         land       5.35  pinwheel flies from full-frame into its KV dock (0.85s expo.out)
+         kv         5.75  ধেয়ে আসছে… · mnemonic · আপনি তৈরি তো? · CTA ; hold to end
+       ================================================= */
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const banner = $("#banner");
+        const BN = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+        banner.addEventListener("click", () => window.open("https://www.apex4u.com/", "_blank"));
+
+        const T = { approach: 1.0, sig7: 2.0, sig10: 3.5, landfall: 4.6, burst: 4.85, land: 5.35, kv: 5.75 };
+        const STORM_START = { x: 118, y: 204 }; // centre, in the Bay of Bengal
+        const DHAKA = { x: 100.4, y: 120.9 };
+        const DOCK = { x: 194, y: 53 }; // hero pinwheel centre in the KV (matches concepts 1–5)
+        const SIZE = 78;
+
+        const P = { spin: 1.2, wind: 0.15, grey: 1, speed: 40 };
+        const els = {};
+        ["spw-main", "spw-g1", "spw-g2", "hpw-main", "hpw-g1", "hpw-g2"].forEach((id) => (els[id] = document.getElementById(id)));
+
+        const fx = $("#fx").getContext("2d");
+        const tvc = $("#tv-canvas").getContext("2d");
+        fx.scale(2, 2);
+        tvc.scale(2, 2);
+
+        const bokeh = Array.from({ length: 20 }, () => ({ x: Math.random() * 300, y: Math.random() * 250, r: 1.4 + Math.random() * 3.4, sp: 0.4 + Math.random(), a: 0.08 + Math.random() * 0.2 }));
+        const streaks = Array.from({ length: 34 }, () => ({ x: Math.random() * 300, y: Math.random() * 250, l: 8 + Math.random() * 22, sp: 0.6 + Math.random() }));
+
+        const path = $("#bd");
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = len;
+
+        let tl;
+        function build() {
+          if (tl) tl.kill();
+          tl = gsap.timeline({ repeat: 1, repeatDelay: 3 });
+          window.__tl = tl;
+
+          tl.set(["#copy1", "#mnemonic-box", "#copy2", "#hero-pw", "#cta-wrap"], { autoAlpha: 0 })
+            .set("#tv", { autoAlpha: 1, x: 0, skewX: 0, filter: "none" })
+            .set("#bg", { scale: 1.12 })
+            .set(P, { spin: 1.2, wind: 0.15, grey: 1, speed: 40 })
+            .set("#storm", { autoAlpha: 0, x: STORM_START.x - SIZE / 2, y: STORM_START.y - SIZE / 2, scale: 0.34, rotation: 0 })
+            .set("#storm-stick", { opacity: 0 })
+            .set("#storm-halo", { opacity: 1 })
+            .set("#sig-strip", { y: 0 })
+            .set("#sig-box", { backgroundColor: "#d4141c", scale: 1 })
+            .set("#joy-fill", { scaleX: 0.18 })
+            .set("#shock", { opacity: 0, scale: 1 })
+            .set(".bd-island", { autoAlpha: 0 })
+            .set(path, { strokeDashoffset: len })
+
+            /* bulletin */
+            .fromTo("#tag", { xPercent: -110 }, { xPercent: 0, duration: 0.38, ease: "expo.out" }, 0)
+            .fromTo("#live", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, 0.25)
+            .to(path, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, 0.1)
+            .fromTo("#bd", { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.6 }, 0.8)
+            .fromTo(".bd-island", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, stagger: 0.05 }, 0.85)
+            .fromTo(".city", { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.07, ease: "power3.out" }, 0.55)
+            .fromTo("#ticker", { y: 24 }, { y: 0, duration: 0.4, ease: "power3.out" }, 0.18)
+            .fromTo("#panel", { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.35)
+            .fromTo("#sig-box", { scaleY: 0.2 }, { scaleY: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.45)
+            .to("#storm", { autoAlpha: 0.92, scale: 0.48, duration: 0.9, ease: "power2.out" }, 0.3)
+
+            /* approach: arc north to Dhaka (x and y on different eases = curved path) */
+            .to("#storm", { x: DHAKA.x - SIZE / 2, duration: T.landfall - T.approach, ease: "power1.inOut" }, T.approach)
+            .to("#storm", { y: DHAKA.y - SIZE / 2, duration: T.landfall - T.approach, ease: "sine.inOut" }, T.approach)
+            .to("#storm", { scale: 0.64, duration: T.landfall - T.approach, ease: "power1.in" }, T.approach)
+            .to(P, { grey: 0, duration: T.landfall - T.approach, ease: "power2.in" }, T.approach)
+            .to(P, { spin: 9, wind: 0.8, duration: T.landfall - T.approach, ease: "power1.in" }, T.approach)
+            .to(P, { speed: 85, duration: 1.2, ease: "power2.out" }, T.sig7 - 0.3)
+            .to(P, { speed: 150, duration: 1.2, ease: "power2.out" }, T.sig10 - 0.3)
+
+            /* signal roll ৩ → ৭ → ১০ */
+            .to("#sig-strip", { y: -58, duration: 0.55, ease: "back.out(1.6)" }, T.sig7)
+            .to("#joy-fill", { scaleX: 0.58, duration: 0.6, ease: "power3.out" }, T.sig7)
+            .to("#sig-strip", { y: -116, duration: 0.55, ease: "back.out(1.6)" }, T.sig10)
+            .to("#sig-box", { backgroundColor: "#ff2a22", duration: 0.25 }, T.sig10)
+            .fromTo("#sig-box", { x: -3 }, { x: 0, duration: 0.4, ease: "elastic.out(1, 0.35)" }, T.sig10 + 0.05)
+            .to("#joy-fill", { scaleX: 1, duration: 0.7, ease: "power3.out" }, T.sig10)
+
+            /* landfall */
+            .to("#shock", { opacity: 1, duration: 0.05 }, T.landfall - 0.05)
+            .to("#shock", { scale: 6, opacity: 0, duration: 0.7, ease: "power2.out" }, T.landfall)
+            .fromTo("#tv", { x: 0 }, { x: 0, keyframes: { x: [3, -3, 2, -1, 0] }, duration: 0.3, ease: "none" }, T.landfall)
+            .to("#storm-halo", { opacity: 0, duration: 0.3 }, T.landfall)
+
+            /* burst: the pinwheel comes at the viewer and fills the frame */
+            .to(P, { spin: 30, wind: 1.6, duration: 0.5, ease: "power2.in" }, T.burst)
+            .to("#storm", { x: 150 - SIZE / 2, y: 125 - SIZE / 2, scale: 6.2, duration: T.land - T.burst, ease: "power3.in" }, T.burst)
+            .to("#tv", { keyframes: { x: [0, 5, -6, 3, 0], skewX: [0, 6, -4, 2, 0] }, duration: 0.2, ease: "none" }, T.land - 0.22)
+            .to("#tv", { filter: "brightness(1.6) saturate(0.6)", duration: 0.15, ease: "power2.in" }, T.land - 0.15)
+            .set("#tv", { autoAlpha: 0 }, T.land)
+            .to("#bg", { scale: 1, duration: 2.2, ease: "power3.out" }, T.land)
+
+            /* land: full-frame pinwheel flies back into its KV dock */
+            .to("#storm", { x: DOCK.x - SIZE / 2, y: DOCK.y - SIZE / 2, scale: 1, rotation: -6, duration: 0.85, ease: "expo.out" }, T.land)
+            .to("#storm-stick", { opacity: 1, duration: 0.3 }, T.land + 0.3)
+            .to("#storm", { rotation: 0, duration: 0.5, ease: "back.out(2)" }, T.land + 0.85)
+            .set("#hero-pw", { autoAlpha: 1 }, T.land + 1.0)
+            .set("#storm", { autoAlpha: 0 }, T.land + 1.0)
+            .to(P, { spin: 2.4, wind: 0.25, duration: 1.6, ease: "power2.out" }, T.land + 0.3)
+
+            /* kv */
+            .fromTo("#copy1", { autoAlpha: 0, x: -30, scaleX: 1.25, filter: "blur(6px)" }, { autoAlpha: 1, x: 0, scaleX: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out", transformOrigin: "0% 50%" }, T.kv)
+            .fromTo("#mnemonic-box", { autoAlpha: 0, scale: 0.86, filter: "blur(8px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.3)" }, T.kv + 0.35)
+            .fromTo("#copy2", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" }, T.kv + 1.05)
+            .fromTo("#cta-wrap", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, T.kv + 1.35)
+            .to("#cta-btn", { scale: 1.06, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, T.kv + 2.6)
+            .to({}, { duration: 1.6 }, T.kv + 2.9);
+        }
+
+        /* ticker scroll (constant, linear) */
+        const tick = $("#tick-text");
+        let tickX = 0;
+        let angle = 0;
+
+        function frame() {
+          const dt = Math.min(0.05, gsap.ticker.deltaRatio() / 60);
+          const now = gsap.ticker.time;
+
+          // pinwheels
+          angle += P.spin * dt;
+          const deg = angle * 57.2958;
+          const g = Math.max(0, Math.min(0.55, (P.spin - 5.5) / 16));
+          for (const p of ["spw", "hpw"]) {
+            els[p + "-main"].style.transform = `rotate(${deg.toFixed(1)}deg)`;
+            els[p + "-g1"].style.transform = `rotate(${(deg - 11.5).toFixed(1)}deg)`;
+            els[p + "-g2"].style.transform = `rotate(${(deg - 23).toFixed(1)}deg)`;
+            els[p + "-g1"].style.opacity = g.toFixed(3);
+            els[p + "-g2"].style.opacity = (g * 0.55).toFixed(3);
+          }
+          // satellite look: grey, bright, soft → true red as it nears land
+          $("#storm-wheel").style.filter = `grayscale(${P.grey.toFixed(2)}) brightness(${(1 + P.grey * 0.9).toFixed(2)}) blur(${(P.grey * 1.6).toFixed(2)}px)`;
+
+          // radar sweep + Dhaka ping
+          $("#sweep").style.transform = `rotate(${((now * 140) % 360).toFixed(1)}deg)`;
+          const ping = (now % 1.4) / 1.4;
+          const pingEl = $("#dhaka-ping");
+          pingEl.setAttribute("r", (3 + ping * 12).toFixed(2));
+          pingEl.style.opacity = (1 - ping).toFixed(2);
+          $("#live-dot").style.opacity = (0.45 + 0.55 * Math.abs(Math.cos(now * Math.PI * 0.9))).toFixed(2);
+
+          // ticker
+          const run = tick.offsetWidth;
+          tickX -= 38 * dt;
+          if (tickX < -run) tickX += run;
+          tick.style.transform = `translateX(${(tickX + 30).toFixed(1)}px)`;
+
+          $("#speed-num").textContent = BN(Math.round(P.speed));
+
+          // wind streaks over the radar (grow as storm nears)
+          tvc.clearRect(0, 0, 300, 250);
+          tvc.strokeStyle = `rgba(255, 210, 190, ${(0.08 + P.wind * 0.18).toFixed(3)})`;
+          tvc.lineWidth = 0.8;
+          const n = Math.floor(8 + P.wind * 26);
+          for (let i = 0; i < n; i++) {
+            const s = streaks[i];
+            s.x -= s.sp * (30 + P.wind * 160) * dt;
+            s.y -= s.sp * (12 + P.wind * 60) * dt;
+            if (s.x < -30) { s.x = 330; s.y = Math.random() * 260; }
+            if (s.y < -10) { s.y = 260; s.x = Math.random() * 320; }
+            tvc.beginPath();
+            tvc.moveTo(s.x, s.y);
+            tvc.lineTo(s.x + s.l, s.y + s.l * 0.4);
+            tvc.stroke();
+          }
+
+          // KV ambient bokeh
+          fx.clearRect(0, 0, 300, 250);
+          fx.globalCompositeOperation = "lighter";
+          for (const b of bokeh) {
+            b.x -= b.sp * (1 + P.wind * 4) * dt * 26;
+            b.y -= b.sp * (1 + P.wind * 4) * dt * 12;
+            if (b.x < -10) { b.x = 310; b.y = Math.random() * 250; }
+            if (b.y < -10) { b.y = 260; b.x = Math.random() * 300; }
+            fx.beginPath();
+            fx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            fx.fillStyle = `rgba(255, 215, 155, ${b.a.toFixed(3)})`;
+            fx.fill();
+          }
+          fx.globalCompositeOperation = "source-over";
+        }
+
+        gsap.ticker.add(frame);
+        window.addEventListener("load", () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(build));
+      })();
+    </script>
+  </body>
+</html>

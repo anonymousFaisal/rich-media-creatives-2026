@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>7. The Rising Wind — Sequential 3-View Teaser (300x250)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      :root { --gold: #ffcf6e; --ink: #fff7ee; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { margin: 0; width: 300px; height: 250px; overflow: hidden; background: #fff; }
+
+      /* # BANNER SIZE 300x250 */
+      #banner { width: 300px; height: 250px; position: relative; overflow: hidden; background: #2b0003; cursor: pointer; font-family: "Anek Bangla", sans-serif; }
+      #bg { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; z-index: 0; }
+      #atmo { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse at 62% 46%, transparent 26%, rgba(12, 0, 2, 0.86) 100%); }
+      #fx { position: absolute; inset: 0; width: 300px; height: 250px; z-index: 3; pointer-events: none; }
+
+      /* ============ FINAL KV LAYOUT (same as concepts 1–5) ============ */
+      #stage { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      #tease { position: absolute; left: 16px; top: 22px; color: var(--ink); font-size: 21px; font-weight: 800; line-height: 1.3; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55); visibility: hidden; }
+      #tease span { display: inline-block; }
+      #copy1 { position: absolute; left: 16px; top: 22px; width: 116px; visibility: hidden; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.52)); transform-origin: 0% 50%; }
+      #mnemonic-wrap { position: absolute; left: 34px; top: 76px; width: 210px; }
+      #hero-pw { position: absolute; left: 76.2%; top: -21%; width: 37%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); z-index: 1; visibility: hidden; }
+      #hero-stick { position: absolute; left: 50%; top: 50%; width: 6.2%; height: 145%; transform: translateX(-50%) rotate(28deg); transform-origin: 50% 0%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
+      #mnemonic-box { position: relative; z-index: 2; width: 100%; visibility: hidden; }
+      #mnemonic { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.58)); }
+      #copy2 { position: absolute; left: 16px; bottom: 20px; width: 152px; visibility: hidden; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
+      #cta-wrap { position: absolute; right: 14px; bottom: 13px; z-index: 10; visibility: hidden; }
+      #cta-btn { display: block; width: 96px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52)); }
+      #cta-btn img { display: block; width: 100%; height: auto; }
+
+      /* Wind meter: the thread that links the three views */
+      #meter { position: absolute; right: 16px; bottom: 18px; z-index: 7; display: flex; align-items: flex-end; gap: 6px; visibility: hidden; }
+      #meter-lbl { color: #ffd9c9; font-size: 10px; font-weight: 600; line-height: 1; margin-bottom: 1px; }
+      .bars { display: flex; align-items: flex-end; gap: 3px; }
+      .bar { width: 5px; border-radius: 1.5px; background: rgba(255, 255, 255, 0.2); }
+      .bar.b1 { height: 8px; } .bar.b2 { height: 13px; } .bar.b3 { height: 19px; }
+
+      .wheel-stack { position: absolute; inset: 0; }
+      .wheel-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; }
+      .wheel-main { filter: drop-shadow(0 8px 14px rgba(10, 0, 2, 0.6)); }
+      .wheel-ghost { opacity: 0; filter: blur(1.8px) saturate(1.18); }
+
+      /* The pinwheel standing alone (views 1–2, and view 3 before it docks) */
+      #macro-pw { position: absolute; left: 0; top: 0; width: 118px; height: 118px; z-index: 5; pointer-events: none; visibility: hidden; }
+      #macro-stick { position: absolute; left: 50%; top: 50%; width: 7px; height: 165px; margin-left: -3.5px; transform-origin: 50% 0%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <img id="bg" src="./In-banner-BG.png" alt="" />
+      <div id="atmo"></div>
+      <canvas id="fx" width="600" height="500"></canvas>
+
+      <div id="macro-pw">
+        <img id="macro-stick" src="./Stam.png" alt="" />
+        <div class="wheel-stack" id="macro-wheel">
+          <img id="mpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="mpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="mpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="" />
+        </div>
+      </div>
+
+      <div id="stage">
+        <div id="tease"><span>টের</span> <span>পাচ্ছেন?</span></div>
+        <img id="copy1" src="./COPY.png" alt="ধেয়ে আসছে..." />
+        <div id="mnemonic-wrap">
+          <div id="hero-pw">
+            <img id="hero-stick" src="./Stam.png" alt="" />
+            <div class="wheel-stack">
+              <img id="hpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="" />
+            </div>
+          </div>
+          <div id="mnemonic-box"><img id="mnemonic" src="./without-wheel-mnemonic.png" alt="Apex ঈদ হাওয়া" /></div>
+        </div>
+        <img id="copy2" src="./Copy2.png" alt="আপনি তৈরি তো?" />
+      </div>
+
+      <div id="meter">
+        <span id="meter-lbl">হাওয়া</span>
+        <div class="bars"><div class="bar b1"></div><div class="bar b2"></div><div class="bar b3"></div></div>
+      </div>
+
+      <div id="cta-wrap">
+        <a id="cta-btn" href="https://www.apex4u.com/" target="_blank" rel="noopener noreferrer"><img src="./button.png" alt="রেডি থাকলে ক্লিক করুন" /></a>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+      /* ================= MOTION SPEC =================
+       IDEA: one placement, three impressions. The wind is a little stronger every time the same person sees it.
+             Live: DSP sequential creative rotation (view 1 → 2 → 3), or stage picked by days left to Eid.
+             Demo: ?view=1|2|3 forces a view; with no param each reload advances 1 → 2 → 3 → 1.
+       LOOK: campaign red BG, heavy vignette in view 1 (rgba(12,0,2,.86)) easing open by view 3. Ink #fff7ee, accent gold
+             #ffcf6e (wind streaks + meter bars only). Medium: cinematic studio — one object, one light, real air.
+       TYPE: brand copy = supplied PNGs. New tease line "টের পাচ্ছেন?" (view 1 only, needs client approval) and the meter
+             label in Anek Bangla 800/600 (condensed weight contrast against the chunky brand PNGs). Split by word only.
+       PERSONALITY: Premium in views 1–2 (slow long-tailed eases, no bounce, real stillness) → Energetic in view 3.
+       EASES: twitch power2.out + sine.inOut settle (pendulum) · spin-up power2.in · arrive power3.out / expo.out ·
+              carry-to-dock power3.inOut · mnemonic gust-in back.out(1.2)
+       SIGNATURE MOVE: view 1 — a single breath of wind turns the still pinwheel 40° and it rocks back to rest.
+                       view 3 — the gust lifts the pinwheel off its stick-stand and carries it into the logo.
+       BEATS:
+         v1  0.0 streak crosses · 0.7 twitch (40°, settle) · 1.9 stillness · 2.6 weak second breath · 3.2 "টের পাচ্ছেন?" · meter 1/3
+         v2  0.1 gust starts · 0.35 anticipation −10° then spin-up · 1.0 ধেয়ে আসছে… blown in · 2.0 meter 2/3 · 2.4 big gust hits the copy
+         v3  0.0 full gale · 0.2 meter 3/3 flashes out · 0.5 ধেয়ে আসছে… · 1.1 pinwheel lifted to dock · 1.75 mnemonic blown in ·
+             2.55 আপনি তৈরি তো? · 2.85 CTA · hold
+       ================================================= */
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const banner = $("#banner");
+        const macro = $("#macro-pw");
+        const heroPw = $("#hero-pw");
+        banner.addEventListener("click", () => window.open("https://www.apex4u.com/", "_blank"));
+
+        /* ---------- which impression is this? ---------- */
+        const q = new URLSearchParams(location.search).get("view");
+        let view = parseInt(q, 10);
+        if (!(view >= 1 && view <= 3)) {
+          try {
+            const last = parseInt(localStorage.getItem("apexRisingWindView") || "0", 10);
+            view = (last % 3) + 1;
+            localStorage.setItem("apexRisingWindView", String(view));
+          } catch (e) {
+            view = 1;
+          }
+        }
+
+        const PW = { x: 190, y: 112, s: 0.95 }; // standing pinwheel centre (views 1–2)
+        const P = { spin: 0, wind: 0, streakA: 0 };
+        let angle = 0; // radians, wheel rotation driven by P.spin (rad/s) + tweened offset
+        const twist = { a: 0 }; // degrees, used for twitches when spin is 0
+
+        const els = {};
+        ["mpw-main", "mpw-g1", "mpw-g2", "hpw-main", "hpw-g1", "hpw-g2"].forEach((id) => (els[id] = document.getElementById(id)));
+        const ctx = $("#fx").getContext("2d");
+        ctx.scale(2, 2);
+
+        const bokeh = Array.from({ length: 18 }, () => ({ x: Math.random() * 300, y: Math.random() * 250, r: 1.3 + Math.random() * 3.4, sp: 0.4 + Math.random(), a: 0.06 + Math.random() * 0.18 }));
+        const streaks = Array.from({ length: 40 }, () => ({ x: Math.random() * 340, y: Math.random() * 260, l: 18 + Math.random() * 46, sp: 0.6 + Math.random() * 0.9, w: 0.6 + Math.random() * 1.2 }));
+        const lone = { x: -80, on: 0 }; // the single streak of view 1
+
+        const lightBars = (n) => document.querySelectorAll(".bar").forEach((b, i) => (b.style.background = i < n ? "#ffcf6e" : "rgba(255,255,255,0.2)"));
+
+        function placeMacro() {
+          gsap.set(macro, { x: PW.x - 59, y: PW.y - 59, scale: PW.s, rotation: 0, autoAlpha: 1 });
+          gsap.set("#macro-stick", { rotation: 18 });
+        }
+
+        function hideAll() {
+          gsap.set(["#tease", "#copy1", "#mnemonic-box", "#copy2", "#hero-pw", "#cta-wrap", "#meter"], { autoAlpha: 0 });
+          gsap.set(P, { spin: 0, wind: 0, streakA: 0 });
+          twist.a = 0;
+          lightBars(0);
+        }
+
+        /* ---------- VIEW 1: stillness, one breath ---------- */
+        function view1() {
+          hideAll();
+          placeMacro();
+          const tl = gsap.timeline();
+          tl.set("#atmo", { opacity: 1 })
+            .fromTo("#bg", { scale: 1.12 }, { scale: 1.06, duration: 6, ease: "none" }, 0)
+            .fromTo(macro, { autoAlpha: 0, filter: "blur(4px)" }, { autoAlpha: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.out" }, 0)
+            // the lone streak: crosses the whole frame, passes through the wheel at ~0.7s
+            .fromTo(lone, { x: -90, on: 1 }, { x: 360, duration: 1.15, ease: "power1.inOut" }, 0.1)
+            .set(lone, { on: 0 }, 1.25)
+            // twitch: blades turn, stick sways a beat later (follow-through), both settle like a pendulum
+            .to(twist, { a: 40, duration: 0.45, ease: "power2.out" }, 0.62)
+            .to(twist, { a: 31, duration: 0.9, ease: "sine.inOut" }, 1.07)
+            .to("#macro-stick", { rotation: 15, duration: 0.35, ease: "power2.out" }, 0.72)
+            .to("#macro-stick", { rotation: 18.6, duration: 0.6, ease: "sine.inOut" }, 1.07)
+            .to("#macro-stick", { rotation: 18, duration: 0.7, ease: "sine.inOut" }, 1.67)
+            .to(macro, { x: "+=2", duration: 0.35, ease: "power2.out" }, 0.72)
+            .to(macro, { x: "-=2", duration: 1.0, ease: "sine.inOut" }, 1.07)
+            // a weaker second breath after a real silence
+            .to(twist, { a: 47, duration: 0.5, ease: "power2.out" }, 2.6)
+            .to(twist, { a: 44, duration: 0.8, ease: "sine.inOut" }, 3.1)
+            .to("#macro-stick", { rotation: 17, duration: 0.4, ease: "power2.out" }, 2.65)
+            .to("#macro-stick", { rotation: 18, duration: 0.8, ease: "sine.inOut" }, 3.05)
+            // the question
+            .set("#tease", { autoAlpha: 1 }, 3.2)
+            .fromTo("#tease span", { opacity: 0, filter: "blur(6px)", y: 4 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, stagger: 0.16, ease: "power3.out" }, 3.2)
+            .fromTo("#meter", { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.6)
+            .call(() => lightBars(1), null, 3.95)
+            .fromTo(".bar.b1", { scaleY: 0.3, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.5, ease: "back.out(2)" }, 3.95)
+            .to("#atmo", { opacity: 0.85, duration: 2, ease: "power1.out" }, 3.2)
+            .to({}, { duration: 2.5 }, 4.3);
+          return tl;
+        }
+
+        /* ---------- VIEW 2: it starts ---------- */
+        function view2() {
+          hideAll();
+          placeMacro();
+          twist.a = 31;
+          const tl = gsap.timeline();
+          tl.set("#atmo", { opacity: 0.85 })
+            .fromTo("#bg", { scale: 1.1 }, { scale: 1.03, duration: 6, ease: "power1.out" }, 0)
+            .to(P, { wind: 0.55, streakA: 0.7, duration: 1.2, ease: "power2.in" }, 0.1)
+            // anticipation: blades lean back, then the gust takes them
+            .to(twist, { a: 21, duration: 0.3, ease: "power2.out" }, 0.3)
+            .to(P, { spin: 7, duration: 1.6, ease: "power2.in" }, 0.55)
+            .to("#macro-stick", { rotation: 14, duration: 0.8, ease: "power2.out" }, 0.6)
+            .to(macro, { x: "+=4", rotation: 2, duration: 0.8, ease: "power2.out" }, 0.6)
+            // the line is carried in by the wind
+            .fromTo("#copy1", { autoAlpha: 0, x: 120, scaleX: 1.5, filter: "blur(8px)" }, { autoAlpha: 1, x: 0, scaleX: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out" }, 1.0)
+            .fromTo("#meter", { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.6)
+            .call(() => lightBars(1), null, 1.6)
+            .call(() => lightBars(2), null, 2.0)
+            .fromTo(".bar.b2", { scaleY: 0.3, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.5, ease: "back.out(2)" }, 2.0)
+            // a stronger gust hits: the copy flinches once, the wheel spikes, then everything settles
+            .to(P, { wind: 1.1, streakA: 1, spin: 13, duration: 0.35, ease: "power2.in" }, 2.4)
+            .to("#copy1", { skewX: -9, x: -3, duration: 0.18, ease: "power2.out" }, 2.6)
+            .to("#copy1", { skewX: 0, x: 0, duration: 0.9, ease: "elastic.out(1, 0.45)" }, 2.78)
+            .to("#macro-stick", { rotation: 10, duration: 0.3, ease: "power2.out" }, 2.6)
+            .to("#macro-stick", { rotation: 15, duration: 1.2, ease: "elastic.out(1, 0.5)" }, 2.9)
+            .to(P, { wind: 0.6, streakA: 0.6, spin: 7.5, duration: 1.6, ease: "power2.out" }, 2.85)
+            .to("#atmo", { opacity: 0.7, duration: 2 }, 2.4)
+            .to({}, { duration: 2.5 }, 4.4);
+          return tl;
+        }
+
+        /* ---------- VIEW 3: the full gust ---------- */
+        function view3() {
+          hideAll();
+          placeMacro();
+          const br = banner.getBoundingClientRect();
+          const hr = heroPw.getBoundingClientRect();
+          const tx = hr.left - br.left + hr.width / 2;
+          const ty = hr.top - br.top + hr.height / 2;
+          const ts = hr.width / 118;
+
+          gsap.set(P, { wind: 1.5, streakA: 1, spin: 22 });
+          gsap.set("#macro-stick", { rotation: 8 });
+          const tl = gsap.timeline();
+          tl.set("#atmo", { opacity: 0.6 })
+            .fromTo("#bg", { scale: 1.14 }, { scale: 1.0, duration: 3, ease: "power3.out" }, 0)
+            .to("#bg", { keyframes: { x: [3, -3, 2, -1, 0], y: [-1.5, 2, -1, 0.5, 0] }, duration: 0.5, ease: "none" }, 0)
+            .fromTo(macro, { autoAlpha: 1, x: PW.x - 59 + 6 }, { x: PW.x - 59, duration: 0.5, ease: "power2.out" }, 0)
+            // meter maxes out, then clears the corner for the CTA
+            .set("#meter", { autoAlpha: 1 }, 0)
+            .call(() => lightBars(3), null, 0.15)
+            .fromTo(".bar", { scaleY: 0.4, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.4, stagger: 0.06, ease: "back.out(2.4)" }, 0.12)
+            .to("#meter", { autoAlpha: 0, y: 8, duration: 0.35, ease: "power3.in" }, 0.95)
+            // the line slams in on the wind
+            .fromTo("#copy1", { autoAlpha: 0, x: 140, scaleX: 1.6, filter: "blur(9px)" }, { autoAlpha: 1, x: 0, scaleX: 1, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0.5)
+            // lift-off: dip, then carried in an arc to the dock
+            .to(macro, { y: "+=7", duration: 0.2, ease: "power2.out" }, 1.0)
+            .to(macro, { x: tx - 59, duration: 0.75, ease: "power3.inOut" }, 1.2)
+            .to(macro, { y: ty - 59, duration: 0.75, ease: "back.inOut(1.4)" }, 1.2)
+            .to(macro, { scale: ts, rotation: -8, duration: 0.75, ease: "power3.inOut" }, 1.2)
+            .to(macro, { rotation: 0, duration: 0.5, ease: "back.out(2)" }, 1.95)
+            .to("#macro-stick", { rotation: 28, duration: 0.75, ease: "sine.inOut" }, 1.2)
+            // the logo is blown in from the left and lands in front of the stem
+            .fromTo("#mnemonic-box", { autoAlpha: 0, x: -150, scaleX: 1.5, filter: "blur(10px)", transformOrigin: "100% 50%" }, { autoAlpha: 1, x: 0, scaleX: 1, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.2)" }, 1.75)
+            .set(heroPw, { autoAlpha: 1 }, 2.0)
+            .set(macro, { autoAlpha: 0 }, 2.0)
+            .to(P, { wind: 0.3, streakA: 0.25, spin: 2.6, duration: 1.8, ease: "power2.out" }, 2.0)
+            .fromTo("#copy2", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" }, 2.55)
+            .fromTo("#cta-wrap", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 2.85)
+            .to("#cta-btn", { scale: 1.06, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, 4.2)
+            .to({}, { duration: 2.5 }, 4.8);
+          return tl;
+        }
+
+        function frame() {
+          const dt = Math.min(0.05, gsap.ticker.deltaRatio() / 60);
+          angle += P.spin * dt;
+          const deg = angle * 57.2958 + twist.a;
+          const g = Math.max(0, Math.min(0.55, (P.spin - 5.5) / 16));
+          for (const p of ["mpw", "hpw"]) {
+            els[p + "-main"].style.transform = `rotate(${deg.toFixed(1)}deg)`;
+            els[p + "-g1"].style.transform = `rotate(${(deg - 11.5).toFixed(1)}deg)`;
+            els[p + "-g2"].style.transform = `rotate(${(deg - 23).toFixed(1)}deg)`;
+            els[p + "-g1"].style.opacity = g.toFixed(3);
+            els[p + "-g2"].style.opacity = (g * 0.55).toFixed(3);
+          }
+
+          ctx.clearRect(0, 0, 300, 250);
+          // wind streaks (air you can see only when it moves)
+          if (P.streakA > 0.01) {
+            const n = Math.floor(6 + P.wind * 22);
+            for (let i = 0; i < n; i++) {
+              const s = streaks[i];
+              s.x += s.sp * (120 + P.wind * 420) * dt;
+              s.y -= s.sp * (10 + P.wind * 40) * dt;
+              if (s.x > 340) { s.x = -60 - Math.random() * 40; s.y = 20 + Math.random() * 230; }
+              if (s.y < -10) s.y = 260;
+              const len = s.l * (0.6 + P.wind * 0.8);
+              const grad = ctx.createLinearGradient(s.x - len, s.y, s.x, s.y);
+              grad.addColorStop(0, "rgba(255,214,150,0)");
+              grad.addColorStop(1, `rgba(255,214,150,${(0.32 * P.streakA).toFixed(3)})`);
+              ctx.strokeStyle = grad;
+              ctx.lineWidth = s.w;
+              ctx.beginPath();
+              ctx.moveTo(s.x - len, s.y + len * 0.08);
+              ctx.quadraticCurveTo(s.x - len * 0.5, s.y - 3, s.x, s.y);
+              ctx.stroke();
+            }
+          }
+          // the one streak of view 1
+          if (lone.on) {
+            const y = 112 + Math.sin(lone.x / 60) * 6;
+            const grad = ctx.createLinearGradient(lone.x - 90, y, lone.x, y);
+            grad.addColorStop(0, "rgba(255,214,150,0)");
+            grad.addColorStop(1, "rgba(255,224,170,0.55)");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(lone.x - 90, y + 4);
+            ctx.quadraticCurveTo(lone.x - 45, y - 4, lone.x, y);
+            ctx.stroke();
+          }
+          // bokeh: nearly still in view 1, drifting with the wind after
+          ctx.globalCompositeOperation = "lighter";
+          for (const b of bokeh) {
+            const sp = 0.15 + P.wind * 5;
+            b.x += b.sp * sp * dt * 22;
+            b.y -= b.sp * sp * dt * 6;
+            if (b.x > 310) { b.x = -10; b.y = Math.random() * 250; }
+            if (b.y < -10) { b.y = 260; b.x = Math.random() * 300; }
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 215, 155, ${b.a.toFixed(3)})`;
+            ctx.fill();
+          }
+          ctx.globalCompositeOperation = "source-over";
+        }
+
+        gsap.ticker.add(frame);
+        window.addEventListener("load", () =>
+          (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+            window.__view = view;
+            window.__tl = [view1, view2, view3][view - 1]();
+          })
+        );
+      })();
+    </script>
+  </body>
+</html>

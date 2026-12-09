@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>2. Awaken the Hawa — Hold to Focus-Pull (300x250)</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+      body { margin: 0; width: 300px; height: 250px; overflow: hidden; background-color: #ffffff; }
+
+      #banner {
+        width: 300px;
+        height: 250px;
+        position: relative;
+        overflow: hidden;
+        background: #2e0004;
+        perspective: 900px;
+        cursor: pointer;
+      }
+
+      #bg-wrap { position: absolute; inset: -5%; width: 110%; height: 110%; }
+      #bg { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+      #fx { position: absolute; inset: 0; width: 300px; height: 250px; z-index: 4; pointer-events: none; }
+      #atmo {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 48%, rgba(20, 0, 2, 0.15) 18%, rgba(12, 0, 2, 0.85) 100%);
+      }
+
+      /* ============ EXACT NON-OVERLAPPING 300x250 LAYOUT ============ */
+      #stage { position: absolute; inset: 0; z-index: 7; pointer-events: none; transform-style: preserve-3d; }
+
+      #copy1-wrap { position: absolute; left: 16px; top: 22px; width: 116px; }
+      #copy1 { display: block; width: 100%; height: auto; opacity: 0; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.52)); }
+
+      #mnemonic-wrap { position: absolute; left: 34px; top: 76px; width: 210px; }
+
+      #hero-halo {
+        position: absolute;
+        left: 76.2%;
+        top: -21%;
+        width: 58%;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        z-index: 0;
+        opacity: 0;
+        background: radial-gradient(circle, rgba(255, 214, 138, 0.48) 0%, rgba(235, 58, 36, 0.2) 44%, rgba(220, 30, 25, 0) 72%);
+        filter: blur(10px);
+        transform: translate(-50%, -50%);
+      }
+
+      #hero-pw {
+        position: absolute;
+        left: 76.2%;
+        top: -21%;
+        width: 37%;
+        aspect-ratio: 1 / 1;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        visibility: hidden;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      #hero-stick {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6.2%;
+        height: 145%;
+        transform: translateX(-50%) rotate(28deg);
+        transform-origin: 50% 0%;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+      }
+
+      .wheel-stack { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .wheel-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; }
+      .wheel-main { filter: drop-shadow(0 6px 12px rgba(10, 0, 2, 0.55)); }
+      .wheel-ghost { opacity: 0; filter: blur(1.8px) saturate(1.18); }
+
+      #mnemonic-box { position: relative; z-index: 2; width: 100%; opacity: 0.15; filter: blur(11px); }
+      #mnemonic { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.58)); }
+      #mnemonic-glint {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: screen;
+        -webkit-mask-image: url("./without-wheel-mnemonic.png");
+        -webkit-mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-image: url("./without-wheel-mnemonic.png");
+        mask-size: 100% 100%;
+        mask-repeat: no-repeat;
+        background: linear-gradient(108deg, transparent 28%, rgba(255, 240, 200, 0.5) 47%, rgba(255, 224, 146, 0.85) 51%, transparent 68%);
+        background-size: 250% 100%;
+        background-position: 145% 0;
+      }
+
+      /* Bottom-left & Bottom-right split */
+      #copy2-wrap { position: absolute; left: 16px; bottom: 20px; width: 152px; }
+      #copy2 { display: block; width: 100%; height: auto; opacity: 0; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
+
+      #cta-wrap { position: absolute; right: 14px; bottom: 13px; z-index: 14; visibility: hidden; }
+      #cta-btn { display: block; width: 96px; cursor: pointer; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52)); transition: transform 0.22s ease; }
+      #cta-btn img { display: block; width: 100%; height: auto; }
+      #cta-btn:hover { transform: translateY(-2px) scale(1.05); }
+
+      /* Center pinwheel sits BELOW #stage (z-index: 5) so it glides behind the logo without clipping */
+      #center-pw {
+        position: absolute;
+        left: 150px;
+        top: 118px;
+        width: 96px;
+        height: 96px;
+        margin-left: -48px;
+        margin-top: -48px;
+        z-index: 5;
+        pointer-events: none;
+      }
+      #center-stick {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6px;
+        height: 140px;
+        margin-left: -3px;
+        transform-origin: 50% 0%;
+        transform: rotate(20deg);
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+      }
+
+      #hold-ring {
+        position: absolute;
+        left: 150px;
+        top: 118px;
+        width: 130px;
+        height: 130px;
+        margin-left: -65px;
+        margin-top: -65px;
+        z-index: 11;
+        pointer-events: none;
+      }
+      #hold-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+      #pulse-ring {
+        fill: none;
+        stroke: rgba(255, 218, 150, 0.35);
+        stroke-width: 1.5;
+        transform-origin: 65px 65px;
+        animation: breath 2.1s ease-in-out infinite;
+      }
+      @keyframes breath {
+        0%, 100% { transform: scale(0.95); opacity: 0.35; }
+        50% { transform: scale(1.08); opacity: 0.85; }
+      }
+      #prog-bg { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 2.5; }
+      #prog-fg {
+        fill: none;
+        stroke: #ffd480;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 346;
+        stroke-dashoffset: 346;
+        filter: drop-shadow(0 0 6px rgba(255, 200, 100, 0.9));
+      }
+
+      #cue-text {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        color: rgba(255, 236, 202, 0.88);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <div id="bg-wrap"><img id="bg" src="./In-banner-BG.png" alt="" /></div>
+      <div id="atmo"></div>
+      <canvas id="fx" width="600" height="500"></canvas>
+
+      <div id="center-pw">
+        <img id="center-stick" src="./Stam.png" alt="" />
+        <div class="wheel-stack">
+          <img id="cpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="cpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+          <img id="cpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="" />
+        </div>
+      </div>
+
+      <div id="stage">
+        <div id="copy1-wrap"><img id="copy1" src="./COPY.png" alt="ধেয়ে আসছে..." /></div>
+        <div id="mnemonic-wrap">
+          <div id="hero-halo"></div>
+          <div id="hero-pw">
+            <img id="hero-stick" src="./Stam.png" alt="" />
+            <div class="wheel-stack">
+              <img id="hpw-g2" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-g1" class="wheel-layer wheel-ghost" src="./Wheel-Top.png" alt="" />
+              <img id="hpw-main" class="wheel-layer wheel-main" src="./Wheel-Top.png" alt="" />
+            </div>
+          </div>
+          <div id="mnemonic-box">
+            <img id="mnemonic" src="./without-wheel-mnemonic.png" alt="Apex ঈদ হাওয়া" />
+            <div id="mnemonic-glint"></div>
+          </div>
+        </div>
+        <div id="copy2-wrap"><img id="copy2" src="./Copy2.png" alt="আপনি তৈরি তো?" /></div>
+      </div>
+
+      <div id="hold-ring">
+        <svg viewBox="0 0 130 130">
+          <circle id="pulse-ring" cx="65" cy="65" r="60" />
+          <circle id="prog-bg" cx="65" cy="65" r="55" />
+          <circle id="prog-fg" cx="65" cy="65" r="55" />
+        </svg>
+      </div>
+
+      <div id="cue-text">ধরে রাখুন • হাওয়া বইয়ে দিন</div>
+
+      <div id="cta-wrap">
+        <a id="cta-btn" href="https://www.apex4u.com/" target="_blank" rel="noopener noreferrer">
+          <img src="./button.png" alt="রেডি থাকলে ক্লিক করুন" />
+        </a>
+      </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const banner = $("#banner");
+        const centerPw = $("#center-pw");
+        const heroPw = $("#hero-pw");
+        const progFg = $("#prog-fg");
+        const mnemonicBox = $("#mnemonic-box");
+        const ctx = $("#fx").getContext("2d");
+        ctx.scale(2, 2);
+
+        const els = {};
+        ["cpw-main", "cpw-g1", "cpw-g2", "hpw-main", "hpw-g1", "hpw-g2"].forEach((id) => (els[id] = document.getElementById(id)));
+
+        const CIRC = 2 * Math.PI * 55;
+        let progress = 0, holding = false, revealed = false, angle = 0, spinW = 1.2, autoCall = null;
+
+        const streaks = Array.from({ length: 24 }, () => ({
+          x: Math.random() * 300,
+          y: Math.random() * 250,
+          len: 16 + Math.random() * 34,
+          sp: 0.7 + Math.random() * 1.4,
+          a: 0.08 + Math.random() * 0.24
+        }));
+
+        function playGlint(delay = 0) {
+          gsap.timeline({ delay })
+            .set("#mnemonic-glint", { opacity: 0.9, backgroundPosition: "145% 0" })
+            .to("#mnemonic-glint", { backgroundPosition: "-45% 0", duration: 1.35, ease: "power2.inOut" })
+            .set("#mnemonic-glint", { opacity: 0 });
+        }
+
+        function triggerReveal() {
+          if (revealed) return;
+          revealed = true;
+          holding = false;
+          if (autoCall) autoCall.kill();
+
+          const br = banner.getBoundingClientRect();
+          const hr = heroPw.getBoundingClientRect();
+          const dx = hr.left - br.left + hr.width / 2 - 150;
+          const dy = hr.top - br.top + hr.height / 2 - 118;
+          const ts = hr.width / 96;
+
+          mnemonicBox.style.filter = "none";
+          mnemonicBox.style.opacity = "1";
+
+          const tl = gsap.timeline();
+          tl.to(["#hold-ring", "#cue-text"], { autoAlpha: 0, duration: 0.25 }, 0)
+            .to("#atmo", { opacity: 0.48, duration: 1.1 }, 0)
+            // Center pinwheel glides smoothly BEHIND the mnemonic into exact dock
+            .to(centerPw, { x: dx, y: dy, scale: ts, duration: 0.9, ease: "power3.inOut" }, 0.05)
+            .to("#center-stick", { rotation: 28, duration: 0.9, ease: "sine.inOut" }, 0.05)
+            .call(
+              () => {
+                gsap.set(heroPw, { autoAlpha: 1 });
+                gsap.set(centerPw, { autoAlpha: 0 });
+              },
+              null,
+              0.95
+            )
+            .to("#hero-halo", { opacity: 0.78, duration: 0.9 }, 0.65)
+            .fromTo("#copy1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }, 0.45)
+            .fromTo("#copy2", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }, 0.75)
+            .fromTo("#cta-wrap", { autoAlpha: 0, x: 14 }, { autoAlpha: 1, x: 0, duration: 0.65, ease: "power3.out" }, 0.95)
+            .call(() => {
+              playGlint(0);
+            });
+        }
+
+        function reset() {
+          if (autoCall) autoCall.kill();
+          gsap.killTweensOf(["#hold-ring", "#cue-text", "#atmo", centerPw, "#center-stick", heroPw, "#hero-halo", "#copy1", "#copy2", "#cta-wrap"]);
+          revealed = false;
+          holding = false;
+          progress = 0;
+          spinW = 1.2;
+          progFg.style.strokeDashoffset = CIRC;
+          mnemonicBox.style.filter = "blur(11px)";
+          mnemonicBox.style.opacity = "0.15";
+          gsap.set(["#hold-ring", "#cue-text"], { autoAlpha: 1 });
+          gsap.set("#atmo", { opacity: 1 });
+          gsap.set(centerPw, { x: 0, y: 0, scale: 1, autoAlpha: 1 });
+          gsap.set("#center-stick", { rotation: 20 });
+          gsap.set([heroPw, "#cta-wrap"], { autoAlpha: 0, x: 0 });
+          gsap.set(["#copy1", "#copy2", "#hero-halo"], { opacity: 0, x: 0 });
+
+          autoCall = gsap.delayedCall(5.5, () => {
+            if (!revealed && !holding) {
+              gsap.to({ p: progress }, {
+                p: 100,
+                duration: 1.6,
+                ease: "power2.inOut",
+                onUpdate() { progress = this.targets()[0].p; }
+              });
+            }
+          });
+        }
+
+        function tick() {
+          const dt = Math.min(0.05, gsap.ticker.deltaRatio() / 60);
+          if (!revealed) {
+            if (holding) progress = Math.min(100, progress + dt * 62);
+            else progress = Math.max(0, progress - dt * 24);
+            progFg.style.strokeDashoffset = CIRC * (1 - progress / 100);
+            const blur = Math.max(0, 11 * (1 - progress / 100));
+            mnemonicBox.style.filter = `blur(${blur.toFixed(1)}px)`;
+            mnemonicBox.style.opacity = (0.15 + (progress / 100) * 0.85).toFixed(2);
+            spinW = 1.2 + (progress / 100) * 28;
+            if (progress >= 100) triggerReveal();
+          } else {
+            spinW += (2.6 - spinW) * Math.min(1, dt * 2.2);
+          }
+
+          angle += spinW * dt;
+          const deg = angle * 57.2958;
+          const g = Math.max(0, Math.min(0.55, (spinW - 5.5) / 16));
+          for (const p of ["cpw", "hpw"]) {
+            els[p + "-main"].style.transform = `rotate(${deg.toFixed(1)}deg)`;
+            els[p + "-g1"].style.transform = `rotate(${(deg - 11.5).toFixed(1)}deg)`;
+            els[p + "-g2"].style.transform = `rotate(${(deg - 23).toFixed(1)}deg)`;
+            els[p + "-g1"].style.opacity = g.toFixed(3);
+            els[p + "-g2"].style.opacity = (g * 0.55).toFixed(3);
+          }
+
+          ctx.clearRect(0, 0, 300, 250);
+          const boost = revealed ? 1.8 : 0.7 + (progress / 100) * 6.5;
+          for (const s of streaks) {
+            s.x -= s.sp * boost * dt * 45;
+            s.y -= s.sp * boost * dt * 20;
+            if (s.x < -50) { s.x = 340; s.y = Math.random() * 260; }
+            if (s.y < -30) { s.y = 270; }
+            ctx.beginPath();
+            const gr = ctx.createLinearGradient(s.x, s.y, s.x + s.len, s.y + s.len * 0.44);
+            gr.addColorStop(0, `rgba(255, 224, 160, ${Math.min(0.65, s.a * boost * 0.5).toFixed(3)})`);
+            gr.addColorStop(1, "rgba(255, 130, 80, 0)");
+            ctx.strokeStyle = gr;
+            ctx.lineWidth = 1.4;
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x + s.len, s.y + s.len * 0.44);
+            ctx.stroke();
+          }
+        }
+
+        banner.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("#cta-btn")) return;
+          if (revealed) { window.open("https://www.apex4u.com/", "_blank"); return; }
+          if (autoCall) autoCall.kill();
+          holding = true;
+        });
+        window.addEventListener("pointerup", () => { holding = false; });
+        heroPw.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (!revealed) return;
+          spinW = 24;
+          playGlint(0.1);
+        });
+
+        gsap.ticker.add(tick);
+        reset();
+      })();
+    </script>
+  </body>
+</html>
