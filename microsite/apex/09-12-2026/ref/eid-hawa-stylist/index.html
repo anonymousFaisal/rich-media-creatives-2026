@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eid Hawa Stylist — Apex Eid 2027</title>
+<meta name="claude:search" content="An AI Eid stylist microsite prototype. The page opens under a blanket of dry leaves that a left-to-right breeze blows away, a stylist greeting appears and fades, then a four-step panel asks a few questions and for a full-body photo, reads body shape, undertone and height, and returns personal style advice with a generated image, a shoe try-on and a shareable Eid card. Navy night sky with a gold Eid star lattice, Apex red, marigold and teal, leaves drifting in the breeze. Bangla and English, mobile and desktop.">
+<meta name="theme-color" content="#1D2550">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,500&family=Galada&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;800&family=Anek+Bangla:wdth,wght@100,400;100,500;100,600;100,700;112,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/* VOICE an Eid night fair, crisp and confident · IDEA one AI stylist that reads you and writes your Eid style
+   PICTURE your photo turning into your look, framed by Eid star lattice, crescent, pinwheels and leaves
+   COLOUR indigo night, gold, magenta, emerald, turquoise on cream · TYPE Noto Serif Bengali 800 + Bodoni Moda, Galada greeting, Anek Bangla + Instrument Sans UI
+   LAYOUT hero, then one stylist panel: profile rail + step area on desktop, stacked on phones */
+:root{--cream:#F5EFE3;--paper:#FFFFFF;--ink:#141A33;--ink2:#4B4470;--ink3:#8B86A6;--line:#E8DFCC;
+--indigo:#1D2550;--indigo2:#2A3570;--gold:#F2A93B;--gold2:#F7C873;--magenta:#D9252A;--emerald:#13857F;--turq:#4DB6AC;--coral:#E8663D;--red:#D9252A;
+--serif:'Bodoni Moda','Noto Serif Bengali',Georgia,serif;--bns:'Noto Serif Bengali','Bodoni Moda',serif;--fest:'Galada','Noto Serif Bengali',serif;--ui:'Instrument Sans','Anek Bangla',system-ui,sans-serif;
+--r:4px;--e:cubic-bezier(.22,.8,.2,1);--pop:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:70px}
+html{background:#1D2550}
+body{background:radial-gradient(70% 50% at 85% 8%,rgba(242,169,59,.28),rgba(242,169,59,0) 70%),radial-gradient(60% 45% at 0% 60%,rgba(19,133,127,.32),rgba(19,133,127,0) 70%),radial-gradient(60% 40% at 100% 95%,rgba(217,37,42,.25),rgba(217,37,42,0) 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23F2A93B' stroke-opacity='.16' stroke-width='1.2'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Cpath d='M0 32h4M60 32h4M32 0v4M32 60v4'/%3E%3C/g%3E%3C/svg%3E"),#1D2550;background-attachment:fixed;color:var(--ink);font:400 16px/1.5 var(--ui);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.star-bg{background-color:var(--indigo);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23F2A93B' stroke-opacity='.22' stroke-width='1.2'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Cpath d='M0 32h4M60 32h4M32 0v4M32 60v4'/%3E%3C/g%3E%3C/svg%3E")}
+.ph{position:relative;overflow:hidden;background:linear-gradient(160deg,#FFE7B8,#FFC24A 60%,#E89A00)}
+.ph>img.asset{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph.fit>img.asset{object-fit:contain;padding:8%}
+.ph-l{position:absolute;left:10px;bottom:9px;font:600 9.5px/1.2 var(--ui);color:rgba(255,255,255,.75);display:flex;gap:5px;align-items:center;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.ph-l::before{content:"";flex:none;width:9px;height:7px;border:1px solid currentColor;border-radius:1px}
+.ph.has-asset .ph-l{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:var(--r);font:700 16px/1 var(--ui);border:2px solid var(--ink);transition:transform .15s,box-shadow .15s,background .2s;white-space:nowrap;box-shadow:4px 4px 0 var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.g{background:var(--gold);color:var(--ink)}
+.btn.m{background:var(--magenta);color:#fff}
+.btn.i{background:var(--indigo);color:#fff}
+.btn.w{background:#fff;color:var(--ink)}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.35;pointer-events:none;box-shadow:none}
+.btn svg{width:19px;height:19px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r)}
+.ib svg{width:22px;height:22px}
+.kick{font:700 12px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+:lang(bn) .kick{letter-spacing:.02em;font-size:13.5px;text-transform:none}
+</style>
+</head>
+<body class="intro">
+<canvas id="bg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1"></canvas>
+<canvas id="air" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:96"></canvas>
+<div id="cover" aria-hidden="true"><button id="skip" data-en="Skip">স্কিপ</button></div>
+<style>
+#cover{position:fixed;inset:0;z-index:95;background:#1D2550;cursor:pointer}
+#cover button{position:absolute;right:16px;bottom:18px;z-index:2;font:700 13px/1 var(--ui);color:#fff;border:2px solid rgba(255,255,255,.6);padding:9px 14px;border-radius:4px;background:rgba(29,37,80,.6)}
+body.intro{overflow:hidden}
+</style>
+
+<style>
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--indigo);color:#fff;border-bottom:3px solid var(--gold)}
+.bar .l{display:flex;align-items:center;gap:14px}
+.logo{display:block;height:26px}
+.logo .wm{font:700 28px/26px var(--ui);letter-spacing:-.06em;color:#fff}
+.bar .tag{display:none;font:500 13px/1 var(--ui);color:var(--gold2);border-left:1px solid rgba(255,255,255,.25);padding-left:14px}
+.bar .r{display:flex;align-items:center;gap:8px}
+.lang{height:38px;padding:0 12px;border:2px solid rgba(255,255,255,.6);border-radius:var(--r);font:700 12.5px/1 var(--ui)}
+.bar .btn{height:40px;padding:0 16px;font-size:14px;box-shadow:3px 3px 0 #000;border-color:#000}
+</style>
+<header class="bar">
+  <div class="l"><a class="logo" href="https://apex4u.com/" aria-label="Apex"><span class="wm">apex</span></a><span class="tag" data-en="Eid Hawa Stylist">ঈদ হাওয়া স্টাইলিস্ট</span></div>
+  <div class="r"><button class="lang" id="langBtn" aria-label="Switch language">EN</button><a class="btn g" href="#stylist" data-en="Start">শুরু করো</a></div>
+</header>
+
+<style>
+.hero{position:relative;padding:96px 18px 0;color:#fff;overflow:hidden}
+.hero::before{display:none}
+.hero-in{position:relative;z-index:2;max-width:1240px;margin:0 auto}
+.moon{position:absolute;right:-30px;top:70px;width:190px;height:190px;z-index:1}
+.greet{display:inline-block;font:400 32px/1.2 var(--fest);color:var(--gold);transform:rotate(-3deg)}
+.hero h1{font:800 46px/1.18 var(--bns);margin-top:8px;max-width:11ch}
+.hero h1 b{color:var(--gold);font-weight:800}
+.hero h1 em{display:block;font:italic 500 23px/1.25 var(--serif);color:#fff;margin-top:10px;max-width:none}
+.bubble{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;margin-top:18px;max-width:520px}
+.bubble .av{width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #000;display:grid;place-items:center;overflow:hidden}
+.bubble .av svg{width:36px;height:36px}.bubble .bl2{transform-origin:50px 50px;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bubble p{position:relative;background:#fff;color:var(--ink);border:3px solid #000;box-shadow:5px 5px 0 var(--gold);padding:13px 15px;font:500 16px/1.5 var(--ui);border-radius:var(--r)}
+.bubble p::before{content:"";position:absolute;left:-12px;top:14px;border:9px solid transparent;border-right-color:#000;border-left:0}
+.bubble p::after{content:"";position:absolute;left:-7px;top:16px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.hero-cta{display:flex;align-items:center;gap:14px;margin-top:24px;flex-wrap:wrap}
+.mic{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;position:relative;flex:none}
+.mic svg.i{width:22px;height:22px}
+.mic svg.ring{position:absolute;inset:-6px;width:66px;height:66px;transform:rotate(-90deg)}
+.mic-t{font:500 13.5px/1.35 var(--ui);color:rgba(255,255,255,.85);max-width:15ch}
+.pw{position:absolute;z-index:1;cursor:grab;touch-action:none}
+.pw svg{width:100%;height:100%;overflow:visible}
+.pw .bl{transform-origin:50px 50px}
+.pw.a{right:10px;top:250px;width:92px;height:160px}
+.pw.b{right:110px;top:330px;width:52px;height:92px}
+.flow{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:34px -18px 0;border-top:3px solid var(--gold)}
+.flow div{padding:16px 12px 20px;border-right:2px solid rgba(255,255,255,.15)}
+.flow div:last-child{border-right:0}
+.flow i{display:grid;place-items:center;width:34px;height:34px;font:800 16px/1 var(--ui);font-style:normal;color:var(--ink);background:var(--gold);border-radius:var(--r)}
+.flow div:nth-child(2) i{background:var(--magenta);color:#fff}
+.flow div:nth-child(3) i{background:var(--emerald);color:#fff}
+.flow b{display:block;font:700 14.5px/1.3 var(--ui);margin-top:10px}
+.flow span{display:block;font:400 12.5px/1.4 var(--ui);color:rgba(255,255,255,.7);margin-top:3px}
+.mq{background:var(--gold);color:var(--ink);overflow:hidden;white-space:nowrap;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:12px 0}
+.mq .tr{display:inline-flex;animation:mq 30s linear infinite;font:800 17px/1 var(--bns)}
+.mq .tr span{display:inline-flex;gap:26px;padding-right:26px;align-items:center}
+.mq i{font-style:normal;color:var(--magenta)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<style>
+.hello{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;pointer-events:none;visibility:hidden}
+.hello .pwh{width:120px;height:120px;margin:0 auto}
+.hello .pwh svg{width:100%;height:100%}
+.hello .pwh g{transform-origin:50px 50px}
+.hello .g1{font:400 64px/1.15 var(--fest);color:var(--gold);margin-top:14px;transform:rotate(-3deg)}
+.hello .g2{font:800 30px/1.3 var(--bns);margin-top:10px}
+.hello .g2 b{color:var(--gold);font-weight:800}
+.hello .g3{font:italic 500 20px/1.3 var(--serif);color:var(--gold2);margin-top:8px}
+.hello .g4{font:500 16px/1.5 var(--ui);color:rgba(255,255,255,.82);margin:14px auto 0;max-width:34ch}
+@media (min-width:1024px){.hello .g1{font-size:104px}.hello .g2{font-size:48px}.hello .g3{font-size:28px}.hello .g4{font-size:19px}.hello .pwh{width:150px;height:150px}}
+</style>
+<div class="hello" id="helloBox" aria-live="polite">
+  <div>
+    <div class="pwh"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="helloPin"><path d="M50 50 50 6 76 30Z" fill="#D9252A"/><path d="M50 50 76 30 50 30Z" fill="#9E1A1E" opacity=".55"/><path d="M50 50 94 50 70 76Z" fill="#F2A93B"/><path d="M50 50 70 76 70 50Z" fill="#C4801B" opacity=".55"/><path d="M50 50 50 94 24 70Z" fill="#13857F"/><path d="M50 50 24 70 50 70Z" fill="#0C5E59" opacity=".55"/><path d="M50 50 6 50 30 24Z" fill="#F5EFE3"/><path d="M50 50 30 24 30 50Z" fill="#CDBB98" opacity=".75"/><circle cx="50" cy="50" r="4.5" fill="#1D2550"/></g></svg></div>
+    <div class="g1" data-en="Eid Mubarak!">ঈদ মোবারক!</div>
+    <div class="g2" data-en="I'm your Eid Hawa &lt;b&gt;Stylist&lt;/b&gt;">আমি তোমার ঈদ হাওয়া <b>স্টাইলিস্ট</b></div>
+    <div class="g3">Let the breeze restyle you</div>
+    <div class="g4" data-en="Tell me a little about you, share one photo, and I'll tell you what to wear this Eid.">তোমার কথা একটু বলো, একটা ছবি দাও — এই ঈদে কী পরবে, আমি বলে দেবো।</div>
+  </div>
+</div>
+
+<!-- ================= STYLIST ================= -->
+<style>
+.studio{padding:88px 14px 56px;max-width:1240px;margin:0 auto;min-height:100vh}
+.studio-h{margin-bottom:18px}
+.studio-h{color:#fff}
+.studio-h .kick{color:var(--gold)}
+.studio-h h2{font:800 31px/1.25 var(--bns);margin-top:6px}
+.panel{background:var(--paper);border:3px solid #000;border-radius:var(--r);box-shadow:10px 10px 0 var(--gold);overflow:hidden}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:2px solid var(--ink)}
+.stepper button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:11px 10px 12px;text-align:left;border-right:2px solid var(--ink);background:var(--cream);color:var(--ink3);transition:background .25s,color .25s}
+.stepper button:last-child{border-right:0}
+.stepper button i{font:800 14px/1 var(--ui);font-style:normal;width:24px;height:24px;display:grid;place-items:center;border:2px solid currentColor;border-radius:var(--r)}
+.stepper button span{font:700 12.5px/1.2 var(--ui)}
+.stepper button.on{background:var(--gold);color:var(--ink)}
+.stepper button.done{background:var(--indigo);color:#fff}
+.stepper button.done i{background:var(--emerald);border-color:var(--emerald)}
+.stepper button[disabled]{cursor:default}
+.pbody{display:grid}
+.rail{display:none}
+.main{position:relative;min-height:560px}
+.scr{display:none;padding:24px 18px 28px}
+.scr.on{display:block}
+.scr.night{background:radial-gradient(80% 60% at 80% 10%,rgba(242,169,59,.18),rgba(242,169,59,0) 70%),var(--indigo);color:#fff}
+.s-h{font:800 26px/1.3 var(--bns)}
+.s-h em{display:block;font:italic 500 16px/1.35 var(--serif);color:var(--magenta);margin-top:4px}
+.night .s-h em{color:var(--gold)}
+.actions{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.night .btn{border-color:#000;box-shadow:4px 4px 0 #000}
+</style>
+<section class="studio" id="stylist">
+  <div class="studio-h"><div class="kick" data-en="Your AI stylist">তোমার AI স্টাইলিস্ট</div><h2 data-en="Four steps to your Eid style">চার ধাপে তোমার ঈদ স্টাইল</h2></div>
+  <div class="panel">
+    <div class="stepper" id="stepper">
+      <button data-go="0" class="on"><i>১</i><span data-en="About you">তোমার কথা</span></button>
+      <button data-go="1" disabled><i>২</i><span data-en="Photo">ছবি</span></button>
+      <button data-go="2" disabled><i>৩</i><span data-en="AI reading">AI বিশ্লেষণ</span></button>
+      <button data-go="3" disabled><i>৪</i><span data-en="Your style">তোমার স্টাইল</span></button>
+    </div>
+    <div class="pbody">
+
+<style>
+.rail{border-right:2px solid var(--ink);background:var(--cream);padding:24px 22px}
+.rail .pic{aspect-ratio:3/4;border:2px solid var(--ink);border-radius:var(--r);background:var(--indigo);position:relative;overflow:hidden}
+.rail .pic img,.rail .pic .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rail .pic .empty{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.5);font:500 13px/1.4 var(--ui);text-align:center;padding:20px}
+.rail h4{font:800 21px/1.3 var(--bns);margin-top:16px}
+.rail ul{list-style:none;margin-top:12px;display:grid;gap:7px}
+.rail li{display:flex;justify-content:space-between;gap:10px;font:500 13.5px/1.35 var(--ui);border-bottom:1px dashed var(--line);padding-bottom:7px}
+.rail li span:first-child{color:var(--ink3)}
+.rail li span:last-child{text-align:right;font-weight:600}
+</style>
+      <aside class="rail" id="rail">
+        <div class="pic" id="railPic"><div class="empty" data-en="Your photo appears here">তোমার ছবি এখানে দেখাবে</div></div>
+        <h4 id="railName" data-en="Your profile">তোমার প্রোফাইল</h4>
+        <ul id="railList"></ul>
+      </aside>
+      <div class="main" id="main">
+
+<style>
+.fg{margin-top:22px}
+.fg>label,.fg>.lb{display:flex;justify-content:space-between;align-items:baseline;font:700 14.5px/1.3 var(--ui)}
+.fg>label small,.fg>.lb small{font:500 12px/1 var(--ui);color:var(--ink3)}
+.inp{width:100%;height:52px;margin-top:9px;border:2px solid var(--ink);border-radius:var(--r);padding:0 14px;font:500 17px/1 var(--ui);background:#fff;outline:none;transition:box-shadow .15s}
+.inp:focus{box-shadow:4px 4px 0 var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 15px;border:2px solid var(--ink);border-radius:var(--r);background:#fff;font:600 14.5px/1 var(--ui);transition:background .15s,color .15s,transform .15s var(--pop)}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.chips.c-who .chip[aria-pressed="true"]{background:var(--magenta);border-color:var(--magenta)}
+.chips.c-occ .chip[aria-pressed="true"]{background:var(--emerald);border-color:var(--emerald)}
+.chips.c-sty .chip[aria-pressed="true"]{background:var(--indigo)}
+.sw4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sw4 button{border:2px solid var(--ink);border-radius:var(--r);padding:8px;background:#fff;text-align:left;font:600 12.5px/1.25 var(--ui);transition:transform .15s var(--pop)}
+.sw4 button:hover{transform:translateY(-2px)}
+.sw4 button i{display:flex;height:22px;margin-bottom:7px;border-radius:2px;overflow:hidden}
+.sw4 button i b{flex:1}
+.sw4 button[aria-pressed="true"]{box-shadow:4px 4px 0 var(--ink);background:var(--gold2)}
+.hrow{display:flex;gap:8px;margin-top:9px}
+.hrow select{appearance:none;height:52px;border:2px solid var(--ink);border-radius:var(--r);background:#fff;padding:0 34px 0 14px;font:600 16px/1 var(--ui);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23141A33' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.err{font:600 13px/1.4 var(--ui);color:var(--coral);margin-top:12px;min-height:18px}
+</style>
+        <section class="scr on" data-s="0">
+          <h3 class="s-h"><span data-en="Tell me about you">তোমার কথা বলো</span><em>A few taps — the stylist does the rest</em></h3>
+          <div class="fg"><label for="nm"><span data-en="Your name">তোমার নাম</span><small data-en="for your Eid card">ঈদ কার্ডের জন্য</small></label><input class="inp" id="nm" maxlength="24" autocomplete="given-name" placeholder="রাফি"></div>
+          <div class="fg"><div class="lb"><span data-en="Who are we styling?">কাকে সাজাবো?</span></div><div class="chips c-who" data-f="who"></div></div>
+          <div class="fg" id="fgLine"><div class="lb"><span data-en="Wear">পোশাক</span></div><div class="chips" data-f="line"></div></div>
+          <div class="fg" id="fgAge"><div class="lb"><span data-en="Age group">বয়স</span></div><div class="chips" data-f="age"></div></div>
+          <div class="fg"><div class="lb"><span data-en="Occasion">উপলক্ষ</span></div><div class="chips c-occ" data-f="occ"></div></div>
+          <div class="fg"><div class="lb"><span data-en="Your style">তোমার ধাঁচ</span></div><div class="chips c-sty" data-f="sty"></div></div>
+          <div class="fg"><div class="lb"><span data-en="Colours you love">পছন্দের রং</span><small data-en="optional">ঐচ্ছিক</small></div><div class="sw4" id="prefs"></div></div>
+          <div class="fg" id="fgH"><div class="lb"><span data-en="Height">উচ্চতা</span><small data-en="optional — better fit">ঐচ্ছিক — মাপ আরও ঠিক হয়</small></div><div class="hrow"><select id="hFt" aria-label="Feet"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select><select id="hIn" aria-label="Inches"></select></div></div>
+          <p class="err" id="err0" role="alert"></p>
+          <div class="actions"><button class="btn m" id="go1"><span data-en="Next: photo">এবার ছবি</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        </section>
+
+<style>
+.vf{position:relative;margin-top:18px;aspect-ratio:3/4;max-height:560px;background:var(--indigo2);overflow:hidden;border:2px solid var(--ink);border-radius:var(--r)}
+.vf video,.vf .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf video{transform:scaleX(-1)}
+.vf .guide{position:absolute;inset:6% 24% 4%;width:52%;height:90%;opacity:.7}
+.vf .br{position:absolute;width:28px;height:28px;border-color:var(--gold);border-style:solid;border-width:0}
+.vf .br.a{top:12px;left:12px;border-top-width:4px;border-left-width:4px}.vf .br.b{top:12px;right:12px;border-top-width:4px;border-right-width:4px}
+.vf .br.c{bottom:12px;left:12px;border-bottom-width:4px;border-left-width:4px}.vf .br.d{bottom:12px;right:12px;border-bottom-width:4px;border-right-width:4px}
+.vf .tip{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font:700 12px/1 var(--ui);padding:9px 12px;border:2px solid var(--ink);white-space:nowrap;z-index:2}
+.cam{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:16px}
+.cam .sb{width:72px;height:72px;border-radius:50%;border:3px solid var(--ink);background:var(--gold);display:grid;place-items:center;box-shadow:4px 4px 0 var(--ink);transition:transform .15s}
+.cam .sb:active{transform:translate(3px,3px);box-shadow:none}
+.cam .sb i{width:30px;height:30px;border-radius:50%;background:var(--magenta);border:3px solid var(--ink)}
+.side-b{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px/1 var(--ui);cursor:pointer}
+.side-b .ib{border:2px solid var(--ink);background:#fff}
+.cons{display:grid;grid-template-columns:24px 1fr;gap:10px;margin-top:18px;font:500 13.5px/1.5 var(--ui);color:var(--ink2)}
+.cons input{width:20px;height:20px;accent-color:var(--magenta);margin-top:2px}
+</style>
+        <section class="scr" data-s="1">
+          <h3 class="s-h"><span id="capH" data-en="Strike a pose!">একটা পোজ দাও!</span><em>Head to toe, good light, plain wall</em></h3>
+          <div class="vf" id="vf">
+            <video id="vfVideo" playsinline muted hidden></video>
+            <svg class="guide" viewBox="0 0 100 200" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" aria-hidden="true"><ellipse cx="50" cy="16" rx="10" ry="12.5"/><path d="M50 30c-14 0-24 4-26 10l-4 52c0 3 6 4 7 1l3-40 2 48-3 92h10l7-80h8l7 80h10l-3-92 2-48 3 40c1 3 7 2 7-1l-4-52c-2-6-12-10-26-10Z"/></svg>
+            <span class="br a"></span><span class="br b"></span><span class="br c"></span><span class="br d"></span>
+            <span class="tip" id="vfTip" data-en="Step back 2 m · whole body in frame">২ মিটার পিছিয়ে যাও · পুরো শরীর ফ্রেমে</span>
+          </div>
+          <div class="cam">
+            <label class="side-b"><input type="file" accept="image/*" class="sr" id="galIn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9.5" r="1.6"/><path d="m5 18 5-5 3 3 2-2 4 4"/></svg></span><span data-en="Upload">আপলোড</span></label>
+            <button class="sb" id="shutBtn" aria-label="Take photo"><i></i></button>
+            <button class="side-b" id="sampleBtn"><span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></span><span data-en="Sample">নমুনা ছবি</span></button>
+          </div>
+          <input type="file" accept="image/*" capture="user" class="sr" id="camIn">
+          <label class="cons"><input type="checkbox" id="cons"><span id="consT" data-en="My photo is used only to create my style and is deleted after 24 hours.">আমার ছবি শুধু আমার স্টাইল তৈরিতে ব্যবহার হবে, ২৪ ঘণ্টা পর মুছে যাবে।</span></label>
+          <p class="err" id="err1" role="alert"></p>
+          <div class="actions"><button class="btn w" data-back="0" data-en="Back">পিছনে</button><button class="btn m" id="go2"><span data-en="Read me, AI">AI, আমাকে চেনো</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        </section>
+
+<style>
+.ana{position:relative;margin-top:18px;aspect-ratio:3/4;max-height:560px;overflow:hidden;border:2px solid var(--gold);border-radius:var(--r);background:var(--indigo2)}
+.ana>.ph,.ana>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ana svg.ov{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ana .scanl{position:absolute;left:0;right:0;height:24%;top:-24%;z-index:2;background:linear-gradient(180deg,rgba(242,169,59,0),rgba(242,169,59,.2) 85%,rgba(242,169,59,.65));border-bottom:3px solid var(--gold)}
+.ana .live{position:absolute;top:12px;left:12px;z-index:3;font:700 11.5px/1 var(--ui);background:var(--gold);color:var(--ink);padding:8px 11px;border:2px solid #000;display:flex;gap:7px;align-items:center}
+.ana .live i{width:8px;height:8px;background:var(--magenta);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.ana .veil{position:absolute;inset:0;z-index:2;background:rgba(29,37,80,.4);opacity:0}
+.ana .band{position:absolute;inset:0;z-index:3;background:linear-gradient(100deg,rgba(242,169,59,0) 35%,rgba(242,169,59,.35) 50%,rgba(242,169,59,0) 65%);background-size:250% 100%;animation:sh 1.4s linear infinite;opacity:0}
+@keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
+.reads{margin-top:16px;display:grid;gap:8px}
+.rd{display:grid;grid-template-columns:1fr auto 18px;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:2px solid rgba(255,255,255,.2);border-radius:var(--r);opacity:0;transition:border-color .2s}
+.rd:hover{border-color:var(--gold)}
+.rd .k{display:block;font:600 12px/1.3 var(--ui);color:rgba(255,255,255,.6)}
+.rd .v{display:block;font:700 16.5px/1.35 var(--ui);margin-top:2px}
+.rd .cf{font:700 12px/1 var(--ui);color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.rd .cf b{display:block;width:50px;height:4px;background:rgba(255,255,255,.15);margin-top:6px}
+.rd .cf b i{display:block;height:100%;background:var(--gold)}
+.rd svg{width:16px;height:16px;stroke:rgba(255,255,255,.55)}
+.swd{display:inline-block;width:13px;height:13px;vertical-align:-1px;margin-right:7px;border:2px solid #fff}
+.gen{margin-top:18px;display:none}
+.gen .row{display:flex;justify-content:space-between;font:700 15px/1.3 var(--ui)}
+.gen .row span:last-child{color:var(--gold);font-variant-numeric:tabular-nums}
+.gen .trk{height:10px;background:rgba(255,255,255,.12);margin-top:10px;border:2px solid rgba(255,255,255,.3)}
+.gen .trk i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--magenta) 14px 28px)}
+.gsteps{margin-top:16px;display:grid;gap:9px}
+.gsteps div{display:flex;gap:10px;align-items:center;font:600 14px/1.3 var(--ui);color:rgba(255,255,255,.4)}
+.gsteps div i{width:16px;height:16px;border:2px solid currentColor;flex:none}
+.gsteps div.on{color:#fff}.gsteps div.on i{border-color:var(--gold);background:rgba(242,169,59,.3)}
+.gsteps div.done{color:rgba(255,255,255,.8)}.gsteps div.done i{background:var(--emerald);border-color:var(--emerald)}
+.note{font:500 13px/1.5 var(--ui);color:rgba(255,255,255,.65);margin-top:14px}
+</style>
+        <section class="scr night" data-s="2">
+          <h3 class="s-h" id="anaH"><span data-en="The breeze is reading you">হাওয়া তোমাকে চিনছে…</span><em>Tap any reading to correct it</em></h3>
+          <div class="ana" id="anaBox"></div>
+          <div class="reads" id="reads"></div>
+          <div class="gen" id="gen"><div class="row"><span id="gLbl"></span><span id="gPct">0%</span></div><div class="trk"><i id="gBar"></i></div><div class="gsteps" id="gSteps"></div></div>
+          <p class="note" id="anaNote" data-en="We read undertone, never skin colour — and we never change your body or skin in the image.">আমরা ত্বকের রং নয়, আভা দেখি — আর ছবিতে তোমার শরীর বা ত্বক কখনো বদলাই না।</p>
+          <div class="actions" id="anaAct"><button class="btn g" id="go3"><span data-en="Spot on — style me!">একদম ঠিক — সাজাও!</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.6L20 9.5l-4.4 3.9 1.3 5.8L12 16.2 7.1 19.2l1.3-5.8L4 9.5l5.8-.9z"/></svg></button></div>
+        </section>
+
+<style>
+.res-top{display:grid;gap:20px}
+.rimg{position:relative;aspect-ratio:3/4;max-height:620px;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--indigo)}
+.rimg>.ph,.rimg>.orig{position:absolute;inset:0}
+.rimg .orig{opacity:0;transition:opacity .35s;z-index:2}
+.rimg .orig>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rimg.show-orig .orig{opacity:1}
+.tgl{position:absolute;top:12px;left:12px;z-index:3;display:flex;border:2px solid var(--ink);background:#fff}
+.tgl button{font:700 12.5px/1 var(--ui);padding:9px 13px}
+.tgl button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.aib{position:absolute;bottom:12px;right:12px;z-index:3;font:700 10.5px/1 var(--ui);background:var(--gold);color:var(--ink);padding:7px 9px;border:2px solid var(--ink)}
+.yay{position:absolute;left:50%;top:42%;z-index:6;transform:translate(-50%,-50%) rotate(-6deg);background:var(--magenta);color:#fff;font:400 30px/1.2 var(--fest);padding:12px 22px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);white-space:nowrap;opacity:0;pointer-events:none}
+.r-head .kick{color:var(--magenta)}
+.r-head h3{font:800 30px/1.25 var(--bns);margin-top:6px}
+.r-head h3 em{display:block;font:italic 500 18px/1.3 var(--serif);color:var(--emerald);margin-top:4px}
+.r-sum{font:500 16px/1.6 var(--ui);color:var(--ink2);margin-top:12px;padding-left:14px;border-left:4px solid var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.card{border:2px solid var(--ink);border-radius:var(--r);padding:14px 13px 15px;background:#fff;position:relative}
+.card .ct{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase}
+:lang(bn) .card .ct{letter-spacing:0;text-transform:none;font-size:13.5px}
+.card .ct i{width:12px;height:12px;flex:none}
+.card b{display:block;font:700 16px/1.35 var(--ui);margin-top:10px}
+.card p{font:400 13px/1.45 var(--ui);color:var(--ink2);margin-top:5px}
+.card.wide{grid-column:1/-1}
+.card.c1 .ct i{background:var(--gold)}.card.c2 .ct i{background:var(--magenta)}.card.c3 .ct i{background:var(--emerald)}.card.c4 .ct i{background:var(--turq)}.card.c5 .ct i{background:var(--coral)}.card.c6 .ct i{background:var(--indigo)}
+.pal{display:flex;margin-top:10px;border:2px solid var(--ink);height:64px}
+.pal div{flex:1;display:flex;align-items:flex-end;padding:6px 8px;font:700 11.5px/1.2 var(--ui)}
+.tips{list-style:none;display:grid;gap:8px;margin-top:10px}
+.tips li{display:grid;grid-template-columns:26px 1fr;gap:10px;font:500 14px/1.45 var(--ui)}
+.tips li b{margin:0;width:26px;height:26px;display:grid;place-items:center;background:var(--emerald);color:#fff;font:800 13px/1 var(--ui)}
+.tips li.x b{background:var(--coral)}
+.fam{display:grid;gap:8px;margin-top:10px}
+.fam div{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font:500 14px/1.4 var(--ui)}
+.fam div i{width:30px;height:30px;border:2px solid var(--ink)}
+.fam div span b{display:inline;font:700 14px/1 var(--ui);margin:0}
+.ref{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.r-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.story-wrap{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;margin-top:22px;padding:16px;border:2px solid var(--ink);border-radius:var(--r);background:var(--cream)}
+.story-wrap canvas{width:120px;aspect-ratio:9/16;border:2px solid var(--ink);display:block}
+.story-wrap h4{font:800 19px/1.3 var(--bns)}
+.story-wrap p{font:400 13px/1.45 var(--ui);color:var(--ink2);margin-top:4px}
+.story-wrap .sb2{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.story-wrap .btn{height:44px;padding:0 14px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+</style>
+        <section class="scr" data-s="3">
+          <div class="res-top">
+            <div class="rimg" id="rimg"><div class="ph" id="rph"></div><div class="orig" id="orig"></div>
+              <div class="tgl"><button id="tOrig" aria-pressed="false" data-en="Before">আগে</button><button id="tLook" aria-pressed="true" data-en="Eid style">ঈদ স্টাইল</button></div>
+              <span class="aib" data-en="AI-GENERATED">AI দিয়ে তৈরি</span><div class="yay" id="yay"></div></div>
+            <div class="r-body">
+              <div class="r-head"><div class="kick" id="rKick"></div><h3 id="rTitle"></h3></div>
+              <p class="r-sum" id="rSum"></p>
+              <div class="cards" id="rCards"></div>
+              <div class="fg"><div class="lb"><span data-en="Not quite? Nudge the stylist">মন মতো হয়নি? স্টাইলিস্টকে বলো</span></div><div class="ref" id="ref"></div></div>
+              <div class="story-wrap"><canvas id="story" width="1080" height="1920"></canvas><div><h4 data-en="Your Eid card">তোমার ঈদ কার্ড</h4><p data-en="Share your style and challenge the family.">স্টাইলটা শেয়ার করো, পরিবারকে চ্যালেঞ্জ দাও।</p><div class="sb2"><button class="btn g" id="shSave" data-en="Save">সেভ</button><button class="btn w" id="shShare" data-en="Share">শেয়ার</button></div></div></div>
+              <div class="r-act"><button class="btn i" data-tryon data-en="Try the shoes on">জুতা পায়ে দেখো</button><button class="btn w" id="restart" data-en="Style someone else">আরেকজন</button></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:#141A33;color:#fff;padding:34px 18px 40px;border-top:3px solid var(--gold)}
+.foot .in{max-width:1240px;margin:0 auto}
+.foot .wm{font:700 30px/1 var(--ui);letter-spacing:-.06em}
+.foot p{font:400 12.5px/1.6 var(--ui);color:rgba(255,255,255,.65);margin-top:14px;max-width:70ch}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font:600 14px/1.6 var(--ui)}
+</style>
+<footer class="foot"><div class="in">
+  <div class="wm">apex</div>
+  <nav><a href="https://apex4u.com/">apex4u.com</a><a href="#" data-en="How we use your photo">ছবি কীভাবে ব্যবহার হয়</a><a href="#" data-en="Terms">শর্তাবলি</a></nav>
+  <p data-en="Your photo is used only to create your style and is deleted after 24 hours. Images marked AI-generated are made by AI. Children's photos are never stored. Prototype for the Apex Eid 2027 proposal.">তোমার ছবি শুধু স্টাইল তৈরিতে ব্যবহার হয় এবং ২৪ ঘণ্টা পর মুছে যায়। "AI দিয়ে তৈরি" চিহ্নিত ছবি AI-এর বানানো। শিশুদের ছবি সংরক্ষণ হয় না। Apex ঈদ ২০২৭ প্রস্তাবনার প্রোটোটাইপ।</p>
+</div></footer>
+
+<!-- try-on -->
+<style>
+.modal{position:fixed;top:0;bottom:0;left:50%;width:min(100%,520px);z-index:60;background:var(--indigo);color:#fff;display:flex;flex-direction:column;visibility:hidden}
+.m-top{flex:none;height:60px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 6px;border-bottom:3px solid var(--gold)}
+.m-top .t{text-align:center;font:700 14.5px/1.2 var(--ui)}
+.m-top .t small{display:block;font:600 12px/1.3 var(--ui);color:var(--gold);margin-top:2px}
+.tr-stage{position:relative;flex:1;overflow:hidden;background:var(--indigo2)}
+.tr-stage>.ph,.tr-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;font:700 12.5px/1 var(--ui);background:var(--gold);color:var(--ink);padding:9px 12px;border:2px solid #000;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.status i{width:8px;height:8px;background:var(--magenta)}.status.ok i{background:var(--emerald)}
+.foot-mk{position:absolute;z-index:3;width:28%;aspect-ratio:1/2.1;border:3px dashed var(--gold);border-radius:45% 45% 40% 40%;opacity:0}
+.shoe{position:absolute;z-index:3;width:28%;touch-action:none;cursor:grab;opacity:0;filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
+.shoe .ph{aspect-ratio:1/2.1;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6);border-radius:45% 45% 40% 40%}
+.shoe .ph-l{bottom:40%;left:50%;transform:translateX(-50%);font-size:9px}
+#shL img.asset{transform:scaleX(-1)}
+.tr-bottom{flex:none;padding:14px 0 calc(16px + env(safe-area-inset-bottom));border-top:3px solid var(--gold)}
+.tr-opts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 14px}
+.tr-opts::-webkit-scrollbar{display:none}
+.tr-opts .chip{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.tr-opts .chip[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.tr-ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:14px 16px 0}
+.tr-ctl .sb{width:64px;height:64px;border-radius:50%;border:3px solid #000;background:var(--gold);display:grid;place-items:center}
+.tr-ctl .sb i{width:26px;height:26px;border-radius:50%;background:var(--magenta);border:3px solid #000}
+.tr-ctl input{width:100%;accent-color:var(--gold)}
+.tr-ctl label{font:600 11.5px/1 var(--ui);color:rgba(255,255,255,.7);display:grid;gap:8px}
+.backdrop{position:fixed;inset:0;background:rgba(20,26,51,.6);z-index:59;opacity:0;visibility:hidden;transition:.3s}
+body.mo .backdrop{opacity:1;visibility:visible}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;z-index:80;background:var(--ink);color:#fff;font:600 14px/1.4 var(--ui);padding:12px 18px;border:2px solid var(--gold);transition:.3s var(--pop);max-width:86vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="backdrop" id="backdrop"></div>
+<div class="modal" id="tryon" role="dialog" aria-modal="true" aria-label="Shoe try-on">
+  <div class="m-top"><button class="ib" id="trClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="t"><span data-en="Shoe try-on">জুতা ট্রাই-অন</span><small id="trName"></small></div><span></span></div>
+  <div class="tr-stage" id="trStage">
+    <div class="ph" style="background:linear-gradient(160deg,#34407F,#1D2550)" data-asset="assets/tryon/floor.jpg" data-l="assets/tryon/floor.jpg"></div>
+    <video id="trVideo" playsinline muted hidden></video>
+    <span class="status" id="trStatus"><i></i><span></span></span>
+    <div class="foot-mk" style="left:22%;top:44%"></div><div class="foot-mk" style="left:52%;top:42%"></div>
+    <div class="shoe" id="shL" style="left:22%;top:44%"></div><div class="shoe" id="shR" style="left:52%;top:42%"></div>
+  </div>
+  <div class="tr-bottom">
+    <div class="tr-opts" id="trOpts"></div>
+    <div class="tr-ctl"><label><span data-en="Size">মাপ</span><input type="range" id="trSize" min="18" max="44" value="28"></label><button class="sb" id="trShot" aria-label="Capture"><i></i></button><label><span data-en="Angle">কোণ</span><input type="range" id="trRot" min="-35" max="35" value="0"></label></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+@media (min-width:700px){
+  .hero{padding:120px 40px 0}
+  .flow{margin:44px -40px 0}
+  .studio{padding:100px 32px 80px}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  .bar{height:70px;padding:0 40px}
+  .bar .tag{display:block}
+  .bar .btn{height:44px;padding:0 20px;font-size:15px}
+  .hero{padding:150px 56px 0;min-height:660px}
+  .moon{right:8%;top:110px;width:320px;height:320px}
+  .pw.a{right:30%;top:150px;width:150px;height:265px}
+  .pw.b{right:4%;top:410px;width:84px;height:150px}
+  .greet{font-size:46px}
+  .hero h1{font-size:82px;max-width:12ch}
+  .hero h1 em{font-size:38px}
+  .bubble p{font-size:18px}
+  .flow{margin:64px 0 0;border:3px solid var(--gold);border-bottom:0;max-width:900px}
+  .flow div{padding:20px 22px 24px}
+  .flow b{font-size:17px}.flow span{font-size:14px}
+  .mq .tr{font-size:22px}
+  .studio-h h2{font-size:44px}
+  .pbody{grid-template-columns:330px minmax(0,1fr)}
+  .rail{display:block}
+  .pbody.wide{grid-template-columns:minmax(0,1fr)}
+  .pbody.wide .rail{display:none}
+  .stepper button{flex-direction:row;align-items:center;gap:10px;padding:16px 20px}
+  .stepper button span{font-size:15px}
+  .scr{padding:34px 40px 40px;min-height:100%}
+  .s-h{font-size:34px}
+  .fg{margin-top:24px}
+  .vf,.ana{max-width:440px}
+  .res-top{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;align-items:start}
+  .rimg{position:sticky;top:90px}
+  .r-head h3{font-size:38px}
+  .modal{top:4vh;bottom:4vh;border:3px solid #000;box-shadow:10px 10px 0 #000}
+}
+</style>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let LANG = 'bn';
+const t = (bn, en) => LANG === 'en' ? en : bn;
+const T = a => t(a[0], a[1]);
+const bnOf = new WeakMap();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => LANG === 'en' ? String(n) : String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => e.classList.remove('on'), 2400); }
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (h, to, a) => `#${hexRgb(h).map(v => Math.round(v + (to - v) * a).toString(16).padStart(2, '0')).join('')}`;
+const lum = h => { const [r, g, b] = hexRgb(h); return (r * 299 + g * 587 + b * 114) / 1000; };
+
+/* ---------- slots ---------- */
+function hydrate(root = document) {
+  $$('.ph[data-asset]', root).forEach(el => {
+    if (el._d === el.dataset.asset) return; el._d = el.dataset.asset;
+    el.querySelector('.ph-l')?.remove(); el.insertAdjacentHTML('beforeend', `<span class="ph-l">${esc(el.dataset.l || el.dataset.asset.replace('assets/', ''))}</span>`);
+    el.querySelectorAll('img.asset').forEach(x => x.remove()); el.classList.remove('has-asset');
+    const i = new Image(); i.onload = () => { if (el.dataset.asset !== i.dataset.src) return; i.className = 'asset'; i.alt = ''; el.prepend(i); el.classList.add('has-asset'); }; i.dataset.src = el.dataset.asset; i.src = el.dataset.asset;
+  });
+}
+{ const i = new Image(); i.onload = () => $$('.logo,.foot .wm').forEach(e => e.innerHTML = '<img src="assets/brand/apex-logo.svg" alt="Apex" style="height:26px;width:auto">'); i.src = 'assets/brand/apex-logo.svg'; }
+
+/* ---------- options ---------- */
+const OPT = {
+  who: [['me', 'আমাকে', 'Me'], ['someone', 'প্রিয় কাউকে', 'Someone special'], ['family', 'পুরো পরিবার', 'The whole family']],
+  line: [['m', 'ছেলেদের', 'Menswear'], ['f', 'মেয়েদের', 'Womenswear']],
+  age: [['kid', 'শিশু', 'Child'], ['teen', 'কিশোর', 'Teen'], ['young', 'তরুণ', 'Young adult'], ['mid', 'মধ্যবয়সী', 'Middle-aged'], ['elder', 'প্রবীণ', 'Elder']],
+  occ: [['prayer', 'ঈদের নামাজ', 'Eid prayer'], ['lunch', 'পরিবারের দুপুর', 'Family lunch'], ['dawat', 'সন্ধ্যার দাওয়াত', 'Evening dawat'], ['chandraat', 'চাঁদরাত', 'Chand Raat']],
+  sty: [['trad', 'ঐতিহ্যবাহী', 'Traditional'], ['fusion', 'ফিউশন', 'Fusion'], ['modern', 'আধুনিক', 'Modern']]
+};
+const PREF = [['bright', 'উজ্জ্বল', 'Bright', ['#F2A93B', '#D9252A', '#13857F']], ['pastel', 'প্যাস্টেল', 'Pastel', ['#FFD9C2', '#CDE8E0', '#E3D6F5']], ['deep', 'গাঢ়', 'Deep', ['#7A1035', '#0B4F3A', '#1F2A6B']], ['light', 'সাদা-ঘেঁষা', 'Whites', ['#FFFFFF', '#FFF3DC', '#EDE6D6']]];
+const P = { who: 'me', line: 'm', age: 'young', occ: 'prayer', sty: 'trad', pref: null, name: '' };
+const S = { step: 0, max: 0, photo: null, sample: false, r: { shape: 0, tone: 0 }, look: null, var: 0 };
+
+function chipsHTML(f) { return OPT[f].map(([k, bn, en]) => `<button class="chip" data-f="${f}" data-v="${k}" aria-pressed="${P[f] === k}">${esc(t(bn, en))}</button>`).join(''); }
+function renderForm() {
+  $$('.chips[data-f]').forEach(c => c.innerHTML = chipsHTML(c.dataset.f));
+  $('#prefs').innerHTML = PREF.map(([k, bn, en, cs]) => `<button data-pref="${k}" aria-pressed="${P.pref === k}"><i>${cs.map(c => `<b style="background:${c}"></b>`).join('')}</i>${esc(t(bn, en))}</button>`).join('');
+  const fam = P.who === 'family';
+  $('#fgLine').style.display = $('#fgAge').style.display = $('#fgH').style.display = fam ? 'none' : '';
+  $('#nm').placeholder = t('যেমন: রাফি', 'e.g. Rafi');
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip[data-f]');
+  if (c && c.closest('#main')) { P[c.dataset.f] = c.dataset.v; renderForm(); renderRail(); gsap.fromTo(`.chip[data-f="${c.dataset.f}"][data-v="${c.dataset.v}"]`, { scale: .9 }, { scale: 1, duration: .35, ease: 'back.out(3)' }); spinKick += 6; return; }
+  const p = e.target.closest('[data-pref]'); if (p) { P.pref = P.pref === p.dataset.pref ? null : p.dataset.pref; renderForm(); renderRail(); return; }
+  const g = e.target.closest('[data-go]'); if (g && !g.disabled) { go(+g.dataset.go); return; }
+  const b = e.target.closest('[data-back]'); if (b) { go(+b.dataset.back); return; }
+  if (e.target.closest('[data-tryon]')) openTry();
+});
+$('#nm').addEventListener('input', () => { P.name = $('#nm').value.trim(); renderRail(); });
+function fillHeight() { const v = $('#hIn').value || 5; $('#hIn').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i}" ${i == v ? 'selected' : ''}>${num(i)}″</option>`).join(''); $$('#hFt option').forEach(o => o.textContent = num(o.value) + '′'); }
+const lbl = (f) => T(OPT[f].find(o => o[0] === P[f]).slice(1));
+function renderRail() {
+  const fam = P.who === 'family';
+  $('#railName').textContent = P.name ? t(`${P.name}-এর প্রোফাইল`, `${P.name}'s profile`) : t('তোমার প্রোফাইল', 'Your profile');
+  const rows = [[t('কাকে', 'Who'), lbl('who')]];
+  if (!fam) rows.push([t('পোশাক', 'Wear'), lbl('line')], [t('বয়স', 'Age'), lbl('age')], [t('উচ্চতা', 'Height'), `${num($('#hFt').value)}′${num($('#hIn').value)}″`]);
+  rows.push([t('উপলক্ষ', 'Occasion'), lbl('occ')], [t('ধাঁচ', 'Style'), lbl('sty')]);
+  if (P.pref) rows.push([t('পছন্দের রং', 'Colours'), T(PREF.find(x => x[0] === P.pref).slice(1, 3))]);
+  if (S.max >= 2) rows.push([t('আভা', 'Undertone'), T(RD.tone.o[S.r.tone % 3])], [t('গড়ন', 'Shape'), T(RD.shape.o[S.r.shape % 4])]);
+  $('#railList').innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}</span><span>${esc(v)}</span></li>`).join('');
+}
+['hFt', 'hIn'].forEach(id => $('#' + id).addEventListener('change', renderRail));
+
+/* ---------- stepper ---------- */
+function go(n) {
+  if (n > S.max) return;
+  S.step = n;
+  $$('.scr').forEach(s => s.classList.toggle('on', +s.dataset.s === n));
+  $$('#stepper button').forEach((b, i) => { b.classList.toggle('on', i === n); b.classList.toggle('done', i < n || (i <= S.max && i !== n && i < S.max)); b.disabled = i > S.max; });
+  const scr = $(`.scr[data-s="${n}"]`);
+  gsap.fromTo(scr, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.out' });
+  gsap.fromTo(scr.querySelectorAll('.fg,.vf,.cam,.ana,.res-top>*'), { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, stagger: .05, ease: 'back.out(1.5)' });
+  const top = $('#stylist').getBoundingClientRect().top; if (top < -60 || top > innerHeight * .6) $('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('.pbody').classList.toggle('wide', n === 3);
+  if (n === 1) startVF(); else stopVF();
+  if (n !== 2 && air.mode === 'orbit') { air.mode = 'drift'; air.orbit = null; }
+}
+$('#go1').onclick = () => {
+  if (!P.name) { $('#err0').textContent = t('তোমার নামটা লেখো — ঈদ কার্ডে লাগবে', 'Add your name — it goes on your Eid card'); $('#nm').focus(); return; }
+  $('#err0').textContent = ''; S.max = Math.max(S.max, 1);
+  setText($('#capH'), ...({ family: ['সবাই মিলে একটা ছবি!', 'Everyone, squeeze in!'], someone: ['যাকে সাজাবে, তার ছবি', "Their full-length photo"] }[P.who] || (P.age === 'kid' ? ['ছোট্টটার একটা ছবি', "Your little one's photo"] : ['একটা পোজ দাও!', 'Strike a pose!'])));
+  setText($('#consT'), ...(P.age === 'kid' && P.who !== 'family' ? ['আমি এই শিশুর অভিভাবক এবং অনুমতি দিচ্ছি। ছবি সংরক্ষণ বা প্রকাশ হবে না।', "I'm this child's parent or guardian and give permission. The photo won't be stored or shown."] : P.who === 'someone' ? ['ছবির মানুষটির অনুমতি নিয়েছি। ছবি ২৪ ঘণ্টা পর মুছে যাবে।', 'I have permission from the person in the photo. It is deleted after 24 hours.'] : ['আমার ছবি শুধু আমার স্টাইল তৈরিতে ব্যবহার হবে, ২৪ ঘণ্টা পর মুছে যাবে।', 'My photo is used only to create my style and is deleted after 24 hours.']));
+  go(1);
+};
+function setText(el, bn, en) { bnOf.set(el, bn); el.dataset.en = en; el.innerHTML = t(bn, en); }
+
+/* ---------- photo ---------- */
+let vfStream = null;
+async function startVF() { if (vfStream || S.photo || S.sample) return; try { vfStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); const v = $('#vfVideo'); v.srcObject = vfStream; v.hidden = false; await v.play(); } catch (e) { vfStream = null; } }
+function stopVF() { if (vfStream) { vfStream.getTracks().forEach(x => x.stop()); vfStream = null; } $('#vfVideo').hidden = true; }
+const sampleFile = () => P.who === 'family' ? 'assets/demo/sample-family.jpg' : P.age === 'kid' ? 'assets/demo/sample-kid.jpg' : 'assets/demo/sample-person.jpg';
+const photoHTML = () => S.photo ? `<img src="${S.photo}" alt="">` : `<div class="ph" style="background:linear-gradient(160deg,#34407F,#1D2550)" data-asset="${sampleFile()}" data-l="${sampleFile().replace('assets/', '')}"></div>`;
+function setPhoto(src, sample) {
+  S.photo = src || null; S.sample = !!sample; stopVF();
+  const vf = $('#vf'); vf.querySelector('.shot')?.remove();
+  if (src || sample) { vf.insertAdjacentHTML('afterbegin', photoHTML().replace(/^<(img|div) /, '<$1 class="shot" ').replace('class="shot" class="ph"', 'class="shot ph"')); hydrate(vf); }
+  vf.querySelector('.guide').style.opacity = (src || sample) ? 0 : .7;
+  setText($('#vfTip'), ...(src || sample ? ['দারুণ ছবি! আবার তুলতে শাটার চাপো', 'Great shot! Tap the shutter to retake'] : ['২ মিটার পিছিয়ে যাও · পুরো শরীর ফ্রেমে', 'Step back 2 m · whole body in frame']));
+  $('#railPic').innerHTML = (src || sample) ? photoHTML() : `<div class="empty">${t('তোমার ছবি এখানে দেখাবে', 'Your photo appears here')}</div>`; hydrate($('#railPic'));
+  if (src || sample) gsap.fromTo('#vf', { scale: .97 }, { scale: 1, duration: .45, ease: 'back.out(2)' });
+  $('#err1').textContent = '';
+}
+function readF(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => setPhoto(r.result); r.readAsDataURL(f); inp.value = ''; }
+$('#galIn').onchange = e => readF(e.target); $('#camIn').onchange = e => readF(e.target);
+$('#sampleBtn').onclick = () => setPhoto(null, true);
+$('#shutBtn').onclick = () => {
+  if (S.photo || S.sample) { setPhoto(null, false); startVF(); return; }
+  const v = $('#vfVideo');
+  if (vfStream && v.videoWidth) { const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(v, 0, 0); setPhoto(c.toDataURL('image/jpeg', .88)); }
+  else $('#camIn').click();
+};
+$('#go2').onclick = () => {
+  if (!(S.photo || S.sample)) { $('#err1').textContent = t('আগে একটা ছবি তোলো বা আপলোড করো', 'Take or upload a photo first'); return; }
+  if (!$('#cons').checked) { $('#err1').textContent = t('ছবি ব্যবহারের অনুমতিতে টিক দাও', 'Tick the photo consent to continue'); return; }
+  S.max = Math.max(S.max, 2); go(2); runAnalysis();
+};
+
+/* ---------- analysis ---------- */
+const RD = {
+  shape: { k: ['গড়ন', 'Body shape'], o: [['সোজা রেখা', 'Straight line'], ['চওড়া কাঁধ', 'Broad shoulders'], ['সুগঠিত কোমর', 'Defined waist'], ['নরম বাঁক', 'Soft curves']], c: 91 },
+  tone: { k: ['ত্বকের আভা', 'Undertone'], o: [['উষ্ণ', 'Warm', '#C68B5E'], ['নিরপেক্ষ', 'Neutral', '#B58A6E'], ['শীতল', 'Cool', '#A88276']], c: 88 },
+  height: { k: ['উচ্চতা', 'Height'], c: 84 },
+  people: { k: ['ছবিতে পাওয়া গেছে', 'Found in photo'], c: 99 },
+  stage: { k: ['বয়সের ধাপ', 'Life stage'], c: 81 }
+};
+function readRows() { return P.who === 'family' ? ['people', 'tone', 'shape'] : ['shape', 'tone', 'height', 'stage']; }
+function readVal(k) {
+  if (k === 'height') return `${num($('#hFt').value)}′${num($('#hIn').value)}″ ±${num(1)}″`;
+  if (k === 'people') return t('৫ জন · ৩ প্রজন্ম', '5 people · 3 generations');
+  if (k === 'stage') return esc(lbl('age'));
+  const o = RD[k].o[S.r[k] % RD[k].o.length]; return (o[2] ? `<span class="swd" style="background:${o[2]}"></span>` : '') + esc(t(o[0], o[1]));
+}
+function renderReads(anim) {
+  $('#reads').innerHTML = readRows().map(k => `<button class="rd" data-k="${k}"><span><span class="k">${t(...RD[k].k)}</span><span class="v">${readVal(k)}</span></span><span class="cf">${num(RD[k].c)}%<b><i style="width:${RD[k].c}%"></i></b></span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>`).join('');
+  if (anim) gsap.fromTo('.rd', { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: .5, stagger: .4, delay: 1.1, ease: 'back.out(2)' }); else gsap.set('.rd', { opacity: 1 });
+  $$('.rd').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; if (!RD[k].o) { toast(t('এটা প্রথম ধাপে বদলানো যায়', 'Change this in step 1')); return; }
+    S.r[k]++; renderReads(false); renderRail(); gsap.fromTo(`.rd[data-k="${k}"]`, { scale: .96 }, { scale: 1, duration: .35, ease: 'back.out(3)' });
+  });
+}
+function overlay() {
+  const J = { hd: [50, 11], ne: [50, 19], ls: [38, 23], rs: [62, 23], le: [34, 38], re: [66, 38], lw: [32, 51], rw: [68, 51], lh: [43, 50], rh: [57, 50], lk: [44, 70], rk: [56, 70], la: [45, 91], ra: [55, 91] };
+  const L = [['hd', 'ne'], ['ne', 'ls'], ['ne', 'rs'], ['ls', 'le'], ['le', 'lw'], ['rs', 're'], ['re', 'rw'], ['ls', 'lh'], ['rs', 'rh'], ['lh', 'rh'], ['lh', 'lk'], ['lk', 'la'], ['rh', 'rk'], ['rk', 'ra']];
+  const sk = (ox, sc) => L.map(([a, b]) => `<line class="bn" x1="${ox + (J[a][0] - 50) * sc}" y1="${J[a][1]}" x2="${ox + (J[b][0] - 50) * sc}" y2="${J[b][1]}"/>`).join('') + Object.values(J).map(p => `<rect class="jt" x="${ox + (p[0] - 50) * sc - .9}" y="${p[1] - .7}" width="1.8" height="1.4"/>`).join('');
+  const fam = P.who === 'family';
+  const body = fam ? [18, 34, 50, 66, 82].map((x, i) => `<g transform="translate(0 ${[6, 3, 20, 0, 5][i]}) scale(1 ${[.92, .96, .78, 1, .94][i]})">${sk(x, .36)}</g>`).join('') : sk(50, 1);
+  const mk = fam ? '' : `<g class="mk"><line x1="88" y1="5" x2="88" y2="94"/><line x1="85.5" y1="5" x2="90.5" y2="5"/><line x1="85.5" y1="94" x2="90.5" y2="94"/><text x="86.5" y="50" transform="rotate(-90 86.5 50)" text-anchor="middle">${t('উচ্চতা', 'HEIGHT')} ${$('#hFt').value}′${$('#hIn').value}″</text></g><g class="mk"><line x1="38" y1="17" x2="62" y2="17"/><line x1="38" y1="15.5" x2="38" y2="18.5"/><line x1="62" y1="15.5" x2="62" y2="18.5"/><text x="50" y="15.3" text-anchor="middle">${t('কাঁধ', 'SHOULDER')}</text></g><g class="mk"><rect x="44" y="10" width="4" height="4" class="tone"/><line x1="44" y1="12.5" x2="16" y2="22"/><text x="15" y="25.2">${t('আভা', 'UNDERTONE')}</text></g>`;
+  return `<svg class="ov" viewBox="0 0 100 100" preserveAspectRatio="none"><style>.bn{stroke:#fff;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:1200;stroke-dashoffset:1200}.jt{fill:#F2A93B;opacity:0}.mk line{stroke:#F2A93B;stroke-width:2;vector-effect:non-scaling-stroke}.mk text{fill:#fff;font:700 2.4px Instrument Sans,Anek Bangla,sans-serif}.mk{opacity:0}.tone{fill:none;stroke:#D9252A;stroke-width:2;vector-effect:non-scaling-stroke}</style>${body}${mk}</svg>`;
+}
+function runAnalysis() {
+  $('#anaBox').innerHTML = photoHTML() + overlay() + '<div class="scanl"></div><div class="veil"></div><div class="band"></div><span class="live"><i></i>' + t('বিশ্লেষণ চলছে', 'Analysing') + '</span>';
+  hydrate($('#anaBox')); renderReads(true);
+  $('#gen').style.display = 'none'; $('#reads').style.display = ''; $('#anaAct').style.display = ''; $('#anaNote').style.display = '';
+  setText($('#anaH'), 'হাওয়া তোমাকে চিনছে…<em>Tap any reading to correct it</em>', 'The breeze is reading you…<em>Tap any reading to correct it</em>');
+  gsap.timeline().to('#anaBox .scanl', { top: '100%', duration: 1.4, ease: 'sine.inOut' })
+    .to('#anaBox .bn', { strokeDashoffset: 0, duration: .9, stagger: .02 }, .4).to('#anaBox .jt', { opacity: 1, duration: .3, stagger: .02 }, .6)
+    .to('#anaBox .mk', { opacity: 1, duration: .5, stagger: .35 }, 1.3)
+    .add(() => { const l = $('#anaBox .live'); if (l) l.innerHTML = '<i style="background:#13857F;animation:none"></i>' + t('চেনা হয়ে গেছে!', 'Got you!'); renderRail(); }, 3.4);
+  air.mode = 'orbit'; air.orbit = $('#anaBox'); air.spd = .008; burst(RM ? 2 : 10, $('#anaBox').getBoundingClientRect());
+}
+$('#go3').onclick = () => {
+  setText($('#anaH'), 'হাওয়া তোমাকে সাজাচ্ছে…<em>Writing your Eid style</em>', 'The breeze is styling you…<em>Writing your Eid style</em>');
+  $('#reads').style.display = 'none'; $('#anaAct').style.display = 'none'; $('#anaNote').style.display = 'none'; $('#gen').style.display = 'block';
+  gsap.to('#anaBox .veil,#anaBox .band', { opacity: 1, duration: .4 }); gsap.to('#anaBox .ov', { opacity: .25, duration: .4 });
+  const steps = [['শরীরের রেখা আঁকা হচ্ছে', 'Tracing your outline'], ['আভার সাথে রং মেলানো', 'Matching colour to your undertone'], ['উপলক্ষ অনুযায়ী কাপড় বাছা', 'Choosing fabric for the occasion'], ['জুতা আর এক্সেসরিজ মেলানো', 'Pairing shoes and accessories'], ['তোমার ছবি তৈরি হচ্ছে', 'Rendering your image']];
+  $('#gSteps').innerHTML = steps.map(s => `<div><i></i><span>${t(...s)}</span></div>`).join('');
+  air.spd = .016; burst(RM ? 3 : 22, $('#anaBox').getBoundingClientRect());
+  const o = { p: 0 };
+  gsap.to(o, { p: 100, duration: RM ? 2 : 5.2, ease: 'power1.inOut', onUpdate: () => {
+    const p = o.p, si = Math.min(4, Math.floor(p / 20));
+    $('#gBar').style.width = p + '%'; $('#gPct').textContent = num(Math.round(p)) + '%'; $('#gLbl').textContent = t(...steps[si]);
+    $$('#gSteps div').forEach((d, i) => { d.classList.toggle('done', i < si); d.classList.toggle('on', i === si); }); air.spd = .016 + p * .0002;
+  }, onComplete: () => { S.var = 0; build(); recolor(S.look.pal.map(c => c[0])); air.mode = 'drift'; air.orbit = null; air.gust = 1.1; S.max = 3; renderResult(); go(3); celebrate(); } });
+};
+
+/* ---------- the stylist's rules ---------- */
+const PAL = {
+  warm: { day: [['#F4A300', 'মেরিগোল্ড', 'Marigold'], ['#FFF3DC', 'আইভরি', 'Ivory'], ['#008C7A', 'টিল', 'Teal']], night: [['#8E1B3A', 'মেরুন', 'Maroon'], ['#D9A520', 'সোনালি', 'Gold'], ['#0B6E4F', 'পান্না সবুজ', 'Emerald']] },
+  neutral: { day: [['#2BB3A3', 'পুদিনা', 'Mint'], ['#FFB38A', 'পীচ', 'Peach'], ['#FFFFFF', 'সাদা', 'White']], night: [['#0B6E4F', 'পান্না সবুজ', 'Emerald'], ['#E8C26A', 'সোনালি', 'Gold'], ['#FFF3DC', 'আইভরি', 'Ivory']] },
+  cool: { day: [['#6FA8DC', 'আকাশি', 'Sky blue'], ['#B9A3E3', 'ল্যাভেন্ডার', 'Lavender'], ['#FFFFFF', 'সাদা', 'White']], night: [['#1F2A6B', 'নেভি', 'Navy'], ['#C9CCD6', 'রুপালি', 'Silver'], ['#D6197C', 'ফুশিয়া', 'Fuchsia']] }
+};
+const TONEWHY = { warm: ['উষ্ণ আভায় সোনালি-ঘেঁষা রং মুখে আলো ফেলে।', 'Golden-leaning colours light up a warm undertone.'], neutral: ['নিরপেক্ষ আভায় প্রায় সব রংই মানায় — তাই সতেজ রং বাছা হয়েছে।', 'A neutral undertone wears almost anything, so we went fresh.'], cool: ['শীতল আভায় নীল-গোলাপি-ঘেঁষা রং ত্বককে উজ্জ্বল দেখায়।', 'Blue- and pink-leaning colours brighten a cool undertone.'] };
+const FAB = { prayer: [['হালকা সুতি', 'Light cotton'], ['সকালের গরমে বাতাস চলাচল করে', 'Breathes in the morning heat']], lunch: [['লিনেন', 'Linen'], ['দুপুরেও ঠান্ডা, কুঁচকালেও সুন্দর', 'Stays cool at noon, creases look relaxed']], dawat: [['সিল্ক মিশেল', 'Silk blend'], ['সন্ধ্যার আলোয় হালকা ঝলক', 'A soft sheen under evening lights']], chandraat: [['জর্জেট বা লিনেন-সিল্ক', 'Georgette or linen-silk'], ['রাতের ভিড়েও হালকা আর চলনসই', 'Light and easy in a night crowd']] };
+const TIPS = [
+  [['সোজা কাট আর লম্বা লাইন তোমার সবচেয়ে ভালো বন্ধু', 'Straight cuts and long lines suit you best'], ['কোটি বা হালকা বেল্টে কোমরে আকার আনো', 'A koti or light belt adds shape at the waist'], ['খুব ঢোলা, আকারহীন কাট এড়িয়ে চলো', 'Avoid very baggy, shapeless cuts']],
+  [['V বা খোলা গলা কাঁধে ভারসাম্য আনে', 'A V or open neckline balances the shoulders'], ['নিচের অংশে একটু ছড়ানো কাট মানায়', 'A slightly fuller lower half suits you'], ['কাঁধে ভারী কাজ বা প্যাড এড়িয়ে চলো', 'Avoid heavy work or pads on the shoulders']],
+  [['কোমরে ফিট কাট তোমার রেখা ধরে রাখে', 'Waist-fitted cuts follow your line'], ['বেল্ট বা কোমরবন্ধ দারুণ মানায়', 'A belt or kamarbandh works beautifully'], ['বাক্স-কাট, সোজা ঢোলা পোশাক এড়িয়ে চলো', 'Avoid boxy, straight-hanging cuts']],
+  [['জর্জেট বা সিল্কের মতো প্রবাহমান কাপড় সুন্দর ঝোলে', 'Flowing georgette and silk drape beautifully'], ['গাঢ় রং নিচে, উজ্জ্বল রং ওপরে রাখো', 'Keep deeper colour below, brighter above'], ['শক্ত, খসখসে কাপড় এড়িয়ে চলো', 'Avoid stiff, crisp fabrics']]
+];
+function garment() {
+  const { line, age, occ, sty } = P, night = occ === 'dawat' || occ === 'chandraat';
+  if (age === 'kid') return line === 'm' ? { trad: [['মিনি পাঞ্জাবি ও পায়জামা', 'Mini panjabi and pyjama'], ['ঢিলে কাট, হাঁটু পর্যন্ত — দৌড়ঝাঁপে আরাম', 'Easy cut to the knee — made for running about']], fusion: [['ছোট কুর্তা ও জগার', 'Short kurta and joggers'], ['নরম কোমর, সহজে পরা যায়', 'Soft waistband, easy to pull on']], modern: [['কুর্তা-শার্ট ও চিনো', 'Kurta-shirt and chinos'], ['ছোট্ট মানুষের স্মার্ট লুক', 'A smart little look']] }[sty] : { trad: [['মিনি লেহেঙ্গা', 'Mini lehenga'], ['ঘুরলেই ছড়িয়ে পড়া ঘের', 'A skirt that flares when she spins']], fusion: [['ফ্রক-কুর্তি ও লেগিংস', 'Frock-kurti and leggings'], ['খেলাধুলায় আরাম, ছবিতে মিষ্টি', 'Comfy for play, sweet in photos']], modern: [['ফুলেল ফ্রক', 'Flower-print frock'], ['হাঁটু পর্যন্ত, হালকা আর উচ্ছল', 'Knee length, light and lively']] }[sty];
+  if (age === 'elder') return line === 'm' ? [['ঢিলে সুতির পাঞ্জাবি ও পায়জামা', 'Loose cotton panjabi and pyjama'], ['ঢিলে কাঁধ আর নরম কাপড় — সারাদিন আরাম', 'Easy shoulders and soft cloth — comfort all day']] : [['নরম সুতির শাড়ি বা সালোয়ার কামিজ, সাথে হালকা শাল', 'Soft cotton sari or salwar kameez with a light shawl'], ['হালকা ওজন, সহজে সামলানো যায়', 'Light to wear, easy to manage']];
+  if (line === 'm') return { trad: night ? [['লম্বা পাঞ্জাবি ও কোটি', 'Long panjabi with a koti'], ['হাঁটুর নিচে লম্বা, কোটি দেয় আনুষ্ঠানিকতা', 'Below the knee; the koti adds occasion']] : [['সুতির পাঞ্জাবি ও পায়জামা', 'Cotton panjabi and pyjama'], ['সোজা কাট, হাঁটুর একটু নিচে', 'Straight cut, just below the knee']], fusion: [['ছোট কুর্তা ও সরু ট্রাউজার', 'Short kurta and slim trousers'], ['হিপ পর্যন্ত কুর্তা, পরিষ্কার লাইন', 'Hip-length kurta, clean lines']], modern: [['কুর্তা-শার্ট ও চিনো', 'Kurta-shirt and chinos'], ['ব্যান্ড কলার, হাতা গোটানো চলবে', 'Band collar, sleeves can be rolled']] }[sty];
+  return { trad: night ? [['কাতান বা সিল্ক শাড়ি', 'Katan or silk sari'], ['সামনে কুঁচি, আঁচলে ভারী কাজ', 'Front pleats, rich work on the pallu']] : [['জামদানি শাড়ি', 'Jamdani sari'], ['হালকা ভাঁজ, খোলা আঁচল', 'Light pleats, open pallu']], fusion: age === 'teen' ? [['কুর্তি ও পালাজো', 'Kurti and palazzo'], ['লম্বা কুর্তি, ঢিলে পালাজো — আরাম আর স্টাইল', 'Long kurti, flowing palazzo — comfy and stylish']] : [['আনারকলি', 'Anarkali'], ['কোমরে ফিট, নিচে ছড়ানো ঘের', 'Fitted at the waist, flared below']], modern: [['কো-অর্ড সেট ও হালকা ওড়না', 'Co-ord set with a light dupatta'], ['সোজা কামিজ-টপ ও চওড়া প্যান্ট', 'Straight top and wide trousers']] }[sty];
+}
+function footwear() {
+  const { line, age, occ } = P;
+  if (age === 'kid') return ['kids', [['সহজে-পরা স্নিকার', 'Easy-on sneakers'], ['ভেলক্রো — নিজে নিজেই পরতে পারবে', 'Velcro — they can put them on alone']]];
+  if (age === 'elder') return ['comfort', [['নরম গদির স্যান্ডেল', 'Cushioned comfort sandals'], ['নরম সোল, পিছলায় না — সারাদিন আরাম', 'Soft, non-slip sole — comfortable all day']]];
+  if (line === 'm') return { dawat: ['jutti-m', [['পেশোয়ারি জুতি', 'Peshawari jutti'], ['লম্বা পাঞ্জাবির সাথে রাজকীয়', 'Regal with a long panjabi']]], chandraat: ['loafer', [['চামড়ার লোফার', 'Leather loafers'], ['রাতের আড্ডায় স্মার্ট আর আরামদায়ক', 'Smart and comfortable for a night out']]] }[occ] || ['kolha', [['চামড়ার কোলাপুরি', 'Leather kolhapuri'], ['নামাজে খোলা-পরা সহজ, হালকা', 'Easy on and off at prayer, light']]];
+  return { dawat: ['jutti-f', [['এমব্রয়ডারি জুতি', 'Embroidered jutti'], ['হাতের কাজে উৎসবের ছোঁয়া', 'Handwork adds a festive touch']]], chandraat: ['heel', [['ব্লক-হিল স্যান্ডেল', 'Block-heel sandals'], ['উচ্চতা দেয়, হাঁটতেও সহজ', 'Adds height, easy to walk in']]] }[occ] || ['flat', [['ফ্ল্যাট স্যান্ডেল', 'Flat sandals'], ['সারাদিন ঘোরাঘুরিতে আরাম', 'Comfortable for a day of visits']]];
+}
+function accessory() {
+  if (P.age === 'kid') return [['রঙিন টুপি বা হেয়ারব্যান্ড', 'A bright cap or hairband'], ['ছবিতে একটা মজার রঙের ছোঁয়া', 'A playful pop of colour for photos']];
+  if (P.age === 'elder') return [['হালকা শাল', 'A light shawl'], ['সন্ধ্যার হাওয়ায় আরাম', 'Comfort in the evening breeze']];
+  return P.line === 'm' ? [['হাতঘড়ি আর আতর', 'A watch and attar'], ['ছোট্ট ছোঁয়াতেই পরিপাটি', 'Small touches, polished finish']] : [['চুড়ি আর ছোট ক্লাচ', 'Bangles and a small clutch'], ['রঙের একটা ছোঁয়া হাতে তুলে আনো', 'Pick up one colour from the outfit']];
+}
+function build() {
+  const tone = ['warm', 'neutral', 'cool'][S.r.tone % 3], night = P.occ === 'dawat' || P.occ === 'chandraat';
+  let pal = PAL[tone][(night ? 'night' : 'day')].map(c => c.slice());
+  if (S.var % 2) pal = PAL[tone][(night ? 'day' : 'night')].map(c => c.slice());
+  if (P.pref === 'pastel') pal = pal.map(([h, bn, en]) => [mix(h, 255, .45), 'হালকা ' + bn, 'Soft ' + en.toLowerCase()]);
+  if (P.pref === 'deep') pal = pal.map(([h, bn, en]) => [lum(h) > 200 ? h : mix(h, 0, .3), lum(h) > 200 ? bn : 'গাঢ় ' + bn, lum(h) > 200 ? en : 'Deep ' + en.toLowerCase()]);
+  if (P.pref === 'light') pal = [['#FFFDF6', 'সাদা', 'White'], pal[0], pal[2]];
+  if (P.pref === 'bright' && night) pal[2] = ['#D9252A', 'ফুশিয়া', 'Fuchsia'];
+  const key = P.who === 'family' ? `family-${tone}` : `${P.age === 'kid' ? 'kid' : P.age === 'elder' ? 'elder' : 'adult'}-${P.line}-${P.sty}-${night ? 'night' : 'day'}`;
+  S.look = { tone, pal, key, g: P.who === 'family' ? null : garment(), fab: FAB[P.occ], shoe: P.who === 'family' ? null : footwear(), acc: P.who === 'family' ? null : accessory(), tips: TIPS[S.r.shape % 4] };
+}
+
+/* ---------- result ---------- */
+function renderResult() {
+  const L = S.look, nm = P.name || t('তোমার', 'Your'), main = L.pal[0][0];
+  const ph = $('#rph'); ph.style.background = `linear-gradient(160deg,${mix(main, 255, .35)},${main} 65%,${mix(main, 0, .35)})`;
+  ph.dataset.asset = `assets/results/${L.key}.jpg`; ph.dataset.l = `results/${L.key}.jpg`; ph._d = null; hydrate($('#rimg'));
+  $('#orig').innerHTML = photoHTML(); hydrate($('#orig')); setOrig(false);
+  $('#rKick').textContent = t(`${lbl('occ')}-এর জন্য AI স্টাইল`, `AI style for ${lbl('occ')}`);
+  if (P.who === 'family') {
+    $('#rTitle').innerHTML = esc(t(`${P.name ? P.name + 'দের' : 'তোমাদের'} পরিবারের ঈদ স্টাইল`, `${P.name ? P.name + "'s" : 'Your'} family Eid style`)) + `<em>${esc(t(`এক রঙে সবাই: ${L.pal[0][1]}`, `All together in ${L.pal[0][2].toLowerCase()}`))}</em>`;
+    $('#rSum').textContent = t(`পুরো পরিবারকে বাঁধলাম ${L.pal[0][1]} রঙে, তবে প্রত্যেকে পেয়েছে নিজের শেড। ${TONEWHY[L.tone][0]} ${L.fab[0][0]} কাপড়ে সবাই থাকবে আরামে।`, `The whole family is tied together in ${L.pal[0][2].toLowerCase()}, with a shade for each person. ${TONEWHY[L.tone][1]} ${L.fab[0][1]} keeps everyone comfortable.`);
+    const sh = [L.pal[0][0], mix(L.pal[0][0], 255, .3), mix(L.pal[0][0], 0, .2), L.pal[1][0], L.pal[2][0]];
+    const who = [[['দাদু', 'Dadu'], ['ঢিলে সুতির পাঞ্জাবি, কুশন স্যান্ডেল', 'Loose cotton panjabi, cushioned sandals']], [['দাদি', 'Dadi'], ['নরম সুতির শাড়ি, হালকা শাল', 'Soft cotton sari, light shawl']], [['আব্বু', 'Abbu'], ['পাঞ্জাবি ও কোটি, চামড়ার কোলাপুরি', 'Panjabi and koti, leather kolhapuri']], [['আম্মু', 'Ammu'], ['জামদানি শাড়ি, ফ্ল্যাট স্যান্ডেল', 'Jamdani sari, flat sandals']], [['ছোট্টরা', 'The kids'], ['মিনি পাঞ্জাবি ও ফ্রক, সহজে-পরা স্নিকার', 'Mini panjabi and frock, easy-on sneakers']]];
+    $('#rCards').innerHTML = palCard(L) + `<div class="card c2 wide"><div class="ct"><i></i>${t('কে কী পরবে', 'Who wears what')}</div><div class="fam">${who.map((w, i) => `<div><i style="background:${sh[i]}"></i><span><b>${esc(T(w[0]))}:</b> ${esc(T(w[1]))}</span></div>`).join('')}</div></div>` + `<div class="card c3"><div class="ct"><i></i>${t('কাপড়', 'Fabric')}</div><b>${esc(T(L.fab[0]))}</b><p>${esc(T(L.fab[1]))}</p></div>` + tipsCard(L);
+  } else {
+    $('#rTitle').innerHTML = esc(t(`${nm}, তোমার ঈদ স্টাইল`, `${P.name ? P.name + ', your' : 'Your'} Eid style`)) + `<em>${esc(T(L.g[0]))}</em>`;
+    $('#rSum').textContent = t(`${L.pal[0][1]} আর ${L.pal[1][1]} রঙে ${L.g[0][0]}, ${L.fab[0][0]} কাপড়ে। ${TONEWHY[L.tone][0]} ${L.tips[0][0]}।`, `A ${L.g[0][1].toLowerCase()} in ${L.pal[0][2].toLowerCase()} and ${L.pal[1][2].toLowerCase()}, in ${L.fab[0][1].toLowerCase()}. ${TONEWHY[L.tone][1]} ${L.tips[0][1]}.`);
+    $('#rCards').innerHTML = palCard(L)
+      + `<div class="card c2"><div class="ct"><i></i>${t('পোশাক ও কাট', 'Outfit and cut')}</div><b>${esc(T(L.g[0]))}</b><p>${esc(T(L.g[1]))}</p></div>`
+      + `<div class="card c3"><div class="ct"><i></i>${t('কাপড়', 'Fabric')}</div><b>${esc(T(L.fab[0]))}</b><p>${esc(T(L.fab[1]))}</p></div>`
+      + `<div class="card c4"><div class="ct"><i></i>${t('জুতা · Apex', 'Shoes · Apex')}</div><b>${esc(T(L.shoe[1][0]))}</b><p>${esc(T(L.shoe[1][1]))}</p></div>`
+      + `<div class="card c5"><div class="ct"><i></i>${t('এক্সেসরিজ', 'Accessories')}</div><b>${esc(T(L.acc[0]))}</b><p>${esc(T(L.acc[1]))}</p></div>`
+      + tipsCard(L);
+  }
+  $('#ref').innerHTML = [['trad', 'আরও ঐতিহ্যবাহী', 'More traditional'], ['modern', 'আরও আধুনিক', 'More modern'], ['colour', 'অন্য রং দেখাও', 'Different colours'], ['light', 'হালকা কাপড়', 'Lighter fabric'], ['comfort', 'আরও আরামদায়ক', 'More comfortable']].map(([k, bn, en]) => `<button class="chip" data-ref="${k}">${t(bn, en)}</button>`).join('');
+  $$('#ref .chip').forEach(c => c.onclick = () => refine(c.dataset.ref));
+  drawStory();
+}
+const palCard = L => `<div class="card c1 wide"><div class="ct"><i></i>${t('তোমার রং', 'Your colours')}</div><div class="pal">${L.pal.map(([h, bn, en]) => `<div style="background:${h};color:${lum(h) > 150 ? '#140B3A' : '#fff'}">${esc(t(bn, en))}</div>`).join('')}</div><p>${esc(T(TONEWHY[L.tone]))}</p></div>`;
+const tipsCard = L => `<div class="card c6 wide"><div class="ct"><i></i>${t('তোমার গড়নের জন্য', 'For your shape')} · ${esc(T(RD.shape.o[S.r.shape % 4]))}</div><ul class="tips"><li><b>✓</b><span>${esc(T(L.tips[0]))}</span></li><li><b>✓</b><span>${esc(T(L.tips[1]))}</span></li><li class="x"><b>✕</b><span>${esc(T(L.tips[2]))}</span></li></ul></div>`;
+function refine(k) {
+  if (k === 'trad') P.sty = 'trad'; if (k === 'modern') P.sty = P.sty === 'modern' ? 'fusion' : 'modern';
+  if (k === 'colour') S.var++; if (k === 'light') P.occ = P.occ === 'dawat' ? 'chandraat' : 'lunch'; if (k === 'comfort' && P.age !== 'kid') P.age = P.age === 'elder' ? 'mid' : 'elder';
+  renderForm(); renderRail(); build(); recolor(S.look.pal.map(c => c[0])); air.gust = .8; burst(RM ? 2 : 12, $('#rimg').getBoundingClientRect());
+  gsap.to('#rimg,.r-head,.r-sum,#rCards', { autoAlpha: 0, duration: .2, onComplete: () => { renderResult(); gsap.to('#rimg,.r-head,.r-sum,#rCards', { autoAlpha: 1, duration: .45, stagger: .05 }); const b = $('#rimg').getBoundingClientRect(); if (!RM) confetti(40, b.left + b.width / 2, b.top + b.height * .4, 1.6); } });
+}
+function setOrig(on) { $('#rimg').classList.toggle('show-orig', on); $('#tOrig').setAttribute('aria-pressed', on); $('#tLook').setAttribute('aria-pressed', !on); }
+$('#tOrig').onclick = () => setOrig(true); $('#tLook').onclick = () => setOrig(false);
+const YAY = [['মাশাআল্লাহ! দারুণ!', 'MashaAllah! Stunning!'], ['ঈদের সেরা স্টাইল!', 'Best Eid style!'], ['ঝলমলে লাগছে!', 'Absolutely glowing!']];
+function celebrate() {
+  if (RM) return;
+  setTimeout(() => {
+    const b = $('#rimg').getBoundingClientRect(); confetti(120, b.left + b.width / 2, b.top + b.height * .45, 2.2);
+    const y = $('#yay'); y.textContent = T(YAY[Math.random() * YAY.length | 0]);
+    gsap.timeline().fromTo(y, { opacity: 0, scale: .3, rotate: -20 }, { opacity: 1, scale: 1, rotate: -6, duration: .6, ease: 'back.out(2.5)' }).to(y, { opacity: 0, y: -30, duration: .5, delay: 1.6 });
+    navigator.vibrate?.([30, 40, 30]);
+  }, 700);
+}
+$('#restart').onclick = () => { setPhoto(null, false); $('#cons').checked = false; P.name = ''; $('#nm').value = ''; S.max = 0; S.r = { shape: 0, tone: 0 }; renderRail(); go(0); };
+
+/* ---------- story card ---------- */
+const sc = $('#story'), sg = sc.getContext('2d');
+async function drawStory() {
+  await document.fonts.ready;
+  const L = S.look; if (!L) return; const Wc = 1080, Hc = 1920, c0 = L.pal[0][0];
+  sg.fillStyle = '#1D2550'; sg.fillRect(0, 0, Wc, Hc);
+  sg.strokeStyle = 'rgba(242,169,59,.25)'; sg.lineWidth = 2;
+  for (let y = 0; y < Hc; y += 120) for (let x = 0; x < Wc; x += 120) { sg.strokeRect(x + 34, y + 34, 52, 52); sg.save(); sg.translate(x + 60, y + 60); sg.rotate(Math.PI / 4); sg.strokeRect(-26, -26, 52, 52); sg.restore(); }
+  const g = sg.createLinearGradient(0, 300, 0, 1450); g.addColorStop(0, mix(c0, 255, .35)); g.addColorStop(1, mix(c0, 0, .3));
+  sg.fillStyle = g; sg.fillRect(90, 300, 900, 1150); sg.lineWidth = 8; sg.strokeStyle = '#F2A93B'; sg.strokeRect(90, 300, 900, 1150);
+  const img = $('#rph img.asset'); if (img) { sg.save(); sg.beginPath(); sg.rect(94, 304, 892, 1142); sg.clip(); const r = Math.max(892 / img.naturalWidth, 1142 / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r; sg.drawImage(img, 540 - w / 2, 875 - h / 2, w, h); sg.restore(); }
+  sg.fillStyle = '#F2A93B'; sg.font = '400 92px Galada'; sg.fillText(LANG === 'en' ? 'Eid Mubarak!' : 'ঈদ মোবারক!', 90, 220);
+  sg.fillStyle = '#fff'; sg.font = '800 66px "Noto Serif Bengali"'; sg.fillText(P.name ? (LANG === 'en' ? `${P.name}'s Eid style` : `${P.name}-এর ঈদ স্টাইল`) : (LANG === 'en' ? 'My Eid style' : 'আমার ঈদ স্টাইল'), 90, 1560);
+  sg.font = 'italic 500 42px "Bodoni Moda"'; sg.fillStyle = '#F7C873'; sg.fillText(L.g ? L.g[0][1] : 'Family in one colour', 90, 1628);
+  L.pal.forEach(([h], i) => { sg.fillStyle = h; sg.fillRect(90 + i * 110, 1676, 96, 56); sg.strokeStyle = '#fff'; sg.lineWidth = 4; sg.strokeRect(90 + i * 110, 1676, 96, 56); });
+  sg.fillStyle = '#fff'; sg.font = '700 70px "Instrument Sans"'; sg.fillText('apex', 90, 1850);
+  sg.font = '700 24px "Instrument Sans"'; sg.textAlign = 'right'; sg.fillStyle = '#F2A93B'; sg.fillText('EID HAWA STYLIST · AI-GENERATED', 990, 1842); sg.textAlign = 'left';
+  sg.save(); sg.translate(930, 150); const pc = ['#D9252A', '#F2A93B', '#13857F', '#F5EFE3']; for (let i = 0; i < 4; i++) { sg.rotate(Math.PI / 2); sg.fillStyle = pc[i]; sg.beginPath(); sg.moveTo(0, 0); sg.lineTo(0, -80); sg.lineTo(48, -36); sg.fill(); } sg.restore();
+}
+$('#shSave').onclick = () => { sc.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'eid-hawa-style.png'; a.click(); }); toast(t('ঈদ কার্ড সেভ হচ্ছে…', 'Saving your Eid card…')); };
+$('#shShare').onclick = async () => { try { await navigator.share({ title: 'Eid Hawa Stylist', text: t('এই ঈদে AI স্টাইলিস্ট আমাকে সাজিয়েছে — এবার তোমার পালা!', 'The Eid AI stylist styled me — your turn!') }); } catch (e) { try { await navigator.clipboard.writeText('https://creative.reachableads.com/Apex/Eid2027/stylist/'); toast(t('লিংক কপি হয়েছে!', 'Link copied!')); } catch (e2) { toast(t('লাইভ সাইটে শেয়ার খুলবে', 'Opens the share sheet on the live site')); } } };
+
+/* ---------- try-on ---------- */
+const SHOES = { kolha: ['চামড়ার কোলাপুরি', 'Leather kolhapuri'], loafer: ['চামড়ার লোফার', 'Leather loafers'], 'jutti-m': ['পেশোয়ারি জুতি', 'Peshawari jutti'], 'jutti-f': ['এমব্রয়ডারি জুতি', 'Embroidered jutti'], heel: ['ব্লক-হিল স্যান্ডেল', 'Block-heel sandals'], flat: ['ফ্ল্যাট স্যান্ডেল', 'Flat sandals'], comfort: ['কুশন স্যান্ডেল', 'Cushioned sandals'], kids: ['কিডস স্নিকার', 'Kids sneakers'] };
+let trStream = null, trShoe = 'kolha';
+function renderTry() {
+  const first = S.look && S.look.shoe ? S.look.shoe[0] : null;
+  const ids = [...new Set([first, ...(P.line === 'f' ? ['flat', 'heel', 'jutti-f'] : ['kolha', 'loafer', 'jutti-m']), 'comfort', 'kids'].filter(Boolean))].slice(0, 5);
+  if (!ids.includes(trShoe)) trShoe = ids[0];
+  $('#trOpts').innerHTML = ids.map(id => `<button class="chip" data-shoe="${id}" aria-pressed="${id === trShoe}">${esc(T(SHOES[id]))}</button>`).join('');
+  $$('#trOpts .chip').forEach(b => b.onclick = () => { trShoe = b.dataset.shoe; renderTry(); gsap.fromTo('.shoe', { scale: .85 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); });
+  ['#shL', '#shR'].forEach(s => $(s).innerHTML = `<div class="ph fit" data-asset="assets/tryon/${trShoe}-top.png" data-l="tryon/${trShoe}-top.png"></div>`);
+  $('#trName').textContent = T(SHOES[trShoe]); hydrate($('#tryon')); applyShoe();
+}
+function applyShoe() { const s = $('#trSize').value, r = +$('#trRot').value; $('#shL').style.width = $('#shR').style.width = s + '%'; $('#shL').style.transform = `rotate(${-r}deg)`; $('#shR').style.transform = `rotate(${r}deg)`; }
+$('#trSize').oninput = applyShoe; $('#trRot').oninput = applyShoe;
+$$('.shoe').forEach(el => { let dn = 0, ox, oy; el.onpointerdown = e => { dn = 1; el.setPointerCapture(e.pointerId); const r = el.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; }; el.onpointermove = e => { if (!dn) return; const b = $('#trStage').getBoundingClientRect(); el.style.left = (e.clientX - b.left - ox) / b.width * 100 + '%'; el.style.top = (e.clientY - b.top - oy) / b.height * 100 + '%'; }; el.onpointerup = () => dn = 0; });
+const md = $('#tryon'); gsap.set(md, { xPercent: -50, y: innerHeight + 60 });
+function setStatus(ok, bn, en) { const s = $('#trStatus'); s.classList.toggle('ok', ok); s.lastElementChild.textContent = t(bn, en); }
+async function openTry() {
+  renderTry(); md.style.visibility = 'visible'; document.body.classList.add('mo'); document.body.style.overflow = 'hidden';
+  gsap.fromTo(md, { xPercent: -50, y: innerHeight }, { xPercent: -50, y: 0, duration: .55, ease: 'back.out(1.1)' });
+  gsap.set('.shoe,.foot-mk', { opacity: 0 }); setStatus(false, 'পা খোঁজা হচ্ছে…', 'Looking for your feet…');
+  try { trStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); const v = $('#trVideo'); v.srcObject = trStream; v.hidden = false; await v.play(); } catch (e) { trStream = null; }
+  gsap.timeline({ delay: .6 }).to('.foot-mk', { opacity: 1, duration: .4, stagger: .1 }).to('.foot-mk', { opacity: 0, duration: .3, delay: .7 })
+    .add(() => setStatus(true, 'পা পাওয়া গেছে! টেনে মিলিয়ে নাও', 'Found your feet! Drag to adjust'))
+    .fromTo('.shoe', { opacity: 0, y: -24, scale: .8 }, { opacity: 1, y: 0, scale: 1, duration: .6, stagger: .1, ease: 'back.out(2.5)' });
+}
+function closeTry() { gsap.to(md, { y: innerHeight, duration: .4, ease: 'power2.in', onComplete: () => { md.style.visibility = 'hidden'; document.body.classList.remove('mo'); document.body.style.overflow = ''; } }); if (trStream) { trStream.getTracks().forEach(x => x.stop()); trStream = null; } $('#trVideo').hidden = true; }
+$('#trClose').onclick = closeTry; $('#backdrop').onclick = closeTry;
+addEventListener('keydown', e => { if (e.key === 'Escape' && md.style.visibility === 'visible') closeTry(); });
+$('#trShot').onclick = () => { gsap.fromTo('#trStage', { opacity: .3 }, { opacity: 1, duration: .35 }); toast(t('ক্লিক! ছবি তোলা হয়েছে', 'Click! Captured')); };
+
+/* ---------- breeze: background leaves, effect leaves, confetti, intro cover ---------- */
+const cv = $('#air'), cx = cv.getContext('2d'), bv = $('#bg'), bx = bv.getContext('2d');
+let W, H; const DPR = Math.min(2, devicePixelRatio || 1);
+function rs() { W = innerWidth; H = innerHeight; [[cv, cx], [bv, bx]].forEach(([c, g]) => { c.width = W * DPR; c.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }); }
+rs(); addEventListener('resize', rs);
+const LIMG = []; const leafReady = Promise.all([1, 2, 3, 4].map(i => new Promise(res => { const im = new Image(); im.onload = () => { LIMG.push(im); res(); }; im.onerror = res; im.src = `assets/leaves/leaf-0${i}.png`; })));
+const TINT = new Map();
+function tinted(im, hex) { const k = im.src + hex; if (TINT.has(k)) return TINT.get(k); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .6; g.fillStyle = hex; g.fillRect(0, 0, c.width, c.height); TINT.set(k, c); return c; }
+const DRY = ['#A0703A', '#8A5A2E', '#B8873F', '#7A4E2A'];
+const air = { gust: 0, mic: 0, mode: 'drift', orbit: null, spd: .01 };
+const amb = [], fx = [], conf = [];
+function leaf(fromLeft, a, big) { a = a || { left: 0, top: 0, width: W, height: H }; return { x: fromLeft ? a.left - 30 - Math.random() * 160 : a.left + Math.random() * a.width, y: a.top + Math.random() * a.height, vx: 0, vy: 0, r: Math.random() * 6.3, vr: 0, f: Math.random() * 6.3, s: (big || 6) + Math.random() * 6, a: Math.random() * 6.3, k: .75 + Math.random() * .5, img: Math.random() * 8 | 0, mix: 0, mt: 0, hex: null, c: DRY[Math.random() * 4 | 0] }; }
+const AMB = RM ? 5 : (innerWidth > 1024 ? 22 : 14);
+for (let i = 0; i < AMB; i++) amb.push(leaf(false));
+let tm = 0, ptr = { x: -999, y: -999, vx: 0, vy: 0 }, spinKick = 0, pinA = 0;
+addEventListener('pointermove', e => { ptr.vx = e.clientX - ptr.x; ptr.vy = e.clientY - ptr.y; if (Math.abs(ptr.vx) > 80) ptr.vx = ptr.vy = 0; ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
+function drawLeaf(g, l, scale) {
+  g.save(); g.translate(l.x, l.y); g.rotate(l.r); const fl = Math.cos(l.f); g.scale(fl * .85 + Math.sign(fl || 1) * .15, 1);
+  const s = l.s, z = s * (scale || (W > 1024 ? 4.4 : 3.4));
+  if (LIMG.length) { const im = LIMG[l.img % LIMG.length]; if (l.mix < .99) { g.globalAlpha = 1 - l.mix; g.drawImage(im, -z / 2, -z / 2, z, z); } if (l.mix > .01 && l.hex) { g.globalAlpha = l.mix; g.drawImage(tinted(im, l.hex), -z / 2, -z / 2, z, z); } }
+  else { const q = z / 3.4; g.beginPath(); g.moveTo(-q, 0); g.bezierCurveTo(-q * .5, -q * .78, q * .55, -q * .62, q, 0); g.bezierCurveTo(q * .55, q * .62, -q * .5, q * .78, -q, 0); g.fillStyle = l.mix > .5 && l.hex ? l.hex : l.c; g.fill(); }
+  g.restore(); g.globalAlpha = 1;
+}
+function windVel(l) { const n = Math.sin(l.x * .008 + tm * .6) * Math.cos(l.y * .01 - tm * .4); return [.9 + air.gust * 9 + air.mic * 6 + n * .6, Math.sin(l.x * .01 + tm) * .35 + n * .35 - air.gust * .6 + .12]; }
+function step(l) {
+  const [wx, wy] = windVel(l); let ax = (wx - l.vx) * .04, ay = (wy - l.vy) * .04;
+  const d = Math.hypot(l.x - ptr.x, l.y - ptr.y); if (d < 110) { const k = 1 - d / 110; ax += ptr.vx * k * .05; ay += ptr.vy * k * .05; }
+  l.vx += ax; l.vy += ay; l.x += l.vx; l.y += l.vy; l.vr += l.vx * .0016 - l.vr * .05; l.r += l.vr + Math.sin(tm * 3 + l.f) * .007; l.f += .03 + Math.abs(l.vx) * .012; l.mix += (l.mt - l.mix) * .05;
+}
+function streaks(g) {
+  g.lineWidth = 1.4; g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) {
+    const y0 = (i + .5) * H / 6 + Math.sin(tm * .25 + i * 2) * 30, len = 260 + (i % 3) * 90, sp = 60 + i * 14, x0 = ((tm * sp + i * 337) % (W + len * 2)) - len;
+    const gr = g.createLinearGradient(x0, 0, x0 + len, 0); gr.addColorStop(0, 'rgba(245,239,227,0)'); gr.addColorStop(.5, `rgba(245,239,227,${.10 + air.gust * .2})`); gr.addColorStop(1, 'rgba(245,239,227,0)');
+    g.strokeStyle = gr; g.beginPath();
+    for (let x = 0; x <= len; x += 12) { const yy = y0 + Math.sin((x0 + x) * .012 + tm * 1.2 + i) * 10; x ? g.lineTo(x0 + x, yy) : g.moveTo(x0 + x, yy); }
+    g.stroke();
+  }
+}
+/* intro: the page under a blanket of leaves; a left-to-right breeze lifts them away */
+const intro = { on: true, leaves: [], t0: 0, sweep: 1.0 };
+function buildCover() {
+  const gap = Math.max(30, Math.sqrt(W * H / (W > 1024 ? 520 : 300)));
+  for (let y = -gap / 2; y < H + gap; y += gap * .78) for (let x = -gap / 2; x < W + gap; x += gap * .8) {
+    const l = leaf(false, null); Object.assign(l, { x: x + (Math.random() - .5) * gap * .6, y: y + (Math.random() - .5) * gap * .6, s: gap * (.42 + Math.random() * .2), f: Math.random() * .9, vr: 0 });
+    l.delay = (l.x / W) * 1.1 + Math.random() * .28 + (1 - l.y / H) * .12; l.home = l.r; intro.leaves.push(l);
+  }
+  intro.leaves.sort(() => Math.random() - .5);
+}
+function runIntro() {
+  if (RM) { endIntro(); return; }
+  buildCover(); intro.t0 = performance.now();
+  gsap.to('#cover', { clipPath: 'inset(0 0 0 100%)', duration: 1.25, delay: intro.sweep + .05, ease: 'power1.in' });
+  setTimeout(() => air.gust = Math.max(air.gust, .5), intro.sweep * 1000);
+  setTimeout(endIntro, (intro.sweep + 3.2) * 1000);
+}
+function endIntro() {
+  if (!intro.on) return; intro.on = false; intro.leaves.length = 0;
+  $('#cover').remove(); document.body.classList.remove('intro'); cv.style.zIndex = 70; gsap.to('.bar', { autoAlpha: 1, duration: .6 });
+  greet();
+}
+document.addEventListener('click', e => { if (e.target.closest('#cover') && intro.on) { intro.sweep = Math.min(intro.sweep, (performance.now() - intro.t0) / 1000); intro.leaves.forEach(l => l.delay = Math.min(l.delay, (l.x / W) * .4)); gsap.to('#cover', { clipPath: 'inset(0 0 0 100%)', duration: .8, ease: 'power2.in', overwrite: true }); setTimeout(endIntro, 1800); } });
+function drawIntro() {
+  const el = (performance.now() - intro.t0) / 1000;
+  for (const l of intro.leaves) {
+    const go = el - intro.sweep - l.delay;
+    if (go < 0) { l.r = l.home + Math.sin(tm * 2.2 + l.x * .05) * .06; }
+    else { const k = Math.max(.5, W / 1440); l.vx += (.45 + go * 1.1) * k; l.vy += (-.3 + Math.sin(l.x * .02 + l.y * .01) * .28) * k; l.vx *= .965; l.vy *= .965; l.x += l.vx; l.y += l.vy; l.r += .08 + l.vx * .004; l.f += .12; }
+    if (l.x < W + 80 && l.y > -80) drawLeaf(cx, l, 3.0);
+  }
+}
+function confetti(n, x0, y0, spread) {
+  const C = ['#F2A93B', '#D9252A', '#13857F', '#F5EFE3', '#E8663D', '#4DB6AC', '#F7C873'];
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * spread, v = 7 + Math.random() * 9; conf.push({ x: x0 + (Math.random() - .5) * 60, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, c: C[i % C.length], life: 1, star: Math.random() < .25 }); }
+}
+function loop() {
+  tm += .016; cx.clearRect(0, 0, W, H); bx.clearRect(0, 0, W, H);
+  if (!RM) streaks(bx);
+  for (const l of amb) { step(l); if (l.x > W + 60 || l.y > H + 60 || l.y < -80) Object.assign(l, leaf(true), { mt: l.mt, hex: l.hex, mix: l.mix }); drawLeaf(bx, l); }
+  if (intro.on) drawIntro();
+  const ob = air.orbit && air.orbit.getBoundingClientRect();
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const l = fx[i];
+    if (air.mode === 'orbit' && ob) { const ccx = ob.left + ob.width / 2, ccy = ob.top + ob.height / 2, R = ob.width * .62 * l.k; l.a += air.spd * (1.3 - l.k * .5); l.vx += (ccx + Math.cos(l.a) * R - l.x) * .03 - l.vx * .12; l.vy += (ccy + Math.sin(l.a) * R * 1.25 - l.y) * .03 - l.vy * .12; l.x += l.vx; l.y += l.vy; l.r += .02; l.f += .04; l.mix += (l.mt - l.mix) * .05; }
+    else { step(l); if (l.x > W + 60 || l.y > H + 60 || l.y < -80) { fx.splice(i, 1); continue; } }
+    drawLeaf(cx, l);
+  }
+  for (let i = conf.length - 1; i >= 0; i--) {
+    const p = conf[i]; p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(tm * 4 + i) * .6; p.y += p.vy; p.r += p.vr; if (p.vy > 0) p.life -= .006;
+    if (p.y > H + 30 || p.life <= 0) { conf.splice(i, 1); continue; }
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.life * 2); cx.fillStyle = p.c;
+    if (p.star) { const s = p.w; cx.beginPath(); cx.moveTo(0, -s); cx.quadraticCurveTo(0, 0, s, 0); cx.quadraticCurveTo(0, 0, 0, s); cx.quadraticCurveTo(0, 0, -s, 0); cx.quadraticCurveTo(0, 0, 0, -s); cx.fill(); } else { cx.scale(1, Math.cos(p.r * 2)); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+    cx.restore();
+  }
+  ptr.vx *= .86; ptr.vy *= .86; air.gust *= .965;
+  pinA += 1.5 + air.gust * 32 + air.mic * 44 + spinKick; spinKick *= .94;
+  const hp = $('#helloPin'); if (hp) hp.style.transform = `rotate(${pinA * 1.4}deg)`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+$$('[data-pin]').forEach(p => { let dn = 0, lx = 0, ly = 0; p.onpointerdown = e => { dn = 1; lx = e.clientX; ly = e.clientY; p.setPointerCapture(e.pointerId); spinKick += 6; }; p.onpointermove = e => { if (!dn) return; spinKick += ((e.clientX - lx) - (e.clientY - ly)) * .2; lx = e.clientX; ly = e.clientY; }; p.onpointerup = () => dn = 0; });
+function burst(n, a) { for (let i = 0; i < n; i++) fx.push(leaf(true, a)); }
+function recolor(pal) { [...amb, ...fx].forEach((l, i) => { l.hex = pal[i % pal.length]; l.mt = 1; }); clearTimeout(recolor.k); recolor.k = setTimeout(() => [...amb, ...fx].forEach(l => l.mt = 0), 7000); }
+function greet() {
+  const hb = $('#helloBox');
+  gsap.set(hb, { autoAlpha: 1 });
+  gsap.timeline()
+    .fromTo('#helloBox .pwh', { scale: .2, rotate: -120, autoAlpha: 0 }, { scale: 1, rotate: 0, autoAlpha: 1, duration: .8, ease: 'back.out(2)' })
+    .fromTo('#helloBox .g1', { scale: .4, autoAlpha: 0, rotate: -12 }, { scale: 1, autoAlpha: 1, rotate: -3, duration: .7, ease: 'back.out(2.4)' }, '-=.4')
+    .fromTo('#helloBox .g2,#helloBox .g3,#helloBox .g4', { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .6, stagger: .18, ease: 'power3.out' }, '-=.2')
+    .add(() => { air.gust = .7; spinKick += 20; }, '+=2.4')
+    .to('#helloBox > div', { y: -40, autoAlpha: 0, filter: 'blur(6px)', duration: .9, ease: 'power2.inOut' }, '+=.3')
+    .add(() => { hb.style.visibility = 'hidden'; showOptions(); }, '-=.25');
+}
+function showOptions() {
+  gsap.fromTo('.studio-h,.panel', { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .8, stagger: .12, ease: 'power3.out' });
+  gsap.fromTo('.scr.on .fg,.scr.on .s-h,.scr.on .actions', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .55, stagger: .07, delay: .35, ease: 'back.out(1.5)' });
+}
+gsap.set('.studio-h,.panel,.bar', { autoAlpha: 0 });
+const _endIntro = endIntro;
+
+/* ---------- language + start ---------- */
+function mq() { if (!$('#mq')) return; const w = t(['ঈদ মোবারক', 'হাওয়ায় বদলে যাক স্টাইল', 'তোমার জন্য AI স্টাইলিস্ট', 'Apex ঈদ হাওয়া'], ['Eid Mubarak', 'Let the breeze restyle you', 'An AI stylist just for you', 'Apex Eid Hawa']); const one = `<span>${w.map(x => `${esc(x)} <i>✦</i>`).join(' ')}</span>`; $('#mq').innerHTML = one + one; }
+function applyLang() {
+  document.documentElement.lang = LANG;
+  $$('[data-en]').forEach(el => { if (!bnOf.has(el)) bnOf.set(el, el.innerHTML); el.innerHTML = LANG === 'en' ? el.dataset.en : bnOf.get(el); });
+  $('#langBtn').textContent = LANG === 'en' ? 'বাং' : 'EN';
+  $$('.flow i, .stepper i').forEach((i, n) => i.textContent = num(i.closest('.stepper') ? n - 2 : n + 1));
+  $$('.stepper i').forEach((i, n) => i.textContent = num(n + 1));
+  mq(); renderForm(); fillHeight(); renderRail(); renderTry();
+  if (S.step === 2 && $('#reads').style.display !== 'none') renderReads(false);
+  if (S.look) { build(); renderResult(); }
+}
+$('#langBtn').onclick = () => { LANG = LANG === 'en' ? 'bn' : 'en'; applyLang(); };
+mq(); renderForm(); fillHeight(); renderRail(); renderTry(); hydrate();
+Promise.race([Promise.all([document.fonts.ready, leafReady]), new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(runIntro, 250));
+
+}
+</script>
+</body>
+</html>
