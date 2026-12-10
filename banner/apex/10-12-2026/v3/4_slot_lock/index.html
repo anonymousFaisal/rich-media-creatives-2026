@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>4. Slot Lock | Apex Mega Sale 300x250</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@900&display=swap" rel="stylesheet" />
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #c8202c;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      #banner img {
+        position: absolute;
+        display: block;
+        -webkit-user-drag: none;
+      }
+
+      .layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+      }
+
+      canvas.layer {
+        pointer-events: none;
+      }
+
+      /* --- KV Layout (300x250) --- */
+      #bg { top: 0; left: 0; width: 300px; height: 250px; z-index: 0; } /* # BANNER SIZE */
+      #fxb { z-index: 1; }
+      #world { z-index: 2; }
+      #flash { z-index: 9; background: #ffffff; opacity: 0; pointer-events: none; }
+
+      #logo { left: 252px; top: 3px; width: 39.25px; height: 20.75px; }
+      .hl { left: 84.5px; top: 25px; width: 142.9px; height: 66.28px; }
+      #card-bg {
+        left: 68.75px;
+        top: 97.85px;
+        width: 164.7px;
+        height: 186.5px;
+        filter: drop-shadow(6px 4px 4px rgba(45, 0, 5, 0.55));
+      }
+      .t20 { left: 119.5px; top: 112.5px; width: 57.8px; height: 18.36px; }
+      #t20a { clip-path: inset(0 49% 0 0); }
+      #t20b { clip-path: inset(0 0 0 51%); }
+      #n50-fx { left: 105.5px; top: 132px; width: 89.4px; height: 62.43px; }
+      .off { left: 113px; top: 194.5px; width: 74.9px; height: 25.2px; }
+      #pct { clip-path: inset(0 64.9% 0 0); }
+      #offw { clip-path: inset(0 0 0 35.1%); }
+      #onsel { left: 89.5px; top: 227.5px; width: 119.6px; height: 11.96px; }
+
+      #num { transform: translate(-4px, 2px) scale(1.036); transform-origin: 0 0; }
+      .slice { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+
+      /* FOUC Guard */
+      #logo, #mega, #sale, #card-bg, #t20a, #t20b, #num, #pct, #offw, #onsel {
+        visibility: hidden;
+      }
+
+      /* --- Slot Reel & FX --- */
+      #reel {
+        position: absolute;
+        left: 95px;
+        top: 122px;
+        width: 110px;
+        height: 82px;
+        overflow: hidden;
+        visibility: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 76%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 76%, transparent 100%);
+      }
+      #strip { position: absolute; left: 0; top: 0; width: 110px; filter: url(#mb); }
+      .ri {
+        position: relative;
+        height: 82px;
+        text-align: center;
+        font: 900 86px/82px "Barlow", "Arial Black", sans-serif;
+        letter-spacing: -3px;
+        background: linear-gradient(-24deg, #e8212a 0 44%, #c71f2d 44% 64%, #e8212a 64%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .ri50 { left: 10.5px; top: 10px; width: 89.4px; height: 62.43px; }
+
+      .blade {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 2px;
+        margin-top: -1px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff 12%, #ffffff 88%, rgba(255, 255, 255, 0));
+        box-shadow: 0 0 3px 1px rgba(255, 255, 255, 0.95), 0 0 9px 2px rgba(255, 70, 80, 0.45);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .fxm {
+        position: absolute;
+        pointer-events: none;
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 255, 255, 0) 60%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        opacity: 0.8;
+      }
+      #sale-fx { -webkit-mask-image: url(sale.png); mask-image: url(sale.png); }
+      #n50-fx { -webkit-mask-image: url(50.png); mask-image: url(50.png); }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <img id="bg" src="only-bg.png" alt="Background" />
+      <canvas id="fxb" class="layer"></canvas>
+
+      <div id="world" class="layer">
+        <div id="head" class="layer">
+          <img id="mega" class="hl" src="mega.png" alt="MEGA" />
+          <img id="sale" class="hl" src="sale.png" alt="SALE" />
+          <div id="sale-fx" class="fxm hl"></div>
+        </div>
+
+        <div id="card" class="layer">
+          <img id="card-bg" src="white-shape.png" alt="" />
+          <img id="t20a" class="t20" src="20-to.png" alt="20" />
+          <img id="t20b" class="t20" src="20-to.png" alt="TO" />
+          <div id="num" class="layer">
+            <div id="num-anim" class="layer">
+              <img id="n5-top" class="slice" src="n5-top.png" alt="" />
+              <img id="n5-mid" class="slice" src="n5-mid.png" alt="" />
+              <img id="n5-bot" class="slice" src="n5-bot.png" alt="" />
+              <img id="n0-top" class="slice" src="n0-top.png" alt="" />
+              <img id="n0-mid" class="slice" src="n0-mid.png" alt="" />
+              <img id="n0-bot" class="slice" src="n0-bot.png" alt="" />
+            </div>
+          </div>
+          <div id="n50-fx" class="fxm"></div>
+          <img id="pct" class="off" src="off.png" alt="%" />
+          <img id="offw" class="off" src="off.png" alt="OFF" />
+          <img id="onsel" src="on-selected-products.png" alt="*ON SELECTED PRODUCTS" />
+          <div id="reel"><div id="strip"></div></div>
+          <svg width="0" height="0" style="position:absolute">
+            <filter id="mb" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur id="mbg" stdDeviation="0 0" />
+            </filter>
+          </svg>
+          <div id="blade1" class="blade"></div>
+          <div id="blade2" class="blade"></div>
+        </div>
+
+        <img id="logo" src="apex-logo.png" alt="Apex" />
+        <canvas id="fxw" class="layer"></canvas>
+      </div>
+
+      <div id="flash" class="layer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      window.addEventListener("load", () => {
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(init);
+      });
+
+      function init() {
+        const LANDING = "https://www.apex4u.com/";
+        const $ = (id) => document.getElementById(id);
+
+        const banner = $("banner"), card = $("card"), logo = $("logo");
+        const mega = $("mega"), sale = $("sale"), saleFx = $("sale-fx"), cardBg = $("card-bg");
+        const t20a = $("t20a"), t20b = $("t20b"), n50Fx = $("n50-fx");
+        const num = $("num"), numAnim = $("num-anim"), pct = $("pct"), offw = $("offw"), onsel = $("onsel");
+        const reel = $("reel"), strip = $("strip"), mbg = $("mbg");
+        const blade1 = $("blade1"), blade2 = $("blade2"), flash = $("flash");
+
+        const SL = {
+          t5: $("n5-top"), m5: $("n5-mid"), b5: $("n5-bot"),
+          t0: $("n0-top"), m0: $("n0-mid"), b0: $("n0-bot"),
+        };
+        const SLICES = [SL.t5, SL.m5, SL.b5, SL.t0, SL.m0, SL.b0];
+        const TOPS = [SL.t5, SL.t0], BOTS = [SL.b5, SL.b0];
+
+        banner.addEventListener("click", () => window.open(LANDING, "_blank"));
+
+        const CUT1 = { x0: 100, y0: 169.4, x1: 197, y1: 125.7 };
+        const CUT2 = { x0: 105, y0: 199.7, x1: 196, y1: 158.8 };
+        const ANG = -24.25, RAD = (ANG * Math.PI) / 180;
+        const DIR = { x: Math.cos(RAD), y: Math.sin(RAD) };
+        const UP = { x: DIR.y, y: -DIR.x };
+        const along = (a, g) => ({ x: DIR.x * a + UP.x * g, y: DIR.y * a + UP.y * g });
+
+        const ORIGINS = {
+          "n5-top": "41.75% 57.4%", "n5-mid": "42.17% 66.1%", "n5-bot": "44.5% 71.9%",
+          "n0-top": "54.33% 53.3%", "n0-mid": "56.17% 60.1%", "n0-bot": "56.25% 67.8%",
+        };
+        SLICES.forEach((s) => gsap.set(s, { transformOrigin: ORIGINS[s.id] }));
+        gsap.set(numAnim, { transformOrigin: "49.25% 62.2%" });
+
+        let seed = 11;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const rr = (a, b) => a + rnd() * (b - a);
+        const every = (sec, fn, delay = 0) => gsap.timeline({ repeat: -1, delay }).call(fn, null, 0).to({}, { duration: sec });
+        const sheen = (el, dur = 0.95) => gsap.fromTo(el, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: dur, ease: "power1.inOut", immediateRender: false });
+
+        function shake(el, amp = 2, dur = 0.3, steps = 7) {
+          const tl = gsap.timeline();
+          for (let i = 0; i < steps; i++) {
+            const k = 1 - i / steps;
+            tl.to(el, { x: rr(-1, 1) * amp * k, y: rr(-1, 1) * amp * k, duration: dur / steps, ease: "sine.inOut" });
+          }
+          return tl.to(el, { x: 0, y: 0, duration: dur / steps, ease: "sine.out" });
+        }
+
+        function slash(b, c, dur = 0.1, rev = false, ext = 14) {
+          const len = Math.hypot(c.x1 - c.x0, c.y1 - c.y0) + ext * 2;
+          const sx = rev ? c.x1 + DIR.x * ext : c.x0 - DIR.x * ext;
+          const sy = rev ? c.y1 + DIR.y * ext : c.y0 - DIR.y * ext;
+          return gsap.timeline()
+            .set(b, { x: sx, y: sy, width: len, rotation: rev ? ANG + 180 : ANG, transformOrigin: "0% 50%", scaleX: 0, scaleY: 1, opacity: 1 })
+            .to(b, { scaleX: 1, duration: dur, ease: "power3.in" })
+            .to(b, { opacity: 0, scaleY: 0.25, duration: 0.35, ease: "power2.out" });
+        }
+
+        // Particle engine (sparks & motes)
+        function createFX(canvas) {
+          const ctx = canvas.getContext("2d");
+          canvas.width = 600; canvas.height = 500;
+          const P = [];
+          gsap.ticker.add((t, dt) => {
+            const s = Math.min(dt, 50) / 1000;
+            ctx.setTransform(2, 0, 0, 2, 0, 0);
+            ctx.clearRect(0, 0, 300, 250);
+            for (let i = P.length - 1; i >= 0; i--) {
+              const p = P[i];
+              p.age += s;
+              if (p.age >= p.life) { P.splice(i, 1); continue; }
+              p.vy += p.ay * s;
+              const d = Math.max(0, 1 - p.drag * s);
+              p.vx *= d; p.vy *= d;
+              p.x += p.vx * s; p.y += p.vy * s;
+              const k = p.age / p.life;
+              const a = p.a * Math.min(1, p.fi ? p.age / p.fi : 1) * (1 - Math.pow(k, p.fo));
+              if (a <= 0.005) continue;
+
+              if (p.shape === "spark") {
+                const L = 0.03;
+                ctx.strokeStyle = `rgba(${p.c},${a})`;
+                ctx.lineWidth = p.size;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p.x - p.vx * L, p.y - p.vy * L);
+                ctx.stroke();
+              } else {
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+                g.addColorStop(0, `rgba(${p.c},${a})`);
+                g.addColorStop(1, `rgba(${p.c},0)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, 6.2832);
+                ctx.fill();
+              }
+            }
+          });
+          return {
+            add(o) {
+              P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ay: 0, drag: 0, age: 0, life: 1, a: 1, fi: 0, fo: 2, size: 1, c: "255,230,220", shape: "glow" }, o));
+            }
+          };
+        }
+
+        // Unified festive confetti + sparkle background
+        (function initConfettiBG(canvas) {
+          const ctx = canvas.getContext("2d");
+          canvas.width = 600; canvas.height = 500;
+          const colors = ["#ffd87a", "#fff3d1", "#f6b856", "#ff9e8a", "#ffffff"];
+          const P = Array.from({ length: 34 }, (_, i) => ({
+            x: rr(0, 300), y: rr(-20, 250), w: rr(2.2, 4.6), h: rr(1.2, 2.6),
+            vx: rr(-7, 7), vy: rr(12, 28), rot: rr(0, 6.28), vr: rr(-2.6, 2.6),
+            tilt: rr(0, 6.28), vt: rr(3, 7), wob: rr(6, 16), wf: rr(1.2, 2.6), ph: rr(0, 6.28),
+            a: rr(0.32, 0.72), c: colors[i % colors.length], star: i % 5 === 0,
+          }));
+          gsap.ticker.add((t, dt) => {
+            const s = Math.min(dt, 50) / 1000;
+            ctx.setTransform(2, 0, 0, 2, 0, 0);
+            ctx.clearRect(0, 0, 300, 250);
+            for (const p of P) {
+              p.x += (p.vx + Math.sin(t * p.wf + p.ph) * p.wob) * s;
+              p.y += p.vy * s; p.rot += p.vr * s; p.tilt += p.vt * s;
+              if (p.y > 262) { p.y = -12; p.x = rr(0, 300); }
+              if (p.x < -12) p.x = 312; if (p.x > 312) p.x = -12;
+              ctx.save(); ctx.translate(p.x, p.y);
+              if (p.star) {
+                const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + p.ph)), r = p.w * 0.55;
+                ctx.globalAlpha = p.a * tw; ctx.fillStyle = "#fff6dc";
+                ctx.beginPath();
+                ctx.moveTo(0, -r); ctx.lineTo(r * 0.28, -r * 0.28); ctx.lineTo(r, 0); ctx.lineTo(r * 0.28, r * 0.28);
+                ctx.lineTo(0, r); ctx.lineTo(-r * 0.28, r * 0.28); ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.28, -r * 0.28);
+                ctx.closePath(); ctx.fill();
+              } else {
+                ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.tilt)); ctx.globalAlpha = p.a;
+                ctx.fillStyle = p.c; ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+              }
+              ctx.restore();
+            }
+          });
+        })($("fxb"));
+        const fxw = createFX($("fxw"));
+
+        function clickSparks(n = 6) {
+          [CUT1, CUT2].forEach((c, j) => {
+            for (let i = 0; i < n; i++) {
+              const f = rr(0.1, 0.9), sp = rr(45, 115), sd = rr(-1, 1), sg = j ? -1 : 1;
+              fxw.add({
+                shape: "spark",
+                x: c.x0 + (c.x1 - c.x0) * f,
+                y: c.y0 + (c.y1 - c.y0) * f,
+                vx: (DIR.x * sg + UP.x * sd) * sp,
+                vy: (DIR.y * sg + UP.y * sd) * sp,
+                ay: 240, drag: 2.4, life: rr(0.22, 0.48), size: rr(0.6, 1.0),
+                c: i % 2 ? "255,200,140" : "255,236,210",
+              });
+            }
+          });
+        }
+
+        // Build slot reel
+        const ITEM = 82;
+        const SEQ = ["10", "20", "30", "40", "50", "10", "20", "30", "40", "50", "20", "30", "40"];
+        SEQ.forEach((t) => {
+          const d = document.createElement("div");
+          d.className = "ri";
+          d.textContent = t;
+          strip.appendChild(d);
+        });
+        const last = document.createElement("div");
+        last.className = "ri";
+        last.innerHTML = '<img src="50.png" alt="" class="ri50" />';
+        strip.appendChild(last);
+        const END = -SEQ.length * ITEM;
+
+        // --- Entrance Timeline ---
+        gsap.set(cardBg, { visibility: "visible" });
+        const tl = gsap.timeline({ delay: 0.15, onComplete: startIdle });
+
+        tl.from(card, { y: 175, duration: 1.05, ease: "power4.out" }, 0)
+          .fromTo(mega, { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.65, ease: "power3.out" }, 0.35)
+          .fromTo(sale, { autoAlpha: 0, scale: 1.28 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.47)
+          .fromTo([t20a, t20b], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.5, ease: "power3.out" }, 0.75)
+          .from(logo, { autoAlpha: 0, duration: 0.6 }, 0.6)
+          .fromTo(reel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, 0.85);
+
+        let prev = 0;
+        tl.fromTo(strip, { y: 0 }, {
+          y: END,
+          duration: 2.1,
+          ease: "back.out(1.25)",
+          onUpdate() {
+            const y = gsap.getProperty(strip, "y");
+            const v = Math.abs(y - prev);
+            prev = y;
+            mbg.setAttribute("stdDeviation", "0 " + Math.min(9, v * 0.32).toFixed(2));
+          },
+        }, 0.85);
+
+        const land = 2.75;
+        tl.set(mbg, { attr: { stdDeviation: "0 0" } }, land + 0.2)
+          .set(reel, { autoAlpha: 0 }, land + 0.25)
+          .set(num, { visibility: "visible" }, land + 0.25)
+          .add(slash(blade1, CUT1, 0.1, false, 14), land + 0.17)
+          .add(slash(blade2, CUT2, 0.1, true, 14), land + 0.17)
+          .to(TOPS, { x: along(-1, 3).x, y: along(-1, 3).y, duration: 0.08, ease: "power2.out" }, land + 0.27)
+          .to(BOTS, { x: along(1, -3).x, y: along(1, -3).y, duration: 0.08, ease: "power2.out" }, land + 0.27)
+          .to([...TOPS, ...BOTS], { x: 0, y: 0, duration: 0.65, ease: "elastic.out(1, 0.45)" }, land + 0.37)
+          .add(shake(card, 2.2, 0.32), land + 0.27)
+          .call(() => clickSparks(8), null, land + 0.27)
+          .fromTo(flash, { opacity: 0.06 }, { opacity: 0, duration: 0.3, ease: "power2.out" }, land + 0.27)
+          .fromTo([pct, offw], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.5, ease: "power3.out" }, land + 0.5)
+          .fromTo(onsel, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, land + 0.7);
+
+        // --- Idle Loop (clean, natural re-lock to exact 0,0,0 position) ---
+        const LOOSE = new Map([
+          [SL.t5, { ...along(-2.2, 2.0), r: -1.2 }],
+          [SL.t0, { ...along(-1.2, 2.2), r: 1.0 }],
+          [SL.m5, { ...along(-0.7, 0.3), r: -0.4 }],
+          [SL.m0, { ...along(0.7, 0.2), r: 0.4 }],
+          [SL.b5, { ...along(1.4, -2.1), r: -1.0 }],
+          [SL.b0, { ...along(2.3, -1.9), r: 1.2 }],
+        ]);
+
+        function startIdle() {
+          // Headline & copy idle motion
+          gsap.to(mega, { y: -1.8, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to([sale, saleFx], { scale: 1.022, transformOrigin: "50% 60%", duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.3 });
+          gsap.to([t20a, t20b], { y: -1.2, duration: 2.0, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.16 });
+          gsap.to([pct, offw], { y: 1.2, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.16 });
+
+          // Drift loose → hover gently → snap back cleanly to exact (0, 0, 0) KV position
+          every(6.2, () => {
+            const r = gsap.timeline();
+            SLICES.forEach((s) => {
+              const o = LOOSE.get(s);
+              r.to(s, { x: o.x, y: o.y, rotation: o.r, duration: 1.4, ease: "sine.inOut" }, rr(0, 0.2))
+                .to(s, { x: o.x * 1.18, y: o.y * 1.18, rotation: o.r * 1.15, duration: 1.3, ease: "sine.inOut" }, 1.65);
+            });
+            r.to(SLICES, { x: 0, y: 0, rotation: 0, duration: 0.22, ease: "power3.in", overwrite: "auto" }, 3.4)
+              .call(() => clickSparks(6), null, 3.62)
+              .add(shake(card, 1.1, 0.22), 3.62)
+              .to(numAnim, { y: -2, duration: 0.1, ease: "power2.out" }, 3.62)
+              .to(numAnim, { y: 0, duration: 0.55, ease: "bounce.out" }, 3.72)
+              .add(sheen(saleFx, 0.9), 3.9)
+              .add(sheen(n50Fx, 0.85), 4.3);
+          }, 0.8);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>5. Impact | Apex Mega Sale 300x250</title>
+    
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 300px; height: 250px; overflow: hidden; background: #ffffff; } /* # BANNER SIZE */
+
+      #banner {
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        background: #c8202c;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #banner img { position: absolute; display: block; -webkit-user-drag: none; }
+      .layer { position: absolute; left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      canvas.layer { pointer-events: none; }
+
+      /* ============ FINAL KV LAYOUT (matched to kv_300x250.png) ============ */
+      #bg { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      #logo { left: 252px; top: 3px; width: 39.25px; height: 20.75px; }
+      .hl { left: 84.5px; top: 25px; width: 142.9px; height: 66.28px; }
+      #card-bg { left: 68.75px; top: 97.85px; width: 164.7px; height: 186.5px; }
+      .t20 { left: 119.5px; top: 112.5px; width: 57.8px; height: 18.36px; }
+      #t20a { clip-path: inset(0 49% 0 0); }
+      #t20b { clip-path: inset(0 0 0 51%); }
+      #n50, #n50-fx { left: 105.5px; top: 132px; width: 89.4px; height: 62.43px; }
+      .off { left: 113px; top: 194.5px; width: 74.9px; height: 25.2px; }
+      #pct { clip-path: inset(0 64.9% 0 0); }
+      #offw { clip-path: inset(0 0 0 35.1%); }
+      #onsel { left: 89.5px; top: 227.5px; width: 119.6px; height: 11.96px; }
+      /* number slices are full-frame art: this aligns them onto the KV's 50 */
+      #num { transform: translate(-4px, 2px) scale(1.036); transform-origin: 0 0; }
+      .slice { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+
+      /* FOUC guard: GSAP reveals these */
+      #logo, #mega, #sale, #card-bg, #t20a, #t20b, #n50, #num, #pct, #offw, #onsel { visibility: hidden; }
+
+      /* ============ FX ============ */
+      .fxm {
+        position: absolute;
+        pointer-events: none;
+        background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.92) 50%, rgba(255,255,255,0) 60%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        opacity: 0.8;
+      }
+      #sale-fx { -webkit-mask-image: url(sale.png); mask-image: url(sale.png); }
+      #n50-fx { -webkit-mask-image: url(50.png); mask-image: url(50.png); }
+
+      .glint {
+        position: absolute; left: 0; top: 0;
+        width: 34px; height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, #ffffff 0%, rgba(255,240,236,0.7) 30%, rgba(255,255,255,0) 70%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .blade {
+        position: absolute; left: 0; top: 0;
+        height: 2px; margin-top: -1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0), #ffffff 12%, #ffffff 88%, rgba(255,255,255,0));
+        box-shadow: 0 0 3px 1px rgba(255,255,255,0.95), 0 0 9px 2px rgba(255,70,80,0.45), 0 0 18px 4px rgba(255,120,90,0.25);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #flash { background: #ffffff; opacity: 0; pointer-events: none; }
+      #vig { background: radial-gradient(ellipse at 50% 38%, rgba(20,0,3,0) 18%, rgba(20,0,3,0.82) 100%); pointer-events: none; }
+      #rays { position: absolute; left: 5.7px; top: -84px; width: 300px; height: 300px; opacity: 0; pointer-events: none;
+        background: repeating-conic-gradient(from 0deg, rgba(255,226,180,0) 0deg 7deg, rgba(255,226,180,0.13) 10deg, rgba(255,226,180,0) 13deg 18deg);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.55) 28%, transparent 60%); mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.55) 28%, transparent 60%); }
+      #flare { position: absolute; left: 76px; top: 21px; width: 160px; height: 90px; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+        background: radial-gradient(ellipse at center, rgba(255,250,235,0.95) 0%, rgba(255,220,160,0.45) 30%, rgba(255,200,140,0) 70%); }
+      #saleG1, #saleG2, #saleR, #saleB { visibility: hidden; }
+      #saleR { filter: sepia(1) saturate(7) hue-rotate(-45deg); mix-blend-mode: screen; }
+      #saleB { filter: hue-rotate(175deg) saturate(2.5) brightness(1.2); mix-blend-mode: screen; }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <img id="bg" src="only-bg.png" alt="" />
+      <div id="vig" class="layer"></div>
+      <canvas id="fxb" class="layer"></canvas>
+      <div id="world" class="layer">
+        <div id="head" class="layer">
+          <div id="rays"></div>
+          <div id="flare"></div>
+          <img id="saleG2" class="hl" src="sale.png" alt="" />
+          <img id="saleG1" class="hl" src="sale.png" alt="" />
+          <img id="saleR" class="hl" src="sale.png" alt="" />
+          <img id="saleB" class="hl" src="sale.png" alt="" />
+          <img id="mega" class="hl" src="mega.png" alt="MEGA" />
+          <img id="sale" class="hl" src="sale.png" alt="SALE" />
+          <div id="sale-fx" class="fxm hl"></div>
+        </div>
+        <div id="card" class="layer">
+          <img id="card-bg" src="white-shape.png" alt="" />
+
+          <img id="t20a" class="t20" src="20-to.png" alt="20" />
+          <img id="t20b" class="t20" src="20-to.png" alt="TO" />
+          <img id="n50" src="50.png" alt="50" />
+          <div id="num" class="layer">
+            <div id="num-anim" class="layer">
+              <img id="n5-top" class="slice" src="n5-top.png" alt="" />
+              <img id="n5-mid" class="slice" src="n5-mid.png" alt="" />
+              <img id="n5-bot" class="slice" src="n5-bot.png" alt="" />
+              <img id="n0-top" class="slice" src="n0-top.png" alt="" />
+              <img id="n0-mid" class="slice" src="n0-mid.png" alt="" />
+              <img id="n0-bot" class="slice" src="n0-bot.png" alt="" />
+            </div>
+          </div>
+          <div id="n50-fx" class="fxm"></div>
+          <img id="pct" class="off" src="off.png" alt="%" />
+          <img id="offw" class="off" src="off.png" alt="OFF" />
+          <img id="onsel" src="on-selected-products.png" alt="*ON SELECTED PRODUCTS" />
+
+          <div id="glint1" class="glint"></div>
+          <div id="glint2" class="glint"></div>
+          <div id="blade1" class="blade"></div>
+          <div id="blade2" class="blade"></div>
+        </div>
+        <img id="logo" src="apex-logo.png" alt="Apex" />
+        <canvas id="fxw" class="layer"></canvas>
+      </div>
+
+      <div id="flash" class="layer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var LANDING = "https://www.apex4u.com/";
+
+      /* ---------- shared rig ---------- */
+      const $ = (id) => document.getElementById(id);
+      const banner = $("banner"), world = $("world"), head = $("head"), card = $("card"), logo = $("logo");
+      const mega = $("mega"), sale = $("sale"), saleFx = $("sale-fx"), cardBg = $("card-bg");
+      const t20a = $("t20a"), t20b = $("t20b"), n50 = $("n50"), n50Fx = $("n50-fx"), num = $("num"), numAnim = $("num-anim");
+      const pct = $("pct"), offw = $("offw"), onsel = $("onsel"), flash = $("flash");
+      const glint1 = $("glint1"), glint2 = $("glint2"), blade1 = $("blade1"), blade2 = $("blade2");
+      const SL = { t5: $("n5-top"), m5: $("n5-mid"), b5: $("n5-bot"), t0: $("n0-top"), m0: $("n0-mid"), b0: $("n0-bot") };
+      const SLICES = [SL.t5, SL.m5, SL.b5, SL.t0, SL.m0, SL.b0];
+      const TOPS = [SL.t5, SL.t0], MIDS = [SL.m5, SL.m0], BOTS = [SL.b5, SL.b0];
+
+      banner.addEventListener("click", () => window.open(LANDING, "_blank"));
+
+      // The two diagonal cuts through the 50, in banner px
+      const CUT1 = { x0: 100, y0: 169.4, x1: 197, y1: 125.7 };
+      const CUT2 = { x0: 105, y0: 199.7, x1: 196, y1: 158.8 };
+      const ANG = -24.25, RAD = (ANG * Math.PI) / 180;
+      const DIR = { x: Math.cos(RAD), y: Math.sin(RAD) }; // along the cut (up-right)
+      const UP = { x: DIR.y, y: -DIR.x }; // perpendicular, up-left
+      const along = (a, g) => ({ x: DIR.x * a + UP.x * g, y: DIR.y * a + UP.y * g });
+      // slice centres (banner px) + their transform origins (% of frame)
+      const SC = {
+        "n5-top": [125.8, 150.7, "41.75% 57.4%"], "n5-mid": [127.1, 173.2, "42.17% 66.1%"], "n5-bot": [134.3, 188.2, "44.5% 71.9%"],
+        "n0-top": [164.9, 140.0, "54.33% 53.3%"], "n0-mid": [170.6, 157.7, "56.17% 60.1%"], "n0-bot": [170.8, 177.6, "56.25% 67.8%"],
+      };
+      const C50 = { x: 149.1, y: 163.1 };
+      SLICES.forEach((s) => gsap.set(s, { transformOrigin: SC[s.id][2] }));
+      gsap.set(numAnim, { transformOrigin: "49.25% 62.2%" });
+      gsap.set([glint1, glint2], { xPercent: -50, yPercent: -50, rotation: ANG });
+
+      let seed = 11;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const rr = (a, b) => a + rnd() * (b - a);
+
+      function shake(el, amp = 3, dur = 0.4, steps = 8) {
+        const tl = gsap.timeline();
+        for (let i = 0; i < steps; i++) {
+          const k = 1 - i / steps;
+          tl.to(el, { x: rr(-1, 1) * amp * k, y: rr(-1, 1) * amp * k, duration: dur / steps, ease: "sine.inOut" });
+        }
+        return tl.to(el, { x: 0, y: 0, duration: dur / steps, ease: "sine.out" });
+      }
+      function slash(b, c, dur = 0.16, rev = false, ext = 12) {
+        const len = Math.hypot(c.x1 - c.x0, c.y1 - c.y0) + ext * 2;
+        const sx = rev ? c.x1 + DIR.x * ext : c.x0 - DIR.x * ext, sy = rev ? c.y1 + DIR.y * ext : c.y0 - DIR.y * ext;
+        return gsap.timeline()
+          .set(b, { x: sx, y: sy, width: len, rotation: rev ? ANG + 180 : ANG, transformOrigin: "0% 50%", scaleX: 0, scaleY: 1, opacity: 1 })
+          .to(b, { scaleX: 1, duration: dur, ease: "power3.in" })
+          .to(b, { opacity: 0, scaleY: 0.25, duration: 0.4, ease: "power2.out" });
+      }
+      function glintRun(g, c, dur = 0.6, rev = false) {
+        const a = rev ? { x: c.x1, y: c.y1 } : { x: c.x0, y: c.y0 }, b = rev ? { x: c.x0, y: c.y0 } : { x: c.x1, y: c.y1 };
+        return gsap.timeline()
+          .set(g, { x: a.x, y: a.y, opacity: 0 })
+          .to(g, { x: b.x, y: b.y, duration: dur, ease: "sine.inOut" }, 0)
+          .to(g, { opacity: 1, duration: dur * 0.3, ease: "sine.out" }, 0)
+          .to(g, { opacity: 0, duration: dur * 0.35, ease: "sine.in" }, dur * 0.65);
+      }
+      function sheen(el, dur = 0.9) {
+        return gsap.fromTo(el, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: dur, ease: "power1.inOut", immediateRender: false });
+      }
+      function flashPulse(a = 0.35, dur = 0.3) {
+        return gsap.fromTo(flash, { opacity: a }, { opacity: 0, duration: dur, ease: "power2.out", immediateRender: false });
+      }
+      const show = (...els) => gsap.set(els.flat(), { visibility: "visible" });
+
+
+      /* particle engine: dots, sparks, flakes, bubbles, rings, fibres */
+      function FX(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = canvas.offsetWidth * 2; canvas.height = canvas.offsetHeight * 2;
+        const P = [];
+        gsap.ticker.add((t, dt) => {
+          const s = Math.min(dt, 50) / 1000;
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, canvas.width / 2, canvas.height / 2);
+          for (let i = P.length - 1; i >= 0; i--) {
+            const p = P[i];
+            p.age += s;
+            if (p.age >= p.life || (p.upd && p.upd(p, s) === false)) { P.splice(i, 1); continue; }
+            p.vx += p.ax * s; p.vy += p.ay * s;
+            const d = Math.max(0, 1 - p.drag * s); p.vx *= d; p.vy *= d;
+            p.x += p.vx * s + (p.wob ? Math.sin(p.age * p.wf + p.ph) * p.wob * s : 0);
+            p.y += p.vy * s; p.rot += p.vr * s;
+            const k = p.age / p.life;
+            const a = p.a * p.am * Math.min(1, p.fi ? p.age / p.fi : 1) * (1 - Math.pow(k, p.fo));
+            if (a <= 0.003) continue;
+            const c = p.c;
+            switch (p.shape) {
+              case "dot":
+                ctx.fillStyle = `rgba(${c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); break;
+              case "glow": {
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+                g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(0.35, `rgba(${c},${a * 0.45})`); g.addColorStop(1, `rgba(${c},0)`);
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); break;
+              }
+              case "spark": {
+                const L = p.len || 0.03;
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = p.size; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * L, p.y - p.vy * L); ctx.stroke();
+                ctx.strokeStyle = `rgba(255,255,255,${a * 0.9})`; ctx.lineWidth = p.size * 0.45;
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * L * 0.5, p.y - p.vy * L * 0.5); ctx.stroke(); break;
+              }
+              case "flake": {
+                const f = Math.cos(p.rot * 1.7), sh = 0.55 + 0.45 * Math.abs(f);
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                const [r, g, b] = c.split(",").map(Number);
+                ctx.fillStyle = `rgba(${Math.min(255, r * sh + 40 * (1 - Math.abs(f)) | 0)},${Math.min(255, g * sh | 0)},${Math.min(255, b * sh | 0)},${a})`;
+                ctx.beginPath(); ctx.moveTo(-p.size, -p.size * 0.5 * f); ctx.lineTo(p.size * 0.7, -p.size * 0.6 * f);
+                ctx.lineTo(p.size, p.size * 0.4 * f); ctx.lineTo(-p.size * 0.6, p.size * 0.55 * f); ctx.closePath(); ctx.fill();
+                ctx.restore(); break;
+              }
+              case "chip": {
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.3));
+                ctx.fillStyle = `rgba(${c},${a})`; ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2); ctx.restore(); break;
+              }
+              case "bubble":
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.stroke();
+                ctx.fillStyle = `rgba(${c},${a * 0.25})`; ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(p.x - p.size * 0.35, p.y - p.size * 0.35, p.size * 0.28, 0, 6.2832); ctx.fill(); break;
+              case "ring":
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = p.lw || 1;
+                ctx.filter = `blur(${p.blur ?? 1.4}px)`;
+                ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size + p.age * p.grow, (p.size + p.age * p.grow) * (p.sy || 1), 0, 0, 6.2832); ctx.stroke();
+                ctx.filter = "none"; break;
+              case "fibre":
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-p.size, 0);
+                ctx.quadraticCurveTo(0, p.size * 0.35 * Math.sin(p.age * 2 + p.ph), p.size, 0); ctx.stroke(); ctx.restore(); break;
+            }
+          }
+        });
+        return {
+          P,
+          add(o) {
+            P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, drag: 0, rot: rr(0, 6.28), vr: 0, age: 0, life: 1, a: 1, am: 1, fi: 0, fo: 2, size: 1, c: "255,255,255", shape: "dot", wob: 0, wf: 1, ph: rr(0, 6.28) }, o));
+          },
+        };
+      }
+      // run fn every `sec` seconds, forever
+      const every = (sec, fn, delay = 0) => gsap.timeline({ repeat: -1, delay }).call(fn, null, 0).to({}, { duration: sec });
+      // organic hover via xPercent/yPercent/rotation (keeps x/y free for other moves)
+      function hover(el, ampPx = 1, rot = 0.6, dur = [1.8, 2.8]) {
+        const w = el.offsetWidth || 300, h = el.offsetHeight || 250;
+        gsap.to(el, { xPercent: (rr(-1, 1) * ampPx * 100) / w, duration: rr(dur[0], dur[1]), ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to(el, { yPercent: (rr(-1, 1) * ampPx * 100) / h, duration: rr(dur[0], dur[1]), ease: "sine.inOut", yoyo: true, repeat: -1 });
+        if (rot) gsap.to(el, { rotation: rr(-rot, rot), duration: rr(dur[0], dur[1]) * 1.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      }
+
+      /* soft photographic bokeh on the red */
+      function Bokeh(canvas, n = 14) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 600; canvas.height = 500; // # BANNER SIZE x2
+        const P = [];
+        for (let i = 0; i < n; i++)
+          P.push({ x: rr(0, 300), y: rr(0, 250), r: rr(5, 20), a: rr(0.05, 0.13), vx: rr(-2, 2), vy: rr(-6, -2), ph: rr(0, 6.28) });
+        const B = { zoom: 1, alpha: 1, cx: 150, cy: 125 };
+        gsap.ticker.add((t, dt) => {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, 300, 250);
+          for (const p of P) {
+            p.x += (p.vx * dt) / 1000; p.y += (p.vy * dt) / 1000;
+            if (p.y < -25) { p.y = 275; p.x = rr(0, 300); }
+            const z = B.zoom, X = B.cx + (p.x - B.cx) * z, Y = B.cy + (p.y - B.cy) * z, R = p.r * Math.sqrt(z);
+            const a = p.a * B.alpha * (0.75 + 0.25 * Math.sin(t * 0.9 + p.ph));
+            const g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
+            g.addColorStop(0, `rgba(255,214,196,${a * 0.7})`);
+            g.addColorStop(0.82, `rgba(255,214,196,${a})`);
+            g.addColorStop(1, "rgba(255,214,196,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, 6.2832); ctx.fill();
+          }
+        });
+        return B;
+      }
+      /* film grain */
+      function Grain(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 300; canvas.height = 250; // # BANNER SIZE
+        const frames = [];
+        for (let f = 0; f < 4; f++) {
+          const id = ctx.createImageData(300, 250);
+          for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+          frames.push(id);
+        }
+        let i = 0, acc = 99;
+        gsap.ticker.add((t, dt) => { acc += dt; if (acc > 70) { acc = 0; ctx.putImageData(frames[i++ % 4], 0, 0); } });
+      }
+
+      /* ---------- concept ---------- */
+      // 5. IMPACT v2: SALE punches in from behind the camera with motion trails; impact = chromatic split, flare,
+      //    shockwave, flying debris. MEGA lands, the card swings up, the 50 stamps with a pressure ring.
+      //    Idle: SALE heartbeat sending out shock rings, embers rising behind the headline, slow light rays.
+      const vig = $("vig"), rays = $("rays"), flare = $("flare");
+      const g1 = $("saleG1"), g2 = $("saleG2"), cR = $("saleR"), cB = $("saleB");
+      const fxb = FX($("fxb")), fxw = FX($("fxw"));
+      const SC_ = { x: 156, y: 66 }; // SALE centre
+      function debris(x, y, n, w, power) {
+        for (let i = 0; i < n; i++) {
+          const ang = rr(-Math.PI * 0.95, -Math.PI * 0.05), sp = rr(0.35, 1) * power, chip = i % 3 !== 0;
+          fxw.add({ shape: chip ? "chip" : "dot", x: x + rr(-w, w), y: y + rr(-4, 4), vx: Math.cos(ang) * sp * 1.5, vy: Math.sin(ang) * sp,
+            ay: 260, drag: 1.4, vr: rr(-14, 14), size: chip ? rr(0.8, 1.9) : rr(0.4, 1), life: rr(0.7, 1.4), a: rr(0.7, 1), fo: 3,
+            c: chip ? ["150,14,28", "232,196,100", "255,238,214", "190,24,40"][i % 4] : "255,240,220" });
+        }
+      }
+      const ring = (x, y, size, grow, sy, a, c = "255,232,205", life = 0.8, lw = 1.2) => fxw.add({ shape: "ring", x, y, size, grow, sy, life, a, c, lw, fo: 1.6 });
+
+      function build() {
+        show(cardBg, num);
+        gsap.set(world, { scale: 1.07, transformOrigin: "150px 110px" });
+        const tl = gsap.timeline({ delay: 0.2, onComplete: idle });
+        tl.to(vig, { opacity: 0, duration: 2.4, ease: "power1.inOut" }, 0.4);
+        // SALE from the camera, with two lagging motion ghosts
+        const into = { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "power4.in" };
+        tl.fromTo(sale, { autoAlpha: 0, scale: 3.8, filter: "blur(14px)" }, { ...into, clearProps: "filter" }, 0.1)
+          .fromTo(g1, { autoAlpha: 0, scale: 4.4, filter: "blur(16px)" }, { ...into, autoAlpha: 0.35 }, 0.14)
+          .fromTo(g2, { autoAlpha: 0, scale: 5, filter: "blur(18px)" }, { ...into, autoAlpha: 0.18 }, 0.18)
+          .set([g1, g2], { autoAlpha: 0 }, 0.6);
+        const h1 = 0.52;
+        tl.add(shake(world, 5.5, 0.55, 11), h1)
+          // chromatic split
+          .fromTo(cR, { autoAlpha: 0.75, x: -4 }, { autoAlpha: 0, x: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, h1)
+          .fromTo(cB, { autoAlpha: 0.75, x: 4 }, { autoAlpha: 0, x: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, h1)
+          .fromTo(flare, { opacity: 1, scale: 0.6 }, { opacity: 0, scale: 1.6, duration: 0.7, ease: "power2.out", immediateRender: false }, h1)
+          .fromTo(sale, { filter: "brightness(1.7)" }, { filter: "brightness(1)", clearProps: "filter", duration: 0.5, immediateRender: false }, h1)
+          .call(() => { ring(SC_.x, SC_.y, 14, 330, 0.42, 0.7); ring(SC_.x, SC_.y, 8, 200, 0.42, 0.35, "255,210,160", 0.9, 2.5); debris(SC_.x, 86, 42, 60, 150); }, null, h1)
+          .to(world, { scale: 1, duration: 2.6, ease: "power2.out" }, h1)
+          .fromTo(rays, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, h1)
+          // MEGA, a lighter hit
+          .fromTo(mega, { autoAlpha: 0, scale: 2.4, filter: "blur(9px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.32, ease: "power4.in" }, 0.72)
+          .add(shake(world, 2.4, 0.3), 1.04)
+          .call(() => { ring(155, 42, 10, 180, 0.4, 0.4); debris(155, 52, 14, 30, 90); }, null, 1.04)
+          // the card swings up on a hinge
+          .fromTo(card, { rotationX: 82, transformPerspective: 520, transformOrigin: "150px 250px", autoAlpha: 0 }, { rotationX: 0, autoAlpha: 1, duration: 1, ease: "back.out(1.35)" }, 1.1)
+          .fromTo([t20a, t20b], { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.45, ease: "power3.out" }, 1.6)
+          // the 50 stamps
+          .fromTo(numAnim, { autoAlpha: 0, scale: 2.1, filter: "blur(9px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.32, ease: "power4.in" }, 1.75);
+        const h2 = 2.07;
+        tl.add(shake(world, 3.2, 0.38), h2)
+          .fromTo(cardBg, { scaleY: 0.975, scaleX: 1.01, transformOrigin: "50% 40%" }, { scaleY: 1, scaleX: 1, duration: 0.5, ease: "elastic.out(1, 0.4)", immediateRender: false }, h2)
+          .call(() => {
+            ring(C50.x, C50.y, 30, 150, 0.7, 0.2, "120,0,15", 0.6, 2.2);
+            ring(C50.x, C50.y, 20, 90, 0.7, 0.12, "120,0,15", 0.7, 1.4);
+            for (let i = 0; i < 16; i++) { const a = rr(0, 6.28), sp = rr(30, 80);
+              fxw.add({ shape: "dot", x: C50.x + Math.cos(a) * 40, y: C50.y + Math.sin(a) * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7, drag: 3, life: rr(0.4, 0.8), size: rr(0.5, 1), a: 0.5, c: "170,40,50" }); }
+          }, null, h2)
+          .fromTo([pct, offw], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.5, ease: "power3.out" }, h2 + 0.12)
+          .fromTo(onsel, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, h2 + 0.3)
+          .from(logo, { autoAlpha: 0, scale: 0.8, transformOrigin: "50% 50%", duration: 0.6, ease: "power2.out" }, h2 + 0.35);
+      }
+
+      function idle() {
+        gsap.to(rays, { rotation: 360, duration: 48, ease: "none", repeat: -1 });
+        // embers rising from behind the headline
+        every(0.18, () => fxb.add({ shape: "glow", x: SC_.x + rr(-80, 80), y: rr(80, 100), vy: rr(-16, -30), vx: rr(-5, 5), wob: rr(4, 9), life: rr(2.5, 4), size: rr(1.2, 2.6), a: rr(0.35, 0.7), fi: 0.5, fo: 1.5, c: "255,205,140" }));
+        // heartbeat: SALE pulses and sends a soft shock ring; every other beat the 50 answers
+        let n = 0;
+        every(3, () => {
+          const odd = n++ % 2;
+          const tl = gsap.timeline();
+          tl.to([sale, saleFx], { scale: 1.05, transformOrigin: "52% 66%", duration: 0.14, ease: "power2.out" })
+            .to([sale, saleFx], { scale: 1, duration: 0.55, ease: "power2.inOut" })
+            .call(() => { ring(SC_.x, SC_.y, 16, 150, 0.42, 0.35); debris(SC_.x, 86, 6, 50, 50); }, null, 0.12)
+            .add(sheen(saleFx, 0.8), 0.05);
+          if (odd) tl.to(numAnim, { scale: 1.035, duration: 0.12, ease: "power2.out" }, 0.45)
+            .to(numAnim, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }, 0.57)
+            .call(() => ring(C50.x, C50.y, 30, 90, 0.7, 0.14, "120,0,15", 0.5, 1.2), null, 0.57);
+        }, 0.4);
+      }
+
+      window.addEventListener("load", () => {
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => build());
+      });
+    </script>
+  </body>
+</html>

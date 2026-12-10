@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MD. Nahid Hasan" />
+    <title>6. Grand Unveil | Apex Mega Sale 300x250</title>
+    <style>
+      /* --- Strict Core Layout Styles --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        background-color: #ffffff;
+        overflow: hidden;
+      }
+
+      #banner {
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #c8202c;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      #banner img {
+        position: absolute;
+        display: block;
+        -webkit-user-drag: none;
+      }
+
+      .layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+      }
+
+      canvas.layer {
+        pointer-events: none;
+      }
+
+      /* --- KV Layout (300x250) --- */
+      #bg { top: 0; left: 0; width: 300px; height: 250px; z-index: 0; } /* # BANNER SIZE */
+      #fxb { z-index: 1; }
+      #world { z-index: 2; }
+      #curtain-cv { z-index: 6; }
+      #spot-cv { z-index: 7; mix-blend-mode: screen; }
+
+      #logo { left: 252px; top: 3px; width: 39.25px; height: 20.75px; }
+      .hl { left: 84.5px; top: 25px; width: 142.9px; height: 66.28px; }
+      #card-bg {
+        left: 68.75px;
+        top: 97.85px;
+        width: 164.7px;
+        height: 186.5px;
+        filter: drop-shadow(6px 4px 4px rgba(45, 0, 5, 0.55));
+      }
+      .t20 { left: 119.5px; top: 112.5px; width: 57.8px; height: 18.36px; }
+      #t20a { clip-path: inset(0 49% 0 0); }
+      #t20b { clip-path: inset(0 0 0 51%); }
+      #n50-fx { left: 105.5px; top: 132px; width: 89.4px; height: 62.43px; }
+      .off { left: 113px; top: 194.5px; width: 74.9px; height: 25.2px; }
+      #pct { clip-path: inset(0 64.9% 0 0); }
+      #offw { clip-path: inset(0 0 0 35.1%); }
+      #onsel { left: 89.5px; top: 227.5px; width: 119.6px; height: 11.96px; }
+
+      #num { transform: translate(-4px, 2px) scale(1.036); transform-origin: 0 0; }
+      .slice { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+
+      /* FOUC Guard */
+      #logo, #mega, #sale, #card-bg, #t20a, #t20b, #num, #pct, #offw, #onsel {
+        visibility: hidden;
+      }
+
+      /* --- Sheen FX --- */
+      .fxm {
+        position: absolute;
+        pointer-events: none;
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 255, 255, 0) 60%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        opacity: 0.8;
+      }
+      #sale-fx { -webkit-mask-image: url(sale.png); mask-image: url(sale.png); }
+      #n50-fx { -webkit-mask-image: url(50.png); mask-image: url(50.png); }
+
+      /* Golden cut blade & glint */
+      .blade {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 2px;
+        margin-top: -1px;
+        background: linear-gradient(90deg, rgba(255, 224, 150, 0), #ffffff 15%, #ffe6a8 50%, #ffffff 85%, rgba(255, 224, 150, 0));
+        box-shadow: 0 0 4px 1px rgba(255, 244, 210, 0.95), 0 0 10px 2px rgba(255, 195, 90, 0.65);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .glint {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 38px;
+        height: 8px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, #ffffff 0%, rgba(255, 232, 175, 0.85) 35%, rgba(255, 215, 130, 0) 72%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- # BANNER SIZE: 300x250 -->
+    <div id="banner">
+      <img id="bg" src="only-bg.png" alt="Background" />
+      <canvas id="fxb" class="layer"></canvas>
+
+      <div id="world" class="layer">
+        <div id="head" class="layer">
+          <img id="mega" class="hl" src="mega.png" alt="MEGA" />
+          <img id="sale" class="hl" src="sale.png" alt="SALE" />
+          <div id="sale-fx" class="fxm hl"></div>
+        </div>
+
+        <div id="card" class="layer">
+          <img id="card-bg" src="white-shape.png" alt="" />
+          <img id="t20a" class="t20" src="20-to.png" alt="20" />
+          <img id="t20b" class="t20" src="20-to.png" alt="TO" />
+          <div id="num" class="layer">
+            <div id="num-anim" class="layer">
+              <img id="n5-top" class="slice" src="n5-top.png" alt="" />
+              <img id="n5-mid" class="slice" src="n5-mid.png" alt="" />
+              <img id="n5-bot" class="slice" src="n5-bot.png" alt="" />
+              <img id="n0-top" class="slice" src="n0-top.png" alt="" />
+              <img id="n0-mid" class="slice" src="n0-mid.png" alt="" />
+              <img id="n0-bot" class="slice" src="n0-bot.png" alt="" />
+            </div>
+          </div>
+          <div id="n50-fx" class="fxm"></div>
+          <img id="pct" class="off" src="off.png" alt="%" />
+          <img id="offw" class="off" src="off.png" alt="OFF" />
+          <img id="onsel" src="on-selected-products.png" alt="*ON SELECTED PRODUCTS" />
+          <div id="glint1" class="glint"></div>
+          <div id="glint2" class="glint"></div>
+          <div id="blade1" class="blade"></div>
+          <div id="blade2" class="blade"></div>
+        </div>
+
+        <img id="logo" src="apex-logo.png" alt="Apex" />
+      </div>
+
+      <canvas id="curtain-cv" class="layer"></canvas>
+      <canvas id="spot-cv" class="layer"></canvas>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const LANDING = "https://www.apex4u.com/";
+        const $ = (id) => document.getElementById(id);
+
+        const banner = $("banner"), card = $("card"), logo = $("logo");
+        const mega = $("mega"), sale = $("sale"), saleFx = $("sale-fx"), cardBg = $("card-bg");
+        const t20a = $("t20a"), t20b = $("t20b"), n50Fx = $("n50-fx");
+        const num = $("num"), numAnim = $("num-anim"), pct = $("pct"), offw = $("offw"), onsel = $("onsel");
+        const glint1 = $("glint1"), glint2 = $("glint2");
+        const blade1 = $("blade1"), blade2 = $("blade2");
+        const TOPS = [$("n5-top"), $("n0-top")];
+        const MIDS = [$("n5-mid"), $("n0-mid")];
+        const BOTS = [$("n5-bot"), $("n0-bot")];
+        const SLICES = [...TOPS, ...MIDS, ...BOTS];
+
+        banner.addEventListener("click", () => window.open(LANDING, "_blank"));
+        gsap.set(numAnim, { transformOrigin: "49.25% 62.2%" });
+
+        // Diagonal cut geometry for the 50
+        const CUT1 = { x0: 100, y0: 169.4, x1: 197, y1: 125.7 };
+        const CUT2 = { x0: 105, y0: 199.7, x1: 196, y1: 158.8 };
+        const ANG = -24.25, RAD = (ANG * Math.PI) / 180;
+        const DIR = { x: Math.cos(RAD), y: Math.sin(RAD) };
+        const UP = { x: DIR.y, y: -DIR.x };
+        const along = (a, g = 0) => ({ x: DIR.x * a + UP.x * g, y: DIR.y * a + UP.y * g });
+        gsap.set([glint1, glint2], { xPercent: -50, yPercent: -50, rotation: ANG });
+
+        function slash(b, c, dur = 0.12, rev = false, ext = 10) {
+          const len = Math.hypot(c.x1 - c.x0, c.y1 - c.y0) + ext * 2;
+          const sx = rev ? c.x1 + DIR.x * ext : c.x0 - DIR.x * ext;
+          const sy = rev ? c.y1 + DIR.y * ext : c.y0 - DIR.y * ext;
+          return gsap.timeline()
+            .set(b, { x: sx, y: sy, width: len, rotation: rev ? ANG + 180 : ANG, transformOrigin: "0% 50%", scaleX: 0, scaleY: 1, opacity: 1 })
+            .to(b, { scaleX: 1, duration: dur, ease: "power3.in" })
+            .to(b, { opacity: 0, scaleY: 0.25, duration: 0.32, ease: "power2.out" });
+        }
+
+        function glintRun(g, c, dur = 0.55, rev = false) {
+          const a = rev ? { x: c.x1, y: c.y1 } : { x: c.x0, y: c.y0 };
+          const b = rev ? { x: c.x0, y: c.y0 } : { x: c.x1, y: c.y1 };
+          return gsap.timeline()
+            .set(g, { x: a.x, y: a.y, opacity: 0 })
+            .to(g, { x: b.x, y: b.y, duration: dur, ease: "sine.inOut" }, 0)
+            .to(g, { opacity: 1, duration: dur * 0.3, ease: "sine.out" }, 0)
+            .to(g, { opacity: 0, duration: dur * 0.35, ease: "sine.in" }, dur * 0.65);
+        }
+
+        let seed = 11;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const rr = (a, b) => a + rnd() * (b - a);
+        const every = (sec, fn, delay = 0) => gsap.timeline({ repeat: -1, delay }).call(fn, null, 0).to({}, { duration: sec });
+        const sheen = (el, dur = 0.95) => gsap.fromTo(el, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: dur, ease: "power1.inOut", immediateRender: false });
+
+        // Unified festive confetti + sparkle background
+        (function initConfettiBG(canvas) {
+          const ctx = canvas.getContext("2d");
+          canvas.width = 600; canvas.height = 500;
+          const colors = ["#ffd87a", "#fff3d1", "#f6b856", "#ff9e8a", "#ffffff"];
+          const P = Array.from({ length: 34 }, (_, i) => ({
+            x: rr(0, 300), y: rr(-20, 250), w: rr(2.2, 4.6), h: rr(1.2, 2.6),
+            vx: rr(-7, 7), vy: rr(12, 28), rot: rr(0, 6.28), vr: rr(-2.6, 2.6),
+            tilt: rr(0, 6.28), vt: rr(3, 7), wob: rr(6, 16), wf: rr(1.2, 2.6), ph: rr(0, 6.28),
+            a: rr(0.32, 0.72), c: colors[i % colors.length], star: i % 5 === 0,
+          }));
+          gsap.ticker.add((t, dt) => {
+            const s = Math.min(dt, 50) / 1000;
+            ctx.setTransform(2, 0, 0, 2, 0, 0);
+            ctx.clearRect(0, 0, 300, 250);
+            for (const p of P) {
+              p.x += (p.vx + Math.sin(t * p.wf + p.ph) * p.wob) * s;
+              p.y += p.vy * s; p.rot += p.vr * s; p.tilt += p.vt * s;
+              if (p.y > 262) { p.y = -12; p.x = rr(0, 300); }
+              if (p.x < -12) p.x = 312; if (p.x > 312) p.x = -12;
+              ctx.save(); ctx.translate(p.x, p.y);
+              if (p.star) {
+                const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + p.ph)), r = p.w * 0.55;
+                ctx.globalAlpha = p.a * tw; ctx.fillStyle = "#fff6dc";
+                ctx.beginPath();
+                ctx.moveTo(0, -r); ctx.lineTo(r * 0.28, -r * 0.28); ctx.lineTo(r, 0); ctx.lineTo(r * 0.28, r * 0.28);
+                ctx.lineTo(0, r); ctx.lineTo(-r * 0.28, r * 0.28); ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.28, -r * 0.28);
+                ctx.closePath(); ctx.fill();
+              } else {
+                ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.tilt)); ctx.globalAlpha = p.a;
+                ctx.fillStyle = p.c; ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+              }
+              ctx.restore();
+            }
+          });
+        })($("fxb"));
+
+        // --- Canvas-Rendered Draped Velvet Curtains ---
+        const curCv = $("curtain-cv"), cctx = curCv.getContext("2d");
+        curCv.width = 600; curCv.height = 500;
+        const CUR = { open: 0, alpha: 1, active: true };
+
+        function drawCurtainSide(side, open, t) {
+          // side: -1 = left, 1 = right
+          const isLeft = side < 0;
+          const baseW = 154 * (1 - open * 0.92);
+          const steps = 20;
+          const pts = [];
+
+          for (let i = 0; i <= steps; i++) {
+            const f = i / steps; // 0 = top, 1 = bottom
+            const y = f * 250;
+            // Realistic tie-back swag: top pulls open faster, mid-belly curves gracefully, bottom trails
+            const swag = Math.sin(f * Math.PI) * 26 * Math.sin(open * Math.PI);
+            const trail = Math.pow(f, 1.5) * 18 * open * (1 - open);
+            const wave = Math.sin(f * 5.2 + t * 2.5) * 1.4 * (1 - open * 0.7);
+            const edgeDist = Math.max(-8, baseW - swag + trail + wave);
+            const x = isLeft ? edgeDist : 300 - edgeDist;
+            pts.push({ x, y });
+          }
+
+          cctx.save();
+          // Clip to curtain silhouette
+          cctx.beginPath();
+          cctx.moveTo(isLeft ? -10 : 310, 0);
+          for (const p of pts) cctx.lineTo(p.x, p.y);
+          cctx.lineTo(isLeft ? -10 : 310, 250);
+          cctx.closePath();
+
+          // Soft drop shadow behind curtain edge
+          cctx.shadowColor = "rgba(18, 0, 4, 0.75)";
+          cctx.shadowBlur = 14;
+          cctx.shadowOffsetX = isLeft ? 5 : -5;
+          cctx.fillStyle = "#5a0611";
+          cctx.fill();
+          cctx.shadowColor = "transparent";
+          cctx.clip();
+
+          // Draw vertical velvet pleats compressing smoothly as curtains gather
+          const pleats = 7;
+          const pleatW = Math.max(8, (baseW + 20) / pleats);
+          for (let i = 0; i <= pleats; i++) {
+            const px = isLeft ? i * pleatW - 10 : 310 - (i + 1) * pleatW;
+            const g = cctx.createLinearGradient(px, 0, px + pleatW, 0);
+            g.addColorStop(0.0, "#3a030a");
+            g.addColorStop(0.25, "#8a0e1f");
+            g.addColorStop(0.48, "#cf273a");
+            g.addColorStop(0.62, "#e54b5e");
+            g.addColorStop(0.82, "#7d0c1b");
+            g.addColorStop(1.0, "#2d0208");
+            cctx.fillStyle = g;
+            cctx.fillRect(px, 0, pleatW + 1, 250);
+          }
+
+          // Vertical stage lighting falloff (darker top/bottom velvet depth)
+          const vg = cctx.createLinearGradient(0, 0, 0, 250);
+          vg.addColorStop(0, "rgba(15,0,4,0.58)");
+          vg.addColorStop(0.24, "rgba(15,0,4,0.06)");
+          vg.addColorStop(0.72, "rgba(15,0,4,0.05)");
+          vg.addColorStop(1, "rgba(15,0,4,0.62)");
+          cctx.fillStyle = vg;
+          cctx.fillRect(0, 0, 300, 250);
+          cctx.restore();
+
+          // Delicate gold inner trim along curtain hem
+          cctx.save();
+          cctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? cctx.moveTo(p.x, p.y) : cctx.lineTo(p.x, p.y)));
+          cctx.strokeStyle = "rgba(255, 218, 138, 0.78)";
+          cctx.lineWidth = 1.6;
+          cctx.stroke();
+          cctx.restore();
+        }
+
+        // --- Soft Dual Cross-Spotlights on Canvas ---
+        const spotCv = $("spot-cv"), sctx = spotCv.getContext("2d");
+        spotCv.width = 600; spotCv.height = 500;
+        const SPOT = {
+          tx1: 75, ty1: 140,   // Left spotlight target
+          tx2: 225, ty2: 140,  // Right spotlight target
+          alpha: 0,            // Overall beam intensity
+          dark: 0.72,          // Stage darkness overlay before reveal
+        };
+
+        function drawBeam(ox, oy, tx, ty, intensity, spread = 78) {
+          if (intensity <= 0.005) return;
+          const dx = tx - ox, dy = ty - oy;
+          const dist = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+
+          sctx.save();
+          sctx.translate(ox, oy);
+          sctx.rotate(ang);
+
+          // Soft feathered cone using layered translucent triangles + radial falloff
+          const grad = sctx.createLinearGradient(0, 0, dist * 1.35, 0);
+          grad.addColorStop(0, `rgba(255, 248, 228, ${0.26 * intensity})`);
+          grad.addColorStop(0.45, `rgba(255, 236, 196, ${0.13 * intensity})`);
+          grad.addColorStop(1, "rgba(255, 230, 185, 0)");
+
+          // Outer soft scatter
+          sctx.filter = "blur(10px)";
+          sctx.fillStyle = grad;
+          sctx.beginPath();
+          sctx.moveTo(0, -4);
+          sctx.lineTo(dist * 1.35, -spread * 1.25);
+          sctx.lineTo(dist * 1.35, spread * 1.25);
+          sctx.lineTo(0, 4);
+          sctx.closePath();
+          sctx.fill();
+
+          // Inner warm core
+          sctx.filter = "blur(5px)";
+          sctx.beginPath();
+          sctx.moveTo(0, -2);
+          sctx.lineTo(dist * 1.2, -spread * 0.55);
+          sctx.lineTo(dist * 1.2, spread * 0.55);
+          sctx.lineTo(0, 2);
+          sctx.closePath();
+          sctx.fill();
+          sctx.restore();
+
+          // Soft pool of light at target
+          sctx.save();
+          const pg = sctx.createRadialGradient(tx, ty, 0, tx, ty, spread * 0.85);
+          pg.addColorStop(0, `rgba(255, 250, 236, ${0.26 * intensity})`);
+          pg.addColorStop(0.5, `rgba(255, 238, 200, ${0.1 * intensity})`);
+          pg.addColorStop(1, "rgba(255, 235, 195, 0)");
+          sctx.fillStyle = pg;
+          sctx.beginPath();
+          sctx.arc(tx, ty, spread * 0.85, 0, 6.2832);
+          sctx.fill();
+          sctx.restore();
+        }
+
+        gsap.ticker.add((t) => {
+          // Render curtains
+          cctx.setTransform(2, 0, 0, 2, 0, 0);
+          cctx.clearRect(0, 0, 300, 250);
+          if (CUR.active && CUR.alpha > 0.005) {
+            cctx.globalAlpha = CUR.alpha;
+            if (SPOT.dark > 0.005) {
+              cctx.fillStyle = `rgba(14, 0, 4, ${SPOT.dark * 0.65})`;
+              cctx.fillRect(0, 0, 300, 250);
+            }
+            drawCurtainSide(-1, CUR.open, t);
+            drawCurtainSide(1, CUR.open, t);
+            // Dark crimson top valance bar
+            const vg = cctx.createLinearGradient(0, 0, 0, 14);
+            vg.addColorStop(0, "#240207");
+            vg.addColorStop(1, "rgba(36, 2, 7, 0)");
+            cctx.fillStyle = vg;
+            cctx.fillRect(0, 0, 300, 14);
+            cctx.globalAlpha = 1;
+          }
+
+          // Render dual cross-spotlights
+          sctx.setTransform(2, 0, 0, 2, 0, 0);
+          sctx.clearRect(0, 0, 300, 250);
+          if (SPOT.alpha > 0.005) {
+            sctx.globalCompositeOperation = "lighter";
+            drawBeam(18, -18, SPOT.tx1, SPOT.ty1, SPOT.alpha, 64);
+            drawBeam(282, -18, SPOT.tx2, SPOT.ty2, SPOT.alpha, 64);
+          }
+        });
+
+        // --- Entrance Timeline ---
+        gsap.set([cardBg, t20a, t20b, num, pct, offw, onsel], { visibility: "visible" });
+
+        const tl = gsap.timeline({ delay: 0.12, onComplete: startIdle });
+
+        // 1. Dual spotlights fade in and sweep across the closed curtains, crossing at center
+        tl.to(SPOT, { alpha: 0.95, duration: 0.45, ease: "power2.out" }, 0)
+          .to(SPOT, { tx1: 175, ty1: 148, tx2: 125, ty2: 148, duration: 0.95, ease: "sine.inOut" }, 0.1)
+          .to(SPOT, { tx1: 150, ty1: 155, tx2: 150, ty2: 155, duration: 0.45, ease: "power2.inOut" }, 1.05)
+          // 2. Curtains sweep open into top corners with smooth swag
+          .to(CUR, { open: 1, duration: 1.55, ease: "power3.inOut" }, 1.15)
+          .to(SPOT, { dark: 0, duration: 1.2, ease: "power2.out" }, 1.35)
+          .to(CUR, { alpha: 0, duration: 0.45, ease: "power2.out" }, 2.35)
+          .call(() => { CUR.active = false; }, null, 2.85)
+          // 3. Card & offer emerge into the crossed stage lights
+          .fromTo(card, { scale: 0.94, y: 12, transformOrigin: "150px 210px" }, { scale: 1, y: 0, duration: 1.45, ease: "power3.out" }, 1.25)
+          // 4. Headline lands into the light as beams soften to atmospheric idle
+          .to(SPOT, { alpha: 0.48, duration: 0.9, ease: "power2.inOut" }, 2.15)
+          .fromTo(mega, { autoAlpha: 0, y: -18, scale: 1.08 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.72, ease: "power3.out" }, 2.05)
+          .fromTo(sale, { autoAlpha: 0, y: -10, scale: 1.22 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.72, ease: "power3.out" }, 2.18)
+          .from(logo, { autoAlpha: 0, y: -6, duration: 0.55, ease: "power2.out" }, 2.5)
+          // 5. After curtains fully clear, dramatic golden cut-slash & snap-back on the 50
+          .add(slash(blade1, CUT1, 0.12, false, 10), 2.7)
+          .to(TOPS, { x: along(-6.5, 2.2).x, y: along(-6.5, 2.2).y, rotation: -1.4, duration: 0.32, ease: "power2.out" }, 2.76)
+          .add(slash(blade2, CUT2, 0.12, true, 10), 2.86)
+          .to(BOTS, { x: along(6.5, -2.2).x, y: along(6.5, -2.2).y, rotation: 1.4, duration: 0.32, ease: "power2.out" }, 2.92)
+          .to(MIDS, { x: along(-1.5, 0).x, y: along(-1.5, 0).y, duration: 0.28, ease: "power2.out" }, 2.92)
+          .to(SLICES, { x: 0, y: 0, rotation: 0, duration: 0.65, ease: "elastic.out(1, 0.45)", overwrite: "auto" }, 3.35)
+          .add(glintRun(glint1, CUT1, 0.5, false), 3.45)
+          .add(glintRun(glint2, CUT2, 0.5, true), 3.55)
+          .add(sheen(saleFx, 0.9), 3.35)
+          .add(sheen(n50Fx, 0.9), 3.65);
+
+        // --- Idle Loop ---
+        function startIdle() {
+          // Gentle dual spotlight cross-sway
+          gsap.to(SPOT, { tx1: 115, ty1: 165, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to(SPOT, { tx2: 185, ty2: 150, duration: 3.8, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.4 });
+
+          // Full idle breathing on MEGA SALE, 50, 20 TO, and % OFF
+          gsap.to(mega, { y: -1.8, duration: 2.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
+          gsap.to([sale, saleFx], { scale: 1.022, transformOrigin: "50% 60%", duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.25 });
+          gsap.to(numAnim, { scale: 1.02, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 0.5 });
+          gsap.to([t20a, t20b], { y: -1.2, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.16 });
+          gsap.to([pct, offw], { y: 1.2, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.16 });
+
+          // Periodic golden cut-slash + kick-apart + elastic snap-back + sheen
+          every(4.4, () => {
+            const vTop = along(-4.5, 1.5), vBot = along(4.5, -1.5);
+            gsap.timeline()
+              .add(slash(blade1, CUT1, 0.1, false, 8), 0)
+              .to(TOPS, { x: vTop.x, y: vTop.y, rotation: -1.0, duration: 0.28, ease: "power2.out" }, 0.06)
+              .add(slash(blade2, CUT2, 0.1, true, 8), 0.14)
+              .to(BOTS, { x: vBot.x, y: vBot.y, rotation: 1.0, duration: 0.28, ease: "power2.out" }, 0.2)
+              .to(SLICES, { x: 0, y: 0, rotation: 0, duration: 0.7, ease: "elastic.out(1, 0.46)", overwrite: "auto" }, 0.58)
+              .add(glintRun(glint1, CUT1, 0.45, false), 0.65)
+              .add(glintRun(glint2, CUT2, 0.45, true), 0.75)
+              .add(sheen(saleFx, 0.95), 0.2)
+              .add(sheen(n50Fx, 0.95), 0.7);
+          }, 1.4);
+        }
+      });
+    </script>
+  </body>
+</html>

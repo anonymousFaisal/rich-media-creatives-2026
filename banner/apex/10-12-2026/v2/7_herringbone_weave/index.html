@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>7. Herringbone Weave | Apex Mega Sale 300x250</title>
+    
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 300px; height: 250px; overflow: hidden; background: #ffffff; } /* # BANNER SIZE */
+
+      #banner {
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        background: #c8202c;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #banner img { position: absolute; display: block; -webkit-user-drag: none; }
+      .layer { position: absolute; left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      canvas.layer { pointer-events: none; }
+
+      /* ============ FINAL KV LAYOUT (matched to kv_300x250.png) ============ */
+      #bg { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      #logo { left: 252px; top: 3px; width: 39.25px; height: 20.75px; }
+      .hl { left: 84.5px; top: 25px; width: 142.9px; height: 66.28px; }
+      #card-bg { left: 68.75px; top: 97.85px; width: 164.7px; height: 186.5px; }
+      .t20 { left: 119.5px; top: 112.5px; width: 57.8px; height: 18.36px; }
+      #t20a { clip-path: inset(0 49% 0 0); }
+      #t20b { clip-path: inset(0 0 0 51%); }
+      #n50, #n50-fx { left: 105.5px; top: 132px; width: 89.4px; height: 62.43px; }
+      .off { left: 113px; top: 194.5px; width: 74.9px; height: 25.2px; }
+      #pct { clip-path: inset(0 64.9% 0 0); }
+      #offw { clip-path: inset(0 0 0 35.1%); }
+      #onsel { left: 89.5px; top: 227.5px; width: 119.6px; height: 11.96px; }
+      /* number slices are full-frame art: this aligns them onto the KV's 50 */
+      #num { transform: translate(-4px, 2px) scale(1.036); transform-origin: 0 0; }
+      .slice { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+
+      /* FOUC guard: GSAP reveals these */
+      #logo, #mega, #sale, #card-bg, #t20a, #t20b, #n50, #num, #pct, #offw, #onsel { visibility: hidden; }
+
+      /* ============ FX ============ */
+      .fxm {
+        position: absolute;
+        pointer-events: none;
+        background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.92) 50%, rgba(255,255,255,0) 60%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        opacity: 0.8;
+      }
+      #sale-fx { -webkit-mask-image: url(sale.png); mask-image: url(sale.png); }
+      #n50-fx { -webkit-mask-image: url(50.png); mask-image: url(50.png); }
+
+      .glint {
+        position: absolute; left: 0; top: 0;
+        width: 34px; height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, #ffffff 0%, rgba(255,240,236,0.7) 30%, rgba(255,255,255,0) 70%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .blade {
+        position: absolute; left: 0; top: 0;
+        height: 2px; margin-top: -1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0), #ffffff 12%, #ffffff 88%, rgba(255,255,255,0));
+        box-shadow: 0 0 3px 1px rgba(255,255,255,0.95), 0 0 9px 2px rgba(255,70,80,0.45), 0 0 18px 4px rgba(255,120,90,0.25);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #flash { background: #ffffff; opacity: 0; pointer-events: none; }
+      .strip { position: absolute; left: 0; top: 0; width: 300px; height: 250px; background: url(white-shape.png) no-repeat 68.75px 97.85px / 164.7px 186.5px; } /* # BANNER SIZE */
+      #thread { position: absolute; left: 70px; top: 124px; width: 160px; height: 1.5px; pointer-events: none;
+        background: linear-gradient(90deg, rgba(255,226,160,0), #fff3d6 70%, #ffffff 92%, rgba(255,255,255,0));
+        box-shadow: 0 0 4px 1px rgba(255,214,140,0.7), 0 0 10px 2px rgba(255,190,110,0.35); }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <img id="bg" src="only-bg.png" alt="" />
+      <canvas id="fxb" class="layer"></canvas>
+      <div id="world" class="layer">
+        <div id="head" class="layer">
+
+          <img id="mega" class="hl" src="mega.png" alt="MEGA" />
+          <img id="sale" class="hl" src="sale.png" alt="SALE" />
+          <div id="sale-fx" class="fxm hl"></div>
+        </div>
+        <div id="card" class="layer">
+          <img id="card-bg" src="white-shape.png" alt="" />
+          <div id="weave" class="layer"></div>
+          <img id="t20a" class="t20" src="20-to.png" alt="20" />
+          <img id="t20b" class="t20" src="20-to.png" alt="TO" />
+          <img id="n50" src="50.png" alt="50" />
+          <div id="num" class="layer">
+            <div id="num-anim" class="layer">
+              <img id="n5-top" class="slice" src="n5-top.png" alt="" />
+              <img id="n5-mid" class="slice" src="n5-mid.png" alt="" />
+              <img id="n5-bot" class="slice" src="n5-bot.png" alt="" />
+              <img id="n0-top" class="slice" src="n0-top.png" alt="" />
+              <img id="n0-mid" class="slice" src="n0-mid.png" alt="" />
+              <img id="n0-bot" class="slice" src="n0-bot.png" alt="" />
+            </div>
+          </div>
+          <div id="n50-fx" class="fxm"></div>
+          <img id="pct" class="off" src="off.png" alt="%" />
+          <img id="offw" class="off" src="off.png" alt="OFF" />
+          <img id="onsel" src="on-selected-products.png" alt="*ON SELECTED PRODUCTS" />
+
+          <div id="glint1" class="glint"></div>
+          <div id="glint2" class="glint"></div>
+          <div id="blade1" class="blade"></div>
+          <div id="blade2" class="blade"></div>
+        </div>
+        <img id="logo" src="apex-logo.png" alt="Apex" />
+
+      </div>
+      <div id="thread"></div>
+      <div id="flash" class="layer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var LANDING = "https://www.apex4u.com/";
+
+      /* ---------- shared rig ---------- */
+      const $ = (id) => document.getElementById(id);
+      const banner = $("banner"), world = $("world"), head = $("head"), card = $("card"), logo = $("logo");
+      const mega = $("mega"), sale = $("sale"), saleFx = $("sale-fx"), cardBg = $("card-bg");
+      const t20a = $("t20a"), t20b = $("t20b"), n50 = $("n50"), n50Fx = $("n50-fx"), num = $("num"), numAnim = $("num-anim");
+      const pct = $("pct"), offw = $("offw"), onsel = $("onsel"), flash = $("flash");
+      const glint1 = $("glint1"), glint2 = $("glint2"), blade1 = $("blade1"), blade2 = $("blade2");
+      const SL = { t5: $("n5-top"), m5: $("n5-mid"), b5: $("n5-bot"), t0: $("n0-top"), m0: $("n0-mid"), b0: $("n0-bot") };
+      const SLICES = [SL.t5, SL.m5, SL.b5, SL.t0, SL.m0, SL.b0];
+      const TOPS = [SL.t5, SL.t0], MIDS = [SL.m5, SL.m0], BOTS = [SL.b5, SL.b0];
+
+      banner.addEventListener("click", () => window.open(LANDING, "_blank"));
+
+      // The two diagonal cuts through the 50, in banner px
+      const CUT1 = { x0: 100, y0: 169.4, x1: 197, y1: 125.7 };
+      const CUT2 = { x0: 105, y0: 199.7, x1: 196, y1: 158.8 };
+      const ANG = -24.25, RAD = (ANG * Math.PI) / 180;
+      const DIR = { x: Math.cos(RAD), y: Math.sin(RAD) }; // along the cut (up-right)
+      const UP = { x: DIR.y, y: -DIR.x }; // perpendicular, up-left
+      const along = (a, g) => ({ x: DIR.x * a + UP.x * g, y: DIR.y * a + UP.y * g });
+      // slice centres (banner px) + their transform origins (% of frame)
+      const SC = {
+        "n5-top": [125.8, 150.7, "41.75% 57.4%"], "n5-mid": [127.1, 173.2, "42.17% 66.1%"], "n5-bot": [134.3, 188.2, "44.5% 71.9%"],
+        "n0-top": [164.9, 140.0, "54.33% 53.3%"], "n0-mid": [170.6, 157.7, "56.17% 60.1%"], "n0-bot": [170.8, 177.6, "56.25% 67.8%"],
+      };
+      const C50 = { x: 149.1, y: 163.1 };
+      SLICES.forEach((s) => gsap.set(s, { transformOrigin: SC[s.id][2] }));
+      gsap.set(numAnim, { transformOrigin: "49.25% 62.2%" });
+      gsap.set([glint1, glint2], { xPercent: -50, yPercent: -50, rotation: ANG });
+
+      let seed = 11;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const rr = (a, b) => a + rnd() * (b - a);
+
+      function shake(el, amp = 3, dur = 0.4, steps = 8) {
+        const tl = gsap.timeline();
+        for (let i = 0; i < steps; i++) {
+          const k = 1 - i / steps;
+          tl.to(el, { x: rr(-1, 1) * amp * k, y: rr(-1, 1) * amp * k, duration: dur / steps, ease: "sine.inOut" });
+        }
+        return tl.to(el, { x: 0, y: 0, duration: dur / steps, ease: "sine.out" });
+      }
+      function slash(b, c, dur = 0.16, rev = false, ext = 12) {
+        const len = Math.hypot(c.x1 - c.x0, c.y1 - c.y0) + ext * 2;
+        const sx = rev ? c.x1 + DIR.x * ext : c.x0 - DIR.x * ext, sy = rev ? c.y1 + DIR.y * ext : c.y0 - DIR.y * ext;
+        return gsap.timeline()
+          .set(b, { x: sx, y: sy, width: len, rotation: rev ? ANG + 180 : ANG, transformOrigin: "0% 50%", scaleX: 0, scaleY: 1, opacity: 1 })
+          .to(b, { scaleX: 1, duration: dur, ease: "power3.in" })
+          .to(b, { opacity: 0, scaleY: 0.25, duration: 0.4, ease: "power2.out" });
+      }
+      function glintRun(g, c, dur = 0.6, rev = false) {
+        const a = rev ? { x: c.x1, y: c.y1 } : { x: c.x0, y: c.y0 }, b = rev ? { x: c.x0, y: c.y0 } : { x: c.x1, y: c.y1 };
+        return gsap.timeline()
+          .set(g, { x: a.x, y: a.y, opacity: 0 })
+          .to(g, { x: b.x, y: b.y, duration: dur, ease: "sine.inOut" }, 0)
+          .to(g, { opacity: 1, duration: dur * 0.3, ease: "sine.out" }, 0)
+          .to(g, { opacity: 0, duration: dur * 0.35, ease: "sine.in" }, dur * 0.65);
+      }
+      function sheen(el, dur = 0.9) {
+        return gsap.fromTo(el, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: dur, ease: "power1.inOut", immediateRender: false });
+      }
+      function flashPulse(a = 0.35, dur = 0.3) {
+        return gsap.fromTo(flash, { opacity: a }, { opacity: 0, duration: dur, ease: "power2.out", immediateRender: false });
+      }
+      const show = (...els) => gsap.set(els.flat(), { visibility: "visible" });
+
+
+      /* particle engine: dots, sparks, flakes, bubbles, rings, fibres */
+      function FX(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = canvas.offsetWidth * 2; canvas.height = canvas.offsetHeight * 2;
+        const P = [];
+        gsap.ticker.add((t, dt) => {
+          const s = Math.min(dt, 50) / 1000;
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, canvas.width / 2, canvas.height / 2);
+          for (let i = P.length - 1; i >= 0; i--) {
+            const p = P[i];
+            p.age += s;
+            if (p.age >= p.life || (p.upd && p.upd(p, s) === false)) { P.splice(i, 1); continue; }
+            p.vx += p.ax * s; p.vy += p.ay * s;
+            const d = Math.max(0, 1 - p.drag * s); p.vx *= d; p.vy *= d;
+            p.x += p.vx * s + (p.wob ? Math.sin(p.age * p.wf + p.ph) * p.wob * s : 0);
+            p.y += p.vy * s; p.rot += p.vr * s;
+            const k = p.age / p.life;
+            const a = p.a * p.am * Math.min(1, p.fi ? p.age / p.fi : 1) * (1 - Math.pow(k, p.fo));
+            if (a <= 0.003) continue;
+            const c = p.c;
+            switch (p.shape) {
+              case "dot":
+                ctx.fillStyle = `rgba(${c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); break;
+              case "glow": {
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+                g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(0.35, `rgba(${c},${a * 0.45})`); g.addColorStop(1, `rgba(${c},0)`);
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); break;
+              }
+              case "spark": {
+                const L = p.len || 0.03;
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = p.size; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * L, p.y - p.vy * L); ctx.stroke();
+                ctx.strokeStyle = `rgba(255,255,255,${a * 0.9})`; ctx.lineWidth = p.size * 0.45;
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * L * 0.5, p.y - p.vy * L * 0.5); ctx.stroke(); break;
+              }
+              case "flake": {
+                const f = Math.cos(p.rot * 1.7), sh = 0.55 + 0.45 * Math.abs(f);
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                const [r, g, b] = c.split(",").map(Number);
+                ctx.fillStyle = `rgba(${Math.min(255, r * sh + 40 * (1 - Math.abs(f)) | 0)},${Math.min(255, g * sh | 0)},${Math.min(255, b * sh | 0)},${a})`;
+                ctx.beginPath(); ctx.moveTo(-p.size, -p.size * 0.5 * f); ctx.lineTo(p.size * 0.7, -p.size * 0.6 * f);
+                ctx.lineTo(p.size, p.size * 0.4 * f); ctx.lineTo(-p.size * 0.6, p.size * 0.55 * f); ctx.closePath(); ctx.fill();
+                ctx.restore(); break;
+              }
+              case "chip": {
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.3));
+                ctx.fillStyle = `rgba(${c},${a})`; ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2); ctx.restore(); break;
+              }
+              case "bubble":
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.stroke();
+                ctx.fillStyle = `rgba(${c},${a * 0.25})`; ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(p.x - p.size * 0.35, p.y - p.size * 0.35, p.size * 0.28, 0, 6.2832); ctx.fill(); break;
+              case "ring":
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = p.lw || 1;
+                ctx.filter = `blur(${p.blur ?? 1.4}px)`;
+                ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size + p.age * p.grow, (p.size + p.age * p.grow) * (p.sy || 1), 0, 0, 6.2832); ctx.stroke();
+                ctx.filter = "none"; break;
+              case "fibre":
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-p.size, 0);
+                ctx.quadraticCurveTo(0, p.size * 0.35 * Math.sin(p.age * 2 + p.ph), p.size, 0); ctx.stroke(); ctx.restore(); break;
+            }
+          }
+        });
+        return {
+          P,
+          add(o) {
+            P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, drag: 0, rot: rr(0, 6.28), vr: 0, age: 0, life: 1, a: 1, am: 1, fi: 0, fo: 2, size: 1, c: "255,255,255", shape: "dot", wob: 0, wf: 1, ph: rr(0, 6.28) }, o));
+          },
+        };
+      }
+      // run fn every `sec` seconds, forever
+      const every = (sec, fn, delay = 0) => gsap.timeline({ repeat: -1, delay }).call(fn, null, 0).to({}, { duration: sec });
+      // organic hover via xPercent/yPercent/rotation (keeps x/y free for other moves)
+      function hover(el, ampPx = 1, rot = 0.6, dur = [1.8, 2.8]) {
+        const w = el.offsetWidth || 300, h = el.offsetHeight || 250;
+        gsap.to(el, { xPercent: (rr(-1, 1) * ampPx * 100) / w, duration: rr(dur[0], dur[1]), ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to(el, { yPercent: (rr(-1, 1) * ampPx * 100) / h, duration: rr(dur[0], dur[1]), ease: "sine.inOut", yoyo: true, repeat: -1 });
+        if (rot) gsap.to(el, { rotation: rr(-rot, rot), duration: rr(dur[0], dur[1]) * 1.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      }
+
+      /* soft photographic bokeh on the red */
+      function Bokeh(canvas, n = 14) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 600; canvas.height = 500; // # BANNER SIZE x2
+        const P = [];
+        for (let i = 0; i < n; i++)
+          P.push({ x: rr(0, 300), y: rr(0, 250), r: rr(5, 20), a: rr(0.05, 0.13), vx: rr(-2, 2), vy: rr(-6, -2), ph: rr(0, 6.28) });
+        const B = { zoom: 1, alpha: 1, cx: 150, cy: 125 };
+        gsap.ticker.add((t, dt) => {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, 300, 250);
+          for (const p of P) {
+            p.x += (p.vx * dt) / 1000; p.y += (p.vy * dt) / 1000;
+            if (p.y < -25) { p.y = 275; p.x = rr(0, 300); }
+            const z = B.zoom, X = B.cx + (p.x - B.cx) * z, Y = B.cy + (p.y - B.cy) * z, R = p.r * Math.sqrt(z);
+            const a = p.a * B.alpha * (0.75 + 0.25 * Math.sin(t * 0.9 + p.ph));
+            const g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
+            g.addColorStop(0, `rgba(255,214,196,${a * 0.7})`);
+            g.addColorStop(0.82, `rgba(255,214,196,${a})`);
+            g.addColorStop(1, "rgba(255,214,196,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, 6.2832); ctx.fill();
+          }
+        });
+        return B;
+      }
+      /* film grain */
+      function Grain(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 300; canvas.height = 250; // # BANNER SIZE
+        const frames = [];
+        for (let f = 0; f < 4; f++) {
+          const id = ctx.createImageData(300, 250);
+          for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+          frames.push(id);
+        }
+        let i = 0, acc = 99;
+        gsap.ticker.add((t, dt) => { acc += dt; if (acc > 70) { acc = 0; ctx.putImageData(frames[i++ % 4], 0, 0); } });
+      }
+
+      /* ---------- concept ---------- */
+      // 7. HERRINGBONE WEAVE v2: the card is woven from its own 45° bands arriving from depth; every line of copy is
+      //    woven too: MEGA, SALE, 20 TO and % OFF assemble from slats sliding in from alternate sides; the 50 slides
+      //    together along its cuts. Idle: the card breathes like fabric, the headline slats ripple as a light thread passes.
+      const weave = $("weave"), N = 13, C0 = 162, C1 = 490;
+      const strips = [];
+      const fxb = FX($("fxb"));
+      // build slat clones of an <img>: rows across [a,b] (fractions of its height)
+      function slats(img, n, a, b) {
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          const t = i === 0 ? 0 : a + ((b - a) * i) / n, u = i === n - 1 ? 1 : a + ((b - a) * (i + 1)) / n;
+          const c = img.cloneNode(); c.id = `${img.id}-s${i}`; c.removeAttribute("alt");
+          c.style.clipPath = `inset(${(t * 100).toFixed(2)}% 0 ${(100 - u * 100).toFixed(2)}% 0)`;
+          img.parentNode.insertBefore(c, img); out.push(c);
+        }
+        return out;
+      }
+      let SM, SS, S20, SOF;
+      function build() {
+        const w = (C1 - C0) / N;
+        for (let i = 0; i < N; i++) {
+          const a = C0 + i * w, b = a + w + 0.8, d = document.createElement("div");
+          d.className = "strip"; d.style.clipPath = `polygon(${a}px 0, ${b}px 0, 0 ${b}px, 0 ${a}px)`;
+          weave.appendChild(d); strips.push(d);
+        }
+        SM = slats(mega, 5, 0.08, 0.38); SS = slats(sale, 7, 0.28, 0.95);
+        S20 = slats(t20a, 4, 0.08, 0.92); SOF = slats(pct, 4, 0.13, 0.92);
+        show(num);
+        gsap.set($("thread"), { rotation: -45, opacity: 0 });
+        const tl = gsap.timeline({ delay: 0.15, onComplete: idle });
+        const D = 95 / Math.SQRT2;
+        tl.from(strips, {
+          x: (i) => (i % 2 ? D : -D), y: (i) => (i % 2 ? -D : D), scale: 1.12, autoAlpha: 0, transformOrigin: "150px 175px",
+          duration: 1.05, ease: "expo.out", stagger: { each: 0.055, from: "center" },
+        }, 0);
+        const weaveIn = (set, dist, at, each = 0.045, dur = 0.8) =>
+          tl.fromTo(set, { autoAlpha: 0, x: (i) => (i % 2 ? dist : -dist), filter: "blur(3px)" },
+            { autoAlpha: 1, x: 0, filter: "blur(0px)", clearProps: "filter", duration: dur, ease: "expo.out", stagger: each }, at);
+        weaveIn(S20, 26, 0.7);
+        [[TOPS, 34], [MIDS, -34], [BOTS, 34]].forEach(([set, a], i) => {
+          const v = along(a, 0);
+          tl.fromTo(set, { autoAlpha: 0, x: v.x, y: v.y, filter: "blur(4px)" }, { autoAlpha: 1, x: 0, y: 0, filter: "blur(0px)", clearProps: "filter", duration: 0.85, ease: "expo.out" }, 0.9 + i * 0.1);
+        });
+        weaveIn(SOF, 30, 1.25);
+        tl.fromTo(onsel, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.55);
+        weaveIn(SM, 40, 1.45, 0.05, 0.9);
+        weaveIn(SS, 50, 1.6, 0.045, 0.95);
+        tl.from(logo, { autoAlpha: 0, duration: 0.6 }, 2.1)
+          .add(thread(), 2.3);
+      }
+      // a light thread shoots across along the weave direction; slats ripple as it passes
+      function thread() {
+        const th = $("thread"), tl = gsap.timeline();
+        tl.fromTo(th, { x: -200, y: 200, opacity: 0 }, { x: 260, y: -260, duration: 0.9, ease: "power2.inOut" })
+          .to(th, { opacity: 1, duration: 0.15 }, 0).to(th, { opacity: 0, duration: 0.2 }, 0.7)
+          .to([...SM, ...SS], { x: (i) => (i % 2 ? 1.3 : -1.3), duration: 0.18, ease: "sine.out", yoyo: true, repeat: 1, stagger: 0.025 }, 0.25)
+          .add(sheen(saleFx, 0.9), 0.4);
+        return tl;
+      }
+      function idle() {
+        // living fabric: a slow wave runs through the woven bands
+        const s = 0.75 / Math.SQRT2;
+        gsap.ticker.add((t) => strips.forEach((d, i) => { const v = Math.sin(t * 1.6 - i * 0.55) * s; gsap.set(d, { x: v, y: -v }); }));
+        // loose fibres drifting on the red
+        every(0.7, () => fxb.add({ shape: "fibre", x: rr(-10, 310), y: rr(0, 250), vx: rr(2, 6), vy: rr(-4, -1), vr: rr(-0.5, 0.5), life: rr(4, 7), size: rr(3, 6), a: rr(0.25, 0.5), fi: 1.2, fo: 1.5, c: "255,230,225" }));
+        every(4.8, () => thread(), 1.2);
+        every(4.8, () => gsap.timeline().add(sheen(n50Fx, 1)), 3.6);
+      }
+
+      window.addEventListener("load", () => {
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => build());
+      });
+    </script>
+  </body>
+</html>

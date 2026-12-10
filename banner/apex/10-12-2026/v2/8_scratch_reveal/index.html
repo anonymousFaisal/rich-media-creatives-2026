@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>8. Scratch & Reveal | Apex Mega Sale 300x250</title>
+    
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 300px; height: 250px; overflow: hidden; background: #ffffff; } /* # BANNER SIZE */
+
+      #banner {
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        background: #c8202c;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #banner img { position: absolute; display: block; -webkit-user-drag: none; }
+      .layer { position: absolute; left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      canvas.layer { pointer-events: none; }
+
+      /* ============ FINAL KV LAYOUT (matched to kv_300x250.png) ============ */
+      #bg { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      #logo { left: 252px; top: 3px; width: 39.25px; height: 20.75px; }
+      .hl { left: 84.5px; top: 25px; width: 142.9px; height: 66.28px; }
+      #card-bg { left: 68.75px; top: 97.85px; width: 164.7px; height: 186.5px; }
+      .t20 { left: 119.5px; top: 112.5px; width: 57.8px; height: 18.36px; }
+      #t20a { clip-path: inset(0 49% 0 0); }
+      #t20b { clip-path: inset(0 0 0 51%); }
+      #n50, #n50-fx { left: 105.5px; top: 132px; width: 89.4px; height: 62.43px; }
+      .off { left: 113px; top: 194.5px; width: 74.9px; height: 25.2px; }
+      #pct { clip-path: inset(0 64.9% 0 0); }
+      #offw { clip-path: inset(0 0 0 35.1%); }
+      #onsel { left: 89.5px; top: 227.5px; width: 119.6px; height: 11.96px; }
+      /* number slices are full-frame art: this aligns them onto the KV's 50 */
+      #num { transform: translate(-4px, 2px) scale(1.036); transform-origin: 0 0; }
+      .slice { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+
+      /* FOUC guard: GSAP reveals these */
+      #logo, #mega, #sale, #card-bg, #t20a, #t20b, #n50, #num, #pct, #offw, #onsel { visibility: hidden; }
+
+      /* ============ FX ============ */
+      .fxm {
+        position: absolute;
+        pointer-events: none;
+        background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.92) 50%, rgba(255,255,255,0) 60%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        opacity: 0.8;
+      }
+      #sale-fx { -webkit-mask-image: url(sale.png); mask-image: url(sale.png); }
+      #n50-fx { -webkit-mask-image: url(50.png); mask-image: url(50.png); }
+
+      .glint {
+        position: absolute; left: 0; top: 0;
+        width: 34px; height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, #ffffff 0%, rgba(255,240,236,0.7) 30%, rgba(255,255,255,0) 70%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .blade {
+        position: absolute; left: 0; top: 0;
+        height: 2px; margin-top: -1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0), #ffffff 12%, #ffffff 88%, rgba(255,255,255,0));
+        box-shadow: 0 0 3px 1px rgba(255,255,255,0.95), 0 0 9px 2px rgba(255,70,80,0.45), 0 0 18px 4px rgba(255,120,90,0.25);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #flash { background: #ffffff; opacity: 0; pointer-events: none; }
+      #foil { position: absolute; left: 76px; top: 106px; width: 150px; height: 139px; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(80,40,0,0.35)); }
+      #foilGlint { position: absolute; left: 76px; top: 106px; width: 150px; height: 139px; border-radius: 8px; pointer-events: none; mix-blend-mode: screen;
+        background: linear-gradient(110deg, rgba(255,255,255,0) 40%, rgba(255,252,235,0.85) 50%, rgba(255,255,255,0) 60%) no-repeat; background-size: 260% 100%; background-position: 100% 0; }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <img id="bg" src="only-bg.png" alt="" />
+
+      <div id="world" class="layer">
+        <div id="head" class="layer">
+
+          <img id="mega" class="hl" src="mega.png" alt="MEGA" />
+          <img id="sale" class="hl" src="sale.png" alt="SALE" />
+          <div id="sale-fx" class="fxm hl"></div>
+        </div>
+        <div id="card" class="layer">
+          <img id="card-bg" src="white-shape.png" alt="" />
+
+          <img id="t20a" class="t20" src="20-to.png" alt="20" />
+          <img id="t20b" class="t20" src="20-to.png" alt="TO" />
+          <img id="n50" src="50.png" alt="50" />
+          <div id="num" class="layer">
+            <div id="num-anim" class="layer">
+              <img id="n5-top" class="slice" src="n5-top.png" alt="" />
+              <img id="n5-mid" class="slice" src="n5-mid.png" alt="" />
+              <img id="n5-bot" class="slice" src="n5-bot.png" alt="" />
+              <img id="n0-top" class="slice" src="n0-top.png" alt="" />
+              <img id="n0-mid" class="slice" src="n0-mid.png" alt="" />
+              <img id="n0-bot" class="slice" src="n0-bot.png" alt="" />
+            </div>
+          </div>
+          <div id="n50-fx" class="fxm"></div>
+          <img id="pct" class="off" src="off.png" alt="%" />
+          <img id="offw" class="off" src="off.png" alt="OFF" />
+          <img id="onsel" src="on-selected-products.png" alt="*ON SELECTED PRODUCTS" />
+          <canvas id="foil"></canvas>
+          <div id="foilGlint"></div>
+          <div id="glint1" class="glint"></div>
+          <div id="glint2" class="glint"></div>
+          <div id="blade1" class="blade"></div>
+          <div id="blade2" class="blade"></div>
+        </div>
+        <img id="logo" src="apex-logo.png" alt="Apex" />
+        <canvas id="fxw" class="layer"></canvas>
+      </div>
+
+      <div id="flash" class="layer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var LANDING = "https://www.apex4u.com/";
+
+      /* ---------- shared rig ---------- */
+      const $ = (id) => document.getElementById(id);
+      const banner = $("banner"), world = $("world"), head = $("head"), card = $("card"), logo = $("logo");
+      const mega = $("mega"), sale = $("sale"), saleFx = $("sale-fx"), cardBg = $("card-bg");
+      const t20a = $("t20a"), t20b = $("t20b"), n50 = $("n50"), n50Fx = $("n50-fx"), num = $("num"), numAnim = $("num-anim");
+      const pct = $("pct"), offw = $("offw"), onsel = $("onsel"), flash = $("flash");
+      const glint1 = $("glint1"), glint2 = $("glint2"), blade1 = $("blade1"), blade2 = $("blade2");
+      const SL = { t5: $("n5-top"), m5: $("n5-mid"), b5: $("n5-bot"), t0: $("n0-top"), m0: $("n0-mid"), b0: $("n0-bot") };
+      const SLICES = [SL.t5, SL.m5, SL.b5, SL.t0, SL.m0, SL.b0];
+      const TOPS = [SL.t5, SL.t0], MIDS = [SL.m5, SL.m0], BOTS = [SL.b5, SL.b0];
+
+      banner.addEventListener("click", () => window.open(LANDING, "_blank"));
+
+      // The two diagonal cuts through the 50, in banner px
+      const CUT1 = { x0: 100, y0: 169.4, x1: 197, y1: 125.7 };
+      const CUT2 = { x0: 105, y0: 199.7, x1: 196, y1: 158.8 };
+      const ANG = -24.25, RAD = (ANG * Math.PI) / 180;
+      const DIR = { x: Math.cos(RAD), y: Math.sin(RAD) }; // along the cut (up-right)
+      const UP = { x: DIR.y, y: -DIR.x }; // perpendicular, up-left
+      const along = (a, g) => ({ x: DIR.x * a + UP.x * g, y: DIR.y * a + UP.y * g });
+      // slice centres (banner px) + their transform origins (% of frame)
+      const SC = {
+        "n5-top": [125.8, 150.7, "41.75% 57.4%"], "n5-mid": [127.1, 173.2, "42.17% 66.1%"], "n5-bot": [134.3, 188.2, "44.5% 71.9%"],
+        "n0-top": [164.9, 140.0, "54.33% 53.3%"], "n0-mid": [170.6, 157.7, "56.17% 60.1%"], "n0-bot": [170.8, 177.6, "56.25% 67.8%"],
+      };
+      const C50 = { x: 149.1, y: 163.1 };
+      SLICES.forEach((s) => gsap.set(s, { transformOrigin: SC[s.id][2] }));
+      gsap.set(numAnim, { transformOrigin: "49.25% 62.2%" });
+      gsap.set([glint1, glint2], { xPercent: -50, yPercent: -50, rotation: ANG });
+
+      let seed = 11;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const rr = (a, b) => a + rnd() * (b - a);
+
+      function shake(el, amp = 3, dur = 0.4, steps = 8) {
+        const tl = gsap.timeline();
+        for (let i = 0; i < steps; i++) {
+          const k = 1 - i / steps;
+          tl.to(el, { x: rr(-1, 1) * amp * k, y: rr(-1, 1) * amp * k, duration: dur / steps, ease: "sine.inOut" });
+        }
+        return tl.to(el, { x: 0, y: 0, duration: dur / steps, ease: "sine.out" });
+      }
+      function slash(b, c, dur = 0.16, rev = false, ext = 12) {
+        const len = Math.hypot(c.x1 - c.x0, c.y1 - c.y0) + ext * 2;
+        const sx = rev ? c.x1 + DIR.x * ext : c.x0 - DIR.x * ext, sy = rev ? c.y1 + DIR.y * ext : c.y0 - DIR.y * ext;
+        return gsap.timeline()
+          .set(b, { x: sx, y: sy, width: len, rotation: rev ? ANG + 180 : ANG, transformOrigin: "0% 50%", scaleX: 0, scaleY: 1, opacity: 1 })
+          .to(b, { scaleX: 1, duration: dur, ease: "power3.in" })
+          .to(b, { opacity: 0, scaleY: 0.25, duration: 0.4, ease: "power2.out" });
+      }
+      function glintRun(g, c, dur = 0.6, rev = false) {
+        const a = rev ? { x: c.x1, y: c.y1 } : { x: c.x0, y: c.y0 }, b = rev ? { x: c.x0, y: c.y0 } : { x: c.x1, y: c.y1 };
+        return gsap.timeline()
+          .set(g, { x: a.x, y: a.y, opacity: 0 })
+          .to(g, { x: b.x, y: b.y, duration: dur, ease: "sine.inOut" }, 0)
+          .to(g, { opacity: 1, duration: dur * 0.3, ease: "sine.out" }, 0)
+          .to(g, { opacity: 0, duration: dur * 0.35, ease: "sine.in" }, dur * 0.65);
+      }
+      function sheen(el, dur = 0.9) {
+        return gsap.fromTo(el, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: dur, ease: "power1.inOut", immediateRender: false });
+      }
+      function flashPulse(a = 0.35, dur = 0.3) {
+        return gsap.fromTo(flash, { opacity: a }, { opacity: 0, duration: dur, ease: "power2.out", immediateRender: false });
+      }
+      const show = (...els) => gsap.set(els.flat(), { visibility: "visible" });
+
+
+      /* particle engine: dots, sparks, flakes, bubbles, rings, fibres */
+      function FX(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = canvas.offsetWidth * 2; canvas.height = canvas.offsetHeight * 2;
+        const P = [];
+        gsap.ticker.add((t, dt) => {
+          const s = Math.min(dt, 50) / 1000;
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, canvas.width / 2, canvas.height / 2);
+          for (let i = P.length - 1; i >= 0; i--) {
+            const p = P[i];
+            p.age += s;
+            if (p.age >= p.life || (p.upd && p.upd(p, s) === false)) { P.splice(i, 1); continue; }
+            p.vx += p.ax * s; p.vy += p.ay * s;
+            const d = Math.max(0, 1 - p.drag * s); p.vx *= d; p.vy *= d;
+            p.x += p.vx * s + (p.wob ? Math.sin(p.age * p.wf + p.ph) * p.wob * s : 0);
+            p.y += p.vy * s; p.rot += p.vr * s;
+            const k = p.age / p.life;
+            const a = p.a * p.am * Math.min(1, p.fi ? p.age / p.fi : 1) * (1 - Math.pow(k, p.fo));
+            if (a <= 0.003) continue;
+            const c = p.c;
+            switch (p.shape) {
+              case "dot":
+                ctx.fillStyle = `rgba(${c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); break;
+              case "glow": {
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+                g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(0.35, `rgba(${c},${a * 0.45})`); g.addColorStop(1, `rgba(${c},0)`);
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); break;
+              }
+              case "spark": {
+                const L = p.len || 0.03;
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = p.size; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * L, p.y - p.vy * L); ctx.stroke();
+                ctx.strokeStyle = `rgba(255,255,255,${a * 0.9})`; ctx.lineWidth = p.size * 0.45;
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * L * 0.5, p.y - p.vy * L * 0.5); ctx.stroke(); break;
+              }
+              case "flake": {
+                const f = Math.cos(p.rot * 1.7), sh = 0.55 + 0.45 * Math.abs(f);
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                const [r, g, b] = c.split(",").map(Number);
+                ctx.fillStyle = `rgba(${Math.min(255, r * sh + 40 * (1 - Math.abs(f)) | 0)},${Math.min(255, g * sh | 0)},${Math.min(255, b * sh | 0)},${a})`;
+                ctx.beginPath(); ctx.moveTo(-p.size, -p.size * 0.5 * f); ctx.lineTo(p.size * 0.7, -p.size * 0.6 * f);
+                ctx.lineTo(p.size, p.size * 0.4 * f); ctx.lineTo(-p.size * 0.6, p.size * 0.55 * f); ctx.closePath(); ctx.fill();
+                ctx.restore(); break;
+              }
+              case "chip": {
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.3));
+                ctx.fillStyle = `rgba(${c},${a})`; ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2); ctx.restore(); break;
+              }
+              case "bubble":
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.stroke();
+                ctx.fillStyle = `rgba(${c},${a * 0.25})`; ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(p.x - p.size * 0.35, p.y - p.size * 0.35, p.size * 0.28, 0, 6.2832); ctx.fill(); break;
+              case "ring":
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = p.lw || 1;
+                ctx.filter = `blur(${p.blur ?? 1.4}px)`;
+                ctx.beginPath(); ctx.ellipse(p.x, p.y, p.size + p.age * p.grow, (p.size + p.age * p.grow) * (p.sy || 1), 0, 0, 6.2832); ctx.stroke();
+                ctx.filter = "none"; break;
+              case "fibre":
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                ctx.strokeStyle = `rgba(${c},${a})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-p.size, 0);
+                ctx.quadraticCurveTo(0, p.size * 0.35 * Math.sin(p.age * 2 + p.ph), p.size, 0); ctx.stroke(); ctx.restore(); break;
+            }
+          }
+        });
+        return {
+          P,
+          add(o) {
+            P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, drag: 0, rot: rr(0, 6.28), vr: 0, age: 0, life: 1, a: 1, am: 1, fi: 0, fo: 2, size: 1, c: "255,255,255", shape: "dot", wob: 0, wf: 1, ph: rr(0, 6.28) }, o));
+          },
+        };
+      }
+      // run fn every `sec` seconds, forever
+      const every = (sec, fn, delay = 0) => gsap.timeline({ repeat: -1, delay }).call(fn, null, 0).to({}, { duration: sec });
+      // organic hover via xPercent/yPercent/rotation (keeps x/y free for other moves)
+      function hover(el, ampPx = 1, rot = 0.6, dur = [1.8, 2.8]) {
+        const w = el.offsetWidth || 300, h = el.offsetHeight || 250;
+        gsap.to(el, { xPercent: (rr(-1, 1) * ampPx * 100) / w, duration: rr(dur[0], dur[1]), ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to(el, { yPercent: (rr(-1, 1) * ampPx * 100) / h, duration: rr(dur[0], dur[1]), ease: "sine.inOut", yoyo: true, repeat: -1 });
+        if (rot) gsap.to(el, { rotation: rr(-rot, rot), duration: rr(dur[0], dur[1]) * 1.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      }
+
+      /* soft photographic bokeh on the red */
+      function Bokeh(canvas, n = 14) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 600; canvas.height = 500; // # BANNER SIZE x2
+        const P = [];
+        for (let i = 0; i < n; i++)
+          P.push({ x: rr(0, 300), y: rr(0, 250), r: rr(5, 20), a: rr(0.05, 0.13), vx: rr(-2, 2), vy: rr(-6, -2), ph: rr(0, 6.28) });
+        const B = { zoom: 1, alpha: 1, cx: 150, cy: 125 };
+        gsap.ticker.add((t, dt) => {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, 300, 250);
+          for (const p of P) {
+            p.x += (p.vx * dt) / 1000; p.y += (p.vy * dt) / 1000;
+            if (p.y < -25) { p.y = 275; p.x = rr(0, 300); }
+            const z = B.zoom, X = B.cx + (p.x - B.cx) * z, Y = B.cy + (p.y - B.cy) * z, R = p.r * Math.sqrt(z);
+            const a = p.a * B.alpha * (0.75 + 0.25 * Math.sin(t * 0.9 + p.ph));
+            const g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
+            g.addColorStop(0, `rgba(255,214,196,${a * 0.7})`);
+            g.addColorStop(0.82, `rgba(255,214,196,${a})`);
+            g.addColorStop(1, "rgba(255,214,196,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, 6.2832); ctx.fill();
+          }
+        });
+        return B;
+      }
+      /* film grain */
+      function Grain(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 300; canvas.height = 250; // # BANNER SIZE
+        const frames = [];
+        for (let f = 0; f < 4; f++) {
+          const id = ctx.createImageData(300, 250);
+          for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+          frames.push(id);
+        }
+        let i = 0, acc = 99;
+        gsap.ticker.add((t, dt) => { acc += dt; if (acc > 70) { acc = 0; ctx.putImageData(frames[i++ % 4], 0, 0); } });
+      }
+
+      /* ---------- concept ---------- */
+      // 8. SCRATCH & REVEAL (new): the offer card arrives sealed under a gold scratch-off foil. A glint runs across it,
+      //    then it is scratched away in quick strokes, gold flakes flying; the last of the foil crumbles off.
+      //    Idle: gold flakes drift down and flip in the light; sheens on SALE and the 50.
+      const foil = $("foil"), fctx = foil.getContext("2d"), FG = $("foilGlint");
+      const FW = 150, FH = 139, FX0 = 76, FY0 = 106; // foil box (banner px)
+      const fxw = FX($("fxw"));
+      function paintFoil() {
+        foil.width = FW * 2; foil.height = FH * 2;
+        const c = fctx; c.setTransform(2, 0, 0, 2, 0, 0);
+        c.save(); c.beginPath(); c.roundRect(0, 0, FW, FH, 8); c.clip();
+        const g = c.createLinearGradient(0, 0, FW, FH);
+        [[0, "#7c5c18"], [0.17, "#e8cd72"], [0.31, "#a98026"], [0.48, "#fbeeb2"], [0.6, "#b48b2d"], [0.78, "#e9cb68"], [1, "#86661d"]].forEach(([o, col]) => g.addColorStop(o, col));
+        c.fillStyle = g; c.fillRect(0, 0, FW, FH);
+        // brushed metal
+        for (let i = 0; i < 260; i++) {
+          c.strokeStyle = rnd() < 0.5 ? `rgba(255,255,255,${rr(0.03, 0.1)})` : `rgba(60,40,0,${rr(0.03, 0.09)})`;
+          c.lineWidth = rr(0.3, 0.8); const y = rr(-40, FH + 40);
+          c.beginPath(); c.moveTo(-10, y); c.lineTo(FW + 10, y - FW * 0.45); c.stroke();
+        }
+        // printed % pattern
+        c.font = "900 12px Arial, sans-serif"; c.fillStyle = "rgba(110,80,15,0.2)";
+        c.save(); c.translate(FW / 2, FH / 2); c.rotate(RAD);
+        for (let y = -110; y < 110; y += 18) for (let x = -130 + ((y / 18) % 2) * 11; x < 130; x += 22) c.fillText("%", x, y);
+        c.restore();
+        // grain
+        for (let i = 0; i < 1800; i++) { c.fillStyle = `rgba(${rnd() < 0.5 ? "255,250,220" : "70,45,0"},${rr(0.04, 0.16)})`; c.fillRect(rr(0, FW), rr(0, FH), 0.6, 0.6); }
+        c.restore();
+        // embossed rim
+        c.lineWidth = 1; c.strokeStyle = "rgba(255,246,200,0.55)"; c.beginPath(); c.roundRect(0.75, 0.75, FW - 1.5, FH - 1.5, 7.5); c.stroke();
+        c.strokeStyle = "rgba(90,60,0,0.35)"; c.beginPath(); c.roundRect(2.2, 2.2, FW - 4.4, FH - 4.4, 6.5); c.stroke();
+      }
+      // a rough coin stroke: erase along the segment and shed flakes
+      function scratchTo(x0, y0, x1, y1) {
+        const c = fctx, d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 2));
+        c.save(); c.globalCompositeOperation = "destination-out";
+        for (let i = 1; i <= n; i++) {
+          const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n;
+          c.beginPath(); c.arc(x, y, rr(8, 10.5), 0, 6.2832); c.fill();
+          if (rnd() < 0.5) { c.beginPath(); c.arc(x + rr(-11, 11), y + rr(-11, 11), rr(1, 3), 0, 6.2832); c.fill(); }
+        }
+        c.restore();
+        if (rnd() < 0.9) for (let k = 0; k < 2; k++) {
+          const vx = (x1 - x0) / (d || 1);
+          fxw.add({ shape: "flake", x: FX0 + x1 + rr(-6, 6), y: FY0 + y1 + rr(-6, 6), vx: vx * rr(40, 110) + rr(-30, 30), vy: rr(-70, -20), ay: 320, drag: 1.2,
+            vr: rr(-18, 18), size: rr(0.8, 2), life: rr(0.6, 1.1), fo: 3, c: "236,200,104" });
+        }
+      }
+      // zig-zag scratch path across the foil
+      const PATH = [];
+      for (let r = 0; r < 8; r++) {
+        const y = 10 + r * 17.5, l2r = r % 2 === 0;
+        PATH.push([l2r ? 6 : 144, y + rr(-2, 2)], [l2r ? 144 : 6, y + 9 + rr(-2, 2)]);
+      }
+      const LENS = PATH.slice(1).map((p, i) => Math.hypot(p[0] - PATH[i][0], p[1] - PATH[i][1]));
+      const TOTAL = LENS.reduce((a, b) => a + b, 0);
+      const pointAt = (dist) => { for (let i = 0; i < LENS.length; i++) { if (dist <= LENS[i]) { const k = dist / LENS[i]; return [PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * k, PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * k]; } dist -= LENS[i]; } return PATH[PATH.length - 1]; };
+
+      function build() {
+        paintFoil();
+        show(cardBg, t20a, t20b, num, pct, offw, onsel);
+        const tl = gsap.timeline({ delay: 0.15, onComplete: idle });
+        tl.from(card, { y: 180, rotation: -2, transformOrigin: "150px 250px", duration: 1.1, ease: "power4.out" }, 0)
+          .fromTo(mega, { autoAlpha: 0, y: -14, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", clearProps: "filter", duration: 0.75, ease: "power3.out" }, 0.4)
+          .fromTo(sale, { autoAlpha: 0, scale: 1.3, filter: "blur(8px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.7, ease: "power3.out" }, 0.52)
+          .from(logo, { autoAlpha: 0, duration: 0.6 }, 0.6)
+          // anticipation: light rakes across the foil
+          .fromTo(FG, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: 0.8, ease: "power1.inOut" }, 1.0);
+        // the scratch
+        const pr = { d: 0 }; let last = PATH[0];
+        tl.to(pr, { d: TOTAL, duration: 1.7, ease: "power1.inOut", onUpdate: () => { const p = pointAt(pr.d); scratchTo(last[0], last[1], p[0], p[1]); last = p; } }, 1.7);
+        // the rest crumbles away
+        const cr = 3.45;
+        tl.call(() => {
+          for (let i = 0; i < 70; i++) fxw.add({ shape: "flake", x: FX0 + rr(4, FW - 4), y: FY0 + rr(4, FH - 4), vx: rr(-50, 50), vy: rr(-80, -10), ay: 300, drag: 1,
+            vr: rr(-16, 16), size: rr(0.8, 2.2), life: rr(0.7, 1.3), fo: 3, c: "236,200,104" });
+        }, null, cr)
+          .to([foil, FG], { opacity: 0, duration: 0.35, ease: "power1.in" }, cr)
+          .fromTo(numAnim, { scale: 1.08 }, { scale: 1, duration: 0.6, ease: "back.out(2.5)", immediateRender: false }, cr + 0.15)
+          .add(shake(card, 1.4, 0.25), cr + 0.15)
+          .add(sheen(n50Fx, 0.9), cr + 0.4)
+          .add(sheen(saleFx, 0.9), cr + 0.7);
+      }
+      function idle() {
+        // gold flakes drift down across the KV, flipping in the light
+        every(0.45, () => fxw.add({ shape: "flake", x: rr(0, 300), y: -6, vy: rr(9, 18), vx: rr(-3, 3), wob: rr(6, 14), wf: rr(0.6, 1.3), vr: rr(-2.5, 2.5), size: rr(1.1, 2.3), life: 22, a: rr(0.7, 0.95), fi: 0.8, fo: 8, c: "236,200,104",
+          upd: (p) => p.y < 262 }));
+        every(4.2, () => gsap.timeline().add(sheen(saleFx, 0.9)).add(sheen(n50Fx, 0.9), 0.5), 1.2);
+      }
+
+      window.addEventListener("load", () => {
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => build());
+      });
+    </script>
+  </body>
+</html>

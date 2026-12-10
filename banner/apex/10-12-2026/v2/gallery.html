@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apex Mega Sale | 300x250 reveal concepts v2</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: #121214; color: #e9e9ec; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 36px 60px; }
+      header { display: flex; align-items: baseline; gap: 18px; margin-bottom: 26px; flex-wrap: wrap; }
+      h1 { font-size: 20px; font-weight: 650; letter-spacing: 0.2px; }
+      header p { color: #8d8d96; }
+      button { background: #26262b; color: #e9e9ec; border: 1px solid #3a3a41; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+      button:hover { background: #303037; }
+      #all { margin-left: auto; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 34px 28px; }
+      .tile { display: flex; flex-direction: column; gap: 10px; }
+      .tile iframe { width: 300px; height: 250px; border: 0; display: block; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+      .row { display: flex; align-items: center; justify-content: space-between; width: 300px; }
+      .row h2 { font-size: 14.5px; font-weight: 620; }
+      .tile p { width: 300px; color: #9a9aa3; font-size: 12.5px; }
+      .tile a { color: #9a9aa3; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Apex Mega Sale, 300×250 reveal concepts, v2</h1>
+      <p>Every concept ends on the client KV and then runs its own idle loop.</p>
+      <button id="all">Replay all</button>
+    </header>
+    <div class="grid" id="grid"></div>
+    <script>
+      const C = [
+        ["1_katana_cut", "1. Katana Cut", "The 50 slams down and the camera leans in. Two sword arcs slice it with sparks and molten edges, and the pieces slide apart in slow motion with real depth before slamming back. Idle: it keeps getting re-slashed, with embers drifting."],
+        ["2_shatter_assembly", "2. Shatter Assembly", "Opens on full white with the offer scattered in zero-g. The white contracts into the card and every piece is pulled home with it. Idle: the offer breathes apart and snaps back together, with light dust and bokeh."],
+        ["3_liquid_fill", "3. Liquid Fill (new)", "The 50 starts as an empty glass. Red liquid rises inside it with a moving surface and bubbles, sloshes, then settles. Idle: bubbles keep rising through the digits and the top edge sloshes now and then."],
+        ["4_slot_lock", "4. Slot Lock", "The reel spins 10 → 50 and clunks onto 50, and the landing cracks the cuts open. Idle: the parts come loose and float on their own, then re-lock with a click and sparks."],
+        ["5_impact", "5. Impact", "SALE punches in with motion trails. The impact brings a colour split, a flare, a shockwave and debris. The card swings up and the 50 stamps with a pressure ring. Idle: a heartbeat sends out shock rings, with embers behind the headline."],
+        ["6_grand_unveil", "6. Grand Unveil (new)", "A dark stage with velvet curtains. A spotlight searches, the curtains gather and part on the offer, and the headline lands as the house lights come up. Idle: the follow-spot sways, with dust motes in the beam."],
+        ["7_herringbone_weave", "7. Herringbone Weave", "The card is woven from its 45° bands, and all of the copy is woven in slats from alternate sides. Idle: the card breathes like fabric, and a light thread passes while the headline slats ripple."],
+        ["8_scratch_reveal", "8. Scratch & Reveal (new)", "The offer arrives sealed under a gold scratch-off foil. It gets scratched away in quick strokes with flakes flying, and the rest crumbles off. Idle: gold flakes drift down, catching the light."],
+      ];
+
+      const grid = document.getElementById("grid");
+      C.forEach(([slug, name, desc]) => {
+        const t = document.createElement("div");
+        t.className = "tile";
+        t.innerHTML = `<div class="row"><h2>${name}</h2><button>Replay</button></div>
+          <iframe src="${slug}/index.html" scrolling="no" title="${name}"></iframe>
+          <p>${desc}</p><a href="${slug}/index.html" target="_blank">Open alone ↗</a>`;
+        const f = t.querySelector("iframe");
+        t.querySelector("button").onclick = () => (f.src = f.src);
+        grid.appendChild(t);
+      });
+      document.getElementById("all").onclick = () => document.querySelectorAll("iframe").forEach((f) => (f.src = f.src));
+    </script>
+  </body>
+</html>

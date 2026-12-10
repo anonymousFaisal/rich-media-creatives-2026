@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1. Katana Cut | Apex Mega Sale 300x250</title>
+    
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 300px; height: 250px; overflow: hidden; background: #ffffff; } /* # BANNER SIZE */
+
+      #banner {
+        position: relative;
+        width: 300px; /* # BANNER SIZE */
+        height: 250px; /* # BANNER SIZE */
+        overflow: hidden;
+        background: #c8202c;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #banner img { position: absolute; display: block; -webkit-user-drag: none; }
+      .layer { position: absolute; left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      canvas.layer { pointer-events: none; }
+
+      /* ============ FINAL KV LAYOUT (matched to kv_300x250.png) ============ */
+      #bg { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+      #logo { left: 252px; top: 3px; width: 39.25px; height: 20.75px; }
+      .hl { left: 84.5px; top: 25px; width: 142.9px; height: 66.28px; }
+      #card-bg { left: 68.75px; top: 97.85px; width: 164.7px; height: 186.5px; }
+      .t20 { left: 119.5px; top: 112.5px; width: 57.8px; height: 18.36px; }
+      #t20a { clip-path: inset(0 49% 0 0); }
+      #t20b { clip-path: inset(0 0 0 51%); }
+      #n50, #n50-fx { left: 105.5px; top: 132px; width: 89.4px; height: 62.43px; }
+      .off { left: 113px; top: 194.5px; width: 74.9px; height: 25.2px; }
+      #pct { clip-path: inset(0 64.9% 0 0); }
+      #offw { clip-path: inset(0 0 0 35.1%); }
+      #onsel { left: 89.5px; top: 227.5px; width: 119.6px; height: 11.96px; }
+      /* number slices are full-frame art: this aligns them onto the KV's 50 */
+      #num { transform: translate(-4px, 2px) scale(1.036); transform-origin: 0 0; }
+      .slice { left: 0; top: 0; width: 300px; height: 250px; } /* # BANNER SIZE */
+
+      /* FOUC guard: GSAP reveals these */
+      #logo, #mega, #sale, #card-bg, #t20a, #t20b, #n50, #num, #pct, #offw, #onsel { visibility: hidden; }
+
+      /* ============ FX ============ */
+      .fxm {
+        position: absolute;
+        pointer-events: none;
+        background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.92) 50%, rgba(255,255,255,0) 60%) no-repeat;
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        opacity: 0.8;
+      }
+      #sale-fx { -webkit-mask-image: url(sale.png); mask-image: url(sale.png); }
+      #n50-fx { -webkit-mask-image: url(50.png); mask-image: url(50.png); }
+
+      .glint {
+        position: absolute; left: 0; top: 0;
+        width: 34px; height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, #ffffff 0%, rgba(255,240,236,0.7) 30%, rgba(255,255,255,0) 70%);
+        mix-blend-mode: screen;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .blade {
+        position: absolute; left: 0; top: 0;
+        height: 2px; margin-top: -1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0), #ffffff 12%, #ffffff 88%, rgba(255,255,255,0));
+        box-shadow: 0 0 3px 1px rgba(255,255,255,0.95), 0 0 9px 2px rgba(255,70,80,0.45), 0 0 18px 4px rgba(255,120,90,0.25);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #flash { background: #ffffff; opacity: 0; pointer-events: none; }
+
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <img id="bg" src="only-bg.png" alt="" />
+
+      <div id="world" class="layer">
+        <div id="head" class="layer">
+
+          <img id="mega" class="hl" src="mega.png" alt="MEGA" />
+          <img id="sale" class="hl" src="sale.png" alt="SALE" />
+          <div id="sale-fx" class="fxm hl"></div>
+        </div>
+        <div id="card" class="layer">
+          <img id="card-bg" src="white-shape.png" alt="" />
+
+          <img id="t20a" class="t20" src="20-to.png" alt="20" />
+          <img id="t20b" class="t20" src="20-to.png" alt="TO" />
+          <img id="n50" src="50.png" alt="50" />
+          <div id="num" class="layer">
+            <div id="num-anim" class="layer">
+              <img id="n5-top" class="slice" src="n5-top.png" alt="" />
+              <img id="n5-mid" class="slice" src="n5-mid.png" alt="" />
+              <img id="n5-bot" class="slice" src="n5-bot.png" alt="" />
+              <img id="n0-top" class="slice" src="n0-top.png" alt="" />
+              <img id="n0-mid" class="slice" src="n0-mid.png" alt="" />
+              <img id="n0-bot" class="slice" src="n0-bot.png" alt="" />
+            </div>
+          </div>
+          <div id="n50-fx" class="fxm"></div>
+          <img id="pct" class="off" src="off.png" alt="%" />
+          <img id="offw" class="off" src="off.png" alt="OFF" />
+          <img id="onsel" src="on-selected-products.png" alt="*ON SELECTED PRODUCTS" />
+
+          <div id="glint1" class="glint"></div>
+          <div id="glint2" class="glint"></div>
+          <div id="blade1" class="blade"></div>
+          <div id="blade2" class="blade"></div>
+        </div>
+        <img id="logo" src="apex-logo.png" alt="Apex" />
+      </div>
+
+      <div id="flash" class="layer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+      var LANDING = "https://www.apex4u.com/";
+
+      /* ---------- shared rig ---------- */
+      const $ = (id) => document.getElementById(id);
+      const banner = $("banner"), world = $("world"), head = $("head"), card = $("card"), logo = $("logo");
+      const mega = $("mega"), sale = $("sale"), saleFx = $("sale-fx"), cardBg = $("card-bg");
+      const t20a = $("t20a"), t20b = $("t20b"), n50 = $("n50"), n50Fx = $("n50-fx"), num = $("num"), numAnim = $("num-anim");
+      const pct = $("pct"), offw = $("offw"), onsel = $("onsel"), flash = $("flash");
+      const glint1 = $("glint1"), glint2 = $("glint2"), blade1 = $("blade1"), blade2 = $("blade2");
+      const SL = { t5: $("n5-top"), m5: $("n5-mid"), b5: $("n5-bot"), t0: $("n0-top"), m0: $("n0-mid"), b0: $("n0-bot") };
+      const SLICES = [SL.t5, SL.m5, SL.b5, SL.t0, SL.m0, SL.b0];
+      const TOPS = [SL.t5, SL.t0], MIDS = [SL.m5, SL.m0], BOTS = [SL.b5, SL.b0];
+
+      banner.addEventListener("click", () => window.open(LANDING, "_blank"));
+
+      // The two diagonal cuts through the 50, in banner px
+      const CUT1 = { x0: 100, y0: 169.4, x1: 197, y1: 125.7 };
+      const CUT2 = { x0: 105, y0: 199.7, x1: 196, y1: 158.8 };
+      const ANG = -24.25, RAD = (ANG * Math.PI) / 180;
+      const DIR = { x: Math.cos(RAD), y: Math.sin(RAD) }; // along the cut (up-right)
+      const UP = { x: DIR.y, y: -DIR.x }; // perpendicular, up-left
+      const along = (a, g) => ({ x: DIR.x * a + UP.x * g, y: DIR.y * a + UP.y * g });
+      // slice centres (banner px) + their transform origins (% of frame)
+      const SC = {
+        "n5-top": [125.8, 150.7, "41.75% 57.4%"], "n5-mid": [127.1, 173.2, "42.17% 66.1%"], "n5-bot": [134.3, 188.2, "44.5% 71.9%"],
+        "n0-top": [164.9, 140.0, "54.33% 53.3%"], "n0-mid": [170.6, 157.7, "56.17% 60.1%"], "n0-bot": [170.8, 177.6, "56.25% 67.8%"],
+      };
+      const C50 = { x: 149.1, y: 163.1 };
+      SLICES.forEach((s) => gsap.set(s, { transformOrigin: SC[s.id][2] }));
+      gsap.set(numAnim, { transformOrigin: "49.25% 62.2%" });
+      gsap.set([glint1, glint2], { xPercent: -50, yPercent: -50, rotation: ANG });
+
+      let seed = 11;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const rr = (a, b) => a + rnd() * (b - a);
+
+      function shake(el, amp = 3, dur = 0.4, steps = 8) {
+        const tl = gsap.timeline();
+        for (let i = 0; i < steps; i++) {
+          const k = 1 - i / steps;
+          tl.to(el, { x: rr(-1, 1) * amp * k, y: rr(-1, 1) * amp * k, duration: dur / steps, ease: "sine.inOut" });
+        }
+        return tl.to(el, { x: 0, y: 0, duration: dur / steps, ease: "sine.out" });
+      }
+      function slash(b, c, dur = 0.16, rev = false, ext = 12) {
+        const len = Math.hypot(c.x1 - c.x0, c.y1 - c.y0) + ext * 2;
+        const sx = rev ? c.x1 + DIR.x * ext : c.x0 - DIR.x * ext, sy = rev ? c.y1 + DIR.y * ext : c.y0 - DIR.y * ext;
+        return gsap.timeline()
+          .set(b, { x: sx, y: sy, width: len, rotation: rev ? ANG + 180 : ANG, transformOrigin: "0% 50%", scaleX: 0, scaleY: 1, opacity: 1 })
+          .to(b, { scaleX: 1, duration: dur, ease: "power3.in" })
+          .to(b, { opacity: 0, scaleY: 0.25, duration: 0.4, ease: "power2.out" });
+      }
+      function glintRun(g, c, dur = 0.6, rev = false) {
+        const a = rev ? { x: c.x1, y: c.y1 } : { x: c.x0, y: c.y0 }, b = rev ? { x: c.x0, y: c.y0 } : { x: c.x1, y: c.y1 };
+        return gsap.timeline()
+          .set(g, { x: a.x, y: a.y, opacity: 0 })
+          .to(g, { x: b.x, y: b.y, duration: dur, ease: "sine.inOut" }, 0)
+          .to(g, { opacity: 1, duration: dur * 0.3, ease: "sine.out" }, 0)
+          .to(g, { opacity: 0, duration: dur * 0.35, ease: "sine.in" }, dur * 0.65);
+      }
+      function sheen(el, dur = 0.9) {
+        return gsap.fromTo(el, { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: dur, ease: "power1.inOut", immediateRender: false });
+      }
+      function flashPulse(a = 0.35, dur = 0.3) {
+        return gsap.fromTo(flash, { opacity: a }, { opacity: 0, duration: dur, ease: "power2.out", immediateRender: false });
+      }
+      const show = (...els) => gsap.set(els.flat(), { visibility: "visible" });
+
+      /* soft photographic bokeh on the red */
+      function Bokeh(canvas, n = 14) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 600; canvas.height = 500; // # BANNER SIZE x2
+        const P = [];
+        for (let i = 0; i < n; i++)
+          P.push({ x: rr(0, 300), y: rr(0, 250), r: rr(5, 20), a: rr(0.05, 0.13), vx: rr(-2, 2), vy: rr(-6, -2), ph: rr(0, 6.28) });
+        const B = { zoom: 1, alpha: 1, cx: 150, cy: 125 };
+        gsap.ticker.add((t, dt) => {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.clearRect(0, 0, 300, 250);
+          for (const p of P) {
+            p.x += (p.vx * dt) / 1000; p.y += (p.vy * dt) / 1000;
+            if (p.y < -25) { p.y = 275; p.x = rr(0, 300); }
+            const z = B.zoom, X = B.cx + (p.x - B.cx) * z, Y = B.cy + (p.y - B.cy) * z, R = p.r * Math.sqrt(z);
+            const a = p.a * B.alpha * (0.75 + 0.25 * Math.sin(t * 0.9 + p.ph));
+            const g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
+            g.addColorStop(0, `rgba(255,214,196,${a * 0.7})`);
+            g.addColorStop(0.82, `rgba(255,214,196,${a})`);
+            g.addColorStop(1, "rgba(255,214,196,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, 6.2832); ctx.fill();
+          }
+        });
+        return B;
+      }
+      /* film grain */
+      function Grain(canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = 300; canvas.height = 250; // # BANNER SIZE
+        const frames = [];
+        for (let f = 0; f < 4; f++) {
+          const id = ctx.createImageData(300, 250);
+          for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+          frames.push(id);
+        }
+        let i = 0, acc = 99;
+        gsap.ticker.add((t, dt) => { acc += dt; if (acc > 70) { acc = 0; ctx.putImageData(frames[i++ % 4], 0, 0); } });
+      }
+
+      /* ---------- concept ---------- */
+      // 1. KATANA CUT: the whole 50 slams in, two blade strokes slice it along its own cuts, the halves slide, then fuse.
+      function build() {
+        show(cardBg);
+        const tl = gsap.timeline({ delay: 0.15, onComplete: idle });
+        tl.from(card, { y: 185, rotation: -2.5, transformOrigin: "150px 250px", duration: 1.1, ease: "power4.out" }, 0)
+          .from(logo, { autoAlpha: 0, y: -8, duration: 0.7, ease: "power2.out" }, 0.2)
+          .fromTo(mega, { autoAlpha: 0, y: -14, scale: 0.92, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.75, ease: "power3.out" }, 0.45)
+          .fromTo(sale, { autoAlpha: 0, scale: 1.35, filter: "blur(9px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.65, ease: "power3.out" }, 0.58)
+          .fromTo([t20a, t20b], { autoAlpha: 0, y: 10, filter: "blur(3px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", clearProps: "filter", stagger: 0.08, duration: 0.5, ease: "power3.out" }, 0.95)
+          // the whole 50 slams down
+          .fromTo(n50, { autoAlpha: 0, scale: 2.3, filter: "blur(10px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", clearProps: "filter", duration: 0.42, ease: "power4.in" }, 1.2)
+          .add(shake(card, 2.6, 0.36), 1.62)
+          .add(flashPulse(0.06, 0.3), 1.62)
+
+          // STROKE 1: upper cut, left to right
+          .add(slash(blade1, CUT1, 0.15, false, 16), 2.05)
+          .set(n50, { autoAlpha: 0 }, 2.2)
+          .set(num, { visibility: "visible" }, 2.2)
+          .add(flashPulse(0.06, 0.25), 2.2)
+          .to(TOPS, { x: along(-7, 2.4).x, y: along(-7, 2.4).y, rotation: -1.6, duration: 0.55, ease: "expo.out" }, 2.2)
+          .to(MIDS, { x: along(1, 0).x, y: along(1, 0).y, duration: 0.55, ease: "expo.out" }, 2.2)
+
+          // STROKE 2: lower cut, back from the right
+          .add(slash(blade2, CUT2, 0.15, true, 16), 2.4)
+          .add(flashPulse(0.06, 0.25), 2.55)
+          .to(BOTS, { x: along(7, -2.4).x, y: along(7, -2.4).y, rotation: 1.6, duration: 0.55, ease: "expo.out" }, 2.55)
+          // slow-motion hang while the pieces drift apart
+          .to(TOPS, { x: "+=" + along(-1.5, 0.6).x, y: "+=" + along(-1.5, 0.6).y, duration: 0.45, ease: "sine.inOut" }, 2.75)
+          .to(BOTS, { x: "+=" + along(1.5, -0.6).x, y: "+=" + along(1.5, -0.6).y, duration: 0.45, ease: "sine.inOut" }, 2.75)
+
+          // magnetic re-fuse
+          .to(SLICES, { x: 0, y: 0, rotation: 0, duration: 0.42, ease: "back.out(3)" }, 3.2)
+          .add(shake(card, 1.8, 0.28), 3.3)
+          .add(glintRun(glint1, CUT1, 0.45), 3.3)
+          .add(glintRun(glint2, CUT2, 0.45, true), 3.36)
+          .fromTo([pct, offw], { autoAlpha: 0, y: 12, filter: "blur(3px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", clearProps: "filter", stagger: 0.08, duration: 0.5, ease: "power3.out" }, 3.4)
+          .fromTo(onsel, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 3.6);
+      }
+
+      function idle() {
+        // light catches each cut edge, then a sheen across SALE
+        gsap.timeline({ repeat: -1, repeatDelay: 2.2, delay: 0.6 })
+          .add(glintRun(glint1, CUT1, 0.75))
+          .add(glintRun(glint2, CUT2, 0.75, true), 0.2)
+          .add(sheen(saleFx, 1), 0.55);
+        // the slices breathe along the cut, so it still reads as sliced
+        const a = along(-1.1, 0.5), b = along(1.1, -0.5);
+        gsap.to(TOPS, { x: a.x, y: a.y, duration: 1.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.to(BOTS, { x: b.x, y: b.y, duration: 1.9, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      }
+
+      window.addEventListener("load", () => {
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => build());
+      });
+    </script>
+  </body>
+</html>
